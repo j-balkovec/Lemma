@@ -3,16 +3,21 @@
 import sympy as sp
 
 from .ast import (
+    Derivative,
     Empty,
     Evaluate,
     FunctionDefinition,
     Integral,
+    Limit,
     Solve,
     Statement,
+    Summation,
+    Transform,
     ValueDefinition,
 )
 from .errors import InputError, fail
 from .evaluator import Evaluator, Function, validate_variable
+from .operations import evaluate_operation
 from .parser import parse_line
 from .results import ErrorResult, MathError, MathResult, Result, TextResult
 
@@ -77,11 +82,8 @@ class Session:
                 )
                 self._environment[target.name] = Function(symbols, value)
                 return result
-            case Integral(expression, variable):
-                local = evaluator.with_variables((variable,))
-                return _math(
-                    sp.integrate(local.expression(expression), sp.Symbol(variable.name))
-                )
+            case Integral() | Derivative() | Limit() | Transform() | Summation():
+                return _math(evaluate_operation(statement, evaluator))
             case Solve():
                 return self._solve(statement, evaluator)
         raise AssertionError(f"Unhandled statement: {statement!r}")

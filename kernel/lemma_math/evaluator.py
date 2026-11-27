@@ -146,6 +146,20 @@ class Evaluator:
                 )
 
     def _call(self, node: Call) -> sp.Expr:
+        if node.name == "N":
+            if node.primes:
+                fail(
+                    "Numeric approximation cannot be differentiated with primes.",
+                    node.position,
+                    "Use N(expr) for approximation, or differentiate the exact expression first.",
+                )
+            if len(node.arguments) != 1:
+                fail(
+                    "Incorrect number of approximation arguments.",
+                    node.position,
+                    "Call N with 1 argument, such as N(pi).",
+                )
+            return self.expression(node.arguments[0]).evalf()
         function = self._environment.get(node.name)
         if not isinstance(function, Function):
             operation = (

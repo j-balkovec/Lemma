@@ -103,11 +103,54 @@ class FunctionDefinition:
 
 
 @dataclass(frozen=True, slots=True)
+class Bounds:
+    """An inclusive lower/upper pair, with no half-specified state."""
+
+    lower: Expr
+    upper: Expr
+
+
+@dataclass(frozen=True, slots=True)
 class Integral:
-    """An indefinite integral with an explicit integration variable."""
+    """An integral with an explicit variable and optional definite bounds."""
 
     expression: Expr
     variable: Name
+    bounds: Bounds | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Derivative:
+    """A first derivative or partial derivative with respect to one variable."""
+
+    expression: Expr
+    variable: Name
+
+
+@dataclass(frozen=True, slots=True)
+class Limit:
+    """A two-sided finite limit, or an approach to positive/negative infinity."""
+
+    expression: Expr
+    variable: Name
+    point: Expr
+
+
+@dataclass(frozen=True, slots=True)
+class Transform:
+    """A symbolic transformation or default-precision numeric approximation."""
+
+    operation: TransformOperator
+    expression: Expr
+
+
+@dataclass(frozen=True, slots=True)
+class Summation:
+    """A sum over an explicitly bound index and inclusive endpoints."""
+
+    expression: Expr
+    variable: Name
+    bounds: Bounds
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +163,8 @@ class Solve:
     position: Position
 
 
+TransformOperator: TypeAlias = Literal["simplify", "expand", "factor", "approx"]
+Operation: TypeAlias = Integral | Derivative | Limit | Transform | Summation
 Statement: TypeAlias = (
-    Empty | Evaluate | ValueDefinition | FunctionDefinition | Integral | Solve
+    Empty | Evaluate | ValueDefinition | FunctionDefinition | Solve | Operation
 )

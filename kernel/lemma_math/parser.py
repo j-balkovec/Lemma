@@ -5,18 +5,24 @@ from typing import cast
 from .ast import (
     Binary,
     BinaryOperator,
+    Bounds,
     Call,
+    Derivative,
     Empty,
     Evaluate,
     Expr,
     FunctionDefinition,
     Group,
     Integral,
+    Limit,
     Name,
     Negative,
     Number,
     Solve,
     Statement,
+    Summation,
+    Transform,
+    TransformOperator,
     ValueDefinition,
 )
 from .errors import fail
@@ -71,6 +77,18 @@ class _Parser:
             return self._integral()
         if self._at("solve"):
             return self._solve()
+        if self._at("d") and self._tokens[self._index + 1].text in {"/", "^"}:
+            return self._derivative()
+        if self._at("lim"):
+            return self._limit()
+        if self._at("sum"):
+            return self._summation()
+        if self._peek().text in {"simplify", "expand", "factor", "approx"}:
+            operation = Transform(
+                cast(TransformOperator, self._take().text), self._expression()
+            )
+            self._finish()
+            return operation
         left = self._expression()
         if self._at("="):
             self._take()
@@ -106,7 +124,14 @@ class _Parser:
 
     def _integral(self) -> Integral:
         self._take()
-        end = self._stop
+        end = next(
+            (
+                index
+                for index in range(self._index, self._stop)
+                if self._tokens[index].text == "from"
+            ),
+            self._stop,
+        )
         start = self._differential_start(end)
         if start is None or start == self._index:
             fail(
@@ -116,10 +141,100 @@ class _Parser:
             )
         variable_token = self._tokens[end - 1]
         variable = variable_token.text if end - start == 2 else variable_token.text[1:]
-        self._stop = start
+        expression = self._expression_until(start)
+        self._index = end
+        bounds = None
+        if self._at("from"):
+            self._take()
+            lower = self._expression()
+            self._expect("to", "Write both bounds: from a to b.")
+            bounds = Bounds(lower, self._expression())
+        self._finish()
+        return Integral(expression, Name(variable, variable_token.position), bounds)
+
+    def _expression_until(self, end: int) -> Expr:
+        original_stop = self._stop
+        self._stop = end
         expression = self._expression()
         self._finish()
-        return Integral(expression, Name(variable, variable_token.position))
+        self._stop = original_stop
+        return expression
+
+    def _derivative(self) -> Derivative:
+        self._take()
+        self._reject_derivative_order()
+        self._expect("/", "Write d/dx expr for a first derivative.")
+        differential = self._take()
+        if differential.text == "d":
+            variable = self._name(
+                "Write d/d velocity expr for a multi-letter variable."
+            )
+        elif (
+            differential.kind == "name"
+            and len(differential.text) == 2
+            and differential.text.startswith("d")
+            and differential.text[1].isalpha()
+        ):
+            variable = Name(differential.text[1:], differential.position)
+        else:
+            fail(
+                "Invalid derivative variable.",
+                differential.position,
+                "Use a variable: d/dx expr, or d/d velocity expr for a multi-letter name.",
+            )
+        self._reject_derivative_order()
+        expression = self._expression()
+        self._finish()
+        return Derivative(expression, variable)
+
+    def _reject_derivative_order(self) -> None:
+        if self._at("^"):
+            fail(
+                "Derivative order syntax is not specified.",
+                self._peek().position,
+                "Use d/dx expr for now; higher-order and mixed derivative syntax needs a spec decision.",
+            )
+
+    def _limit(self) -> Limit:
+        self._take()
+        variable = self._name("Write lim x->a expr.")
+        self._expect("->", "Write the approach as x->a.")
+        negative = self._take() if self._at("-") else None
+        point = self._prefix()
+        if negative is not None:
+            point = Negative(point, negative.position)
+        grouped = isinstance(point, Group) or (
+            isinstance(point, Negative) and isinstance(point.operand, Group)
+        )
+        if not grouped and self._peek().text in {"+", "-", "*", "/", "^"}:
+            fail(
+                "Ambiguous limit bound.",
+                self._peek().position,
+                "Put compound bounds in parentheses: lim x->(a+1) expr; one-sided syntax is not specified.",
+            )
+        if not self._ended() and not self._peek().space_before:
+            fail(
+                "The limit bound and body run together.",
+                self._peek().position,
+                "Separate the bound and body with a space: lim x->0 sin(x).",
+            )
+        expression = self._expression()
+        self._finish()
+        return Limit(expression, variable, point)
+
+    def _summation(self) -> Summation:
+        self._take()
+        expression = self._expression()
+        self._expect(
+            ",", "Separate the summand and index with a comma: sum expr, k = a..b."
+        )
+        variable = self._name("Write an index name after the comma, such as k.")
+        self._expect("=", "Write the index bounds as k = a..b.")
+        lower = self._expression()
+        self._expect("..", "Write inclusive bounds separated by .., such as 1..n.")
+        bounds = Bounds(lower, self._expression())
+        self._finish()
+        return Summation(expression, variable, bounds)
 
     def _differential_start(self, end: int) -> int | None:
         last = self._tokens[end - 1]
@@ -220,6 +335,12 @@ class _Parser:
                 )
                 return Group(operand, token.position)
             case "name", name if name not in _DELIMITERS:
+                if name == "d" and self._peek().text in {"/", "^"}:
+                    fail(
+                        "Nested derivative syntax is not specified.",
+                        token.position,
+                        "Use one d/dx command; higher-order and mixed derivatives need a spec decision.",
+                    )
                 return self._name_or_call(token)
         fail(
             "Expected an expression.",
