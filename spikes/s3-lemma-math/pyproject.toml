@@ -1,0 +1,22 @@
+[project]
+name = "lemma-math"
+version = "0.1.0"
+description = "Spike S3: Lemma Math v0 subset -> SymPy -> LaTeX"
+requires-python = ">=3.11"
+dependencies = [
+    "sympy>=1.14.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+# Not installed into the venv: run from this folder. (Editable installs rely on a
+# .pth file, which Python 3.12+ ignores when macOS marks it hidden, as on ~/Desktop.)
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
