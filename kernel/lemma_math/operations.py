@@ -1,10 +1,16 @@
 """SymPy operations on parsed commands; no session mutation or input/output."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import sympy as sp
 
 from .ast import Derivative, Integral, Limit, Operation, Summation, Transform
 from .errors import fail
-from .evaluator import Evaluator
+
+if TYPE_CHECKING:
+    from .evaluator import Evaluator
 
 
 def evaluate_operation(statement: Operation, evaluator: Evaluator) -> sp.Expr:

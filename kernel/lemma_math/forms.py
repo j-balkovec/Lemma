@@ -1,0 +1,92 @@
+"""Lower explicitly named mathematical forms to backend-independent AST nodes."""
+
+from typing import cast
+
+from .ast import (
+    Bounds,
+    Call,
+    Derivative,
+    Expr,
+    Integral,
+    Limit,
+    Name,
+    Operation,
+    OperationExpr,
+    Summation,
+    Transform,
+    TransformOperator,
+)
+from .errors import fail
+
+FORMS = frozenset(
+    {"diff", "integrate", "limit", "sum", "simplify", "expand", "factor", "approx"}
+)
+
+
+def lower_call(call: Call) -> Expr:
+    """Give special forms precise arity and binding rules; leave normal calls alone."""
+    if call.name not in FORMS:
+        return call
+    if call.primes:
+        fail(
+            "A mathematical form cannot be differentiated with primes.",
+            call.position,
+            "Use diff(expr,x) around the completed expression.",
+        )
+    arguments = call.arguments
+    _check_arity(call)
+    operation: Operation
+    match call.name:
+        case "diff":
+            operation = Derivative(arguments[0], _variable(arguments[1]))
+        case "integrate":
+            bounds = Bounds(arguments[2], arguments[3]) if len(arguments) == 4 else None
+            operation = Integral(arguments[0], _variable(arguments[1]), bounds)
+        case "limit":
+            operation = Limit(arguments[0], _variable(arguments[1]), arguments[2])
+        case "sum":
+            operation = Summation(
+                arguments[0],
+                _variable(arguments[1]),
+                Bounds(arguments[2], arguments[3]),
+            )
+        case _:
+            operation = Transform(cast(TransformOperator, call.name), arguments[0])
+    return OperationExpr(operation, call.position)
+
+
+def _check_arity(call: Call) -> None:
+    expected: tuple[int, ...]
+    match call.name:
+        case "diff":
+            expected = (2,)
+        case "integrate":
+            expected = (2, 4)
+        case "limit":
+            expected = (3,)
+        case "sum":
+            expected = (4,)
+        case _:
+            expected = (1,)
+    if len(call.arguments) not in expected:
+        counts = " or ".join(str(count) for count in expected)
+        hint = (
+            " For higher or mixed derivatives use nested diff calls."
+            if call.name == "diff"
+            else ""
+        )
+        fail(
+            f"Incorrect number of arguments for {call.name}.",
+            call.position,
+            f"Use {call.name} with {counts} {'argument' if expected == (1,) else 'arguments'}.{hint}",
+        )
+
+
+def _variable(expression: Expr) -> Name:
+    if isinstance(expression, Name):
+        return expression
+    fail(
+        "A calculus variable must be a bare name.",
+        expression.position,
+        "Use a variable name such as x, rather than a value or expression.",
+    )

@@ -79,7 +79,42 @@ class FunctionReference:
     position: Position
 
 
-Expr: TypeAlias = Number | Name | Group | Negative | Binary | Call | FunctionReference
+@dataclass(frozen=True, slots=True)
+class OperationExpr:
+    """A mathematical operation that composes inside another expression."""
+
+    operation: Operation
+    position: Position
+
+
+@dataclass(frozen=True, slots=True)
+class Binding:
+    """One named replacement with an unevaluated right-hand side."""
+
+    target: Name
+    expression: Expr
+
+
+@dataclass(frozen=True, slots=True)
+class Substitute:
+    """Simultaneous replacements with explicit local target names."""
+
+    expression: Expr
+    bindings: tuple[Binding, ...]
+    position: Position
+
+
+Expr: TypeAlias = (
+    Number
+    | Name
+    | Group
+    | Negative
+    | Binary
+    | Call
+    | FunctionReference
+    | OperationExpr
+    | Substitute
+)
 
 
 @dataclass(frozen=True, slots=True)

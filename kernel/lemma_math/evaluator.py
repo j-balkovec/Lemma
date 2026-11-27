@@ -14,10 +14,13 @@ from .ast import (
     Name,
     Negative,
     Number,
+    OperationExpr,
     Position,
+    Substitute,
 )
 from .errors import fail
 from .lexer import KEYWORDS
+from .operations import evaluate_operation
 from .values import FunctionValue, ScalarValue
 
 Environment: TypeAlias = Mapping[str, ScalarValue | FunctionValue]
@@ -126,6 +129,10 @@ class Evaluator:
                 return value._expression
             case Call():
                 return self._call(node)
+            case OperationExpr(operation, _):
+                return evaluate_operation(operation, self)
+            case Substitute():
+                return self._substitute(node)
             case Binary(operator, left, right, _):
                 a, b = self.expression(left), self.expression(right)
                 match operator:
@@ -208,7 +215,18 @@ class Evaluator:
             function = self._differentiate(function, node.primes, node.position)
         arguments = tuple(self.expression(argument) for argument in node.arguments)
         parameters = tuple(sp.Symbol(parameter) for parameter in function.parameters)
-        return function._body.xreplace(dict(zip(parameters, arguments, strict=True)))
+        return _rename_bound_variables(function._body).xreplace(
+            dict(zip(parameters, arguments, strict=True))
+        )
+
+    def _substitute(self, node: Substitute) -> sp.Expr:
+        local = self.with_variables(tuple(binding.target for binding in node.bindings))
+        expression = local.expression(node.expression)
+        replacements = {
+            sp.Symbol(binding.target.name): self.expression(binding.expression)
+            for binding in node.bindings
+        }
+        return _rename_bound_variables(expression).subs(replacements, simultaneous=True)
 
     @staticmethod
     def _differentiate(
@@ -222,3 +240,9 @@ class Evaluator:
             )
         body = sp.diff(function._body, sp.Symbol(function.parameters[0]), primes)
         return FunctionValue(function.parameters, body)
+
+
+def _rename_bound_variables(expression: sp.Expr) -> sp.Expr:
+    # Symbol.as_dummy() renames the free symbol itself; only compound expressions
+    # use Basic.as_dummy() to rename their internally bound variables.
+    return expression if isinstance(expression, sp.Symbol) else expression.as_dummy()

@@ -4,13 +4,18 @@ import pytest
 
 from lemma_math.ast import (
     Binary,
+    Binding,
+    Derivative,
     Evaluate,
     Expr,
+    FunctionReference,
     Group,
     Name,
     Negative,
     Number,
+    OperationExpr,
     Position,
+    Substitute,
 )
 from lemma_math.parser import parse_line
 
@@ -57,6 +62,22 @@ from lemma_math.parser import parse_line
             "(x)",
             Group(Name("x", Position(1, 2)), Position(1, 1)),
         ),
+        (
+            "diff(x,x)",
+            OperationExpr(
+                Derivative(Name("x", Position(1, 6)), Name("x", Position(1, 8))),
+                Position(1, 1),
+            ),
+        ),
+        (
+            "at(x,x=2)",
+            Substitute(
+                Name("x", Position(1, 4)),
+                (Binding(Name("x", Position(1, 6)), Number("2", Position(1, 8))),),
+                Position(1, 1),
+            ),
+        ),
+        ("f'", FunctionReference("f", 1, Position(1, 1))),
     ],
 )
 def test_parser_builds_backend_independent_ast(source: str, expected: Expr) -> None:

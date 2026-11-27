@@ -23,6 +23,9 @@ KEYWORDS = frozenset(
         "expand",
         "factor",
         "approx",
+        "diff",
+        "limit",
+        "at",
     }
 )
 

@@ -1,10 +1,8 @@
-"""A Pratt parser that builds Lemma syntax values, never SymPy expressions."""
+"""Parse Lemma statements and commands over the shared Pratt expression grammar."""
 
 from typing import cast
 
 from .ast import (
-    Binary,
-    BinaryOperator,
     Bounds,
     Call,
     Derivative,
@@ -12,13 +10,11 @@ from .ast import (
     Evaluate,
     Expr,
     FunctionDefinition,
-    FunctionReference,
     Group,
     Integral,
     Limit,
     Name,
     Negative,
-    Number,
     Solve,
     Statement,
     Summation,
@@ -27,9 +23,8 @@ from .ast import (
     ValueDefinition,
 )
 from .errors import fail
-from .lexer import KEYWORDS, Token, tokenize
-
-_DELIMITERS = frozenset({"for", "from", "to"})
+from .lexer import tokenize
+from .pratt import PrattParser
 
 
 def parse_line(source: str, line: int = 1) -> Statement:
@@ -37,45 +32,25 @@ def parse_line(source: str, line: int = 1) -> Statement:
     return _Parser(source, tokenize(source, line)).statement()
 
 
-class _Parser:
-    """Keep token cursor state local to a single Pratt/command parse."""
-
-    def __init__(self, source: str, tokens: tuple[Token, ...]) -> None:
-        self._source = source
-        self._tokens = tokens
-        self._index = 0
-        self._stop = len(tokens) - 1
-
-    def _peek(self) -> Token:
-        return self._tokens[min(self._index, self._stop)]
-
-    def _ended(self) -> bool:
-        return self._index >= self._stop
-
-    def _at(self, text: str) -> bool:
-        return not self._ended() and self._peek().text == text
-
-    def _take(self) -> Token:
-        token = self._peek()
-        self._index += 1
-        return token
-
-    def _expect(self, text: str, suggestion: str) -> Token:
-        if not self._at(text):
-            fail(f"Expected {text!r}.", self._peek().position, suggestion)
-        return self._take()
-
-    def _finish(self) -> None:
-        if not self._ended():
-            fail(
-                "Unexpected input after expression.",
-                self._peek().position,
-                "Write one statement per line; check parentheses and operators.",
-            )
+class _Parser(PrattParser):
+    """Parse definitions and commands using the expression parser's local cursor."""
 
     def statement(self) -> Statement:
         if self._ended():
             return Empty()
+        if self._grouped_legacy_command():
+            return self._integral() if self._at("integrate") else self._summation()
+        if self._call_ahead(self._index + 1) and self._peek().text in {
+            "integrate",
+            "sum",
+            "simplify",
+            "expand",
+            "factor",
+            "approx",
+        }:
+            expression = self._expression()
+            self._finish()
+            return Evaluate(expression)
         if self._at("integrate"):
             return self._integral()
         if self._at("solve"):
@@ -100,6 +75,24 @@ class _Parser:
             return self._definition(left, right)
         self._finish()
         return Evaluate(left)
+
+    def _grouped_legacy_command(self) -> bool:
+        if self._peek().text not in {"integrate", "sum"} or not self._call_ahead(
+            self._index + 1
+        ):
+            return False
+        depth = 0
+        for index in range(self._index + 1, self._stop):
+            token = self._tokens[index]
+            if token.text == "(":
+                depth += 1
+            elif token.text == ")":
+                depth -= 1
+                if depth == 0:
+                    return index + 1 < self._stop
+            elif token.text == "," and depth == 1:
+                return False
+        return False
 
     def _definition(self, left: Expr, right: Expr) -> Statement:
         if isinstance(left, Name):
@@ -198,29 +191,6 @@ class _Parser:
                 "Use d/dx expr for now; higher-order and mixed derivative syntax needs a spec decision.",
             )
 
-    def _starts_derivative(self, index: int) -> bool:
-        if self._tokens[index].text != "d" or index + 2 >= len(self._tokens):
-            return False
-        slash = index + 1
-        if self._tokens[slash].text == "^":
-            depth = 0
-            for slash in range(index + 2, self._stop):
-                text = self._tokens[slash].text
-                if text == "(":
-                    depth += 1
-                elif text == ")":
-                    depth -= 1
-                elif depth == 0 and text in {"+", "-", "*", "=", ","}:
-                    return False
-                elif depth == 0 and text == "/":
-                    break
-            else:
-                return False
-        if self._tokens[slash].text != "/" or slash + 1 >= self._stop:
-            return False
-        denominator = self._tokens[slash + 1]
-        return denominator.kind == "name" and denominator.text.startswith("d")
-
     def _limit(self) -> Limit:
         self._take()
         variable = self._name("Write lim x->a expr.")
@@ -294,135 +264,3 @@ class _Parser:
             variable = self._name("Write a variable name after for, such as for x.")
         self._finish()
         return Solve(left, right, variable, keyword.position)
-
-    def _name(self, suggestion: str) -> Name:
-        token = self._peek()
-        if self._ended() or token.kind != "name" or token.text in _DELIMITERS:
-            fail("Expected a variable name.", token.position, suggestion)
-        self._take()
-        return Name(token.text, token.position)
-
-    def _expression(self, minimum: int = 0) -> Expr:
-        left = self._prefix()
-        while not self._ended():
-            token = self._peek()
-            binding = _binding_power(token.text)
-            if token.kind == "operator" and binding:
-                if binding <= minimum:
-                    break
-                self._take()
-                right = self._expression(binding - 1 if token.text == "^" else binding)
-                left = Binary(
-                    cast(BinaryOperator, token.text), left, right, token.position
-                )
-            elif self._starts_operand() and minimum < 20:
-                if (
-                    token.kind == "number"
-                    and self._tokens[self._index - 1].kind == "number"
-                ):
-                    fail(
-                        "Adjacent numbers are ambiguous.",
-                        token.position,
-                        "Check the decimal spelling, or separate numeric factors with an explicit *.",
-                    )
-                if (
-                    isinstance(left, Binary)
-                    and left.operator == "/"
-                    and not isinstance(left.right, Group)
-                ):
-                    fail(
-                        "Ambiguous multiplication after division.",
-                        token.position,
-                        "Use parentheses or an explicit *: (1/2)*x or 1/(2*x).",
-                    )
-                left = Binary("*", left, self._expression(20), token.position)
-            else:
-                break
-        return left
-
-    def _starts_operand(self) -> bool:
-        token = self._peek()
-        return (
-            token.kind == "number"
-            or token.text == "("
-            or (token.kind == "name" and token.text not in _DELIMITERS)
-        )
-
-    def _prefix(self) -> Expr:
-        token = self._peek()
-        if self._ended():
-            fail(
-                "Expected an expression.",
-                token.position,
-                "Add the missing operand, for example x^2.",
-            )
-        self._take()
-        match token.kind, token.text:
-            case "number", _:
-                return Number(token.text, token.position)
-            case "operator", "-":
-                return Negative(self._expression(30), token.position)
-            case "operator", "(":
-                operand = self._expression()
-                self._expect(
-                    ")",
-                    f"Close the parentheses opened at column {token.position.column}.",
-                )
-                return Group(operand, token.position)
-            case "name", name if name not in _DELIMITERS:
-                if name in KEYWORDS:
-                    fail(
-                        "A command cannot be used as an expression.",
-                        token.position,
-                        "Write each command on its own line; use N(expr) within expressions.",
-                    )
-                if self._starts_derivative(self._index - 1):
-                    fail(
-                        "Nested derivative syntax is not specified.",
-                        token.position,
-                        "Use one d/dx command; higher-order and mixed derivatives need a spec decision.",
-                    )
-                return self._name_or_call(token)
-        fail(
-            "Expected an expression.",
-            token.position,
-            "Add an operand; unary + is unsupported, so write x^2 rather than x^+2.",
-        )
-
-    def _name_or_call(self, token: Token) -> Expr:
-        primes = 0
-        while self._at("'"):
-            self._take()
-            primes += 1
-        if self._at("(") and not self._peek().space_before:
-            opening = self._take()
-            arguments: list[Expr] = []
-            if not self._at(")"):
-                arguments.append(self._expression())
-                while self._at(","):
-                    self._take()
-                    arguments.append(self._expression())
-            closing = self._expect(
-                ")", f"Close the call opened at column {opening.position.column}."
-            )
-            return Call(
-                token.text,
-                tuple(arguments),
-                primes,
-                self._source[opening.start : closing.end],
-                token.position,
-            )
-        if primes:
-            return FunctionReference(token.text, primes, token.position)
-        return Name(token.text, token.position)
-
-
-def _binding_power(operator: str) -> int:
-    match operator:
-        case "+" | "-":
-            return 10
-        case "*" | "/":
-            return 20
-        case "^":
-            return 40
-    return 0
