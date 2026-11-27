@@ -52,7 +52,7 @@ def lower_call(call: Call) -> Expr:
             )
         case _:
             operation = Transform(cast(TransformOperator, call.name), arguments[0])
-    return OperationExpr(operation, call.position)
+    return OperationExpr(operation, call.position, call.span)
 
 
 def _check_arity(call: Call) -> None:

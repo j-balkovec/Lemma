@@ -35,6 +35,13 @@ class ListValue:
     items: tuple[MathValue, ...]
     kind: Literal["list"] = field(default="list", init=False)
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.items, tuple) or any(
+            not isinstance(item, (ScalarValue, ListValue, VectorValue, MatrixValue))
+            for item in self.items
+        ):
+            raise ValueError("List contents must be an immutable tuple of math values.")
+
     @property
     def free_symbols(self) -> frozenset[str]:
         """Free names in all contained values."""
@@ -47,6 +54,12 @@ class VectorValue:
 
     entries: tuple[ScalarValue, ...]
     kind: Literal["vector"] = field(default="vector", init=False)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.entries, tuple) or any(
+            not isinstance(entry, ScalarValue) for entry in self.entries
+        ):
+            raise ValueError("Vector entries must be an immutable tuple of scalars.")
 
     @property
     def shape(self) -> tuple[int]:
@@ -65,6 +78,23 @@ class MatrixValue:
 
     rows: tuple[tuple[ScalarValue, ...], ...]
     kind: Literal["matrix"] = field(default="matrix", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.rows, tuple)
+            or not self.rows
+            or not isinstance(self.rows[0], tuple)
+            or not self.rows[0]
+            or any(
+                not isinstance(row, tuple)
+                or len(row) != len(self.rows[0])
+                or any(not isinstance(entry, ScalarValue) for entry in row)
+                for row in self.rows
+            )
+        ):
+            raise ValueError(
+                "Matrix rows must be nonempty immutable scalar tuples of equal length."
+            )
 
     @property
     def shape(self) -> tuple[int, int]:

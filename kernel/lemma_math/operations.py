@@ -1,4 +1,4 @@
-"""SymPy operations on parsed commands; no session mutation or input/output."""
+"""Shape-preserving scalar calculus over immutable mathematical values."""
 
 from __future__ import annotations
 
@@ -8,60 +8,83 @@ import sympy as sp
 
 from .ast import Derivative, Integral, Limit, Operation, Summation, Transform
 from .errors import fail
+from .structured import map_scalars
+from .values import MathValue, ScalarValue
 
 if TYPE_CHECKING:
     from .evaluator import Evaluator
 
 
-def evaluate_operation(statement: Operation, evaluator: Evaluator) -> sp.Expr:
-    """Evaluate a v0 command with lexical scope for its bound variable."""
+def evaluate_operation(statement: Operation, evaluator: Evaluator) -> MathValue:
+    """Map a scalar mathematical operation over leaves, retaining kind and shape."""
     if isinstance(statement, Transform):
-        return _transform(statement, evaluator)
+        expression = evaluator.math_value(statement.expression)
+        return map_scalars(
+            expression,
+            lambda scalar: ScalarValue(
+                _transform(statement.operation, scalar._expression)
+            ),
+        )
     local = evaluator.with_variables((statement.variable,))
-    expression = local.expression(statement.expression)
-    variable = sp.Symbol(statement.variable.name)
-    match statement:
-        case Derivative():
-            return sp.diff(expression, variable)
-        case Integral(_, _, None):
-            return sp.integrate(expression, variable)
-        case Integral(_, _, bounds) | Summation(_, _, bounds):
-            assert bounds is not None
-            lower, upper = (
-                evaluator.expression(bounds.lower),
-                evaluator.expression(bounds.upper),
-            )
-            if isinstance(statement, Summation):
-                for value, node in ((lower, bounds.lower), (upper, bounds.upper)):
-                    if value not in (sp.oo, -sp.oo) and value.is_integer is False:
-                        fail(
-                            "Invalid summation bound.",
-                            node.position,
-                            "Use an integer, a symbolic integer bound, or inf.",
-                        )
-                if sp.simplify(lower - upper).is_positive is True:
+    expression = local.math_value(statement.expression)
+    variable = local.symbol_for(statement.variable.name)
+    lower = upper = None
+    if isinstance(statement, (Integral, Summation)) and statement.bounds is not None:
+        lower, upper = (
+            evaluator.expression(statement.bounds.lower),
+            evaluator.expression(statement.bounds.upper),
+        )
+        if isinstance(statement, Summation):
+            for value, node in (
+                (lower, statement.bounds.lower),
+                (upper, statement.bounds.upper),
+            ):
+                if value not in (sp.oo, -sp.oo) and value.is_integer is False:
                     fail(
-                        "Reversed summation bounds are not specified.",
-                        bounds.lower.position,
-                        "Use increasing bounds; reversed-sum conventions need a spec decision.",
+                        "Invalid summation bound.",
+                        node.position,
+                        "Use an integer, a symbolic integer bound, or inf.",
                     )
-                return sp.summation(expression, (variable, lower, upper))
-            return sp.integrate(expression, (variable, lower, upper))
-        case Limit():
-            point = evaluator.expression(statement.point)
-            if variable in point.free_symbols:
+            if sp.simplify(lower - upper).is_positive is True:
                 fail(
-                    "The limit point depends on the approach variable.",
-                    statement.point.position,
-                    "Use a bound independent of the approach variable, such as 0 or a.",
+                    "Reversed summation bounds are not specified.",
+                    statement.bounds.lower.position,
+                    "Use increasing bounds; reversed-sum conventions need a spec decision.",
                 )
-            return _limit(expression, variable, point, statement)
-    raise AssertionError(f"Unhandled operation: {statement!r}")
+    point = (
+        evaluator.expression(statement.point) if isinstance(statement, Limit) else None
+    )
+    if isinstance(statement, Limit):
+        assert point is not None
+        if variable in point.free_symbols:
+            fail(
+                "The limit point depends on the approach variable.",
+                statement.point.position,
+                "Use a bound independent of the approach variable, such as 0 or a.",
+            )
+
+    def apply(scalar: ScalarValue) -> ScalarValue:
+        value = scalar._expression
+        match statement:
+            case Derivative():
+                result = sp.diff(value, variable)
+            case Integral(_, _, None):
+                result = sp.integrate(value, variable)
+            case Integral():
+                result = sp.integrate(value, (variable, lower, upper))
+            case Summation():
+                result = sp.summation(value, (variable, lower, upper))
+            case Limit():
+                result = _limit(value, variable, point, statement)
+            case _:
+                raise AssertionError(statement)
+        return ScalarValue(result)
+
+    return map_scalars(expression, apply)
 
 
-def _transform(statement: Transform, evaluator: Evaluator) -> sp.Expr:
-    expression = evaluator.expression(statement.expression)
-    match statement.operation:
+def _transform(operation: str, expression: sp.Expr) -> sp.Expr:
+    match operation:
         case "simplify":
             return sp.simplify(expression)
         case "expand":
@@ -70,7 +93,7 @@ def _transform(statement: Transform, evaluator: Evaluator) -> sp.Expr:
             return sp.factor(expression)
         case "approx":
             return expression.evalf()
-    raise AssertionError(f"Unhandled transform: {statement.operation}")
+    raise AssertionError(operation)
 
 
 def _limit(

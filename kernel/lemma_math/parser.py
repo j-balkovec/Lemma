@@ -15,6 +15,7 @@ from .ast import (
     Limit,
     Name,
     Negative,
+    Position,
     Solve,
     Statement,
     Summation,
@@ -82,15 +83,20 @@ class _Parser(PrattParser):
         ):
             return False
         depth = 0
+        brackets = 0
         for index in range(self._index + 1, self._stop):
             token = self._tokens[index]
-            if token.text == "(":
+            if token.text == "[":
+                brackets += 1
+            elif token.text == "]":
+                brackets -= 1
+            elif token.text == "(":
                 depth += 1
             elif token.text == ")":
                 depth -= 1
                 if depth == 0:
                     return index + 1 < self._stop
-            elif token.text == "," and depth == 1:
+            elif token.text == "," and depth == 1 and brackets == 0:
                 return False
         return False
 
@@ -111,7 +117,12 @@ class _Parser(PrattParser):
                     left.position,
                     "Give every parameter a distinct name, such as f(x,y).",
                 )
-            return FunctionDefinition(Name(left.name, left.position), params, right)
+            target = Name(
+                left.name,
+                left.position,
+                self._span(left.position, self._tokens[0]),
+            )
+            return FunctionDefinition(target, params, right)
         fail(
             "Invalid left side of definition.",
             left.position,
@@ -146,7 +157,13 @@ class _Parser(PrattParser):
             self._expect("to", "Write both bounds: from a to b.")
             bounds = Bounds(lower, self._expression())
         self._finish()
-        return Integral(expression, Name(variable, variable_token.position), bounds)
+        column = variable_token.position.column + (end - start == 1)
+        variable_span = self._span(
+            Position(variable_token.position.line, column), variable_token
+        )
+        return Integral(
+            expression, Name(variable, variable_token.position, variable_span), bounds
+        )
 
     def _expression_until(self, end: int) -> Expr:
         original_stop = self._stop
@@ -171,7 +188,16 @@ class _Parser(PrattParser):
             and differential.text.startswith("d")
             and differential.text[1].isalpha()
         ):
-            variable = Name(differential.text[1:], differential.position)
+            variable = Name(
+                differential.text[1:],
+                differential.position,
+                self._span(
+                    Position(
+                        differential.position.line, differential.position.column + 1
+                    ),
+                    differential,
+                ),
+            )
         else:
             fail(
                 "Invalid derivative variable.",
@@ -198,11 +224,23 @@ class _Parser(PrattParser):
         negative = self._take() if self._at("-") else None
         point = self._prefix()
         if negative is not None:
-            point = Negative(point, negative.position)
+            point = Negative(point, negative.position, self._span(negative.position))
         grouped = isinstance(point, Group) or (
             isinstance(point, Negative) and isinstance(point.operand, Group)
         )
-        if not grouped and self._peek().text in {"+", "-", "*", "/", "^"}:
+        if not grouped and self._peek().text in {
+            "+",
+            "-",
+            "*",
+            "/",
+            "^",
+            "@",
+            ".+",
+            ".-",
+            ".*",
+            "./",
+            ".^",
+        }:
             fail(
                 "Ambiguous limit bound.",
                 self._peek().position,

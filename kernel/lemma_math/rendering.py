@@ -5,7 +5,16 @@ import sympy as sp
 from .ast import Position
 from .errors import fail
 from .results import MathResult
-from .values import FunctionValue, ScalarValue, SolutionValue, Value
+from .values import (
+    FunctionTemplate,
+    FunctionValue,
+    ListValue,
+    MatrixValue,
+    ScalarValue,
+    SolutionValue,
+    Value,
+    VectorValue,
+)
 
 
 def render_value(
@@ -13,6 +22,40 @@ def render_value(
 ) -> MathResult:
     """Render and validate a value before its definition is committed."""
     match value:
+        case ListValue(items):
+            rendered = tuple(render_value(item, position) for item in items)
+            return _container(
+                "[" + ", ".join(item.text for item in rendered) + "]",
+                r"\left[" + ", ".join(item.latex for item in rendered) + r"\right]",
+                name,
+            )
+        case VectorValue(entries):
+            rendered = tuple(render_value(entry, position) for entry in entries)
+            return _container(
+                "vector([" + ", ".join(entry.text for entry in rendered) + "])",
+                r"\left[" + ", ".join(entry.latex for entry in rendered) + r"\right]",
+                name,
+            )
+        case MatrixValue(rows):
+            rendered_rows = tuple(
+                tuple(render_value(entry, position) for entry in row) for row in rows
+            )
+            text = (
+                "matrix(["
+                + ", ".join(
+                    "[" + ", ".join(entry.text for entry in row) + "]"
+                    for row in rendered_rows
+                )
+                + "])"
+            )
+            latex = str(
+                sp.latex(
+                    sp.ImmutableMatrix(
+                        [[entry._expression for entry in row] for row in rows]
+                    )
+                )
+            )
+            return _container(text, latex, name)
         case ScalarValue(expression):
             _validate(expression, position)
             text, latex = sp.sstr(expression), sp.latex(expression)
@@ -20,9 +63,16 @@ def render_value(
                 return MathResult(f"{name} = {text}", f"{_name(name)} = {latex}")
             return MathResult(text, latex)
         case FunctionValue(parameters, body):
-            _validate(body, position)
             arguments = ", ".join(parameters)
             latex_arguments = ", ".join(_name(parameter) for parameter in parameters)
+            if isinstance(body, FunctionTemplate):
+                text = f"({arguments}) -> {body.source}"
+                latex = rf"\operatorname{{function}}\left({latex_arguments}\right)"
+                if name is not None:
+                    text = f"{name}({arguments}) = {body.source}"
+                    latex = rf"{_name(name)}{{\left({latex_arguments} \right)}}\quad\text{{defined function}}"
+                return MathResult(text, latex)
+            _validate(body, position)
             if name is not None:
                 return MathResult(
                     f"{name}({arguments}) = {sp.sstr(body)}",
@@ -43,6 +93,14 @@ def render_value(
                 ),
             )
     raise AssertionError(f"Unhandled value: {value!r}")
+
+
+def _container(text: str, latex: str, name: str | None) -> MathResult:
+    return (
+        MathResult(text, latex)
+        if name is None
+        else MathResult(f"{name} = {text}", f"{_name(name)} = {latex}")
+    )
 
 
 def _name(name: str) -> str:

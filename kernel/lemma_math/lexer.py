@@ -7,9 +7,33 @@ from typing import Literal
 from .ast import Position
 from .errors import fail
 
-_NUMBER = re.compile(r"(?:[0-9]+(?:\.(?!\.)[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+_NUMBER = re.compile(
+    r"(?:[0-9]+(?:\.(?![.+*/^-])[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+)
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
-_OPERATORS = ("->", "..", "+", "-", "*", "/", "^", "(", ")", ",", "=", "'")
+_OPERATORS = (
+    "->",
+    "..",
+    ".+",
+    ".-",
+    ".*",
+    "./",
+    ".^",
+    "+",
+    "-",
+    "*",
+    "/",
+    "^",
+    "@",
+    "(",
+    ")",
+    "[",
+    "]",
+    ",",
+    "=",
+    "'",
+    ":",
+)
 KEYWORDS = frozenset(
     {
         "for",

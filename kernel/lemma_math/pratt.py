@@ -10,9 +10,13 @@ from .ast import (
     Expr,
     FunctionReference,
     Group,
+    Index,
+    ListLiteral,
     Name,
     Negative,
     Number,
+    Position,
+    Span,
     Substitute,
 )
 from .errors import fail
@@ -44,6 +48,10 @@ class PrattParser:
         token = self._peek()
         self._index += 1
         return token
+
+    def _span(self, start: Position, end: Token | None = None) -> Span:
+        last = self._tokens[self._index - 1] if end is None else end
+        return Span(start, Position(last.position.line, last.end + 1))
 
     def _expect(self, text: str, suggestion: str) -> Token:
         if not self._at(text):
@@ -86,22 +94,32 @@ class PrattParser:
         if self._ended() or token.kind != "name" or token.text in _DELIMITERS:
             fail("Expected a variable name.", token.position, suggestion)
         self._take()
-        return Name(token.text, token.position)
+        return Name(token.text, token.position, self._span(token.position))
 
     def _expression(self, minimum: int = 0) -> Expr:
         left = self._prefix()
         while not self._ended():
             token = self._peek()
             binding = _binding_power(token.text)
-            if token.kind == "operator" and binding:
+            if token.text == "[":
+                if minimum >= 50:
+                    break
+                left = self._index_expression(left)
+            elif token.kind == "operator" and binding:
                 if binding <= minimum:
                     break
                 self._take()
-                right = self._expression(binding - 1 if token.text == "^" else binding)
-                left = Binary(
-                    cast(BinaryOperator, token.text), left, right, token.position
+                right = self._expression(
+                    binding - 1 if token.text in {"^", ".^"} else binding
                 )
-            elif self._starts_operand() and minimum < 20:
+                left = Binary(
+                    cast(BinaryOperator, token.text),
+                    left,
+                    right,
+                    token.position,
+                    self._span(left.span.start if left.span else left.position),
+                )
+            elif self._starts_operand() and minimum < 20 and not _literal_list(left):
                 if (
                     token.kind == "number"
                     and self._tokens[self._index - 1].kind == "number"
@@ -121,7 +139,21 @@ class PrattParser:
                         token.position,
                         "Use parentheses or an explicit *: (1/2)*x or 1/(2*x).",
                     )
-                left = Binary("*", left, self._expression(20), token.position)
+                right = self._expression(20)
+                if _literal_list(right):
+                    fail(
+                        "List literals are not implicit multiplication operands.",
+                        token.position,
+                        "Use an explicit operator and convert scalar lists with vector(...) or matrix(...).",
+                        span=right.span,
+                    )
+                left = Binary(
+                    "*",
+                    left,
+                    right,
+                    token.position,
+                    self._span(left.span.start if left.span else left.position),
+                )
             else:
                 break
         return left
@@ -145,16 +177,19 @@ class PrattParser:
         self._take()
         match token.kind, token.text:
             case "number", _:
-                return Number(token.text, token.position)
+                return Number(token.text, token.position, self._span(token.position))
             case "operator", "-":
-                return Negative(self._expression(30), token.position)
+                operand = self._expression(30)
+                return Negative(operand, token.position, self._span(token.position))
             case "operator", "(":
                 operand = self._expression()
                 self._expect(
                     ")",
                     f"Close the parentheses opened at column {token.position.column}.",
                 )
-                return Group(operand, token.position)
+                return Group(operand, token.position, self._span(token.position))
+            case "operator", "[":
+                return self._list_literal(token)
             case "name", name if name not in _DELIMITERS:
                 if name in KEYWORDS and not self._call_ahead():
                     fail(
@@ -206,11 +241,63 @@ class PrattParser:
                     primes,
                     self._source[opening.start : closing.end],
                     token.position,
+                    self._span(token.position),
                 )
             )
         if primes:
-            return FunctionReference(token.text, primes, token.position)
-        return Name(token.text, token.position)
+            return FunctionReference(
+                token.text, primes, token.position, self._span(token.position)
+            )
+        return Name(token.text, token.position, self._span(token.position))
+
+    def _list_literal(self, opening: Token) -> ListLiteral:
+        elements: list[Expr] = []
+        while not self._at("]"):
+            elements.append(self._expression())
+            if not self._at(","):
+                break
+            self._take()
+        self._expect("]", f"Close the list opened at column {opening.position.column}.")
+        return ListLiteral(
+            tuple(elements), opening.position, self._span(opening.position)
+        )
+
+    def _index_expression(self, base: Expr) -> Index:
+        opening = self._take()
+        self._reject_index_ranges()
+        indices: list[Expr] = []
+        if not self._at("]"):
+            indices.append(self._expression())
+            while self._at(","):
+                self._take()
+                indices.append(self._expression())
+        self._expect(
+            "]", f"Close the index opened at column {opening.position.column}."
+        )
+        return Index(
+            base,
+            tuple(indices),
+            opening.position,
+            self._span(base.span.start if base.span else base.position),
+        )
+
+    def _reject_index_ranges(self) -> None:
+        depth = 1
+        for index in range(self._index, self._stop):
+            token = self._tokens[index]
+            if token.text == "[":
+                depth += 1
+            elif token.text == "]":
+                depth -= 1
+                if depth == 0:
+                    return
+            elif token.text in {":", ".."}:
+                fail(
+                    "Index ranges are not supported in v0.3.",
+                    token.position,
+                    "Use individual 1-based indices, row(A,i), or column(A,j).",
+                    span=self._span(token.position, token),
+                )
 
     def _call_ahead(self, index: int | None = None) -> bool:
         index = self._index if index is None else index
@@ -243,15 +330,23 @@ class PrattParser:
         self._expect(
             ")", f"Close the substitution opened at column {opening.position.column}."
         )
-        return Substitute(expression, tuple(bindings), token.position)
+        return Substitute(
+            expression, tuple(bindings), token.position, self._span(token.position)
+        )
 
 
 def _binding_power(operator: str) -> int:
     match operator:
-        case "+" | "-":
+        case "+" | "-" | ".+" | ".-":
             return 10
-        case "*" | "/":
+        case "*" | "/" | "@" | ".*" | "./":
             return 20
-        case "^":
+        case "^" | ".^":
             return 40
     return 0
+
+
+def _literal_list(expression: Expr) -> bool:
+    while isinstance(expression, Group):
+        expression = expression.operand
+    return isinstance(expression, ListLiteral)

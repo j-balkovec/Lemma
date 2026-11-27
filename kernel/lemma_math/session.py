@@ -29,14 +29,15 @@ from .results import (
     TextResult,
     ValueResult,
 )
-from .values import FunctionValue, ScalarValue, SolutionValue, Value
+from .templates import make_template, uses_structures
+from .values import FunctionValue, MathValue, ScalarValue, SolutionValue, Value
 
 
 class Session:
     """Own document-local definitions; use a fresh session when recomputing edits."""
 
     def __init__(self) -> None:
-        self._environment: dict[str, ScalarValue | FunctionValue] = {}
+        self._environment: dict[str, MathValue | FunctionValue] = {}
 
     def evaluate(self, source: str, line: int = 1) -> EvaluationResult:
         """Evaluate one line into an immutable mathematical value or diagnostic.
@@ -46,7 +47,7 @@ class Session:
         User input and backend failures return error values, never exceptions.
         """
         try:
-            return self._evaluate(parse_line(source, line))
+            return self._evaluate(parse_line(source, line), source)
         except InputError as error:
             return ErrorResult(error.error)
         except Exception:
@@ -71,7 +72,7 @@ class Session:
             for line, text in enumerate(source.split("\n"), 1)
         )
 
-    def _evaluate(self, statement: Statement) -> EvaluationResult:
+    def _evaluate(self, statement: Statement, source: str) -> EvaluationResult:
         evaluator = Evaluator(self._environment)
         match statement:
             case Empty():
@@ -81,10 +82,10 @@ class Session:
             case ValueDefinition():
                 return self._define_value(statement, evaluator)
             case FunctionDefinition():
-                return self._define_function(statement, evaluator)
+                return self._define_function(statement, evaluator, source)
             case Integral() | Derivative() | Limit() | Transform() | Summation():
                 return _result(
-                    ScalarValue(evaluate_operation(statement, evaluator)),
+                    evaluate_operation(statement, evaluator),
                     statement.expression.position,
                 )
             case Solve():
@@ -102,13 +103,40 @@ class Session:
         return result
 
     def _define_function(
-        self, statement: FunctionDefinition, evaluator: Evaluator
+        self, statement: FunctionDefinition, evaluator: Evaluator, source: str
     ) -> ValueResult:
         validate_variable(statement.target)
-        body = evaluator.with_variables(statement.parameters).expression(statement.body)
-        value = FunctionValue(
-            tuple(parameter.name for parameter in statement.parameters), body
-        )
+        parameters = tuple(parameter.name for parameter in statement.parameters)
+        for parameter in statement.parameters:
+            validate_variable(parameter)
+        if uses_structures(statement.body, self._environment, parameters):
+            body = make_template(
+                parameters,
+                statement.body,
+                self._environment,
+                source.split("#", 1)[0].split("=", 1)[1].strip(),
+                frozenset(
+                    {
+                        "sin",
+                        "cos",
+                        "tan",
+                        "asin",
+                        "acos",
+                        "atan",
+                        "exp",
+                        "ln",
+                        "log",
+                        "sqrt",
+                        "abs",
+                        "N",
+                    }
+                ),
+            )
+        else:
+            body = evaluator.with_variables(statement.parameters).expression(
+                statement.body
+            )
+        value = FunctionValue(parameters, body)
         result = _result(value, statement.body.position, statement.target.name)
         self._environment[statement.target.name] = value
         return result

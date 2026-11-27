@@ -11,24 +11,42 @@ from .ast import (
     Expr,
     FunctionReference,
     Group,
+    Index,
+    ListLiteral,
     Name,
     Negative,
     Number,
     OperationExpr,
     Position,
+    Span,
     Substitute,
 )
-from .errors import fail
+from .diagnostics import allocation_error, call_span, invalid_arguments
+from .errors import InputError, fail
 from .lexer import KEYWORDS
 from .operations import evaluate_operation
-from .values import FunctionValue, ScalarValue
+from .results import RelatedSpan
+from .structured import (
+    MAX_ENTRIES,
+    STRUCTURED_NAMES,
+    binary_value,
+    index_value,
+    map_scalars,
+    structured_call,
+)
+from .templates import calculus_parameters, protect_arguments
+from .values import FunctionTemplate, FunctionValue, ListValue, MathValue, ScalarValue
 
-Environment: TypeAlias = Mapping[str, ScalarValue | FunctionValue]
+Environment: TypeAlias = Mapping[str, MathValue | FunctionValue]
 
 
 def validate_variable(name: Name) -> None:
     """Reject reserved syntax and constants until constant shadowing is specified."""
-    if constant(name.name) is not None or name.name in KEYWORDS or name.name == "N":
+    if (
+        constant(name.name) is not None
+        or name.name in KEYWORDS | STRUCTURED_NAMES
+        or name.name == "N"
+    ):
         fail(
             f"{name.name!r} is reserved.",
             name.position,
@@ -69,24 +87,33 @@ def builtin(name: str) -> Callable[[sp.Expr], sp.Expr] | None:
 
 
 class Evaluator:
-    """A pure expression translator; it never mutates the supplied environment."""
+    """Evaluate immutable mathematical values against an explicit lexical environment."""
 
-    def __init__(self, environment: Environment) -> None:
+    def __init__(
+        self, environment: Environment, symbols: Mapping[str, sp.Symbol] | None = None
+    ) -> None:
         self._environment = environment
+        self._symbols = dict(symbols or {})
+
+    def symbol_for(self, name: str) -> sp.Symbol:
+        """Resolve a formal calculus variable, preserving hygienic function slots."""
+        return self._symbols.get(name, sp.Symbol(name))
 
     def with_variables(self, names: tuple[Name, ...]) -> "Evaluator":
-        """Give bound variables local symbolic values, shadowing session values."""
+        """Bind scalar formal variables without mutating outer values."""
         environment = dict(self._environment)
         for name in names:
             validate_variable(name)
-            environment[name.name] = ScalarValue(sp.Symbol(name.name))
-        return Evaluator(environment)
+            environment[name.name] = ScalarValue(self.symbol_for(name.name))
+        return Evaluator(environment, self._symbols)
 
-    def value(self, node: Expr) -> ScalarValue | FunctionValue:
-        """Evaluate a scalar expression or capture a reusable function value."""
+    def value(self, node: Expr) -> MathValue | FunctionValue:
+        """Evaluate scalar, collection, or function syntax into an immutable value."""
         match node:
+            case Number(text, _):
+                result: MathValue | FunctionValue = ScalarValue(sp.Rational(text))
             case Name():
-                return self._name(node)
+                result = self._name(node)
             case FunctionReference(name, primes, position):
                 function = self._name(Name(name, position))
                 if not isinstance(function, FunctionValue):
@@ -95,66 +122,70 @@ class Evaluator:
                         position,
                         f"Define {name}(x) first, then use {name}' or {name}'(x).",
                     )
-                return self._differentiate(function, primes, position)
+                result = self._differentiate(function, primes, position)
             case Group(operand, _):
-                return self.value(operand)
-        return ScalarValue(self.expression(node))
+                result = self.value(operand)
+            case Negative(operand, position):
+                zero = Number("0", position)
+                result = binary_value(
+                    "-",
+                    ScalarValue(sp.Integer(0)),
+                    self.math_value(operand),
+                    Binary("-", zero, operand, position),
+                )
+            case Binary(operator, left, right, _):
+                result = binary_value(
+                    operator, self.math_value(left), self.math_value(right), node
+                )
+            case ListLiteral(elements, _):
+                if len(elements) > MAX_ENTRIES:
+                    allocation_error(len(elements), node)
+                result = ListValue(
+                    tuple(self.math_value(element) for element in elements)
+                )
+            case Index(base, indices, _):
+                result = index_value(
+                    self.math_value(base),
+                    tuple(self.math_value(index) for index in indices),
+                    node,
+                )
+            case Call():
+                result = self._call(node)
+            case OperationExpr(operation, _):
+                result = evaluate_operation(operation, self)
+            case Substitute():
+                result = self._substitute(node)
+            case _:
+                raise AssertionError(f"Unhandled expression: {node!r}")
+        if not isinstance(result, FunctionValue):
+            _validate_math(result, node.position)
+        return result
 
-    def expression(self, node: Expr) -> sp.Expr:
-        """Lower one expression using exact arithmetic and captured definitions."""
-        value = self._expression(node)
-        if value.has(sp.nan, sp.zoo):
+    def math_value(self, node: Expr) -> MathValue:
+        """Require a mathematical value, excluding a function object."""
+        value = self.value(node)
+        if isinstance(value, FunctionValue):
+            name = node.name if isinstance(node, (Name, FunctionReference)) else "f"
             fail(
-                "The expression is undefined.",
+                "A function cannot be used as a scalar.",
                 node.position,
-                "Check the function domain and remove undefined arithmetic.",
+                f"Call {name}(x), or store the function with g = {name}.",
             )
         return value
 
-    def _expression(self, node: Expr) -> sp.Expr:
-        match node:
-            case Number(text, _):
-                return sp.Rational(text)
-            case Group(operand, _) | Negative(operand, _):
-                value = self.expression(operand)
-                return -value if isinstance(node, Negative) else value
-            case Name() | FunctionReference():
-                value = self.value(node)
-                if isinstance(value, FunctionValue):
-                    fail(
-                        "A function cannot be used as a scalar.",
-                        node.position,
-                        f"Call {node.name}(x), or store the function with g = {node.name}.",
-                    )
-                return value._expression
-            case Call():
-                return self._call(node)
-            case OperationExpr(operation, _):
-                return evaluate_operation(operation, self)
-            case Substitute():
-                return self._substitute(node)
-            case Binary(operator, left, right, _):
-                a, b = self.expression(left), self.expression(right)
-                match operator:
-                    case "+":
-                        return a + b
-                    case "-":
-                        return a - b
-                    case "*":
-                        return a * b
-                    case "/":
-                        if b == 0:
-                            fail(
-                                "Division by zero.",
-                                node.position,
-                                "Use a nonzero denominator; division by zero is undefined.",
-                            )
-                        return a / b
-                    case "^":
-                        return a**b
-        raise AssertionError(f"Unhandled expression: {node!r}")
+    def expression(self, node: Expr) -> sp.Expr:
+        """Require a scalar backend expression for a scalar-only argument."""
+        value = self.math_value(node)
+        if not isinstance(value, ScalarValue):
+            fail(
+                "A scalar expression is required.",
+                node.position,
+                "Use a scalar value; this argument cannot be a collection.",
+                span=node.span,
+            )
+        return value._expression
 
-    def _name(self, node: Name) -> ScalarValue | FunctionValue:
+    def _name(self, node: Name) -> MathValue | FunctionValue:
         if node.name == "N":
             fail(
                 "Numeric approximation needs an argument.",
@@ -169,10 +200,6 @@ class Evaluator:
         value = constant(node.name)
         if value is not None:
             return ScalarValue(value)
-        self._check_joined_name(node)
-        return ScalarValue(sp.Symbol(node.name))
-
-    def _check_joined_name(self, node: Name) -> None:
         for index in range(1, len(node.name)):
             left, right = node.name[:index], node.name[index:]
             if left in self._environment and right in self._environment:
@@ -181,8 +208,22 @@ class Evaluator:
                     node.position,
                     f"Write {left} {right} for multiplication, or define {node.name} explicitly.",
                 )
+        return ScalarValue(sp.Symbol(node.name))
 
-    def _call(self, node: Call) -> sp.Expr:
+    def _call(self, node: Call) -> MathValue:
+        if node.name in STRUCTURED_NAMES and node.primes:
+            fail(
+                "Primes on structured built-ins are not supported.",
+                node.position,
+                "Define f(t) with a scalar parameter, then use f'(t).",
+                span=call_span(node),
+            )
+        if node.name == "map":
+            return self._map_call(node)
+        if node.name in STRUCTURED_NAMES:
+            return structured_call(
+                node.name, tuple(self.math_value(arg) for arg in node.arguments), node
+            )
         if node.name == "N":
             if node.primes:
                 fail(
@@ -196,37 +237,166 @@ class Evaluator:
                     node.position,
                     "Call N with 1 argument, such as N(pi).",
                 )
-            return self.expression(node.arguments[0]).evalf()
+            return map_scalars(
+                self.math_value(node.arguments[0]),
+                lambda scalar: ScalarValue(scalar._expression.evalf()),
+            )
+        operation = builtin(node.name) if node.name not in self._environment else None
+        if operation is not None and not node.primes and len(node.arguments) == 1:
+            argument = self.math_value(node.arguments[0])
+            if not isinstance(argument, ListValue):
+                return map_scalars(
+                    argument, lambda scalar: ScalarValue(operation(scalar._expression))
+                )
         function = self._name(Name(node.name, node.position))
         if not isinstance(function, FunctionValue):
             fail(
                 f"{node.name!r} is not a defined function.",
                 node.position,
-                f"For multiplication write {node.name} {node.argument_source} or "
-                f"{node.name}*{node.argument_source}; otherwise define the function first.",
+                f"For multiplication write {node.name} {node.argument_source} or {node.name}*{node.argument_source}; otherwise define the function first.",
             )
-        if len(node.arguments) != len(function.parameters):
+        if node.primes:
+            function = self._differentiate(function, node.primes, node.position)
+        return self.apply_function(
+            function, tuple(self.math_value(arg) for arg in node.arguments), node
+        )
+
+    def apply_function(
+        self, function: FunctionValue, arguments: tuple[MathValue, ...], node: Call
+    ) -> MathValue:
+        """Apply captured functions without replacing scalar symbols by arrays."""
+        if len(arguments) != len(function.parameters):
             fail(
                 "Incorrect number of function arguments.",
                 node.position,
                 f"Call {node.name} with {len(function.parameters)} argument(s).",
+                span=call_span(node),
             )
-        if node.primes:
-            function = self._differentiate(function, node.primes, node.position)
-        arguments = tuple(self.expression(argument) for argument in node.arguments)
-        parameters = tuple(sp.Symbol(parameter) for parameter in function.parameters)
-        return _rename_bound_variables(function._body).xreplace(
-            dict(zip(parameters, arguments, strict=True))
+        if isinstance(function._body, FunctionTemplate):
+            return self._apply_template(function, arguments, node)
+        if any(not isinstance(argument, ScalarValue) for argument in arguments):
+            invalid_arguments(
+                node.name,
+                f"scalar arguments, map({node.name}, value), or an explicitly structured function",
+                node,
+            )
+        substitutions = {
+            sp.Symbol(name): argument._expression
+            for name, argument in zip(function.parameters, arguments, strict=True)
+            if isinstance(argument, ScalarValue)
+        }
+        return ScalarValue(
+            _rename_bound_variables(function._body).xreplace(substitutions)
         )
 
-    def _substitute(self, node: Substitute) -> sp.Expr:
+    def _apply_template(
+        self, function: FunctionValue, arguments: tuple[MathValue, ...], node: Call
+    ) -> MathValue:
+        template = function._body
+        assert isinstance(template, FunctionTemplate)
+        environment = dict(template.captures)
+        held = calculus_parameters(template, function.parameters)
+        symbols: dict[str, sp.Symbol] = {}
+        protected, substitutions = protect_arguments(arguments)
+        for name, argument, safe_argument in zip(
+            function.parameters, arguments, protected, strict=True
+        ):
+            if name in held:
+                if not isinstance(argument, ScalarValue):
+                    invalid_arguments(
+                        node.name,
+                        "scalar calculus parameters; vector Jacobians are not supported",
+                        node,
+                    )
+                symbol = sp.Dummy(name)
+                symbols[name] = symbol
+                substitutions[symbol] = argument._expression
+                environment[name] = ScalarValue(symbol)
+            else:
+                environment[name] = safe_argument
+        local = Evaluator(environment, symbols)
+        try:
+            value = local.math_value(template.expression)
+            for name in template.derivatives:
+
+                def derivative(
+                    scalar: ScalarValue, variable: sp.Symbol = symbols[name]
+                ) -> ScalarValue:
+                    return ScalarValue(sp.diff(scalar._expression, variable))
+
+                value = map_scalars(
+                    value,
+                    derivative,
+                )
+            return map_scalars(
+                value,
+                lambda scalar: ScalarValue(
+                    _rename_bound_variables(scalar._expression).xreplace(substitutions)
+                ),
+            )
+        except InputError as error:
+            original = error.error
+            body_span = Span(
+                Position(original.line, original.column),
+                Position(
+                    original.end_line or original.line,
+                    original.end_column or original.column + 1,
+                ),
+            )
+            fail(
+                original.message,
+                node.position,
+                original.suggestion,
+                span=call_span(node),
+                related=(RelatedSpan("Function body", body_span), *original.related),
+            )
+
+    def _map_call(self, node: Call) -> MathValue:
+        if len(node.arguments) != 2:
+            invalid_arguments("map", "map(f, value)", node)
+        function = self.value(node.arguments[0])
+        if not isinstance(function, FunctionValue) or len(function.parameters) != 1:
+            invalid_arguments(
+                "map", "map(f, value) with a one-parameter function", node
+            )
+        value = self.math_value(node.arguments[1])
+        if isinstance(value, ScalarValue):
+            invalid_arguments("map", "map(f, value) with a list, vector, or matrix", node)
+
+        def apply(scalar: ScalarValue) -> ScalarValue:
+            result = self.apply_function(function, (scalar,), node)
+            if not isinstance(result, ScalarValue):
+                invalid_arguments("map", "a function returning scalar entries", node)
+            return result
+
+        return map_scalars(value, apply)
+
+    def _substitute(self, node: Substitute) -> MathValue:
+        for binding in node.bindings:
+            previous = self._environment.get(binding.target.name)
+            if previous is not None and not isinstance(
+                previous, (ScalarValue, FunctionValue)
+            ):
+                fail(
+                    "Only scalar symbols can be replaced by at.",
+                    binding.target.position,
+                    "Substitute scalar entries, or pass structured values as function arguments.",
+                    span=binding.target.span,
+                )
         local = self.with_variables(tuple(binding.target for binding in node.bindings))
-        expression = local.expression(node.expression)
+        expression = local.math_value(node.expression)
         replacements = {
-            sp.Symbol(binding.target.name): self.expression(binding.expression)
+            self.symbol_for(binding.target.name): self.expression(binding.expression)
             for binding in node.bindings
         }
-        return _rename_bound_variables(expression).subs(replacements, simultaneous=True)
+        return map_scalars(
+            expression,
+            lambda scalar: ScalarValue(
+                _rename_bound_variables(scalar._expression).subs(
+                    replacements, simultaneous=True
+                )
+            ),
+        )
 
     @staticmethod
     def _differentiate(
@@ -238,11 +408,45 @@ class Evaluator:
                 position,
                 "Use d/dx f(x,y) for a partial derivative.",
             )
-        body = sp.diff(function._body, sp.Symbol(function.parameters[0]), primes)
-        return FunctionValue(function.parameters, body)
+        if isinstance(function._body, FunctionTemplate):
+            from dataclasses import replace
+
+            template = replace(
+                function._body,
+                derivatives=(
+                    *function._body.derivatives,
+                    *((function.parameters[0],) * primes),
+                ),
+            )
+            return FunctionValue(function.parameters, template)
+        return FunctionValue(
+            function.parameters,
+            sp.diff(function._body, sp.Symbol(function.parameters[0]), primes),
+        )
 
 
 def _rename_bound_variables(expression: sp.Expr) -> sp.Expr:
-    # Symbol.as_dummy() renames the free symbol itself; only compound expressions
-    # use Basic.as_dummy() to rename their internally bound variables.
+    # Symbol.as_dummy() renames free symbols too; compound expressions only rename binders.
     return expression if isinstance(expression, sp.Symbol) else expression.as_dummy()
+
+
+def _validate_math(value: MathValue, position: Position) -> None:
+    from .values import MatrixValue, VectorValue
+
+    if isinstance(value, ScalarValue):
+        if value._expression.has(sp.nan, sp.zoo):
+            fail(
+                "The expression is undefined.",
+                position,
+                "Check the function domain and remove undefined arithmetic.",
+            )
+    elif isinstance(value, ListValue):
+        for item in value.items:
+            _validate_math(item, position)
+    elif isinstance(value, VectorValue):
+        for item in value.entries:
+            _validate_math(item, position)
+    elif isinstance(value, MatrixValue):
+        for row in value.rows:
+            for item in row:
+                _validate_math(item, position)

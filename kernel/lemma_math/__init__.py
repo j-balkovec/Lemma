@@ -10,12 +10,22 @@ from .results import (
     ValueResult,
 )
 from .session import Session
-from .values import FunctionValue, ScalarValue, SolutionValue, Value
+from .values import (
+    FunctionValue,
+    ListValue,
+    MatrixValue,
+    ScalarValue,
+    SolutionValue,
+    Value,
+    VectorValue,
+)
 
 __all__ = [
     "ErrorResult",
     "EvaluationResult",
     "FunctionValue",
+    "ListValue",
+    "MatrixValue",
     "MathError",
     "MathResult",
     "Result",
@@ -25,4 +35,5 @@ __all__ = [
     "TextResult",
     "Value",
     "ValueResult",
+    "VectorValue",
 ]
