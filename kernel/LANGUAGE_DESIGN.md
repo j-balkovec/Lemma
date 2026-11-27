@@ -38,7 +38,10 @@ The [v0.2 specification](specs/v0.2.md) documents extensions and reserved-name c
 | Independent language using established math engines | Own semantics and tooling; reuse algebra algorithms | Requires a specification, runtime value model, and compatibility policy |
 | New language and new algebra engine together | Full implementation control | Much larger algorithm and validation effort |
 
-Recommend the independent language with SymPy as the initial algebra backend.
+The implementation remains Python with SymPy as the chosen algebra backend
+([ADR 0003](../docs/decisions/0003-python-sympy-core.md)). Native acceleration is
+considered only for profiled bottlenecks with demonstrated end-to-end gains and
+unchanged language behavior.
 The existing AST and pure library are a starting point. Backend-specific values
 are currently internal to evaluation; a richer semantic layer should grow incrementally.
 
@@ -49,7 +52,7 @@ library use precedes terminal and editor hosts; no protocol or CLI is added here
 Additional notation increases lexical ambiguity and source-mapping work.
 One expression model makes composition predictable, but evaluation timing and
 bound-variable capture must be settled before exposing new function behavior.
-The initial backend and synchronous library remain; execution isolation belongs
+The Python/SymPy backend and synchronous library remain; execution isolation belongs
 to a host. Any new runtime dependency still needs a separate decision.
 Matching Wolfram's breadth is a long-term ambition with no feature-parity promise.
 

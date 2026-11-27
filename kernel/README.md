@@ -6,6 +6,12 @@ mathematical values and composable operations over SymPy. The
 [v0 spec](../docs/specs/lemma-math.md) and
 [ADR 0001](../docs/decisions/0001-lemma-math-on-sympy.md) record its starting point.
 
+Python with SymPy is the maintained architecture
+([ADR 0003](../docs/decisions/0003-python-sympy-core.md)). Lemma owns language
+semantics; SymPy provides exact algebra and scalar text/LaTeX rendering. Future
+native acceleration requires a measured bottleneck and an end-to-end improvement
+while preserving the conformance suite.
+
 ## Development
 
 Run from this directory:

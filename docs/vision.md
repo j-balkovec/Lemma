@@ -18,7 +18,7 @@ Plenty of tools render math, and plenty compute it. Few let you write `f(x) = x^
 2. **Precise when it matters.** Ambiguous input is an error with a suggestion, never a silent guess. Exact arithmetic by default.
 3. **Errors are values.** Every mistake comes back with a line, a column and a hint. No stack traces, no crashes.
 4. **Plain text is the source of truth.** Lemma programs are readable, diffable text files.
-5. **Own the meaning, borrow the algebra.** Lemma defines its values, scopes and evaluation rules; proven engines (SymPy today) do the heavy algebra (ADR 0001).
+5. **Own the meaning, borrow the algebra.** Lemma defines its values, scopes and evaluation rules in Python; SymPy supplies the algebra and scalar rendering. This is the chosen architecture ([ADR 0003](decisions/0003-python-sympy-core.md)).
 6. **A language first.** The core is a library with no opinions about editors, terminals or documents. Hosts are built on top of it.
 7. **Fast feedback.** Typical expressions evaluate in under 200 ms p95 in a warm process (today: a few milliseconds), and the conformance suite runs in seconds.
 

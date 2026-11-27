@@ -45,6 +45,7 @@ session          bindings for one program, public API
 - Parser and LaTeX output: table-driven / golden tests (input, expected AST or expected LaTeX).
 - Example programs in `kernel/examples/` are tests too, and numeric results are pinned.
 - Performance-sensitive paths get a benchmark checked against the budgets in [vision.md](vision.md).
+- Profile representative programs before optimizing. Native extensions require a reproducible bottleneck, a meaningful end-to-end improvement including conversion/startup costs, unchanged conformance results, and justified packaging/maintenance costs ([ADR 0003](decisions/0003-python-sympy-core.md)).
 
 ## 5. Comments and docs
 
