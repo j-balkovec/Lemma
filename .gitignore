@@ -27,3 +27,6 @@ htmlcov/
 # Env and secrets
 .env
 .env.*
+
+# Rust (including isolated spike crates)
+target/
