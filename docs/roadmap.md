@@ -2,6 +2,8 @@
 
 Each milestone ends in something I would actually use. Language milestones follow [kernel/LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md); specs are written with examples before code.
 
+Python with SymPy is the chosen long-term core architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Lemma owns language semantics; SymPy supplies exact algebra and rendering. Rewriting only the front end would retain the Python/SymPy dependency, and no whole-core rewrite is planned.
+
 Status: ✅ done, 🚧 in progress, unmarked = not started.
 
 ## L0: v0 language ✅
@@ -28,9 +30,9 @@ Local bindings, reusable modules, mappings, conditions and piecewise functions, 
 - A file extension for Lemma programs (still undecided).
 - Editor support: syntax highlighting first, then a language server.
 
-## Later: Rust core
+## Performance work
 
-Rewrite the language core in Rust once the semantics have settled, keeping the Python implementation and its tests as the reference. See [ADR 0003](decisions/0003-rust-rewrite.md) for the reasons, the open question of the algebra backend, and the proposed order.
+Profile representative programs and measure end-to-end latency before choosing an optimisation. Any change must preserve conformance results and demonstrate a benefit against the existing implementation. A targeted Rust accelerator is an option when those measurements justify it; it is not a separate rewrite milestone.
 
 ## Later, maybe
 

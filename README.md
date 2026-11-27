@@ -14,7 +14,6 @@
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-C8B08A)](docs/roadmap.md)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
 [![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
-[![Rust rewrite planned](https://img.shields.io/badge/next-Rust%20core-B7410E?logo=rust&logoColor=white)](docs/decisions/0003-rust-rewrite.md)
 
 [Tour](#a-quick-look) · [Spec](kernel/specs/v0.3.md) · [Design](kernel/LANGUAGE_DESIGN.md) · [Roadmap](docs/roadmap.md) · [Decisions](docs/decisions/)
 
@@ -89,9 +88,9 @@ print(session.evaluate("g(2)").presentation.text)   # 12
 
 ## Where it's going
 
-The Python implementation is the reference: it defines what Lemma means, and its tests are the conformance suite. Next up are symbolic programming (local bindings, piecewise functions, assumptions), then breadth (probability, optimisation, differential equations) and tooling: a terminal, packaging, and editor support for Lemma files.
+Python with SymPy is the long-term core architecture: Lemma owns language semantics, while SymPy supplies exact algebra and rendering. Keeping that boundary preserves the existing results and presentation; the tests remain the conformance suite. Rewriting the front end alone would still require Python and SymPy, so it would not deliver a self-contained native binary. [ADR 0003](docs/decisions/0003-python-sympy-core.md) records this decision.
 
-The core will eventually move to Rust for speed and a single self-contained binary. That is planned, not started; [ADR 0003](docs/decisions/0003-rust-rewrite.md) has the reasoning and the open questions, and the [roadmap](docs/roadmap.md) has the order.
+The [roadmap](docs/roadmap.md) prioritises finishing structured math, then symbolic programming (local bindings, piecewise functions, assumptions), mathematical breadth, and tooling: a terminal, packaging, and editor support for Lemma files. Performance work starts with profiling and end-to-end benchmarks. Rust remains an option for a targeted accelerator if measurements demonstrate a benefit; no whole-core rewrite is planned.
 
 ## Repository
 
