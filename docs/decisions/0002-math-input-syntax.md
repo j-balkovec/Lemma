@@ -1,6 +1,6 @@
 # 0002: Math input is ASCII Lemma syntax; LaTeX is output, plus a small alias set
 
-Status: **Proposed**
+Status: **Proposed**. Partly superseded by [kernel/LANGUAGE_DESIGN.md](../../kernel/LANGUAGE_DESIGN.md): input stays ASCII for now, but no longer as a permanent rule; Unicode and LaTeX-style forms can be added once specified.
 
 ## Context
 

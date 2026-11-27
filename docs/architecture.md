@@ -1,0 +1,46 @@
+# Architecture
+
+How the Lemma Math reference implementation (`kernel/lemma_math/`, Python) is put together. The language rules themselves are in the [specs](../kernel/specs/); the direction is in [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md).
+
+## The pipeline
+
+```
+source line
+  -> lexer.py        tokens, each with its original line and column
+  -> pratt.py        expressions: binding powers, implicit multiplication, calls, indexing
+     parser.py       statements and commands: definitions, integrate, solve, lim, sum, ...
+     forms.py        named forms (diff, integrate, limit, sum, at) lowered to AST nodes
+  -> ast.py          immutable syntax values, independent of SymPy
+  -> evaluator.py    AST -> SymPy, against an explicitly passed environment
+     operations.py   scalar calculus that keeps the shape of structured values
+     structured*.py  entrywise arithmetic, indexing, linear algebra, with shape checks
+     templates.py    definition-time capture for shape-generic functions
+  -> values.py       immutable language values (scalar, function, solution, list, vector, matrix)
+  -> rendering.py    presentation snapshots: plain text and LaTeX
+  -> results.py      what callers get back: value, text or error results
+```
+
+`session.py` ties it together. A `Session` owns the bindings for one program and evaluates lines in order; that is the only place state lives.
+
+## Boundaries
+
+- **Syntax is backend-independent.** The lexer, parser and AST never import SymPy, so a different algebra engine (or the planned Rust core, [ADR 0003](decisions/0003-rust-rewrite.md)) can reuse the same syntax model.
+- **Values hide the backend.** SymPy objects stay private inside `values.py`; callers see Lemma values and rendered output, never raw CAS types ([kernel ADR 0001](../kernel/specs/decisions/0001-semantic-values.md)).
+- **Structured values are explicit.** Lists, vectors and matrices are distinct kinds with exact one-based indexing and no implicit conversions ([kernel ADR 0002](../kernel/specs/decisions/0002-structured-values.md)).
+- **Errors are values.** `errors.py` is internal control flow; `Session` turns every failure into an `ErrorResult` with a 1-based line and column (Python code points) and a suggestion. `diagnostics.py` holds the exact wording contract for shape errors.
+- **No I/O.** The library never prints, reads files, opens sockets or runs Python source, and it does not use SymPy's string parsers. Timeouts, cancellation and process isolation belong to whatever host runs it.
+
+## Evaluation model
+
+- Definitions capture current values eagerly. Recomputing an edited program means a fresh `Session` and top-down evaluation.
+- Calculus variables and summation indices are local; they shadow session values without changing them.
+- Substitution with `at(...)` is simultaneous and cannot capture internally bound variables.
+- Numbers are exact unless asked otherwise (`N(...)`, `approx`, at SymPy's default 15 significant digits).
+
+## Testing
+
+`kernel/tests/` is the conformance suite: parser and LaTeX goldens, operations, diagnostics, structured programs, and every example in `kernel/examples/` run end to end. Gradients in the neuron examples are checked against independent finite differences. Performance cases warm the process, clear SymPy's cache before each sample and require p95 under 200 ms.
+
+## Prototype
+
+`spikes/s3-lemma-math/` is the first prototype that proved the approach ([ADR 0001](decisions/0001-lemma-math-on-sympy.md)). It is kept for reference and is not part of the language.

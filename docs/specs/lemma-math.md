@@ -1,5 +1,7 @@
 # Lemma Math: language spec v0 (draft)
 
+> This is the original v0 spec. The current language is specified in [kernel/specs/v0.2.md](../../kernel/specs/v0.2.md) and [kernel/specs/v0.3.md](../../kernel/specs/v0.3.md), which extend it.
+
 Lemma Math is a small language for writing math the way you would on a whiteboard. It is a **front end for SymPy**, not a new computer algebra system. Design goal: if a math student types it without reading docs, it should mostly just work.
 
 ## Design rules

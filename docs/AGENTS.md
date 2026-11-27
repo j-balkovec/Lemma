@@ -1,0 +1,66 @@
+# Agent operating manual
+
+Read this file fully before every task. Also read [vision.md](vision.md) once per session, and [engineering.md](engineering.md) before writing code.
+
+## Project in one paragraph
+
+Lemma is a small math language with whiteboard-style syntax, evaluated over SymPy. The reference implementation is the pure Python library in `kernel/lemma_math/`: source text in, typed mathematical values and located errors out. It has no I/O, no CLI and no editor integration yet; those are hosts to be built on top of it. A Rust rewrite of the core is planned for later ([ADR 0003](decisions/0003-rust-rewrite.md)).
+
+## Repo layout (update when it changes)
+
+```
+kernel/              the language
+  lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
+  specs/             language specs (v0.2, v0.3) and language-level decisions
+  examples/          executable example programs, run by the tests
+  research/          notes comparing conventions in other languages
+  tests/             the conformance suite
+docs/                vision, roadmap, architecture, engineering standards, this manual
+  specs/             the original v0 language spec
+  decisions/         repository-level decisions (ADRs)
+spikes/              throwaway prototypes (s3-lemma-math: the first SymPy prototype)
+branding/            logo, its design notes and renderer
+```
+
+## Commands
+
+Run from `kernel/`. Never guess a command; if it is missing here, ask.
+
+- Install dependencies: `uv sync --python 3.12`
+- Tests: `uv run pytest`
+- Format: `uv run ruff format .`
+- Lint: `uv run ruff check .`
+- Types: `uv run mypy --strict .`
+- Examples only: `uv run pytest -q tests/test_workflows.py tests/test_structured_programs.py`
+
+## Who owns what
+
+- **Language agent (Codex):** the Lemma Math language and its implementation: `kernel/`, the specs in `kernel/specs/`, `docs/specs/lemma-math.md`.
+- **Tooling agent (Claude):** everything around the language: these docs, the README, packaging, CI, the future terminal host and editor support. It does not change language behaviour; if the language seems to need a change, it says so instead.
+- **Project owner:** decides direction, accepts ADRs, and approves language changes.
+
+## How to work
+
+1. **One task, one change.** Implement exactly what the task or spec asks. No drive-by refactors, no "while I was here" edits.
+2. **Incremental.** Smallest working step first. Get it running end to end before generalizing.
+3. **Minimal dependencies.** Do not add a Python dependency without stating why. Currently allowed at runtime: SymPy. Development tools (pytest, ruff, mypy) need no decision. Anything else needs an ADR.
+4. **Preserve behaviour.** Working programs keep working. Deliberate semantic changes get a new language version and a spec update.
+5. **Specs are the contract.** Write the spec with examples first, then tests for its acceptance criteria, then code. Report which criteria pass.
+6. **Respect the budgets** in [vision.md](vision.md). If a change risks them, say so.
+7. **Non-goals are non-goals.** If a task seems to need something on the vision's non-goals list, stop and ask.
+8. **When unsure, ask** instead of inventing an API, a syntax, or a command.
+
+## Conventions
+
+- Python 3.11+, full type hints, `mypy --strict`, `ruff` clean, `pytest`.
+- The library never writes to stdout and keeps no global state; state lives on `Session`.
+- Errors are values with a position and a suggestion, never crashes or stack traces.
+- Changing behaviour described in a spec or ADR means updating that document in the same change.
+
+## Lessons learned
+
+Append a line here every time an agent makes a mistake worth preventing.
+
+- Input syntax decisions live in the language specs. ADR 0002 made input plain ASCII; [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md) keeps ASCII for now but no longer as a permanent rule. Do not add Unicode or LaTeX input without a spec.
+- Never clean up processes with `pkill -f <pattern>` or `killall`: the pattern matches unrelated programs. Kill exact PIDs, and make code under test reap its own children.
+- The repository may live in an iCloud-synced folder, which marks new files hidden. Python skips hidden `.pth` files, so `kernel/` uses `package = false` and pytest's `pythonpath` instead of an editable install.
