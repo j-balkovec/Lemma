@@ -1,6 +1,6 @@
 # Lemma Math as an independent language
 
-**Status:** Direction and milestone plan approved; v0.2 language foundation implemented.
+**Status:** Language foundation implemented; v0.3 structured math implemented with six known regressions. Scientific expansion below is proposed, not implemented.
 **Date:** 2026-11-27
 **Decider:** Jakob
 
@@ -58,20 +58,22 @@ Matching Wolfram's breadth is a long-term ambition with no feature-parity promis
 
 ## Milestones and acceptance
 
-1. **Language foundation:** expression-valued calculus, explicit substitution,
-   reusable function/gradient values, and documented binding/evaluation semantics.
-   Specify syntax with examples before coding. Validate a scalar neuron loss,
-   symbolic gradients, gradients evaluated at parameter values, and one update.
-   Check gradients against independent finite differences and pin numeric results.
-2. **Structured math:** lists, indexing, vectors, matrices, dot products,
-   elementwise operations, and shape diagnostics. Validate a multi-input neuron,
-   batch loss, and a linear-system program without expanding scalar formulas by hand.
-3. **Symbolic programming:** local bindings, reusable modules, mappings,
-   conditions/piecewise functions, assumptions, and specified transformation rules.
-   Validate ReLU boundary behavior, conditional identities, and reusable math code.
-4. **Mathematical breadth and tooling:** extend through probability, optimization,
-   differential equations, plotting values, and numerical workloads as examples demand.
-   Add independent packaging/release checks, a terminal host, then editor tooling.
+L0/v0 and L1/v0.2 establish the scalar language and reusable semantic values.
+L2/v0.3 adds lists, vectors, matrices, indexing, contractions, broadcasting and
+restricted exact linear solves. Six known regressions keep L2 open.
+
+The proposed [roadmap](../docs/roadmap.md) and
+[scientific-language plan](../docs/plans/scientific-language.md) now own delivery
+order: close the correctness baseline, make plots visible through a minimal host,
+then build scientific foundations, numerics, quantities/constants, statistics and
+selected advanced packages. Existing L3 symbolic-programming work maps to S2 in
+that plan; plotting need not wait for all of it.
+
+Future `plot(x^2)` / `plot(f(x))` are first-priority acceptance examples, not valid
+calls today. [Proposed ADR 0004](../docs/decisions/0004-plot-values-and-host-rendering.md)
+keeps plot values and sampling separate from host display/export. Each later
+solver/statistics/physics family needs independent analytical or numerical oracles,
+specified domains, precision/status metadata and bounded execution.
 
 ## Language-foundation implementation
 
@@ -80,9 +82,10 @@ They define eager capture, reusable functions, composable calculus, and simultan
 substitution, retaining existing precision/domain defaults and display APIs.
 The semantic-value API is additive; no caller changes are required.
 Tests cover scope hygiene, symbolic/numeric agreement, independent finite differences,
-diagnostics, v0 regression cases, and the established S3 performance budget.
-The next milestone is structured math. Indexing, shapes, vector/matrix multiplication,
-and elementwise/broadcasting rules require their own explicit specification first.
+diagnostics, v0 regression cases, and the original prototype spike S3 performance budget.
+Structured math is specified in [v0.3](specs/v0.3.md) and implemented with the six
+known regressions tracked in the roadmap. New scientific extensions remain
+proposals and do not alter these existing specifications.
 
 ## Related documents and references
 

@@ -1,7 +1,9 @@
 # Lemma Math
 
-A pure Python implementation of the [v0.2 language](specs/v0.2.md), with typed
-mathematical values and composable operations over SymPy. The
+A pure Python implementation of [v0.2](specs/v0.2.md) and
+[v0.3 structured math](specs/v0.3.md), with typed mathematical values and
+composable operations over SymPy. Six known v0.3 regressions remain tracked in the
+[roadmap](../docs/roadmap.md). The
 [language direction](LANGUAGE_DESIGN.md) describes where it is heading. The original
 [v0 spec](../docs/specs/lemma-math.md) and
 [ADR 0001](../docs/decisions/0001-lemma-math-on-sympy.md) record its starting point.
@@ -34,7 +36,8 @@ Strict checking still covers all library and test source.
 ## Public API
 
 `Session.evaluate(source, line=1)` returns a typed mathematical result. Its
-`ValueResult.value` is a `ScalarValue`, `FunctionValue`, or `SolutionValue`;
+`ValueResult.value` is a `ScalarValue`, `ListValue`, `VectorValue`, `MatrixValue`,
+`FunctionValue`, or `SolutionValue`;
 `ValueResult.presentation` holds the derived text/LaTeX output. Blank/comment lines
 return `TextResult`; invalid input returns `ErrorResult`. Backend fields on values
 are private and are not a supported client API.
@@ -173,8 +176,8 @@ The [executable examples](examples/README.md) cover a neuron loss/update, physic
 and statistical likelihoods. Neuron gradients are checked against independent
 finite differences for squared-error and binary-cross-entropy objectives.
 
-The tests cover the S3 acceptance criteria, AST/LaTeX goldens, the v0 operations,
-error locations, recovery, independent sessions, and stdout silence. Each S3
+The tests cover the original prototype spike S3 acceptance criteria, AST/LaTeX goldens, the v0 operations,
+error locations, recovery, independent sessions, and stdout silence. Each prototype S3
 performance case warms the process, then times 100 fresh-session scenarios with
 SymPy's memo cache cleared before every sample; warm p95 must stay below 200 ms.
 This does not establish a latency bound for arbitrary integrals, limits, or solves.
@@ -183,3 +186,12 @@ The library is synchronous. Timeouts, cancellation, process isolation, startup
 measurement, and protocol contracts are left to future hosts. SymPy can
 return conditional or unevaluated symbolic expressions; their LaTeX is not
 guaranteed to render cleanly in every LaTeX renderer.
+
+## Proposed expansion
+
+The [scientific-language plan](../docs/plans/scientific-language.md) prioritizes
+plotting, then domain/precision foundations, numerical solvers, quantities and
+physical constants, statistics and selected advanced physics. The proposed
+`plot(x^2)` and `plot(f(x))` calls are not supported today. No rendering/numerical
+dependency is added by the plan; the public API and runtime requirements above
+describe the current implementation.

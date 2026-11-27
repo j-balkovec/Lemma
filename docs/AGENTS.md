@@ -18,6 +18,8 @@ kernel/              the language
 docs/                vision, roadmap, architecture, engineering standards, this manual
   specs/             the original v0 language spec
   decisions/         repository-level decisions (ADRs)
+  plans/             proposed scientific-language delivery plan and acceptance gates
+  research/          sourced plotting, physics/numerics and statistics research
 spikes/              throwaway prototypes (s3-lemma-math: the first SymPy prototype)
 branding/            logo, its design notes and renderer
 ```
@@ -57,6 +59,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Errors are values with a position and a suggestion, never crashes or stack traces.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
+- The [scientific roadmap](roadmap.md), [delivery plan](plans/scientific-language.md) and research notes describe proposals. Do not advertise or implement their candidate APIs as existing behavior; new syntax, public values and dependencies still require specs/ADRs and acceptance tests.
 
 ## Lessons learned
 

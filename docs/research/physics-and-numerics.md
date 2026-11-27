@@ -158,8 +158,8 @@ source edition, exact/measured status and standard uncertainty. SI defining
 constants such as the speed of light and Planck constant have exact fixed values;
 measured constants must retain their published uncertainty and significant digits.
 [BIPM](https://www.bipm.org/en/measurement-units/)
-NIST currently publishes **2022 CODATA**, with the next adjustment still pending
-at this research date. Pin that edition; never fetch changing data during core
+NIST currently publishes **2022 CODATA** at this research date.
+Pin that edition; never fetch changing data during core
 evaluation. [NIST](https://physics.nist.gov/cuu/Constants/)
 SciPy exposes CODATA values, units and precision metadata, useful as an adapter
 candidate rather than an excuse to discard provenance.
@@ -168,7 +168,7 @@ Distinguish standard gravity from a measured local acceleration. Precision is
 not uncertainty; automatic uncertainty propagation and correlated constants need
 a later explicit specification, not an implicit promise of independent errors.
 
-## S4/S6: physics breadth after the shared foundations
+## S6: physics breadth after the shared foundations
 
 Next: Taylor/asymptotic series, supported special functions, Fourier/Laplace
 transforms, vector gradient/divergence/curl/Laplacian and symbolic ODEs. Each needs
@@ -194,6 +194,7 @@ Do not validate an adapter solely by comparing it to the same backend call.
 | Projectile motion, no drag | Closed form `y(t)=v0*t-g*t^2/2`; exact dimensions; positive impact time versus `2*v0/g`; numerical error ≤ `1e-8` on fixed scaled fixtures |
 | Harmonic oscillator | `q(t)=cos(t)`, `p(t)=-sin(t)` over `[0,20]`; max state error ≤ `1e-7` and max energy drift ≤ `1e-6` at pinned tighter solver tolerances |
 | Two coupled equal masses | Stiffness `[[2,-1],[-1,2]]`, identity mass; exact squared frequencies `1,3`; normalized eigen residual ≤ `1e-10`; reconstruct repeated-mode test subspaces |
+| Two-level matrix model | S4: `H=diag(1,-1)`, `psi=(1,i)/sqrt(2)`; using explicit conjugation, exact norm 1, energy expectation 0 and eigenvalues ±1; general operator/Hilbert-space APIs remain S6 |
 | Diffusion on a unit interval | S6: analytic mode `exp(-pi^2*t)*sin(pi*x)` with zero boundaries; verify observed refinement order and decreasing error on three meshes before accepting a PDE adapter |
 | Particle in a one-dimensional box | S6: eigenenergies proportional to `n^2`; test boundary conditions, normalization and orthogonality; numerical energies improve under refinement, with method-specific tolerances fixed in the spec |
 

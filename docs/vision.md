@@ -24,7 +24,17 @@ Plenty of tools render math, and plenty compute it. Few let you write `f(x) = x^
 
 ## Ambition
 
-Wolfram is the reference for ambition and coherence, not a compatibility target. Breadth grows when real examples demand it: probability, optimisation, differential equations, numerical work.
+Wolfram is the reference for ambition and coherence, not a compatibility target.
+The aim is one readable scientific workflow: derive a model, state its assumptions
+and units, solve or approximate it, plot it, compare observations and reproduce
+the result. That includes probability, statistics, numerical linear algebra,
+differential equations and selected advanced physics packages.
+
+Plotting is the first new feature priority after the existing correctness work.
+The proposed [roadmap](roadmap.md) and [delivery plan](plans/scientific-language.md)
+define the sequence and proof of completion. Ambition does not imply a universal
+solver: each supported problem family needs independent mathematical validation,
+clear domains, numerical diagnostics and explicit limitations.
 
 ## Non-goals (for now)
 

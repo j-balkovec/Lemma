@@ -48,3 +48,17 @@ Profile representative programs before choosing an optimization. Consider a nati
 ## Prototype
 
 `spikes/s3-lemma-math/` is the first prototype that proved the approach ([ADR 0001](decisions/0001-lemma-math-on-sympy.md)). It is kept for reference and is not part of the language.
+
+## Proposed scientific extensions
+
+The [delivery plan](plans/scientific-language.md) describes future plots,
+quantities, conditional solutions, numerical trajectories and distributions.
+These are not current value kinds or public APIs. Each addition needs a versioned
+spec and an ADR for new public boundaries; existing results remain compatible.
+
+For plotting, [proposed ADR 0004](decisions/0004-plot-values-and-host-rendering.md)
+separates captured mathematical values, bounded sampling, renderer-independent
+data and host-owned display/export. Plotting windows, files, browsers and optional
+rendering libraries belong to the host. The no-I/O/no-source-execution core
+contract above is unchanged. Future numerical solvers similarly need explicit
+precision/status/provenance and host cancellation rather than hidden global state.

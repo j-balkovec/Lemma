@@ -90,7 +90,9 @@ print(session.evaluate("g(2)").presentation.text)   # 12
 
 Python with SymPy is the long-term core architecture: Lemma owns language semantics, while SymPy supplies exact algebra and rendering. Keeping that boundary preserves the existing results and presentation; the tests remain the conformance suite. Rewriting the front end alone would still require Python and SymPy, so it would not deliver a self-contained native binary. [ADR 0003](docs/decisions/0003-python-sympy-core.md) records this decision.
 
-The [roadmap](docs/roadmap.md) prioritises finishing structured math, then symbolic programming (local bindings, piecewise functions, assumptions), mathematical breadth, and tooling: a terminal, packaging, and editor support for Lemma files. Performance work starts with profiling and end-to-end benchmarks. Rust remains an option for a targeted accelerator if measurements demonstrate a benefit; no whole-core rewrite is planned.
+The proposed [roadmap](docs/roadmap.md) makes plotting the first new feature priority after closing the known structured-math regressions: `plot(x^2)` and `plot(f(x))`, with explicit ranges and an existing rendering library. These calls are **not supported yet**. Next come scientific foundations, numerical solvers and richer linear algebra, physical constants with units, statistics, and selected advanced physics packages.
+
+The [scientific-language plan](docs/plans/scientific-language.md) includes the Wolfram comparison, dependencies, acceptance programs and release gates. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). These are documentation proposals, not implemented features. Performance work still requires profiling and measured end-to-end gains under ADR 0003.
 
 ## Repository
 

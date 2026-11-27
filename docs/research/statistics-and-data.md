@@ -33,7 +33,7 @@ See its [probability and statistics guide][wolfram].
 | Stage | Statistics contribution | Exit evidence |
 | --- | --- | --- |
 | S0: correctness | Preserve current reductions and fix the documented L2 regressions | Existing conformance green |
-| S1: plots and host | Scatter/histogram data, model curves and residual views | Stable plot data and renderer tests |
+| S1: plots and host | Shared plot-value/data and renderer boundary for function curves; data views follow in S5 | Stable plot data and renderer tests |
 | S2: foundations | Explicit options, assumptions, conditions and scoped bindings | Syntax, capture and diagnostics specified |
 | S3: numerics | Numeric adapters, stable tails, QR/SVD fitting and solver statuses | Independent numeric oracles |
 | S4: quantities/physics | Measured values, units and uncertainty distinctions | Dimensionally valid experiment fixtures |
@@ -171,11 +171,12 @@ These are future tests, not claims that implementation or experiments ran today.
 2. **Probability.** Standard-normal CDF at 0 and median equal `1/2` and 0 exactly;
    binomial `n=3,p=1/2` mass at 2 is `3/8`. Use symmetry and finite enumeration
    as independent oracles. Check normal survival at 8 against 80-digit `erfc`
-   evaluation, relative error at most `1e-10`, absolute at most `1e-30` near zero.
+   evaluation; require `|error| <= 1e-30 + 1e-10*|reference|`.
    Test parameter bounds and CDF/quantile round trips away from endpoints.
 3. **RNG atomicity.** Equal seed/generator/build and call sequence give identical
-   output; two sessions do not interfere. Insert a failing line after a draw and
-   verify subsequent samples match the control session. Record versions; do not
+   output; two sessions do not interfere. A single line must consume a draw and
+   then fail later in that same evaluation; compare the next successful draw to a
+   control session that omitted the failed line. Record versions; do not
    invent golden sample numbers before measuring the chosen backend.
 4. **Linear fit.** Rows `[1,0],[1,1],[1,2]` and observations `[1,2,2]` give intercept
    `7/6`, slope `1/2`, residuals `[-1/6,1/3,-1/6]` and squared residual norm `1/6`.
