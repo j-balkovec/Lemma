@@ -6,9 +6,8 @@
 
 ## Context
 
-Lemma has two products: a notebook application and a mathematical language.
-The language should support substantial mathematical computation independently
-of the application. Wolfram is a reference for ambition and coherence.
+Lemma is a mathematical language. It should support substantial mathematical
+computation on its own: from a library, a terminal, or an editor. Wolfram is a reference for ambition and coherence.
 Easy typing is a preference alongside readability, precision, and expressiveness.
 ASCII-only input is no longer a permanent constraint; Unicode and LaTeX-style
 forms are candidates when their grammar and meaning are specified.
@@ -18,8 +17,8 @@ The [v0.2 specification](specs/v0.2.md) documents extensions and reserved-name c
 ## Architecture direction
 
 1. Give Lemma Math its own language specification, versions, tests, examples,
-   documentation, and distributable package. The app consumes a versioned API.
-2. Keep the language core free of notebook, Markdown, AppKit, transport, and I/O
+   documentation, and distributable package. Hosts consume a versioned API.
+2. Keep the language core free of editor, document-format, transport, and I/O
    concerns. A runtime host owns processes and execution limits; clients own UI.
 3. Own expression values, functions, scopes, substitution, evaluation order,
    precision, and domain/shape rules. Use SymPy for supported algebraic work.
@@ -35,7 +34,7 @@ The [v0.2 specification](specs/v0.2.md) documents extensions and reserved-name c
 
 | Approach | Benefit | Cost |
 | --- | --- | --- |
-| App-specific syntax wrapper | Small implementation and integration surface | App needs can constrain language composition and reuse |
+| Host-specific syntax wrapper | Small implementation and integration surface | One host's needs can constrain language composition and reuse |
 | Independent language using established math engines | Own semantics and tooling; reuse algebra algorithms | Requires a specification, runtime value model, and compatibility policy |
 | New language and new algebra engine together | Full implementation control | Much larger algorithm and validation effort |
 
@@ -45,7 +44,7 @@ are currently internal to evaluation; a richer semantic layer should grow increm
 
 ## Trade-offs and consequences
 
-Language work gets its own milestones, separate from app releases. Standalone
+Language work is organised in its own milestones and versions. Standalone
 library use precedes terminal and editor hosts; no protocol or CLI is added here.
 Additional notation increases lexical ambiguity and source-mapping work.
 One expression model makes composition predictable, but evaluation timing and
@@ -63,7 +62,7 @@ Matching Wolfram's breadth is a long-term ambition with no feature-parity promis
    Check gradients against independent finite differences and pin numeric results.
 2. **Structured math:** lists, indexing, vectors, matrices, dot products,
    elementwise operations, and shape diagnostics. Validate a multi-input neuron,
-   batch loss, and a linear-system notebook without expanding scalar formulas by hand.
+   batch loss, and a linear-system program without expanding scalar formulas by hand.
 3. **Symbolic programming:** local bindings, reusable modules, mappings,
    conditions/piecewise functions, assumptions, and specified transformation rules.
    Validate ReLU boundary behavior, conditional identities, and reusable math code.
@@ -76,17 +75,17 @@ Matching Wolfram's breadth is a long-term ambition with no feature-parity promis
 The v0.2 specification and executable reference cases implement the first milestone.
 They define eager capture, reusable functions, composable calculus, and simultaneous
 substitution, retaining existing precision/domain defaults and display APIs.
-The semantic-value API is additive; no app/protocol caller changes are required.
+The semantic-value API is additive; no caller changes are required.
 Tests cover scope hygiene, symbolic/numeric agreement, independent finite differences,
 diagnostics, v0 regression cases, and the established S3 performance budget.
 The next milestone is structured math. Indexing, shapes, vector/matrix multiplication,
 and elementwise/broadcasting rules require their own explicit specification first.
 
-## Parent-document follow-ups and references
+## Related documents and references
 
-The parent vision, roadmap, language spec, operating instructions, and ADRs 0003/0005
-need alignment with this direction. They are listed here because this worktree's
-authorized write scope remains kernel-only. No parent document is changed here.
+The repository's vision, roadmap and operating instructions follow this direction.
+The v0 spec and ADR 0001 record the starting point; this direction supersedes
+ADR 0002's permanent ASCII-only rule for future design.
 References: [v0 spec](../docs/specs/lemma-math.md),
 [Wolfram expression model](https://reference.wolfram.com/language/guide/Expressions.html.en),
 [Wolfram evaluation rules](https://reference.wolfram.com/language/tutorial/Evaluation.html.en),

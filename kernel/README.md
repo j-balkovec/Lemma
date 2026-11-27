@@ -2,9 +2,9 @@
 
 A pure Python implementation of the [v0.2 language](specs/v0.2.md), with typed
 mathematical values and composable operations over SymPy. The
-[language direction](LANGUAGE_DESIGN.md) separates the language product from its
-notebook clients. The original [v0 spec](../docs/specs/lemma-math.md) and
-[ADR 0003](../docs/decisions/0003-lemma-math-on-sympy.md) record its starting point.
+[language direction](LANGUAGE_DESIGN.md) describes where it is heading. The original
+[v0 spec](../docs/specs/lemma-math.md) and
+[ADR 0001](../docs/decisions/0001-lemma-math-on-sympy.md) record its starting point.
 
 ## Development
 
@@ -79,8 +79,8 @@ discriminated union:
 `MathError` contains `message`, `line`, `column`, and `suggestion`. Coordinates are
 1-based Python code points in the original input; tabs count as one character.
 Pasted-symbol normalization preserves these positions. An invalid line origin
-returns an error at `(1, 1)`. The future protocol must decide how to map these
-coordinates to Swift's UTF-16 ranges.
+returns an error at `(1, 1)`. Hosts that work in UTF-16 offsets, as most editors
+do, must map these coordinates.
 
 User mistakes and backend evaluation failures return errors. Unexpected backend
 failures have a generic diagnostic at column 1, without exposing exception text.
@@ -97,8 +97,8 @@ Calls on one Session are sequential; separate documents use separate instances.
 
 There is no protocol, serialization, REPL, stdio handling, or file access. The
 library never writes to stdout. It does not execute Python source or use SymPy's
-string-expression parsers. Result echoing and Markdown conversion belong to the
-future application layer.
+string-expression parsers. Result echoing and document formats belong to
+hosts built on the library.
 
 ## Supported behavior and pending spec decisions
 
@@ -154,12 +154,11 @@ See the [specification](specs/v0.2.md) for exact arities, scope, and errors.
 - Input uses ASCII syntax. The spike's pasted `π θ ∞ √` conveniences are retained
   with ASCII-only suggestions. General Unicode syntax and **all** LaTeX input
   aliases remain out of scope for this version. This is the current grammar, rather
-  than a permanent ASCII-only constraint. Markdown `$...$` is not evaluated.
+  than a permanent ASCII-only constraint.
 
 The v0.2 additions reserve `diff`, `limit`, and `at`; earlier bindings using those
-names require renaming. The remaining conservative v0 choices are still pending
-alignment in the parent documents. The open UI questions (conversion of selected
-Markdown math and input/result display style) remain deferred to the app. ADR 0003 and ADR 0005
+names require renaming. The remaining conservative v0 choices are recorded in
+the v0 spec. ADR 0001 and ADR 0002
 remain Proposed; accepting them requires the author's decision.
 
 ## Validation and limits
@@ -175,6 +174,6 @@ SymPy's memo cache cleared before every sample; warm p95 must stay below 200 ms.
 This does not establish a latency bound for arbitrary integrals, limits, or solves.
 
 The library is synchronous. Timeouts, cancellation, process isolation, startup
-measurement, and protocol contracts remain future kernel/service work. SymPy can
-return conditional or unevaluated symbolic expressions; no claim is made that
-every such result has been rendered in KaTeX by the app.
+measurement, and protocol contracts are left to future hosts. SymPy can
+return conditional or unevaluated symbolic expressions; their LaTeX is not
+guaranteed to render cleanly in every LaTeX renderer.

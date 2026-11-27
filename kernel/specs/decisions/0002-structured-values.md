@@ -24,7 +24,7 @@ expressions. The backend probes demonstrated that such replacements are unsafe.
 Structured functions capture AST plus immutable free bindings and specialize on
 actual argument kinds. Scalar calculus parameters use hygienic symbolic slots
 before substituting actual scalar values. Preserve the scalar v0.2 compilation
-path and the display API. No protocol, app, or I/O responsibilities enter the core.
+path and the display API. No protocol, host, or I/O responsibilities enter the core.
 
 Diagnostics retain existing start fields, adding half-open end locations and
 labeled operand spans. The spec owns exact texts; a diagnostics module centralizes

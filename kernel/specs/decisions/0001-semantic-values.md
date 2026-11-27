@@ -7,7 +7,7 @@ Status: Accepted for the approved language-foundation milestone.
 The independent language needs reusable mathematical answers. The v0 public API
 returns display strings; internal bindings contain raw CAS expressions/functions.
 Clients should inspect mathematical kinds without parsing rendered output.
-The application must keep using its existing display result contract.
+Existing callers must keep the existing display result contract.
 
 ## Decision
 
@@ -33,4 +33,4 @@ and public inspection are owned here, while algebra is delegated to SymPy.
 New value kinds can be added deliberately as collections and matrices arrive.
 Public callers continue to consume stable display results, or opt into typed values.
 
-The parent ADR 0003 needs alignment once parent-document edits are authorized.
+Repository ADR 0001 records the v0 starting point that this extends.
