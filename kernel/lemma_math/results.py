@@ -3,7 +3,16 @@
 from dataclasses import dataclass, field
 from typing import Literal, TypeAlias
 
+from .ast import Span
 from .values import Value
+
+
+@dataclass(frozen=True, slots=True)
+class RelatedSpan:
+    """A secondary source range with a short human-readable explanation."""
+
+    label: str
+    span: Span
 
 
 @dataclass(frozen=True, slots=True)
@@ -14,6 +23,9 @@ class MathError:
     line: int
     column: int
     suggestion: str
+    end_line: int | None = None
+    end_column: int | None = None
+    related: tuple[RelatedSpan, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

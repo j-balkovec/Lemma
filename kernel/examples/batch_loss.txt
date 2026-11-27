@@ -1,0 +1,14 @@
+# Rows are observations; columns are features.
+sigmoid(z) = 1 ./ (1+exp(-z))
+predict_batch(features,weights,bias) = sigmoid(features*weights+bias)
+batch_loss(features,weights,bias,targets) = mean((predict_batch(features,weights,bias)-targets).^2)/2
+features = matrix([[1,2],[0,-1],[2,1]])
+weights = vector([0.2,-0.1])
+targets = vector([1,0,1])
+predictions = predict_batch(features,weights,0.1)
+objective = N(batch_loss(features,weights,0.1,targets))
+residuals = predictions-targets
+gradient = transpose(features)*(residuals .* predictions .* (1-predictions))/length(targets)
+weights_next = weights-0.1*gradient
+objective_next = N(batch_loss(features,weights_next,0.1,targets))
+shape(predictions)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal, TypeAlias
 
 
@@ -15,11 +15,20 @@ class Position:
 
 
 @dataclass(frozen=True, slots=True)
+class Span:
+    """A half-open range in one-based original source code points."""
+
+    start: Position
+    end: Position
+
+
+@dataclass(frozen=True, slots=True)
 class Number:
     """An exact number in its original ASCII spelling."""
 
     text: str
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +37,7 @@ class Name:
 
     name: str
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +46,7 @@ class Group:
 
     operand: Expr
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,9 +55,12 @@ class Negative:
 
     operand: Expr
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
-BinaryOperator: TypeAlias = Literal["+", "-", "*", "/", "^"]
+BinaryOperator: TypeAlias = Literal[
+    "+", "-", "*", "/", "^", "@", ".+", ".-", ".*", "./", ".^"
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +71,7 @@ class Binary:
     left: Expr
     right: Expr
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +83,7 @@ class Call:
     primes: int
     argument_source: str
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +93,7 @@ class FunctionReference:
     name: str
     primes: int
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +102,7 @@ class OperationExpr:
 
     operation: Operation
     position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +120,26 @@ class Substitute:
     expression: Expr
     bindings: tuple[Binding, ...]
     position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ListLiteral:
+    """An immutable generic list literal, including nested or ragged lists."""
+
+    elements: tuple[Expr, ...]
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Index:
+    """Postfix exact one-based indexing into a mathematical collection."""
+
+    base: Expr
+    indices: tuple[Expr, ...]
+    position: Position
+    span: Span | None = field(default=None, compare=False)
 
 
 Expr: TypeAlias = (
@@ -114,6 +152,8 @@ Expr: TypeAlias = (
     | FunctionReference
     | OperationExpr
     | Substitute
+    | ListLiteral
+    | Index
 )
 
 
