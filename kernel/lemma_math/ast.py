@@ -70,7 +70,16 @@ class Call:
     position: Position
 
 
-Expr: TypeAlias = Number | Name | Group | Negative | Binary | Call
+@dataclass(frozen=True, slots=True)
+class FunctionReference:
+    """A reusable derivative function, such as f' without arguments."""
+
+    name: str
+    primes: int
+    position: Position
+
+
+Expr: TypeAlias = Number | Name | Group | Negative | Binary | Call | FunctionReference
 
 
 @dataclass(frozen=True, slots=True)

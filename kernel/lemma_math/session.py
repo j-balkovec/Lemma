@@ -1,4 +1,4 @@
-"""Document-local definitions and a total, transport-independent evaluation API."""
+"""Session-owned mathematical bindings and transport-independent evaluation APIs."""
 
 import sympy as sp
 
@@ -17,24 +17,33 @@ from .ast import (
     ValueDefinition,
 )
 from .errors import InputError, fail
-from .evaluator import Evaluator, Function, validate_variable
+from .evaluator import Evaluator, validate_variable
 from .operations import evaluate_operation
 from .parser import parse_line
-from .results import ErrorResult, MathError, MathResult, Result, TextResult
+from .rendering import render_value
+from .results import (
+    ErrorResult,
+    EvaluationResult,
+    MathError,
+    Result,
+    TextResult,
+    ValueResult,
+)
+from .values import FunctionValue, ScalarValue, SolutionValue, Value
 
 
 class Session:
-    """Own one document's definitions; reevaluate a document top-down after edits."""
+    """Own document-local definitions; use a fresh session when recomputing edits."""
 
     def __init__(self) -> None:
-        self._environment: dict[str, sp.Expr | Function] = {}
+        self._environment: dict[str, ScalarValue | FunctionValue] = {}
 
-    def eval_line(self, source: str, line: int = 1) -> Result:
-        """Evaluate one line with a one-based origin, never raising for user errors.
+    def evaluate(self, source: str, line: int = 1) -> EvaluationResult:
+        """Evaluate one line into an immutable mathematical value or diagnostic.
 
-        Successful definitions affect later calls on this instance. Failed
-        definitions leave existing bindings intact. Diagnostics count original
-        Python code points (tabs count as one), before pasted-alias normalization.
+        Definitions capture current values and commit after successful rendering.
+        Positions use one-based original code points; tabs count as one character.
+        User input and backend failures return error values, never exceptions.
         """
         try:
             return self._evaluate(parse_line(source, line))
@@ -50,27 +59,32 @@ class Session:
                 )
             )
 
+    def eval_line(self, source: str, line: int = 1) -> Result:
+        """Return the compatible text/math/error view of one evaluation."""
+        result = self.evaluate(source, line)
+        return result.presentation if isinstance(result, ValueResult) else result
+
     def run(self, source: str) -> tuple[Result, ...]:
-        """Evaluate a document in order, preserving errors as individual results."""
+        """Evaluate LF/CRLF lines in order, including blanks, continuing after errors."""
         return tuple(
             self.eval_line(text.removesuffix("\r"), line)
             for line, text in enumerate(source.split("\n"), 1)
         )
 
-    def _evaluate(self, statement: Statement) -> Result:
+    def _evaluate(self, statement: Statement) -> EvaluationResult:
         evaluator = Evaluator(self._environment)
         match statement:
             case Empty():
                 return TextResult("")
             case Evaluate(expression):
-                return _math(evaluator.expression(expression), expression.position)
+                return _result(evaluator.value(expression), expression.position)
             case ValueDefinition():
                 return self._define_value(statement, evaluator)
             case FunctionDefinition():
                 return self._define_function(statement, evaluator)
             case Integral() | Derivative() | Limit() | Transform() | Summation():
-                return _math(
-                    evaluate_operation(statement, evaluator),
+                return _result(
+                    ScalarValue(evaluate_operation(statement, evaluator)),
                     statement.expression.position,
                 )
             case Solve():
@@ -79,40 +93,27 @@ class Session:
 
     def _define_value(
         self, statement: ValueDefinition, evaluator: Evaluator
-    ) -> MathResult:
+    ) -> ValueResult:
         target = statement.target
         validate_variable(target)
-        value = evaluator.expression(statement.expression)
-        rendered = _math(value, statement.expression.position)
-        result = MathResult(
-            f"{target.name} = {rendered.text}",
-            f"{sp.latex(sp.Symbol(target.name))} = {rendered.latex}",
-        )
+        value = evaluator.value(statement.expression)
+        result = _result(value, statement.expression.position, target.name)
         self._environment[target.name] = value
         return result
 
     def _define_function(
         self, statement: FunctionDefinition, evaluator: Evaluator
-    ) -> MathResult:
-        target, parameters = statement.target, statement.parameters
-        validate_variable(target)
-        value = evaluator.with_variables(parameters).expression(statement.body)
-        rendered = _math(value, statement.body.position)
-        symbols = tuple(sp.Symbol(parameter.name) for parameter in parameters)
-        text_head = (
-            f"{target.name}({', '.join(parameter.name for parameter in parameters)})"
+    ) -> ValueResult:
+        validate_variable(statement.target)
+        body = evaluator.with_variables(statement.parameters).expression(statement.body)
+        value = FunctionValue(
+            tuple(parameter.name for parameter in statement.parameters), body
         )
-        latex_head = (
-            f"{sp.latex(sp.Symbol(target.name))}"
-            rf"{{\left({', '.join(sp.latex(symbol) for symbol in symbols)} \right)}}"
-        )
-        result = MathResult(
-            f"{text_head} = {rendered.text}", f"{latex_head} = {rendered.latex}"
-        )
-        self._environment[target.name] = Function(symbols, value)
+        result = _result(value, statement.body.position, statement.target.name)
+        self._environment[statement.target.name] = value
         return result
 
-    def _solve(self, statement: Solve, evaluator: Evaluator) -> MathResult:
+    def _solve(self, statement: Solve, evaluator: Evaluator) -> ValueResult:
         if statement.variable is not None:
             evaluator = evaluator.with_variables((statement.variable,))
         equation = evaluator.expression(statement.left) - evaluator.expression(
@@ -135,22 +136,12 @@ class Session:
             symbol = symbols[0]
         else:
             symbol = sp.Symbol(statement.variable.name)
-        solutions = sorted(sp.solve(equation, symbol), key=sp.default_sort_key)
-        if not solutions:
-            return MathResult("no solution", r"\text{no solution}")
-        return MathResult(
-            ", ".join(f"{symbol} = {sp.sstr(value)}" for value in solutions),
-            r", \quad ".join(
-                f"{sp.latex(symbol)} = {sp.latex(value)}" for value in solutions
-            ),
+        solutions = tuple(
+            ScalarValue(solution)
+            for solution in sorted(sp.solve(equation, symbol), key=sp.default_sort_key)
         )
+        return _result(SolutionValue(str(symbol), solutions), statement.position)
 
 
-def _math(value: sp.Expr, position: Position) -> MathResult:
-    if value.has(sp.nan, sp.zoo):
-        fail(
-            "The result is undefined.",
-            position,
-            "Check the function domain and remove undefined arithmetic.",
-        )
-    return MathResult(sp.sstr(value), sp.latex(value))
+def _result(value: Value, position: Position, name: str | None = None) -> ValueResult:
+    return ValueResult(value, render_value(value, position, name))

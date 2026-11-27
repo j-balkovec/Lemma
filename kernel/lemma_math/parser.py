@@ -12,6 +12,7 @@ from .ast import (
     Evaluate,
     Expr,
     FunctionDefinition,
+    FunctionReference,
     Group,
     Integral,
     Limit,
@@ -412,11 +413,7 @@ class _Parser:
                 token.position,
             )
         if primes:
-            fail(
-                "A derivative needs arguments.",
-                token.position,
-                f"Write {token.text}'(x); derivative function values are not specified yet.",
-            )
+            return FunctionReference(token.text, primes, token.position)
         return Name(token.text, token.position)
 
 

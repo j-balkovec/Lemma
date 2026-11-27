@@ -1,5 +1,9 @@
 # Lemma Math engine
 
+The [v0.2 specification](specs/v0.2.md) extends the v0 behavior below with
+mathematical values and composable operations. The [language direction](LANGUAGE_DESIGN.md)
+separates the language product from its notebook clients.
+
 A pure Python library implementing the [v0 language](../docs/specs/lemma-math.md)
 over SymPy, following [ADR 0003](../docs/decisions/0003-lemma-math-on-sympy.md)
 and [ADR 0005](../docs/decisions/0005-math-input-syntax.md).

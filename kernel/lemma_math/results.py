@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Literal, TypeAlias
 
+from .values import Value
+
 
 @dataclass(frozen=True, slots=True)
 class MathError:
@@ -40,3 +42,15 @@ class ErrorResult:
 
 
 Result: TypeAlias = TextResult | MathResult | ErrorResult
+
+
+@dataclass(frozen=True, slots=True)
+class ValueResult:
+    """A semantic answer and its derived, immutable presentation snapshot."""
+
+    value: Value
+    presentation: MathResult
+    kind: Literal["value"] = field(default="value", init=False)
+
+
+EvaluationResult: TypeAlias = ValueResult | TextResult | ErrorResult

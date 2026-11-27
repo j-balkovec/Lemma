@@ -1,25 +1,26 @@
 """Translate syntax values to SymPy against an explicitly supplied environment."""
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
 from typing import TypeAlias
 
 import sympy as sp
 
-from .ast import Binary, Call, Expr, Group, Name, Negative, Number
+from .ast import (
+    Binary,
+    Call,
+    Expr,
+    FunctionReference,
+    Group,
+    Name,
+    Negative,
+    Number,
+    Position,
+)
 from .errors import fail
 from .lexer import KEYWORDS
+from .values import FunctionValue, ScalarValue
 
-
-@dataclass(frozen=True, slots=True)
-class Function:
-    """A captured function body with symbolic local parameters."""
-
-    parameters: tuple[sp.Symbol, ...]
-    body: sp.Expr
-
-
-Environment: TypeAlias = Mapping[str, sp.Expr | Function]
+Environment: TypeAlias = Mapping[str, ScalarValue | FunctionValue]
 
 
 def validate_variable(name: Name) -> None:
@@ -75,8 +76,26 @@ class Evaluator:
         environment = dict(self._environment)
         for name in names:
             validate_variable(name)
-            environment[name.name] = sp.Symbol(name.name)
+            environment[name.name] = ScalarValue(sp.Symbol(name.name))
         return Evaluator(environment)
+
+    def value(self, node: Expr) -> ScalarValue | FunctionValue:
+        """Evaluate a scalar expression or capture a reusable function value."""
+        match node:
+            case Name():
+                return self._name(node)
+            case FunctionReference(name, primes, position):
+                function = self._name(Name(name, position))
+                if not isinstance(function, FunctionValue):
+                    fail(
+                        "A derivative function requires a defined function.",
+                        position,
+                        f"Define {name}(x) first, then use {name}' or {name}'(x).",
+                    )
+                return self._differentiate(function, primes, position)
+            case Group(operand, _):
+                return self.value(operand)
+        return ScalarValue(self.expression(node))
 
     def expression(self, node: Expr) -> sp.Expr:
         """Lower one expression using exact arithmetic and captured definitions."""
@@ -96,8 +115,15 @@ class Evaluator:
             case Group(operand, _) | Negative(operand, _):
                 value = self.expression(operand)
                 return -value if isinstance(node, Negative) else value
-            case Name():
-                return self._name(node)
+            case Name() | FunctionReference():
+                value = self.value(node)
+                if isinstance(value, FunctionValue):
+                    fail(
+                        "A function cannot be used as a scalar.",
+                        node.position,
+                        f"Call {node.name}(x), or store the function with g = {node.name}.",
+                    )
+                return value._expression
             case Call():
                 return self._call(node)
             case Binary(operator, left, right, _):
@@ -121,7 +147,7 @@ class Evaluator:
                         return a**b
         raise AssertionError(f"Unhandled expression: {node!r}")
 
-    def _name(self, node: Name) -> sp.Expr:
+    def _name(self, node: Name) -> ScalarValue | FunctionValue:
         if node.name == "N":
             fail(
                 "Numeric approximation needs an argument.",
@@ -129,21 +155,15 @@ class Evaluator:
                 "Use N(expr), such as N(pi).",
             )
         if node.name in self._environment:
-            value = self._environment[node.name]
-            if isinstance(value, Function):
-                fail(
-                    "A function needs arguments.",
-                    node.position,
-                    f"Call {node.name}(x).",
-                )
-            return value
-        if builtin(node.name) is not None:
-            fail("A function needs arguments.", node.position, f"Call {node.name}(x).")
+            return self._environment[node.name]
+        operation = builtin(node.name)
+        if operation is not None:
+            return FunctionValue(("x",), operation(sp.Symbol("x")))
         value = constant(node.name)
         if value is not None:
-            return value
+            return ScalarValue(value)
         self._check_joined_name(node)
-        return sp.Symbol(node.name)
+        return ScalarValue(sp.Symbol(node.name))
 
     def _check_joined_name(self, node: Name) -> None:
         for index in range(1, len(node.name)):
@@ -170,34 +190,35 @@ class Evaluator:
                     "Call N with 1 argument, such as N(pi).",
                 )
             return self.expression(node.arguments[0]).evalf()
-        function = self._environment.get(node.name)
-        if not isinstance(function, Function):
-            operation = (
-                builtin(node.name) if node.name not in self._environment else None
+        function = self._name(Name(node.name, node.position))
+        if not isinstance(function, FunctionValue):
+            fail(
+                f"{node.name!r} is not a defined function.",
+                node.position,
+                f"For multiplication write {node.name} {node.argument_source} or "
+                f"{node.name}*{node.argument_source}; otherwise define the function first.",
             )
-            if operation is None:
-                fail(
-                    f"{node.name!r} is not a defined function.",
-                    node.position,
-                    f"For multiplication write {node.name} {node.argument_source} or "
-                    f"{node.name}*{node.argument_source}; otherwise define the function first.",
-                )
-            parameter = sp.Dummy("argument")
-            function = Function((parameter,), operation(parameter))
         if len(node.arguments) != len(function.parameters):
             fail(
                 "Incorrect number of function arguments.",
                 node.position,
                 f"Call {node.name} with {len(function.parameters)} argument(s).",
             )
-        body = function.body
         if node.primes:
-            if len(function.parameters) != 1:
-                fail(
-                    "Primes on a multi-variable function are ambiguous.",
-                    node.position,
-                    "Use d/dx f(x,y) for a partial derivative.",
-                )
-            body = sp.diff(body, function.parameters[0], node.primes)
+            function = self._differentiate(function, node.primes, node.position)
         arguments = tuple(self.expression(argument) for argument in node.arguments)
-        return body.xreplace(dict(zip(function.parameters, arguments, strict=True)))
+        parameters = tuple(sp.Symbol(parameter) for parameter in function.parameters)
+        return function._body.xreplace(dict(zip(parameters, arguments, strict=True)))
+
+    @staticmethod
+    def _differentiate(
+        function: FunctionValue, primes: int, position: Position
+    ) -> FunctionValue:
+        if len(function.parameters) != 1:
+            fail(
+                "Primes on a multi-variable function are ambiguous.",
+                position,
+                "Use d/dx f(x,y) for a partial derivative.",
+            )
+        body = sp.diff(function._body, sp.Symbol(function.parameters[0]), primes)
+        return FunctionValue(function.parameters, body)
