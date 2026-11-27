@@ -4,7 +4,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a small math language with whiteboard-style syntax, evaluated over SymPy. The reference implementation is the pure Python library in `kernel/lemma_math/`: source text in, typed mathematical values and located errors out. It has no I/O, no CLI and no editor integration yet; those are hosts to be built on top of it. A Rust rewrite of the core is planned for later ([ADR 0003](decisions/0003-rust-rewrite.md)).
+Lemma is a small math language with whiteboard-style syntax. Its core is the pure Python library in `kernel/lemma_math/`, with SymPy providing algebra: source text in, typed mathematical values and located errors out. Python and SymPy are the chosen ongoing architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). The core has no I/O, no CLI and no editor integration yet; those are hosts to be built on top of it.
 
 ## Repo layout (update when it changes)
 
@@ -56,6 +56,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - The library never writes to stdout and keeps no global state; state lives on `Session`.
 - Errors are values with a position and a suggestion, never crashes or stack traces.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
+- Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
 
 ## Lessons learned
 

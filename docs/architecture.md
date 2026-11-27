@@ -1,6 +1,6 @@
 # Architecture
 
-How the Lemma Math reference implementation (`kernel/lemma_math/`, Python) is put together. The language rules themselves are in the [specs](../kernel/specs/); the direction is in [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md).
+The Lemma Math core is a Python library in `kernel/lemma_math/`, with SymPy providing algebra. Python and SymPy are the chosen ongoing architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). The language rules themselves are in the [specs](../kernel/specs/); the direction is in [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md).
 
 ## The pipeline
 
@@ -24,7 +24,7 @@ source line
 
 ## Boundaries
 
-- **Syntax is backend-independent.** The lexer, parser and AST never import SymPy, so a different algebra engine (or the planned Rust core, [ADR 0003](decisions/0003-rust-rewrite.md)) can reuse the same syntax model.
+- **Syntax is backend-independent.** The lexer, parser and AST never import SymPy. This keeps grammar and source-coordinate tests independent of algebra and makes the syntax layer easier to maintain.
 - **Values hide the backend.** SymPy objects stay private inside `values.py`; callers see Lemma values and rendered output, never raw CAS types ([kernel ADR 0001](../kernel/specs/decisions/0001-semantic-values.md)).
 - **Structured values are explicit.** Lists, vectors and matrices are distinct kinds with exact one-based indexing and no implicit conversions ([kernel ADR 0002](../kernel/specs/decisions/0002-structured-values.md)).
 - **Errors are values.** `errors.py` is internal control flow; `Session` turns every failure into an `ErrorResult` with a 1-based line and column (Python code points) and a suggestion. `diagnostics.py` holds the exact wording contract for shape errors.
@@ -40,6 +40,10 @@ source line
 ## Testing
 
 `kernel/tests/` is the conformance suite: parser and LaTeX goldens, operations, diagnostics, structured programs, and every example in `kernel/examples/` run end to end. Gradients in the neuron examples are checked against independent finite differences. Performance cases warm the process, clear SymPy's cache before each sample and require p95 under 200 ms.
+
+## Performance changes
+
+Profile representative programs before choosing an optimization. Consider a native extension, including Rust, only when measurements identify a specific bottleneck and an implementation demonstrates an end-to-end improvement. Keep any such extension behind the existing library boundaries and preserve exact values, text, LaTeX, diagnostics and source positions through the conformance suite. Judge performance claims by those measurements ([ADR 0003](decisions/0003-python-sympy-core.md)).
 
 ## Prototype
 
