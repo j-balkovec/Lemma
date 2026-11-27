@@ -1,0 +1,142 @@
+# Lemma Math engine
+
+A pure Python library implementing the [v0 language](../docs/specs/lemma-math.md)
+over SymPy, following [ADR 0003](../docs/decisions/0003-lemma-math-on-sympy.md)
+and [ADR 0005](../docs/decisions/0005-math-input-syntax.md).
+
+## Development
+
+Run from this directory:
+
+```sh
+uv sync --python 3.12
+uv run pytest
+uv run ruff format .
+uv run ruff check .
+uv run mypy --strict .
+```
+
+Python 3.11+ is required. SymPy is the only direct runtime dependency; pytest,
+ruff, and mypy are development tools. The lockfile pins resolved dependencies.
+The project deliberately uses `package = false` and pytest's `pythonpath` instead
+of an editable installation: hidden `.pth` files on macOS Desktop can break imports.
+SymPy has no typing metadata; its imports are the sole untyped dependency boundary.
+Strict checking still covers all library and test source.
+
+## Public API
+
+```python
+from lemma_math import ErrorResult, MathResult, Session, TextResult
+
+session = Session()
+definition = session.eval_line("f(x) = x^2", line=1)
+result = session.eval_line("f'(x)", line=2)
+assert isinstance(result, MathResult)
+assert result.latex == "2 x"
+
+bad = session.eval_line("x^", line=3)
+assert isinstance(bad, ErrorResult)
+assert (bad.error.line, bad.error.column) == (3, 3)
+assert bad.error.suggestion
+
+comment = session.eval_line("# note", line=4)
+assert isinstance(comment, TextResult)
+assert comment.text == ""
+```
+
+`Session.eval_line(source: str, line: int = 1) -> Result` returns a frozen, slotted
+discriminated union:
+
+| Type | `kind` | Payload |
+| --- | --- | --- |
+| `MathResult` | `"math"` | `text` and `latex` strings |
+| `TextResult` | `"text"` | `text`, currently empty for blank/comment lines |
+| `ErrorResult` | `"error"` | `error: MathError` |
+
+`MathError` contains `message`, `line`, `column`, and `suggestion`. Coordinates are
+1-based Python code points in the original input; tabs count as one character.
+Pasted-symbol normalization preserves these positions. An invalid line origin
+returns an error at `(1, 1)`. The future protocol must decide how to map these
+coordinates to Swift's UTF-16 ranges.
+
+User mistakes and backend evaluation failures return errors. Unexpected backend
+failures have a generic diagnostic at column 1, without exposing exception text.
+A failed definition leaves previous bindings intact, including when rendering
+fails. The result types never expose AST or SymPy objects. Plain text is SymPy's
+display spelling, not guaranteed to be valid Lemma input (`**`, `E`, `I`, `oo`).
+
+`Session.run(source: str) -> tuple[Result, ...]` evaluates a document top-down,
+including blank lines, and continues after errors. It accepts LF and CRLF.
+`eval_line` accepts exactly one line, even when a comment precedes a newline.
+Use a **new Session** when recomputing an edited document: definitions capture
+current values, including called functions, rather than looking them up lazily.
+Calls on one Session are sequential; separate documents use separate instances.
+
+There is no protocol, serialization, REPL, stdio handling, or file access. The
+library never writes to stdout. It does not execute Python source or use SymPy's
+string-expression parsers. Result echoing and Markdown conversion belong to the
+future application layer.
+
+## Supported behavior and pending spec decisions
+
+- Exact integers, decimals, scientific notation, fractions, and right-associative
+  powers. Unary minus binds below powers; unary plus is rejected. Adjacent numeric
+  literals are rejected rather than interpreted as multiplication or a mixed number.
+- Whole ASCII identifiers; `xy` is one name. If an undefined joined name can be
+  split into two existing definitions, evaluation asks for `x y` or an explicit
+  definition of `xy`.
+- Implicit multiplication, with `name(...)` treated as a call and `name (...)`
+  as multiplication. Unknown calls suggest multiplication or defining the function.
+  Bare division followed by implicit multiplication is rejected: write `(1/2)x`,
+  `1/2*x`, or `1/(2x)` to disambiguate `1/2x`.
+- Value/function definitions, local parameters, eager capture, later shadowing,
+  simultaneous argument substitution, and univariate prime derivatives.
+  `f'` without arguments and primes on multi-variable functions are errors.
+- `d/dx expr` is a first derivative, including partial differentiation of
+  multi-variable expressions. Ordinary algebra in a variable named `d` still works.
+  Higher-order or mixed forms such as `d^2/dx^2` are rejected. Multi-letter
+  differentials require a space: `d/d velocity expr`, `integrate expr d velocity`.
+  Only a single ASCII letter may be attached to `d` (`dx`, `dt`). A trailing
+  `delta` is never silently interpreted as `d elta`.
+- Indefinite/definite integrals with symbolic, compound, or infinite bounds.
+  Reversed definite bounds keep the usual signed-integral meaning.
+- Finite limits check both directions; unequal or unresolved sides return an
+  error. Approaches to `inf` and `-inf` use their inherent direction. Oscillatory
+  limits return errors. Compound limit bounds require parentheses, followed by
+  a space before the body: `lim x->(a+1) expr`. One-sided suffixes are rejected.
+- `simplify`, `expand`, `factor`, `approx`, and inclusive `sum expr, k = a..b`.
+  Numeric summation bounds must be integers or infinities. Provably reversed sum
+  bounds return an error pending a decision on empty sums versus SymPy's reversed
+  sum convention. Symbolic formulas otherwise follow SymPy.
+- Calculus variables and summation indices are local symbols that shadow session
+  values without changing them. Endpoints use the outer session environment.
+- `N(expr)` also works within expressions. Both it and `approx expr` use SymPy's
+  default `evalf()` precision (15 significant digits); extra precision arguments
+  are rejected. Other commands are statements, not expression operands.
+- `solve` uses SymPy's default complex domain and default sort key. An omitted
+  variable is inferred only when exactly one free symbol remains. Identities
+  return an explanatory error rather than an incorrect "no solution" result.
+- `pi`, `e`, `i`, `inf`, `N`, and command keywords cannot be rebound while constant
+  shadowing and warnings remain unspecified. `sin cos tan asin acos atan exp ln
+  log sqrt abs` are built in.
+- Input uses ASCII syntax. The spike's pasted `π θ ∞ √` conveniences are retained
+  with ASCII-only suggestions. General Unicode syntax and **all** LaTeX input
+  aliases remain out of scope for this version. Markdown `$...$` is not evaluated.
+
+These are implementation choices for conservative behavior, not amendments to
+the draft spec. The open UI questions (conversion of selected Markdown math and
+input/result display style) remain deferred to the app. ADR 0003 and ADR 0005
+remain Proposed; accepting them requires the author's decision.
+
+## Validation and limits
+
+The tests cover the S3 acceptance criteria, AST/LaTeX goldens, the v0 operations,
+error locations, recovery, independent sessions, and stdout silence. Each S3
+performance case warms the process, then times 100 fresh-session scenarios with
+SymPy's memo cache cleared before every sample; warm p95 must stay below 200 ms.
+This does not establish a latency bound for arbitrary integrals, limits, or solves.
+
+The library is synchronous. Timeouts, cancellation, process isolation, startup
+measurement, and protocol contracts remain future kernel/service work. SymPy can
+return conditional or unevaluated symbolic expressions; no claim is made that
+every such result has been rendered in KaTeX by the app.

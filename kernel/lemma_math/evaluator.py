@@ -8,6 +8,7 @@ import sympy as sp
 
 from .ast import Binary, Call, Expr, Group, Name, Negative, Number
 from .errors import fail
+from .lexer import KEYWORDS
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,20 +24,7 @@ Environment: TypeAlias = Mapping[str, sp.Expr | Function]
 
 def validate_variable(name: Name) -> None:
     """Reject reserved syntax and constants until constant shadowing is specified."""
-    if constant(name.name) is not None or name.name in {
-        "integrate",
-        "solve",
-        "for",
-        "from",
-        "to",
-        "lim",
-        "sum",
-        "simplify",
-        "expand",
-        "factor",
-        "approx",
-        "N",
-    }:
+    if constant(name.name) is not None or name.name in KEYWORDS or name.name == "N":
         fail(
             f"{name.name!r} is reserved.",
             name.position,
@@ -92,6 +80,16 @@ class Evaluator:
 
     def expression(self, node: Expr) -> sp.Expr:
         """Lower one expression using exact arithmetic and captured definitions."""
+        value = self._expression(node)
+        if value.has(sp.nan, sp.zoo):
+            fail(
+                "The expression is undefined.",
+                node.position,
+                "Check the function domain and remove undefined arithmetic.",
+            )
+        return value
+
+    def _expression(self, node: Expr) -> sp.Expr:
         match node:
             case Number(text, _):
                 return sp.Rational(text)
@@ -112,12 +110,24 @@ class Evaluator:
                     case "*":
                         return a * b
                     case "/":
+                        if b == 0:
+                            fail(
+                                "Division by zero.",
+                                node.position,
+                                "Use a nonzero denominator; division by zero is undefined.",
+                            )
                         return a / b
                     case "^":
                         return a**b
         raise AssertionError(f"Unhandled expression: {node!r}")
 
     def _name(self, node: Name) -> sp.Expr:
+        if node.name == "N":
+            fail(
+                "Numeric approximation needs an argument.",
+                node.position,
+                "Use N(expr), such as N(pi).",
+            )
         if node.name in self._environment:
             value = self._environment[node.name]
             if isinstance(value, Function):

@@ -33,6 +33,12 @@ def evaluate_operation(statement: Operation, evaluator: Evaluator) -> sp.Expr:
                             node.position,
                             "Use an integer, a symbolic integer bound, or inf.",
                         )
+                if sp.simplify(lower - upper).is_positive is True:
+                    fail(
+                        "Reversed summation bounds are not specified.",
+                        bounds.lower.position,
+                        "Use increasing bounds; reversed-sum conventions need a spec decision.",
+                    )
                 return sp.summation(expression, (variable, lower, upper))
             return sp.integrate(expression, (variable, lower, upper))
         case Limit():

@@ -9,6 +9,7 @@ from .ast import (
     FunctionDefinition,
     Integral,
     Limit,
+    Position,
     Solve,
     Statement,
     Summation,
@@ -29,7 +30,12 @@ class Session:
         self._environment: dict[str, sp.Expr | Function] = {}
 
     def eval_line(self, source: str, line: int = 1) -> Result:
-        """Evaluate one line, returning text, typeset math, or a structured error."""
+        """Evaluate one line with a one-based origin, never raising for user errors.
+
+        Successful definitions affect later calls on this instance. Failed
+        definitions leave existing bindings intact. Diagnostics count original
+        Python code points (tabs count as one), before pasted-alias normalization.
+        """
         try:
             return self._evaluate(parse_line(source, line))
         except InputError as error:
@@ -47,7 +53,7 @@ class Session:
     def run(self, source: str) -> tuple[Result, ...]:
         """Evaluate a document in order, preserving errors as individual results."""
         return tuple(
-            self.eval_line(text, line)
+            self.eval_line(text.removesuffix("\r"), line)
             for line, text in enumerate(source.split("\n"), 1)
         )
 
@@ -57,36 +63,54 @@ class Session:
             case Empty():
                 return TextResult("")
             case Evaluate(expression):
-                return _math(evaluator.expression(expression))
-            case ValueDefinition(target, expression):
-                validate_variable(target)
-                value = evaluator.expression(expression)
-                result = MathResult(
-                    f"{target.name} = {sp.sstr(value)}",
-                    f"{sp.latex(sp.Symbol(target.name))} = {sp.latex(value)}",
-                )
-                self._environment[target.name] = value
-                return result
-            case FunctionDefinition(target, parameters, body):
-                validate_variable(target)
-                value = evaluator.with_variables(parameters).expression(body)
-                symbols = tuple(sp.Symbol(parameter.name) for parameter in parameters)
-                text_head = f"{target.name}({', '.join(parameter.name for parameter in parameters)})"
-                latex_head = (
-                    f"{sp.latex(sp.Symbol(target.name))}"
-                    rf"{{\left({', '.join(sp.latex(symbol) for symbol in symbols)} \right)}}"
-                )
-                result = MathResult(
-                    f"{text_head} = {sp.sstr(value)}",
-                    f"{latex_head} = {sp.latex(value)}",
-                )
-                self._environment[target.name] = Function(symbols, value)
-                return result
+                return _math(evaluator.expression(expression), expression.position)
+            case ValueDefinition():
+                return self._define_value(statement, evaluator)
+            case FunctionDefinition():
+                return self._define_function(statement, evaluator)
             case Integral() | Derivative() | Limit() | Transform() | Summation():
-                return _math(evaluate_operation(statement, evaluator))
+                return _math(
+                    evaluate_operation(statement, evaluator),
+                    statement.expression.position,
+                )
             case Solve():
                 return self._solve(statement, evaluator)
         raise AssertionError(f"Unhandled statement: {statement!r}")
+
+    def _define_value(
+        self, statement: ValueDefinition, evaluator: Evaluator
+    ) -> MathResult:
+        target = statement.target
+        validate_variable(target)
+        value = evaluator.expression(statement.expression)
+        rendered = _math(value, statement.expression.position)
+        result = MathResult(
+            f"{target.name} = {rendered.text}",
+            f"{sp.latex(sp.Symbol(target.name))} = {rendered.latex}",
+        )
+        self._environment[target.name] = value
+        return result
+
+    def _define_function(
+        self, statement: FunctionDefinition, evaluator: Evaluator
+    ) -> MathResult:
+        target, parameters = statement.target, statement.parameters
+        validate_variable(target)
+        value = evaluator.with_variables(parameters).expression(statement.body)
+        rendered = _math(value, statement.body.position)
+        symbols = tuple(sp.Symbol(parameter.name) for parameter in parameters)
+        text_head = (
+            f"{target.name}({', '.join(parameter.name for parameter in parameters)})"
+        )
+        latex_head = (
+            f"{sp.latex(sp.Symbol(target.name))}"
+            rf"{{\left({', '.join(sp.latex(symbol) for symbol in symbols)} \right)}}"
+        )
+        result = MathResult(
+            f"{text_head} = {rendered.text}", f"{latex_head} = {rendered.latex}"
+        )
+        self._environment[target.name] = Function(symbols, value)
+        return result
 
     def _solve(self, statement: Solve, evaluator: Evaluator) -> MathResult:
         if statement.variable is not None:
@@ -122,5 +146,11 @@ class Session:
         )
 
 
-def _math(value: sp.Expr) -> MathResult:
+def _math(value: sp.Expr, position: Position) -> MathResult:
+    if value.has(sp.nan, sp.zoo):
+        fail(
+            "The result is undefined.",
+            position,
+            "Check the function domain and remove undefined arithmetic.",
+        )
     return MathResult(sp.sstr(value), sp.latex(value))

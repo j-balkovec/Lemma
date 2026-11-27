@@ -10,6 +10,21 @@ from .errors import fail
 _NUMBER = re.compile(r"(?:[0-9]+(?:\.(?!\.)[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 _OPERATORS = ("->", "..", "+", "-", "*", "/", "^", "(", ")", ",", "=", "'")
+KEYWORDS = frozenset(
+    {
+        "for",
+        "from",
+        "to",
+        "integrate",
+        "solve",
+        "lim",
+        "sum",
+        "simplify",
+        "expand",
+        "factor",
+        "approx",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,12 +41,25 @@ class Token:
 
 def tokenize(source: str, line: int = 1) -> tuple[Token, ...]:
     """Lex a line; pasted aliases keep their original code-point positions."""
+    if line < 1:
+        fail(
+            "Invalid source line.",
+            Position(1, 1),
+            "Use a one-based line number, starting at 1.",
+        )
+    for index, character in enumerate(source):
+        if character in "\r\n":
+            fail(
+                "Expected a single input line.",
+                Position(line, index + 1),
+                "Pass one line to eval_line; use Session.run for a complete document.",
+            )
     tokens: list[Token] = []
     offset = 0
     spaced = False
     while offset < len(source):
         character = source[offset]
-        if character in " \t\r":
+        if character in " \t":
             spaced = True
             offset += 1
             continue
@@ -41,7 +69,7 @@ def tokenize(source: str, line: int = 1) -> tuple[Token, ...]:
         tokens.append(token)
         offset = token.end
         spaced = False
-    end = len(source.split("#", 1)[0].rstrip(" \t\r"))
+    end = len(source.split("#", 1)[0].rstrip(" \t"))
     tokens.append(Token("end", "", Position(line, end + 1), end, end, spaced))
     return tuple(tokens)
 

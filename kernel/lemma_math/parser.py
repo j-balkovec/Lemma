@@ -26,7 +26,7 @@ from .ast import (
     ValueDefinition,
 )
 from .errors import fail
-from .lexer import Token, tokenize
+from .lexer import KEYWORDS, Token, tokenize
 
 _DELIMITERS = frozenset({"for", "from", "to"})
 
@@ -37,6 +37,8 @@ def parse_line(source: str, line: int = 1) -> Statement:
 
 
 class _Parser:
+    """Keep token cursor state local to a single Pratt/command parse."""
+
     def __init__(self, source: str, tokens: tuple[Token, ...]) -> None:
         self._source = source
         self._tokens = tokens
@@ -77,7 +79,7 @@ class _Parser:
             return self._integral()
         if self._at("solve"):
             return self._solve()
-        if self._at("d") and self._tokens[self._index + 1].text in {"/", "^"}:
+        if self._starts_derivative(self._index):
             return self._derivative()
         if self._at("lim"):
             return self._limit()
@@ -195,6 +197,29 @@ class _Parser:
                 "Use d/dx expr for now; higher-order and mixed derivative syntax needs a spec decision.",
             )
 
+    def _starts_derivative(self, index: int) -> bool:
+        if self._tokens[index].text != "d" or index + 2 >= len(self._tokens):
+            return False
+        slash = index + 1
+        if self._tokens[slash].text == "^":
+            depth = 0
+            for slash in range(index + 2, self._stop):
+                text = self._tokens[slash].text
+                if text == "(":
+                    depth += 1
+                elif text == ")":
+                    depth -= 1
+                elif depth == 0 and text in {"+", "-", "*", "=", ","}:
+                    return False
+                elif depth == 0 and text == "/":
+                    break
+            else:
+                return False
+        if self._tokens[slash].text != "/" or slash + 1 >= self._stop:
+            return False
+        denominator = self._tokens[slash + 1]
+        return denominator.kind == "name" and denominator.text.startswith("d")
+
     def _limit(self) -> Limit:
         self._take()
         variable = self._name("Write lim x->a expr.")
@@ -291,6 +316,15 @@ class _Parser:
                 )
             elif self._starts_operand() and minimum < 20:
                 if (
+                    token.kind == "number"
+                    and self._tokens[self._index - 1].kind == "number"
+                ):
+                    fail(
+                        "Adjacent numbers are ambiguous.",
+                        token.position,
+                        "Check the decimal spelling, or separate numeric factors with an explicit *.",
+                    )
+                if (
                     isinstance(left, Binary)
                     and left.operator == "/"
                     and not isinstance(left.right, Group)
@@ -335,7 +369,13 @@ class _Parser:
                 )
                 return Group(operand, token.position)
             case "name", name if name not in _DELIMITERS:
-                if name == "d" and self._peek().text in {"/", "^"}:
+                if name in KEYWORDS:
+                    fail(
+                        "A command cannot be used as an expression.",
+                        token.position,
+                        "Write each command on its own line; use N(expr) within expressions.",
+                    )
+                if self._starts_derivative(self._index - 1):
                     fail(
                         "Nested derivative syntax is not specified.",
                         token.position,

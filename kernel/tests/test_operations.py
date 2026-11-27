@@ -9,6 +9,7 @@ from lemma_math import ErrorResult, MathResult, Session
     ("source", "text"),
     [
         ("d/dx x^3", "3*x**2"),
+        ("d/dx d^2 + x", "1"),
         ("d/dx x^2 y + y^3", "2*x*y"),
         ("f(x) = x^3\nd/dx f(x)", "3*x**2"),
         ("g(x,y) = x y^2\nd/dx g(x,y)", "y**2"),
@@ -98,6 +99,7 @@ def test_v0_operations(source: str, text: str) -> None:
         ("sum k^2, k = ..3", "operand"),
         ("sum k^2, k = 1..", "operand"),
         ("sum k, k = 1..1.5", "integer"),
+        ("sum k, k = 3..1", "increasing"),
     ],
 )
 def test_invalid_operation_returns_helpful_error(source: str, suggestion: str) -> None:
