@@ -1,6 +1,6 @@
 # Lemma Math as an independent language
 
-**Status:** Product direction confirmed; architecture and milestones proposed.
+**Status:** Direction and milestone plan approved; v0.2 language foundation implemented.
 **Date:** 2026-11-27
 **Decider:** Jakob
 
@@ -13,9 +13,9 @@ Easy typing is a preference alongside readability, precision, and expressiveness
 ASCII-only input is no longer a permanent constraint; Unicode and LaTeX-style
 forms are candidates when their grammar and meaning are specified.
 This direction supersedes the earlier ASCII-only requirement for future design.
-The current v0 implementation and its compatibility guarantees remain unchanged.
+The [v0.2 specification](specs/v0.2.md) documents extensions and reserved-name changes.
 
-## Decision proposed
+## Architecture direction
 
 1. Give Lemma Math its own language specification, versions, tests, examples,
    documentation, and distributable package. The app consumes a versioned API.
@@ -54,7 +54,7 @@ The initial backend and synchronous library remain; execution isolation belongs
 to a host. Any new runtime dependency still needs a separate decision.
 Matching Wolfram's breadth is a long-term ambition with no feature-parity promise.
 
-## Proposed milestones and acceptance
+## Milestones and acceptance
 
 1. **Language foundation:** expression-valued calculus, explicit substitution,
    reusable function/gradient values, and documented binding/evaluation semantics.
@@ -71,17 +71,16 @@ Matching Wolfram's breadth is a long-term ambition with no feature-parity promis
    differential equations, plotting values, and numerical workloads as examples demand.
    Add independent packaging/release checks, a terminal host, then editor tooling.
 
-## Next implementation plan for review
+## Language-foundation implementation
 
-The next checkpoint is a v0.2 semantic specification and executable reference cases.
-Keep proposed syntax clearly marked until approved. Define immediate versus
-deferred definitions, scope/capture, substitution, function values, and how calculus
-composes. Review precision, domains, reserved names, and ambiguity policy explicitly.
-Then extend the AST/parser, evaluator, operations, and public values only as required
-by those cases; keep the existing Session display interface compatible.
-Tests must cover scope hygiene, substitution order, symbolic/numeric agreement,
-diagnostic locations, existing v0 behavior, and the established performance budget.
-Read and review every affected caller before changing public types.
+The v0.2 specification and executable reference cases implement the first milestone.
+They define eager capture, reusable functions, composable calculus, and simultaneous
+substitution, retaining existing precision/domain defaults and display APIs.
+The semantic-value API is additive; no app/protocol caller changes are required.
+Tests cover scope hygiene, symbolic/numeric agreement, independent finite differences,
+diagnostics, v0 regression cases, and the established S3 performance budget.
+The next milestone is structured math. Indexing, shapes, vector/matrix multiplication,
+and elementwise/broadcasting rules require their own explicit specification first.
 
 ## Parent-document follow-ups and references
 

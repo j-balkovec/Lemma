@@ -109,6 +109,20 @@ def test_replacements_cannot_capture_bound_integral_variables(source: str) -> No
     assert result.value.free_symbols == frozenset({"x"})
 
 
+@pytest.mark.parametrize(
+    "source",
+    ["at(sum(k^k+x,k,1,n),x=k)", "f(x)=sum(k^k+x,k,1,n)\nf(k)"],
+)
+def test_replacements_cannot_capture_bound_sum_indices(source: str) -> None:
+    session = Session()
+    for line in source.splitlines()[:-1]:
+        assert not isinstance(session.eval_line(line), ErrorResult)
+    result = session.evaluate(source.splitlines()[-1])
+    assert isinstance(result, ValueResult), result
+    assert isinstance(result.value, ScalarValue)
+    assert result.value.free_symbols == frozenset({"k", "n"})
+
+
 def test_substitution_does_not_mutate_the_session() -> None:
     session = Session()
     session.eval_line("x = 9")

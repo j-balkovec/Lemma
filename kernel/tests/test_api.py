@@ -39,6 +39,8 @@ def test_result_union_can_be_narrowed_by_kind() -> None:
         ("d/dx simplify x", 6, "command"),
         ("N", 1, "N(expr)"),
         ("tan(pi/2)", 1, "undefined"),
+        ("diff(x,2)", 8, "variable name"),
+        ("at(x,x=1,x=2)", 10, "distinct"),
     ],
 )
 def test_errors_keep_positions_and_ascii_suggestions(
@@ -123,6 +125,7 @@ def test_every_operation_and_user_errors_are_silent(
         "solve x^2 = 4 for x\nsimplify sin(x)^2 + cos(x)^2\n"
         "expand (x+1)^2\nfactor x^2-1\napprox pi\nN(1/3)\n"
         "sum k, k = 1..n\nmissing(x)\nx^\n# comment"
+        "\ngradient = diff(f(x),x)\nat(gradient,x=2)\ng = f'\ng(2)"
     )
     assert any(isinstance(result, ErrorResult) for result in results)
     assert isinstance(results[0], MathResult)

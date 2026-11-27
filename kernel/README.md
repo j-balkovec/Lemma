@@ -1,12 +1,10 @@
-# Lemma Math engine
+# Lemma Math
 
-The [v0.2 specification](specs/v0.2.md) extends the v0 behavior below with
-mathematical values and composable operations. The [language direction](LANGUAGE_DESIGN.md)
-separates the language product from its notebook clients.
-
-A pure Python library implementing the [v0 language](../docs/specs/lemma-math.md)
-over SymPy, following [ADR 0003](../docs/decisions/0003-lemma-math-on-sympy.md)
-and [ADR 0005](../docs/decisions/0005-math-input-syntax.md).
+A pure Python implementation of the [v0.2 language](specs/v0.2.md), with typed
+mathematical values and composable operations over SymPy. The
+[language direction](LANGUAGE_DESIGN.md) separates the language product from its
+notebook clients. The original [v0 spec](../docs/specs/lemma-math.md) and
+[ADR 0003](../docs/decisions/0003-lemma-math-on-sympy.md) record its starting point.
 
 ## Development
 
@@ -28,6 +26,27 @@ SymPy has no typing metadata; its imports are the sole untyped dependency bounda
 Strict checking still covers all library and test source.
 
 ## Public API
+
+`Session.evaluate(source, line=1)` returns a typed mathematical result. Its
+`ValueResult.value` is a `ScalarValue`, `FunctionValue`, or `SolutionValue`;
+`ValueResult.presentation` holds the derived text/LaTeX output. Blank/comment lines
+return `TextResult`; invalid input returns `ErrorResult`. Backend fields on values
+are private and are not a supported client API.
+
+```python
+from lemma_math import ScalarValue, Session, ValueResult
+
+session = Session()
+session.evaluate("f(x) = x^3")
+session.evaluate("g = f'")
+result = session.evaluate("g(2)")
+assert isinstance(result, ValueResult)
+assert isinstance(result.value, ScalarValue)
+assert result.value.is_numeric
+assert result.presentation.text == "12"
+```
+
+The compatible display API remains available:
 
 ```python
 from lemma_math import ErrorResult, MathResult, Session, TextResult
@@ -66,7 +85,7 @@ coordinates to Swift's UTF-16 ranges.
 User mistakes and backend evaluation failures return errors. Unexpected backend
 failures have a generic diagnostic at column 1, without exposing exception text.
 A failed definition leaves previous bindings intact, including when rendering
-fails. The result types never expose AST or SymPy objects. Plain text is SymPy's
+fails. Display results never expose AST or SymPy objects. Plain text is SymPy's
 display spelling, not guaranteed to be valid Lemma input (`**`, `E`, `I`, `oo`).
 
 `Session.run(source: str) -> tuple[Result, ...]` evaluates a document top-down,
@@ -83,6 +102,13 @@ future application layer.
 
 ## Supported behavior and pending spec decisions
 
+v0.2 adds forms that compose in definitions and arithmetic: `diff(expr,x)`,
+`integrate(expr,x[,a,b])`, `limit(expr,x,a)`, `sum(expr,k,a,b)`, transformations,
+and `at(expr,x=value,...)`. Substitution is simultaneous, targets are scoped
+symbols, and replacements cannot capture internally bound variables. Function
+aliases (`g=f`, `g=sin`) and derivative functions (`g=f'`) are reusable values.
+See the [specification](specs/v0.2.md) for exact arities, scope, and errors.
+
 - Exact integers, decimals, scientific notation, fractions, and right-associative
   powers. Unary minus binds below powers; unary plus is rejected. Adjacent numeric
   literals are rejected rather than interpreted as multiplication or a mixed number.
@@ -95,7 +121,8 @@ future application layer.
   `1/2*x`, or `1/(2x)` to disambiguate `1/2x`.
 - Value/function definitions, local parameters, eager capture, later shadowing,
   simultaneous argument substitution, and univariate prime derivatives.
-  `f'` without arguments and primes on multi-variable functions are errors.
+  `f'` without arguments is a derivative function value; primes on multi-variable
+  functions remain ambiguous and return errors.
 - `d/dx expr` is a first derivative, including partial differentiation of
   multi-variable expressions. Ordinary algebra in a variable named `d` still works.
   Higher-order or mixed forms such as `d^2/dx^2` are rejected. Multi-letter
@@ -116,23 +143,30 @@ future application layer.
   values without changing them. Endpoints use the outer session environment.
 - `N(expr)` also works within expressions. Both it and `approx expr` use SymPy's
   default `evalf()` precision (15 significant digits); extra precision arguments
-  are rejected. Other commands are statements, not expression operands.
+  are rejected. Commands remain available; the corresponding parenthesized forms
+  compose as expression operands. Higher/mixed derivatives use nested `diff` calls.
 - `solve` uses SymPy's default complex domain and default sort key. An omitted
   variable is inferred only when exactly one free symbol remains. Identities
   return an explanatory error rather than an incorrect "no solution" result.
-- `pi`, `e`, `i`, `inf`, `N`, and command keywords cannot be rebound while constant
-  shadowing and warnings remain unspecified. `sin cos tan asin acos atan exp ln
+- `pi`, `e`, `i`, `inf`, `N`, and mathematical-form keywords cannot be rebound while
+  constant shadowing and warnings remain unspecified. `sin cos tan asin acos atan exp ln
   log sqrt abs` are built in.
 - Input uses ASCII syntax. The spike's pasted `π θ ∞ √` conveniences are retained
   with ASCII-only suggestions. General Unicode syntax and **all** LaTeX input
-  aliases remain out of scope for this version. Markdown `$...$` is not evaluated.
+  aliases remain out of scope for this version. This is the current grammar, rather
+  than a permanent ASCII-only constraint. Markdown `$...$` is not evaluated.
 
-These are implementation choices for conservative behavior, not amendments to
-the draft spec. The open UI questions (conversion of selected Markdown math and
-input/result display style) remain deferred to the app. ADR 0003 and ADR 0005
+The v0.2 additions reserve `diff`, `limit`, and `at`; earlier bindings using those
+names require renaming. The remaining conservative v0 choices are still pending
+alignment in the parent documents. The open UI questions (conversion of selected
+Markdown math and input/result display style) remain deferred to the app. ADR 0003 and ADR 0005
 remain Proposed; accepting them requires the author's decision.
 
 ## Validation and limits
+
+The [executable examples](examples/README.md) cover a neuron loss/update, physics,
+and statistical likelihoods. Neuron gradients are checked against independent
+finite differences for squared-error and binary-cross-entropy objectives.
 
 The tests cover the S3 acceptance criteria, AST/LaTeX goldens, the v0 operations,
 error locations, recovery, independent sessions, and stdout silence. Each S3
