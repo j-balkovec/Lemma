@@ -1,0 +1,879 @@
+{
+  "recorded_at": "2026-11-28T09:21:54.044689+00:00",
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "Apple M5",
+    "python": "3.12.13 (main, Jun 23 2026, 15:44:24) [Clang 22.1.3 ]",
+    "sympy": "1.14.0"
+  },
+  "implementation": {
+    "git_head": "fb82b327af16b8279185f7115aa230c36663d1b7",
+    "source_sha256": {
+      "kernel/lemma_math/__init__.py": "30ffdc04bae8510f0fb1bd1688f67ae359111858b887fcf6b46fb1e9a7be6a92",
+      "kernel/lemma_math/ast.py": "6844f8a56e1ce7d865b2ea7f90a8922a10ca01f93da510419b66fc87ea0b5348",
+      "kernel/lemma_math/diagnostics.py": "7e6fd6081406eaaaa951ec44d4ae369255426446c7b70e22f30311033c199db5",
+      "kernel/lemma_math/errors.py": "76890bb5e39f6c6f556e03507ba13dcf73c5810a9d595eafc9c716ad601234f5",
+      "kernel/lemma_math/evaluator.py": "a82ac35289a685ef8f3d95acc3764aa424736e6f47505c893742efc1e2a59d45",
+      "kernel/lemma_math/forms.py": "661dcd53b14ec852cbc211bac748a244459232ca31b494365d5f61188bdfedcc",
+      "kernel/lemma_math/lexer.py": "23f4fa5f6428ea4565648d7876c30287053250aa9ef85114a622bdc50d91e8a8",
+      "kernel/lemma_math/operations.py": "e0c30c0e6d0ebfd452faffa244deb0e9fbfcef2d4524db19541e17a387e2d287",
+      "kernel/lemma_math/parser.py": "9e554ac4c503a2d3f789f6bf49a66d0e4143593c47517607da4dd8758ed19bf2",
+      "kernel/lemma_math/plot_capture.py": "4a58766ed13de9fb6485e22e770183e07d7b31907e33b44dd033784426ca231c",
+      "kernel/lemma_math/plot_data.py": "dcdfd708cca77ace8be7ef020269db377177fbe671eb4834b63dea3e538c4456",
+      "kernel/lemma_math/plotting.py": "e0878612802ebb5fa891c2dd6e9997c54ba0ac9602b4ba77fde0af5cc705c6aa",
+      "kernel/lemma_math/pratt.py": "a931b456e771cd2a536203dcfb7bd3cb3d7a7f265e3db1d263e64379619b62d2",
+      "kernel/lemma_math/rendering.py": "f26c32f680836846f5e02343142492dbe1663e1359033c3ca8cb35ecd7cb2692",
+      "kernel/lemma_math/results.py": "292ab17109d1b2c3688a94ebd9b37347bfaa4a3aff6e5f41878d3236ef983f74",
+      "kernel/lemma_math/session.py": "ced64afb822cf497bb68f0b503fe8016744d23fd791c7be808f29f500e7d7f1b",
+      "kernel/lemma_math/structured.py": "9005ca507449d9c1aa60ee8a1824623f17c359905d9a30538f1f11bf52938e6e",
+      "kernel/lemma_math/structured_arithmetic.py": "cb100876df468581712679c60807e576c738c976d87b36da7a68cf6a7577b0f2",
+      "kernel/lemma_math/structured_indexing.py": "1582339dd43913dd2b6485ebdd137bd18b3a46a94883aa0530c1f66912e88e38",
+      "kernel/lemma_math/structured_linalg.py": "c2a8dccf8aeb092b3b7ba27f466871a2a04d503e5bff0b1ba296e696d6c99600",
+      "kernel/lemma_math/templates.py": "bf23641f6bc63ae075bd42977e53e33bbf25ea41bd00b8d7c15da37ef1491580",
+      "kernel/lemma_math/values.py": "23779848a87c7b58f255f8817aa9986254ea5778f2dc81f3f89a8af7b684bee1",
+      "kernel/lemma_math/vocabulary.py": "2279650be65626606fd62b7f72f2a8f780880acb5f9352cfa2086484430447a6"
+    },
+    "working_tree_modified": true
+  },
+  "method": {
+    "timer": "time.perf_counter",
+    "units": "milliseconds",
+    "warmups_per_case": 5,
+    "measured_samples_per_case": 20,
+    "p50": "statistics.median",
+    "p95": "statistics.quantiles(samples,n=100,method=\"inclusive\")[94]",
+    "cache": "sympy.core.cache.clear_cache() immediately before each warmup/measured capture+sample pair; warmed Python process; same policy for all cases",
+    "capture_scope": "Session.evaluate includes lex/parse/capture/summary rendering; Session construction and cache clearing are outside the timer",
+    "sampling_scope": "sample_plot(captured_value, SamplingPolicy()) including bounded domain analysis, numeric evaluation and data construction",
+    "excluded": [
+      "cold import/startup",
+      "host worker process startup",
+      "Matplotlib rendering",
+      "filesystem export"
+    ],
+    "isolation": "Local development machine; no CPU affinity or exclusive machine reservation. Other integration work may have been active."
+  },
+  "policy": {
+    "precision": 15,
+    "initial_points": 65,
+    "max_depth": 10,
+    "max_evaluations": 4097,
+    "max_total_evaluations": 16384,
+    "max_curves": 16,
+    "max_points": 32768,
+    "absolute_tolerance": 0.0001,
+    "relative_tolerance": 0.001,
+    "singularity_limit": 128
+  },
+  "cases": [
+    {
+      "program": "plot(x^2)",
+      "variable": "x",
+      "exact_domain": [
+        "-10",
+        "10"
+      ],
+      "curve_count": 1,
+      "capture": {
+        "p50_ms": 0.136625499976617,
+        "p95_ms": 0.1903101001403229,
+        "minimum_ms": 0.11966600004598149,
+        "maximum_ms": 0.19937499996558472
+      },
+      "sampling": {
+        "p50_ms": 30.816271499929826,
+        "p95_ms": 37.624311850163394,
+        "minimum_ms": 30.436458000167477,
+        "maximum_ms": 47.385957999949824
+      },
+      "data": {
+        "evaluations": 953,
+        "vertices": 721,
+        "segments": 1,
+        "gaps": 0,
+        "coverage": "sampled"
+      },
+      "data_counts_deterministic": true,
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity."
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "capture_ms": 0.1495419999173464,
+          "sampling_ms": 31.52670899999066
+        },
+        {
+          "sample": 2,
+          "capture_ms": 0.14829199994892406,
+          "sampling_ms": 31.073916999957873
+        },
+        {
+          "sample": 3,
+          "capture_ms": 0.15262500005519541,
+          "sampling_ms": 30.436458000167477
+        },
+        {
+          "sample": 4,
+          "capture_ms": 0.1266250001208391,
+          "sampling_ms": 30.793832999961523
+        },
+        {
+          "sample": 5,
+          "capture_ms": 0.1490409999860276,
+          "sampling_ms": 30.70233299990832
+        },
+        {
+          "sample": 6,
+          "capture_ms": 0.1314589999310556,
+          "sampling_ms": 30.78437500016662
+        },
+        {
+          "sample": 7,
+          "capture_ms": 0.14966699995966337,
+          "sampling_ms": 31.13925000002382
+        },
+        {
+          "sample": 8,
+          "capture_ms": 0.12891699998363038,
+          "sampling_ms": 30.838708999908704
+        },
+        {
+          "sample": 9,
+          "capture_ms": 0.1370420000057493,
+          "sampling_ms": 30.504332999953476
+        },
+        {
+          "sample": 10,
+          "capture_ms": 0.1362089999474847,
+          "sampling_ms": 30.747249999876658
+        },
+        {
+          "sample": 11,
+          "capture_ms": 0.13091700020595454,
+          "sampling_ms": 30.793833999950948
+        },
+        {
+          "sample": 12,
+          "capture_ms": 0.11966600004598149,
+          "sampling_ms": 30.724957999836988
+        },
+        {
+          "sample": 13,
+          "capture_ms": 0.1337080000212154,
+          "sampling_ms": 30.676915999947596
+        },
+        {
+          "sample": 14,
+          "capture_ms": 0.15008299988039653,
+          "sampling_ms": 30.732582999917213
+        },
+        {
+          "sample": 15,
+          "capture_ms": 0.1294579999466805,
+          "sampling_ms": 37.110541000174635
+        },
+        {
+          "sample": 16,
+          "capture_ms": 0.13479199992616486,
+          "sampling_ms": 47.385957999949824
+        },
+        {
+          "sample": 17,
+          "capture_ms": 0.18983300014951965,
+          "sampling_ms": 31.462959000009505
+        },
+        {
+          "sample": 18,
+          "capture_ms": 0.19937499996558472,
+          "sampling_ms": 31.641499999977896
+        },
+        {
+          "sample": 19,
+          "capture_ms": 0.1319999998941057,
+          "sampling_ms": 30.928874999972322
+        },
+        {
+          "sample": 20,
+          "capture_ms": 0.13716699982069258,
+          "sampling_ms": 31.361874999902284
+        }
+      ]
+    },
+    {
+      "program": "plot(sin(x),x,-pi,pi)",
+      "variable": "x",
+      "exact_domain": [
+        "-pi",
+        "pi"
+      ],
+      "curve_count": 1,
+      "capture": {
+        "p50_ms": 0.3774790001216388,
+        "p95_ms": 0.43252949991483547,
+        "minimum_ms": 0.32725000005484617,
+        "maximum_ms": 0.4370419999304431
+      },
+      "sampling": {
+        "p50_ms": 24.228478999930303,
+        "p95_ms": 26.39661074996411,
+        "minimum_ms": 23.750999999947453,
+        "maximum_ms": 29.43316699997922
+      },
+      "data": {
+        "evaluations": 473,
+        "vertices": 401,
+        "segments": 1,
+        "gaps": 0,
+        "coverage": "sampled"
+      },
+      "data_counts_deterministic": true,
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity."
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "capture_ms": 0.36066699999537377,
+          "sampling_ms": 24.1566669999429
+        },
+        {
+          "sample": 2,
+          "capture_ms": 0.39525000011053635,
+          "sampling_ms": 24.223624999876847
+        },
+        {
+          "sample": 3,
+          "capture_ms": 0.3779580001719296,
+          "sampling_ms": 24.272082999914346
+        },
+        {
+          "sample": 4,
+          "capture_ms": 0.4067919999215519,
+          "sampling_ms": 23.800416999847585
+        },
+        {
+          "sample": 5,
+          "capture_ms": 0.3801249999924039,
+          "sampling_ms": 24.384709000059956
+        },
+        {
+          "sample": 6,
+          "capture_ms": 0.35016700007872714,
+          "sampling_ms": 24.21033299992814
+        },
+        {
+          "sample": 7,
+          "capture_ms": 0.4125419998217694,
+          "sampling_ms": 24.24404099997446
+        },
+        {
+          "sample": 8,
+          "capture_ms": 0.35908399991058104,
+          "sampling_ms": 24.206207999895923
+        },
+        {
+          "sample": 9,
+          "capture_ms": 0.3502920001210441,
+          "sampling_ms": 24.23333299998376
+        },
+        {
+          "sample": 10,
+          "capture_ms": 0.4046250001010776,
+          "sampling_ms": 24.168624999902022
+        },
+        {
+          "sample": 11,
+          "capture_ms": 0.37700000007134804,
+          "sampling_ms": 23.956959000088318
+        },
+        {
+          "sample": 12,
+          "capture_ms": 0.35354199985704327,
+          "sampling_ms": 29.43316699997922
+        },
+        {
+          "sample": 13,
+          "capture_ms": 0.4168749999280408,
+          "sampling_ms": 24.258333000034327
+        },
+        {
+          "sample": 14,
+          "capture_ms": 0.3753749999759748,
+          "sampling_ms": 24.29695899991202
+        },
+        {
+          "sample": 15,
+          "capture_ms": 0.3707079999912821,
+          "sampling_ms": 23.9784170000803
+        },
+        {
+          "sample": 16,
+          "capture_ms": 0.36470899999585527,
+          "sampling_ms": 23.750999999947453
+        },
+        {
+          "sample": 17,
+          "capture_ms": 0.32725000005484617,
+          "sampling_ms": 24.23479200001566
+        },
+        {
+          "sample": 18,
+          "capture_ms": 0.39787499986232433,
+          "sampling_ms": 26.236791999963316
+        },
+        {
+          "sample": 19,
+          "capture_ms": 0.4370419999304431,
+          "sampling_ms": 24.595666999857713
+        },
+        {
+          "sample": 20,
+          "capture_ms": 0.432291999914014,
+          "sampling_ms": 24.125541000103112
+        }
+      ]
+    },
+    {
+      "program": "plot([sin(x),cos(x)],x,-pi,pi)",
+      "variable": "x",
+      "exact_domain": [
+        "-pi",
+        "pi"
+      ],
+      "curve_count": 2,
+      "capture": {
+        "p50_ms": 0.44766700000309356,
+        "p95_ms": 0.49815800008445876,
+        "minimum_ms": 0.4101249999166612,
+        "maximum_ms": 0.5019579998588597
+      },
+      "sampling": {
+        "p50_ms": 45.17752100002781,
+        "p95_ms": 50.353710700130705,
+        "minimum_ms": 44.714375000012296,
+        "maximum_ms": 50.6324160000986
+      },
+      "data": {
+        "evaluations": 946,
+        "vertices": 802,
+        "segments": 2,
+        "gaps": 0,
+        "coverage": "sampled"
+      },
+      "data_counts_deterministic": true,
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity."
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "capture_ms": 0.44920799996361893,
+          "sampling_ms": 45.701999999891996
+        },
+        {
+          "sample": 2,
+          "capture_ms": 0.44145900005787553,
+          "sampling_ms": 44.714375000012296
+        },
+        {
+          "sample": 3,
+          "capture_ms": 0.4335829999035923,
+          "sampling_ms": 44.973541999979716
+        },
+        {
+          "sample": 4,
+          "capture_ms": 0.46712500011381053,
+          "sampling_ms": 50.6324160000986
+        },
+        {
+          "sample": 5,
+          "capture_ms": 0.4979580000963324,
+          "sampling_ms": 44.93920799995976
+        },
+        {
+          "sample": 6,
+          "capture_ms": 0.5019579998588597,
+          "sampling_ms": 45.42141599995375
+        },
+        {
+          "sample": 7,
+          "capture_ms": 0.4518749999533611,
+          "sampling_ms": 45.208542000182206
+        },
+        {
+          "sample": 8,
+          "capture_ms": 0.4465839999738819,
+          "sampling_ms": 44.885792000059155
+        },
+        {
+          "sample": 9,
+          "capture_ms": 0.44875000003230525,
+          "sampling_ms": 45.26412499990329
+        },
+        {
+          "sample": 10,
+          "capture_ms": 0.4420830000526621,
+          "sampling_ms": 45.403333999956885
+        },
+        {
+          "sample": 11,
+          "capture_ms": 0.4733329999453417,
+          "sampling_ms": 45.14649999987341
+        },
+        {
+          "sample": 12,
+          "capture_ms": 0.45462499997483974,
+          "sampling_ms": 45.11695900009727
+        },
+        {
+          "sample": 13,
+          "capture_ms": 0.44133300002613396,
+          "sampling_ms": 44.98454200006563
+        },
+        {
+          "sample": 14,
+          "capture_ms": 0.4494579998208792,
+          "sampling_ms": 45.04737499996736
+        },
+        {
+          "sample": 15,
+          "capture_ms": 0.4101249999166612,
+          "sampling_ms": 50.339042000132395
+        },
+        {
+          "sample": 16,
+          "capture_ms": 0.4535420000593149,
+          "sampling_ms": 45.643874999996115
+        },
+        {
+          "sample": 17,
+          "capture_ms": 0.44454199996835086,
+          "sampling_ms": 45.41716600010659
+        },
+        {
+          "sample": 18,
+          "capture_ms": 0.4258330000084243,
+          "sampling_ms": 45.08537500009879
+        },
+        {
+          "sample": 19,
+          "capture_ms": 0.4371669999727601,
+          "sampling_ms": 45.611833000066326
+        },
+        {
+          "sample": 20,
+          "capture_ms": 0.43166699992980284,
+          "sampling_ms": 44.82837499995185
+        }
+      ]
+    },
+    {
+      "program": "plot(1/x,x,-1,1)",
+      "variable": "x",
+      "exact_domain": [
+        "-1",
+        "1"
+      ],
+      "curve_count": 1,
+      "capture": {
+        "p50_ms": 0.1950630000919773,
+        "p95_ms": 0.2200854000761865,
+        "minimum_ms": 0.16983399996206572,
+        "maximum_ms": 0.22408299992093816
+      },
+      "sampling": {
+        "p50_ms": 82.33214599999883,
+        "p95_ms": 87.57418270004109,
+        "minimum_ms": 81.59262499998476,
+        "maximum_ms": 87.73599999994985
+      },
+      "data": {
+        "evaluations": 2142,
+        "vertices": 1544,
+        "segments": 160,
+        "gaps": 3,
+        "coverage": "unknown"
+      },
+      "data_counts_deterministic": true,
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity.",
+        "Some intervals remain unresolved; coverage is unknown."
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "capture_ms": 0.22408299992093816,
+          "sampling_ms": 87.32158299994808
+        },
+        {
+          "sample": 2,
+          "capture_ms": 0.21987500008435745,
+          "sampling_ms": 87.5656660000459
+        },
+        {
+          "sample": 3,
+          "capture_ms": 0.20825000001423177,
+          "sampling_ms": 83.06204199993772
+        },
+        {
+          "sample": 4,
+          "capture_ms": 0.19491700004437007,
+          "sampling_ms": 87.73599999994985
+        },
+        {
+          "sample": 5,
+          "capture_ms": 0.21079200018903066,
+          "sampling_ms": 82.3944589999428
+        },
+        {
+          "sample": 6,
+          "capture_ms": 0.17529100000501785,
+          "sampling_ms": 83.76008300001558
+        },
+        {
+          "sample": 7,
+          "capture_ms": 0.20074999997632403,
+          "sampling_ms": 84.65124999997897
+        },
+        {
+          "sample": 8,
+          "capture_ms": 0.19425000004957838,
+          "sampling_ms": 82.57229199989524
+        },
+        {
+          "sample": 9,
+          "capture_ms": 0.19079200001215213,
+          "sampling_ms": 82.08812499992746
+        },
+        {
+          "sample": 10,
+          "capture_ms": 0.19095800007562502,
+          "sampling_ms": 82.0194170000832
+        },
+        {
+          "sample": 11,
+          "capture_ms": 0.20112500010327494,
+          "sampling_ms": 82.02345800009425
+        },
+        {
+          "sample": 12,
+          "capture_ms": 0.18187499995292455,
+          "sampling_ms": 82.31004200001735
+        },
+        {
+          "sample": 13,
+          "capture_ms": 0.21479099996213336,
+          "sampling_ms": 82.03695800011701
+        },
+        {
+          "sample": 14,
+          "capture_ms": 0.1939589999437885,
+          "sampling_ms": 82.06820800000969
+        },
+        {
+          "sample": 15,
+          "capture_ms": 0.19862500016643025,
+          "sampling_ms": 82.35424999998031
+        },
+        {
+          "sample": 16,
+          "capture_ms": 0.19041699988520122,
+          "sampling_ms": 82.2558330000902
+        },
+        {
+          "sample": 17,
+          "capture_ms": 0.19520900013958453,
+          "sampling_ms": 81.98624999999993
+        },
+        {
+          "sample": 18,
+          "capture_ms": 0.19850000012411328,
+          "sampling_ms": 82.1891670000241
+        },
+        {
+          "sample": 19,
+          "capture_ms": 0.18508400012251514,
+          "sampling_ms": 81.59262499998476
+        },
+        {
+          "sample": 20,
+          "capture_ms": 0.16983399996206572,
+          "sampling_ms": 87.09254200016403
+        }
+      ]
+    },
+    {
+      "program": "plot(tan(x),x,-pi,pi)",
+      "variable": "x",
+      "exact_domain": [
+        "-pi",
+        "pi"
+      ],
+      "curve_count": 1,
+      "capture": {
+        "p50_ms": 0.4043129999899975,
+        "p95_ms": 0.4748163500380542,
+        "minimum_ms": 0.3799579999395064,
+        "maximum_ms": 0.5101249998915591
+      },
+      "sampling": {
+        "p50_ms": 291.40108350009086,
+        "p95_ms": 312.27996045012105,
+        "minimum_ms": 287.6395830001002,
+        "maximum_ms": 314.76583399989977
+      },
+      "data": {
+        "evaluations": 4075,
+        "vertices": 2867,
+        "segments": 323,
+        "gaps": 6,
+        "coverage": "unknown"
+      },
+      "data_counts_deterministic": true,
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity.",
+        "Some intervals remain unresolved; coverage is unknown."
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "capture_ms": 0.4729580000457645,
+          "sampling_ms": 292.17612499996903
+        },
+        {
+          "sample": 2,
+          "capture_ms": 0.40079199993670045,
+          "sampling_ms": 296.2230839998483
+        },
+        {
+          "sample": 3,
+          "capture_ms": 0.4159170000548329,
+          "sampling_ms": 288.4158330000446
+        },
+        {
+          "sample": 4,
+          "capture_ms": 0.40320800007975777,
+          "sampling_ms": 288.34837499994137
+        },
+        {
+          "sample": 5,
+          "capture_ms": 0.426374999960899,
+          "sampling_ms": 291.00900000003094
+        },
+        {
+          "sample": 6,
+          "capture_ms": 0.38500000005115,
+          "sampling_ms": 291.08512500010875
+        },
+        {
+          "sample": 7,
+          "capture_ms": 0.4044170000270242,
+          "sampling_ms": 289.2622090000714
+        },
+        {
+          "sample": 8,
+          "capture_ms": 0.5101249998915591,
+          "sampling_ms": 289.6035410001332
+        },
+        {
+          "sample": 9,
+          "capture_ms": 0.40420899995297077,
+          "sampling_ms": 290.7089579998683
+        },
+        {
+          "sample": 10,
+          "capture_ms": 0.3993750001427543,
+          "sampling_ms": 296.0805000000164
+        },
+        {
+          "sample": 11,
+          "capture_ms": 0.42662500004553294,
+          "sampling_ms": 292.8362499999366
+        },
+        {
+          "sample": 12,
+          "capture_ms": 0.46374999988074705,
+          "sampling_ms": 314.76583399989977
+        },
+        {
+          "sample": 13,
+          "capture_ms": 0.39704199980405974,
+          "sampling_ms": 300.08316599992213
+        },
+        {
+          "sample": 14,
+          "capture_ms": 0.44066600003134226,
+          "sampling_ms": 291.717042000073
+        },
+        {
+          "sample": 15,
+          "capture_ms": 0.40320900006918237,
+          "sampling_ms": 293.18445800004156
+        },
+        {
+          "sample": 16,
+          "capture_ms": 0.39924999987306364,
+          "sampling_ms": 290.4460830000062
+        },
+        {
+          "sample": 17,
+          "capture_ms": 0.4459169999790902,
+          "sampling_ms": 312.1491250001327
+        },
+        {
+          "sample": 18,
+          "capture_ms": 0.42887500012511737,
+          "sampling_ms": 292.36762499999713
+        },
+        {
+          "sample": 19,
+          "capture_ms": 0.3799579999395064,
+          "sampling_ms": 290.1382919999378
+        },
+        {
+          "sample": 20,
+          "capture_ms": 0.40333300012207474,
+          "sampling_ms": 287.6395830001002
+        }
+      ]
+    },
+    {
+      "program": "plot(sin(200x),x,0,2pi)",
+      "variable": "x",
+      "exact_domain": [
+        "0",
+        "2*pi"
+      ],
+      "curve_count": 1,
+      "capture": {
+        "p50_ms": 0.762666999889916,
+        "p95_ms": 0.9483746998739662,
+        "minimum_ms": 0.7103330001427821,
+        "maximum_ms": 0.9942919998593425
+      },
+      "sampling": {
+        "p50_ms": 349.8636045000012,
+        "p95_ms": 361.48428604993796,
+        "minimum_ms": 345.4329169999255,
+        "maximum_ms": 376.87099999993734
+      },
+      "data": {
+        "evaluations": 4097,
+        "vertices": 2817,
+        "segments": 133,
+        "gaps": 1,
+        "coverage": "unknown"
+      },
+      "data_counts_deterministic": true,
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity.",
+        "Sampling budget exhausted; coverage is unknown.",
+        "Some intervals remain unresolved; coverage is unknown."
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "capture_ms": 0.7655419999537116,
+          "sampling_ms": 360.674458999938
+        },
+        {
+          "sample": 2,
+          "capture_ms": 0.799500000084663,
+          "sampling_ms": 355.2036250000583
+        },
+        {
+          "sample": 3,
+          "capture_ms": 0.7722919999650912,
+          "sampling_ms": 350.53800000014235
+        },
+        {
+          "sample": 4,
+          "capture_ms": 0.7298749999335996,
+          "sampling_ms": 350.96408300000803
+        },
+        {
+          "sample": 5,
+          "capture_ms": 0.9942919998593425,
+          "sampling_ms": 356.39129100013633
+        },
+        {
+          "sample": 6,
+          "capture_ms": 0.7364589998815063,
+          "sampling_ms": 347.7290829998765
+        },
+        {
+          "sample": 7,
+          "capture_ms": 0.8354169999620353,
+          "sampling_ms": 345.4329169999255
+        },
+        {
+          "sample": 8,
+          "capture_ms": 0.7904579999831185,
+          "sampling_ms": 348.2794169999579
+        },
+        {
+          "sample": 9,
+          "capture_ms": 0.9459579998747358,
+          "sampling_ms": 349.2061659999308
+        },
+        {
+          "sample": 10,
+          "capture_ms": 0.7408750000195141,
+          "sampling_ms": 357.53937499998756
+        },
+        {
+          "sample": 11,
+          "capture_ms": 0.8283329998448608,
+          "sampling_ms": 376.87099999993734
+        },
+        {
+          "sample": 12,
+          "capture_ms": 0.7522910000261618,
+          "sampling_ms": 359.29141700012224
+        },
+        {
+          "sample": 13,
+          "capture_ms": 0.7594169999265432,
+          "sampling_ms": 349.915916999862
+        },
+        {
+          "sample": 14,
+          "capture_ms": 0.8720410000933043,
+          "sampling_ms": 348.6595409999609
+        },
+        {
+          "sample": 15,
+          "capture_ms": 0.7103330001427821,
+          "sampling_ms": 348.5418750001372
+        },
+        {
+          "sample": 16,
+          "capture_ms": 0.7597919998261204,
+          "sampling_ms": 349.29524999984096
+        },
+        {
+          "sample": 17,
+          "capture_ms": 0.7553329999154812,
+          "sampling_ms": 348.1812910001736
+        },
+        {
+          "sample": 18,
+          "capture_ms": 0.7569160000002739,
+          "sampling_ms": 348.68712499996946
+        },
+        {
+          "sample": 19,
+          "capture_ms": 0.8397080000577262,
+          "sampling_ms": 355.9016669998982
+        },
+        {
+          "sample": 20,
+          "capture_ms": 0.7517500000631117,
+          "sampling_ms": 349.8112920001404
+        }
+      ]
+    }
+  ]
+}
