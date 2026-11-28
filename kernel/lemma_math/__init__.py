@@ -13,6 +13,7 @@ from .results import (
 )
 from .session import Session
 from .values import (
+    BooleanValue,
     FunctionValue,
     ListValue,
     MatrixValue,
@@ -24,6 +25,7 @@ from .values import (
 )
 
 __all__ = [
+    "BooleanValue",
     "ErrorResult",
     "EvaluationResult",
     "FunctionValue",

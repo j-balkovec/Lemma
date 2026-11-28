@@ -1,17 +1,22 @@
 """Pratt expression parser and shared token cursor for statement parsing."""
 
-from typing import cast
+from typing import Literal, cast
 
 from .ast import (
     Binary,
     BinaryOperator,
     Binding,
+    BooleanLiteral,
     Call,
+    Comparison,
+    ComparisonOperator,
     Expr,
     FunctionReference,
     Group,
     Index,
     ListLiteral,
+    Logical,
+    LogicalNot,
     Name,
     Negative,
     Number,
@@ -105,20 +110,47 @@ class PrattParser:
                 if minimum >= 50:
                     break
                 left = self._index_expression(left)
-            elif token.kind == "operator" and binding:
+            elif binding and (token.kind == "operator" or token.text in {"and", "or"}):
                 if binding <= minimum:
                     break
+                if binding == 5 and isinstance(left, Comparison):
+                    fail(
+                        "Chained comparisons are not supported.",
+                        token.position,
+                        "Combine comparisons with and, such as 0<x and x<1.",
+                        span=Span(
+                            token.position, Position(token.position.line, token.end + 1)
+                        ),
+                    )
                 self._take()
                 right = self._expression(
                     binding - 1 if token.text in {"^", ".^"} else binding
                 )
-                left = Binary(
-                    cast(BinaryOperator, token.text),
-                    left,
-                    right,
-                    token.position,
-                    self._span(left.span.start if left.span else left.position),
-                )
+                span = self._span(left.span.start if left.span else left.position)
+                if binding == 5:
+                    left = Comparison(
+                        cast(ComparisonOperator, token.text),
+                        left,
+                        right,
+                        token.position,
+                        span,
+                    )
+                elif token.text in {"and", "or"}:
+                    left = Logical(
+                        cast(Literal["and", "or"], token.text),
+                        left,
+                        right,
+                        token.position,
+                        span,
+                    )
+                else:
+                    left = Binary(
+                        cast(BinaryOperator, token.text),
+                        left,
+                        right,
+                        token.position,
+                        span,
+                    )
             elif self._starts_operand() and minimum < 20 and not _literal_list(left):
                 if (
                     token.kind == "number"
@@ -163,7 +195,10 @@ class PrattParser:
         return (
             token.kind == "number"
             or token.text == "("
-            or (token.kind == "name" and token.text not in _DELIMITERS)
+            or (
+                token.kind == "name"
+                and token.text not in _DELIMITERS | {"not", "and", "or"}
+            )
         )
 
     def _prefix(self) -> Expr:
@@ -176,6 +211,13 @@ class PrattParser:
             )
         self._take()
         match token.kind, token.text:
+            case "name", "true" | "false":
+                return BooleanLiteral(
+                    token.text == "true", token.position, self._span(token.position)
+                )
+            case "name", "not":
+                operand = self._expression(3)
+                return LogicalNot(operand, token.position, self._span(token.position))
             case "number", _:
                 return Number(token.text, token.position, self._span(token.position))
             case "operator", "-":
@@ -337,6 +379,12 @@ class PrattParser:
 
 def _binding_power(operator: str) -> int:
     match operator:
+        case "or":
+            return 1
+        case "and":
+            return 2
+        case "==" | "!=" | "<" | "<=" | ">" | ">=":
+            return 5
         case "+" | "-" | ".+" | ".-":
             return 10
         case "*" | "/" | "@" | ".*" | "./":

@@ -6,6 +6,7 @@ from .ast import Position
 from .errors import fail
 from .results import MathResult
 from .values import (
+    BooleanValue,
     FunctionTemplate,
     FunctionValue,
     ListValue,
@@ -23,6 +24,12 @@ def render_value(
 ) -> MathResult:
     """Render and validate a value before its definition is committed."""
     match value:
+        case BooleanValue(expression):
+            truth = value.truth
+            if truth is not None:
+                text = "true" if truth else "false"
+                return _container(text, rf"\mathrm{{{text}}}", name)
+            return _container(str(sp.sstr(expression)), str(sp.latex(expression)), name)
         case PlotValue():
             lower, upper = value.domain
             count = value.curve_count

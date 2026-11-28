@@ -11,6 +11,7 @@ import math
 from dataclasses import dataclass, field
 
 import sympy as sp
+from sympy.core.relational import Relational
 
 from .ast import Span
 from .plot_data import PlotData, PlotGap, PlotSeries, SamplingPolicy, Segment
@@ -159,6 +160,37 @@ def _known_poles(
     return tuple(sorted(poles)), unknown
 
 
+def _piecewise_breaks(
+    expression: sp.Expr,
+    variable: sp.Symbol,
+    lower: float,
+    upper: float,
+    policy: SamplingPolicy,
+) -> tuple[tuple[float, ...], tuple[float, ...], bool]:
+    """Find bounded polynomial switch points and branch poles without certifying coverage."""
+    if not expression.has(sp.Piecewise):
+        return (), (), False
+    if sp.count_ops(expression) > 256:
+        return (), (), True
+    switches: set[float] = set()
+    poles: set[float] = set()
+    for piece in expression.atoms(sp.Piecewise):
+        for branch, condition in piece.args:
+            found, _ = _known_poles(branch, variable, lower, upper, policy)
+            poles.update(found)
+            for relation in condition.atoms(Relational):
+                polynomial = (relation.lhs - relation.rhs).as_poly(variable)
+                if polynomial is None or polynomial.degree() > 2:
+                    continue
+                for root in sp.roots(polynomial):
+                    numeric = _finite_real(root, policy.precision)
+                    if numeric is not None and lower <= numeric <= upper:
+                        switches.add(numeric)
+    if len(switches | poles) > policy.singularity_limit:
+        return (), (), True
+    return tuple(sorted(switches)), tuple(sorted(poles)), True
+
+
 @dataclass(slots=True)
 class _Budget:
     policy: SamplingPolicy
@@ -291,25 +323,40 @@ class _CurveSampler:
         self.interval(lower, midpoint, depth + 1)
         self.interval(midpoint, upper, depth + 1)
 
-    def sample(self, lower: float, upper: float, poles: tuple[float, ...]) -> None:
+    def sample(
+        self,
+        lower: float,
+        upper: float,
+        poles: tuple[float, ...],
+        switches: tuple[float, ...] = (),
+    ) -> None:
         policy = self.budget.policy
+        cuts = set(poles) | set(switches)
         mesh = tuple(
             lower * (1 - index / (policy.initial_points - 1))
             + upper * (index / (policy.initial_points - 1))
             for index in range(policy.initial_points)
         )
         for point in mesh:
-            if point not in poles:
+            if point not in cuts:
                 self.evaluate(point)
-        boundaries = sorted(set(mesh).union(poles))
+        boundaries = sorted(set(mesh).union(cuts))
         for first, last in zip(boundaries[:-1], boundaries[1:], strict=True):
-            start = math.nextafter(first, last) if first in poles else first
-            end = math.nextafter(last, first) if last in poles else last
-            if first in poles:
-                self.gap(first, first, "Known pole.")
+            start = math.nextafter(first, last) if first in cuts else first
+            end = math.nextafter(last, first) if last in cuts else last
+            if first in cuts:
+                self.gap(
+                    first,
+                    first,
+                    "Known pole." if first in poles else "Piecewise boundary.",
+                )
             self.interval(start, end)
-            if last in poles:
-                self.gap(last, last, "Known pole.")
+            if last in cuts:
+                self.gap(
+                    last,
+                    last,
+                    "Known pole." if last in poles else "Piecewise boundary.",
+                )
         self.flush()
 
 
@@ -380,9 +427,13 @@ def sample_plot(
                     span,
                 )
             poles, unknown = _known_poles(expression, variable, lower, upper, chosen)
-            analysis_unknown = analysis_unknown or unknown
+            switches, branch_poles, conditional = _piecewise_breaks(
+                expression, variable, lower, upper, chosen
+            )
+            poles = tuple(sorted(set(poles) | set(branch_poles)))
+            analysis_unknown = analysis_unknown or unknown or conditional
             sampler = _CurveSampler(expression, variable, index, budget)
-            sampler.sample(lower, upper, poles)
+            sampler.sample(lower, upper, poles, switches)
             series.append(PlotSeries(sp.sstr(expression), tuple(sampler.segments)))
             gaps.extend(sampler.gaps)
             unresolved = unresolved or sampler.unresolved

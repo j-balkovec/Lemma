@@ -13,6 +13,12 @@ _NUMBER = re.compile(
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 _OPERATORS = (
     "->",
+    "==",
+    "!=",
+    "<=",
+    ">=",
+    "<",
+    ">",
     "..",
     ".+",
     ".-",
@@ -50,6 +56,12 @@ KEYWORDS = frozenset(
         "diff",
         "limit",
         "at",
+        "true",
+        "false",
+        "not",
+        "and",
+        "or",
+        "piecewise",
     }
 )
 

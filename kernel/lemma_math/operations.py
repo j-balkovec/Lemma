@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import sympy as sp
 
 from .ast import Derivative, Integral, Limit, Operation, Summation, Transform
+from .conditions import require_unconditional
 from .errors import fail
 from .structured import map_scalars
 from .values import MathValue, ScalarValue
@@ -65,6 +66,7 @@ def evaluate_operation(statement: Operation, evaluator: Evaluator) -> MathValue:
 
     def apply(scalar: ScalarValue) -> ScalarValue:
         value = scalar._expression
+        require_unconditional(value, statement.expression.position)
         match statement:
             case Derivative():
                 result = sp.diff(value, variable)

@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from typing import Literal, TypeAlias
 
 import sympy as sp
+from sympy.core.relational import Relational
+from sympy.logic.boolalg import BooleanFunction
 
 from .ast import Expr, Span
 
@@ -113,11 +115,46 @@ MathValue: TypeAlias = ScalarValue | ListValue | VectorValue | MatrixValue
 
 
 @dataclass(frozen=True, slots=True)
+class BooleanValue:
+    """A truth value or unresolved predicate, with a private CAS representation."""
+
+    _expression: sp.Basic
+    kind: Literal["boolean"] = field(default="boolean", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            self._expression is not sp.true
+            and self._expression is not sp.false
+            and not isinstance(self._expression, (Relational, BooleanFunction))
+        ):
+            raise ValueError(
+                "A Boolean value requires a truth literal or symbolic predicate."
+            )
+
+    @property
+    def truth(self) -> bool | None:
+        """Known truth, or None when the stored predicate remains unresolved."""
+        if self._expression is sp.true:
+            return True
+        if self._expression is sp.false:
+            return False
+        return None
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Names remaining in the unresolved predicate."""
+        return frozenset(str(symbol) for symbol in self._expression.free_symbols)
+
+
+ArgumentValue: TypeAlias = MathValue | BooleanValue
+
+
+@dataclass(frozen=True, slots=True)
 class FunctionTemplate:
     """A structured body and immutable definition-time lexical bindings."""
 
     expression: Expr
-    captures: tuple[tuple[str, MathValue | FunctionValue | PlotValue], ...]
+    captures: tuple[tuple[str, BindingValue], ...]
     source: str
     free_symbols: frozenset[str]
     derivatives: tuple[str, ...] = ()
@@ -191,5 +228,5 @@ class PlotValue:
         return frozenset()
 
 
-Value: TypeAlias = MathValue | FunctionValue | SolutionValue | PlotValue
-BindingValue: TypeAlias = MathValue | FunctionValue | PlotValue
+Value: TypeAlias = MathValue | BooleanValue | FunctionValue | SolutionValue | PlotValue
+BindingValue: TypeAlias = MathValue | BooleanValue | FunctionValue | PlotValue

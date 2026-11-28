@@ -12,6 +12,7 @@ from .ast import (
     Name,
     Operation,
     OperationExpr,
+    PiecewiseExpr,
     PlotExpr,
     Position,
     Span,
@@ -30,6 +31,30 @@ def lower_call(call: Call) -> Expr:
     """Give special forms precise arity and binding rules; leave normal calls alone."""
     if call.name == "plot":
         return _plot(call)
+    if call.name == "piecewise":
+        if call.primes or len(call.arguments) < 3 or len(call.arguments) % 2 == 0:
+            fail(
+                "Invalid piecewise form.",
+                call.position,
+                "Use piecewise(value, condition, ..., fallback) without primes.",
+                span=Span(
+                    call.position,
+                    Position(call.position.line, call.position.column + len(call.name)),
+                ),
+            )
+        if len(call.arguments) > 129:
+            fail(
+                "A piecewise expression has too many branches; the limit is 64.",
+                call.position,
+                "Split the calculation into smaller named functions.",
+                span=call.span,
+            )
+        return PiecewiseExpr(
+            tuple(zip(call.arguments[:-1:2], call.arguments[1::2], strict=True)),
+            call.arguments[-1],
+            call.position,
+            call.span,
+        )
     if call.name not in FORMS:
         return call
     if call.primes:
