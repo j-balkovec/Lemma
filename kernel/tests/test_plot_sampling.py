@@ -225,3 +225,15 @@ def test_no_plotting_library_or_source_evaluator_is_used(
     monkeypatch.setattr(sp, "lambdify", prohibited)
     result = data(plot(sp.Symbol("x") ** 2))
     assert result.series[0].segments
+
+
+def test_unknown_quadratic_vertex_cannot_certify_empty_domain() -> None:
+    # The bounded analytical helper must decline a proof when it cannot locate
+    # the vertex; endpoint values alone do not bound a concave quadratic.
+    from lemma_math.plotting import _polynomial_extrema
+
+    x, center = sp.symbols("x center", real=True)
+    assert (
+        _polynomial_extrema(1 - (x - center) ** 2, x, sp.Integer(-1), sp.Integer(1))
+        is None
+    )

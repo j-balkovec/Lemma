@@ -75,10 +75,13 @@ def _polynomial_extrema(
     candidates = [lower, upper]
     if polynomial.degree() == 2:
         vertex = -polynomial.nth(1) / (2 * polynomial.nth(2))
-        if (vertex - lower).is_nonnegative is True and (
-            upper - vertex
-        ).is_nonnegative is True:
+        from_lower = (vertex - lower).is_nonnegative
+        from_upper = (upper - vertex).is_nonnegative
+        if from_lower is True and from_upper is True:
             candidates.append(vertex)
+        elif from_lower is not False and from_upper is not False:
+            # Missing a possibly interior maximum cannot establish emptiness.
+            return None
     return tuple(expression.subs(variable, candidate) for candidate in candidates)
 
 
