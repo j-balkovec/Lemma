@@ -1,0 +1,1497 @@
+{
+  "cases": [
+    {
+      "id": "example/neuron",
+      "mode": "run",
+      "source": "# One-input sigmoid neuron: squared error, cross entropy, and one update.\nsigmoid(z) = 1/(1+exp(-z))\npredict(w,b,x) = sigmoid(w*x+b)\nloss(w,b,x,y) = (predict(w,b,x)-y)^2/2\ncross_entropy(w,b,x,y) = -y*ln(predict(w,b,x))-(1-y)*ln(1-predict(w,b,x))\n\ndweight(w,b,x,y) = diff(loss(w,b,x,y),w)\ndbias(w,b,x,y) = diff(loss(w,b,x,y),b)\nce_weight(w,b,x,y) = diff(cross_entropy(w,b,x,y),w)\nce_bias(w,b,x,y) = diff(cross_entropy(w,b,x,y),b)\n\nw0 = 0.5\nb0 = 0.1\ninput_value = 2\ntarget = 1\nlearning_rate = 0.1\nloss_before = N(loss(w0,b0,input_value,target))\nweight_gradient = N(dweight(w0,b0,input_value,target))\nbias_gradient = N(dbias(w0,b0,input_value,target))\nw1 = w0-learning_rate*weight_gradient\nb1 = b0-learning_rate*bias_gradient\nloss_after = N(loss(w1,b1,input_value,target))\nN(cross_entropy(w0,b0,input_value,target))\nat(diff(loss(w,b,x,y),w),w=w0,b=b0,x=input_value,y=target)\n"
+    },
+    {
+      "id": "example/physics",
+      "mode": "run",
+      "source": "# Momentum and velocity sensitivity from kinetic energy; mass is positive here.\nkinetic(mass,velocity) = mass*velocity^2/2\nmomentum(mass,velocity) = diff(kinetic(mass,velocity),velocity)\nsensitivity(mass,velocity) = diff(momentum(mass,velocity),velocity)\nmomentum(3,4)\nsensitivity(3,4)\nwork = integrate(2*x,x,0,3)\nat(diff(kinetic(mass,velocity),velocity),mass=3,velocity=4)\n\n# Sensitivity of exponential decay to its rate.\nremaining(rate,time) = exp(-rate*time)\nrate_sensitivity(rate,time) = diff(remaining(rate,time),rate)\nN(rate_sensitivity(0.5,2))\n"
+    },
+    {
+      "id": "example/statistics",
+      "mode": "run",
+      "source": "# Gaussian negative log likelihood, up to an additive constant; sigma > 0.\nnll(mu,sigma,observation) = ln(sigma)+(observation-mu)^2/(2*sigma^2)\ndmean(mu,sigma,observation) = diff(nll(mu,sigma,observation),mu)\ndscale(mu,sigma,observation) = diff(nll(mu,sigma,observation),sigma)\ncurvature(mu,sigma,observation) = diff(diff(nll(mu,sigma,observation),mu),mu)\ndmean(0,2,3)\ndscale(0,2,3)\ncurvature(0,2,3)\nnormalizer = integrate(exp(-x^2/2),x,-inf,inf)\nN(normalizer)\nat(diff(nll(mu,sigma,observation),mu),mu=0,sigma=2,observation=3)\n"
+    },
+    {
+      "id": "example/multi_input_neuron",
+      "mode": "run",
+      "source": "# A single neuron with three inputs, with no expanded component formulas.\nsigmoid(z) = 1 ./ (1+exp(-z))\npredict(w,b,x) = sigmoid(dot(w,x)+b)\nloss(w,b,x,y) = (predict(w,b,x)-y)^2/2\nw = vector([0.2,-0.1,0.3])\nx = vector([1,2,-1])\nb = 0.1\ny = 1\nprediction = predict(w,b,x)\nloss_before = N(loss(w,b,x,y))\ngradient = (prediction-y)*prediction*(1-prediction)*x\nw_next = w-0.1*gradient\nloss_after = N(loss(w_next,b,x,y))\nN(gradient)\n"
+    },
+    {
+      "id": "example/batch_loss",
+      "mode": "run",
+      "source": "# Rows are observations; columns are features.\nsigmoid(z) = 1 ./ (1+exp(-z))\npredict_batch(features,weights,bias) = sigmoid(features*weights+bias)\nbatch_loss(features,weights,bias,targets) = mean((predict_batch(features,weights,bias)-targets).^2)/2\nfeatures = matrix([[1,2],[0,-1],[2,1]])\nweights = vector([0.2,-0.1])\ntargets = vector([1,0,1])\npredictions = predict_batch(features,weights,0.1)\nobjective = N(batch_loss(features,weights,0.1,targets))\nresiduals = predictions-targets\ngradient = transpose(features)*(residuals .* predictions .* (1-predictions))/length(targets)\nweights_next = weights-0.1*gradient\nobjective_next = N(batch_loss(features,weights_next,0.1,targets))\nshape(predictions)\n"
+    },
+    {
+      "id": "example/linear_system",
+      "mode": "run",
+      "source": "# Exact solve, matrix right-hand sides, symbolic substitution, and residuals.\ncoefficients = matrix([[3,1],[1,2]])\nrhs = vector([9,8])\nsolution = linsolve(coefficients,rhs)\nresidual = coefficients*solution-rhs\nrhs_columns = matrix([[9,1],[8,0]])\nsolutions = linsolve(coefficients,rhs_columns)\nsymbolic = matrix([[t,1],[0,1]])\nnumeric = at(symbolic,t=2)\nnumeric_solution = linsolve(numeric,vector([5,1]))\nfirst_component = solution[1]\nsecond_row = row(coefficients,2)\nshape(solutions)\n"
+    },
+    {
+      "id": "acceptance/math/1",
+      "line": 1,
+      "mode": "run",
+      "source": "f(x) = x^2\nf'(x)"
+    },
+    {
+      "id": "acceptance/math/2",
+      "line": 1,
+      "mode": "run",
+      "source": "f(x) = x^2 sin(x)\nf'(x)"
+    },
+    {
+      "id": "acceptance/math/3",
+      "line": 1,
+      "mode": "run",
+      "source": "integrate x^2 dx"
+    },
+    {
+      "id": "acceptance/math/4",
+      "line": 1,
+      "mode": "run",
+      "source": "solve x^2 - 4 = 0 for x"
+    },
+    {
+      "id": "acceptance/syntax/1",
+      "line": 1,
+      "mode": "run",
+      "source": "f(x) = x^ + 2"
+    },
+    {
+      "id": "acceptance/syntax/2",
+      "line": 1,
+      "mode": "run",
+      "source": "a = 3\nb = (a + 2"
+    },
+    {
+      "id": "acceptance/syntax/3",
+      "line": 1,
+      "mode": "run",
+      "source": "x $ 2"
+    },
+    {
+      "id": "acceptance/syntax/4",
+      "line": 1,
+      "mode": "run",
+      "source": "solve x^2 - 4 for x"
+    },
+    {
+      "id": "acceptance/syntax/5",
+      "line": 1,
+      "mode": "run",
+      "source": "integrate x^2"
+    },
+    {
+      "id": "api/errors/1",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "\tmissing(2)"
+    },
+    {
+      "id": "api/errors/2",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "\u03b8 + $"
+    },
+    {
+      "id": "api/errors/3",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "2 + 1/0"
+    },
+    {
+      "id": "api/errors/4",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "# note\n2"
+    },
+    {
+      "id": "api/errors/5",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "x\ry"
+    },
+    {
+      "id": "api/errors/6",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "1.2.3"
+    },
+    {
+      "id": "api/errors/7",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "2 3"
+    },
+    {
+      "id": "api/errors/8",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "a = approx 1/3"
+    },
+    {
+      "id": "api/errors/9",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "d/dx simplify x"
+    },
+    {
+      "id": "api/errors/10",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "N"
+    },
+    {
+      "id": "api/errors/11",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "tan(pi/2)"
+    },
+    {
+      "id": "api/errors/12",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "diff(x,2)"
+    },
+    {
+      "id": "api/errors/13",
+      "line": 17,
+      "mode": "eval_line",
+      "source": "at(x,x=1,x=2)"
+    },
+    {
+      "id": "api/value",
+      "line": 1,
+      "mode": "evaluate",
+      "source": "x^2"
+    },
+    {
+      "id": "api/function",
+      "line": 1,
+      "mode": "evaluate",
+      "source": "f(x)=x^2"
+    },
+    {
+      "id": "api/comment",
+      "line": 1,
+      "mode": "eval_line",
+      "source": "# note"
+    },
+    {
+      "id": "api/parse-error",
+      "line": 1,
+      "mode": "eval_line",
+      "source": "x^"
+    },
+    {
+      "id": "api/invalid-origin",
+      "line": 0,
+      "mode": "eval_line",
+      "source": "x"
+    },
+    {
+      "id": "api/function-recovery",
+      "line": 1,
+      "mode": "run",
+      "source": "f(x)=x^2\nf(x)=missing(x)\nf'(x)"
+    },
+    {
+      "id": "api/crlf",
+      "line": 1,
+      "mode": "run",
+      "source": "a = 3\r\n\r\nx^\r\na+1\r\n"
+    },
+    {
+      "id": "api/deep-invalid",
+      "line": 1,
+      "mode": "eval_line",
+      "source": "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((x"
+    },
+    {
+      "id": "api/error-recovery",
+      "line": 1,
+      "mode": "run",
+      "source": "f(x)=x^\nintegrate x^2 dx"
+    },
+    {
+      "id": "api/value-recovery/1",
+      "line": 1,
+      "mode": "run",
+      "source": "a=3\na = missing(2)\na"
+    },
+    {
+      "id": "api/value-recovery/2",
+      "line": 1,
+      "mode": "run",
+      "source": "a=3\na = 1/0\na"
+    },
+    {
+      "id": "api/value-recovery/3",
+      "line": 1,
+      "mode": "run",
+      "source": "a=3\na = x^\na"
+    }
+  ],
+  "command": "PYTHONDONTWRITEBYTECODE=1 /private/var/folders/dp/8fzpbyld1bgcxqwv9zxr5qq80000gn/T/vscode-agent-codex-sandbox-VjxaIt/lemma-s0/kernel/.venv/bin/python /private/var/folders/dp/8fzpbyld1bgcxqwv9zxr5qq80000gn/T/vscode-agent-codex-sandbox-VjxaIt/compare_s1_legacy.py",
+  "differences": [],
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0",
+    "executable": "/private/var/folders/dp/8fzpbyld1bgcxqwv9zxr5qq80000gn/T/vscode-agent-codex-sandbox-VjxaIt/lemma-s0/kernel/.venv/bin/python",
+    "python": "3.12.13 (main, Jun 23 2026, 15:44:24) [Clang 22.1.3 ]"
+  },
+  "generated_at_utc": "2026-11-28T09:26:05.381417+00:00",
+  "implementations": {
+    "candidate": {
+      "git_head": "a3954ad1e5938a6364848767c393ea380e06b2fe",
+      "imported_module": "/Users/jbalkovec/Desktop/Lemma/kernel/lemma_math/__init__.py",
+      "root": "/Users/jbalkovec/Desktop/Lemma",
+      "sha256": {
+        "kernel/examples/batch_loss.txt": "83bbea09d3a0f967d1d1013d9f04eca6f546b2c79a290745f1fd6de27419d297",
+        "kernel/examples/linear_system.txt": "9df673a3c3f26bef6d97b1abd2358c7d10007b0a8d32c0fc8163e8d05ef29bd9",
+        "kernel/examples/multi_input_neuron.txt": "0c83dbd275b787e1dc781628503521e7c139d837bbc145aeac3ad277e7b548b7",
+        "kernel/examples/neuron.txt": "0f461a1f6ee5740f24413c971e25bfe0d2e9e772da7361e54486290a5b299399",
+        "kernel/examples/physics.txt": "2b792eaf69554dedd298728a4bffbad2281e6be68ed073994efb69c1a1675396",
+        "kernel/examples/statistics.txt": "3836a64797f60d19fa772122d18ea23d1373cdef0bbd8d26aed6ccc12cdd62c6",
+        "kernel/lemma_math/__init__.py": "30ffdc04bae8510f0fb1bd1688f67ae359111858b887fcf6b46fb1e9a7be6a92",
+        "kernel/lemma_math/ast.py": "6844f8a56e1ce7d865b2ea7f90a8922a10ca01f93da510419b66fc87ea0b5348",
+        "kernel/lemma_math/diagnostics.py": "7e6fd6081406eaaaa951ec44d4ae369255426446c7b70e22f30311033c199db5",
+        "kernel/lemma_math/errors.py": "76890bb5e39f6c6f556e03507ba13dcf73c5810a9d595eafc9c716ad601234f5",
+        "kernel/lemma_math/evaluator.py": "a82ac35289a685ef8f3d95acc3764aa424736e6f47505c893742efc1e2a59d45",
+        "kernel/lemma_math/forms.py": "4ea0d8f8e294585d4e202121c7f408e8d5435d28da2b45bf381790458174f7b7",
+        "kernel/lemma_math/lexer.py": "23f4fa5f6428ea4565648d7876c30287053250aa9ef85114a622bdc50d91e8a8",
+        "kernel/lemma_math/operations.py": "e0c30c0e6d0ebfd452faffa244deb0e9fbfcef2d4524db19541e17a387e2d287",
+        "kernel/lemma_math/parser.py": "9e554ac4c503a2d3f789f6bf49a66d0e4143593c47517607da4dd8758ed19bf2",
+        "kernel/lemma_math/plot_capture.py": "4a58766ed13de9fb6485e22e770183e07d7b31907e33b44dd033784426ca231c",
+        "kernel/lemma_math/plot_data.py": "dcdfd708cca77ace8be7ef020269db377177fbe671eb4834b63dea3e538c4456",
+        "kernel/lemma_math/plotting.py": "e0878612802ebb5fa891c2dd6e9997c54ba0ac9602b4ba77fde0af5cc705c6aa",
+        "kernel/lemma_math/pratt.py": "a931b456e771cd2a536203dcfb7bd3cb3d7a7f265e3db1d263e64379619b62d2",
+        "kernel/lemma_math/rendering.py": "f26c32f680836846f5e02343142492dbe1663e1359033c3ca8cb35ecd7cb2692",
+        "kernel/lemma_math/results.py": "292ab17109d1b2c3688a94ebd9b37347bfaa4a3aff6e5f41878d3236ef983f74",
+        "kernel/lemma_math/session.py": "ced64afb822cf497bb68f0b503fe8016744d23fd791c7be808f29f500e7d7f1b",
+        "kernel/lemma_math/structured.py": "9005ca507449d9c1aa60ee8a1824623f17c359905d9a30538f1f11bf52938e6e",
+        "kernel/lemma_math/structured_arithmetic.py": "cb100876df468581712679c60807e576c738c976d87b36da7a68cf6a7577b0f2",
+        "kernel/lemma_math/structured_indexing.py": "1582339dd43913dd2b6485ebdd137bd18b3a46a94883aa0530c1f66912e88e38",
+        "kernel/lemma_math/structured_linalg.py": "c2a8dccf8aeb092b3b7ba27f466871a2a04d503e5bff0b1ba296e696d6c99600",
+        "kernel/lemma_math/templates.py": "bf23641f6bc63ae075bd42977e53e33bbf25ea41bd00b8d7c15da37ef1491580",
+        "kernel/lemma_math/values.py": "23779848a87c7b58f255f8817aa9986254ea5778f2dc81f3f89a8af7b684bee1",
+        "kernel/lemma_math/vocabulary.py": "2279650be65626606fd62b7f72f2a8f780880acb5f9352cfa2086484430447a6",
+        "kernel/pyproject.toml": "86a2fa013d54dbba6b66a658ae294b72f2e8b1a345ce8b99fac85ef4deebe67f",
+        "kernel/tests/test_acceptance.py": "2ad67d6ca356e291a5a13f2c392615db868636a5aa9c857a190013ff8d1e705e",
+        "kernel/tests/test_api.py": "28b54572bcd08daacbf6d3ab6fa7a1eb607aaacf217b7e70bbc4bef30e3e2d54",
+        "kernel/uv.lock": "1a4444cc2c72dbe242afdfb85a3aad259bc09cceb4300f7f9ef3e819322017db"
+      }
+    },
+    "reference": {
+      "git_head": "6ef394b67ed9fa9e62797c4794f496f706681f35",
+      "imported_module": "/private/var/folders/dp/8fzpbyld1bgcxqwv9zxr5qq80000gn/T/vscode-agent-codex-sandbox-VjxaIt/lemma-s0/kernel/lemma_math/__init__.py",
+      "root": "/private/var/folders/dp/8fzpbyld1bgcxqwv9zxr5qq80000gn/T/vscode-agent-codex-sandbox-VjxaIt/lemma-s0",
+      "sha256": {
+        "kernel/examples/batch_loss.txt": "83bbea09d3a0f967d1d1013d9f04eca6f546b2c79a290745f1fd6de27419d297",
+        "kernel/examples/linear_system.txt": "9df673a3c3f26bef6d97b1abd2358c7d10007b0a8d32c0fc8163e8d05ef29bd9",
+        "kernel/examples/multi_input_neuron.txt": "0c83dbd275b787e1dc781628503521e7c139d837bbc145aeac3ad277e7b548b7",
+        "kernel/examples/neuron.txt": "0f461a1f6ee5740f24413c971e25bfe0d2e9e772da7361e54486290a5b299399",
+        "kernel/examples/physics.txt": "2b792eaf69554dedd298728a4bffbad2281e6be68ed073994efb69c1a1675396",
+        "kernel/examples/statistics.txt": "3836a64797f60d19fa772122d18ea23d1373cdef0bbd8d26aed6ccc12cdd62c6",
+        "kernel/lemma_math/__init__.py": "a98c388d1c2006cdddbadf66a2b9890bb73dc2a37b917e684eeecba106adfbbc",
+        "kernel/lemma_math/ast.py": "431787b743f514a310b24c5f8b592a843e77a57664012b6c4c27b6fc75fbf68a",
+        "kernel/lemma_math/diagnostics.py": "7e6fd6081406eaaaa951ec44d4ae369255426446c7b70e22f30311033c199db5",
+        "kernel/lemma_math/errors.py": "76890bb5e39f6c6f556e03507ba13dcf73c5810a9d595eafc9c716ad601234f5",
+        "kernel/lemma_math/evaluator.py": "22bce60f2df070af45db4d0d26cc3c59f82ef06e1194cdec1196af72cb7bc77e",
+        "kernel/lemma_math/forms.py": "a959d97022f52a18c818bf6d828052d38010dcf7f7e20ba24e476b14e230d063",
+        "kernel/lemma_math/lexer.py": "23f4fa5f6428ea4565648d7876c30287053250aa9ef85114a622bdc50d91e8a8",
+        "kernel/lemma_math/operations.py": "e0c30c0e6d0ebfd452faffa244deb0e9fbfcef2d4524db19541e17a387e2d287",
+        "kernel/lemma_math/parser.py": "9e554ac4c503a2d3f789f6bf49a66d0e4143593c47517607da4dd8758ed19bf2",
+        "kernel/lemma_math/pratt.py": "a931b456e771cd2a536203dcfb7bd3cb3d7a7f265e3db1d263e64379619b62d2",
+        "kernel/lemma_math/rendering.py": "cc7f2aa5588c90cb437e1739e4f47fcee7383c7c9c886b69bd772160b7f4b32e",
+        "kernel/lemma_math/results.py": "292ab17109d1b2c3688a94ebd9b37347bfaa4a3aff6e5f41878d3236ef983f74",
+        "kernel/lemma_math/session.py": "0e93838b927951b78c11ff43dce5d218f812142d42d6f58dbfd0befb07333547",
+        "kernel/lemma_math/structured.py": "9005ca507449d9c1aa60ee8a1824623f17c359905d9a30538f1f11bf52938e6e",
+        "kernel/lemma_math/structured_arithmetic.py": "cb100876df468581712679c60807e576c738c976d87b36da7a68cf6a7577b0f2",
+        "kernel/lemma_math/structured_indexing.py": "1582339dd43913dd2b6485ebdd137bd18b3a46a94883aa0530c1f66912e88e38",
+        "kernel/lemma_math/structured_linalg.py": "c2a8dccf8aeb092b3b7ba27f466871a2a04d503e5bff0b1ba296e696d6c99600",
+        "kernel/lemma_math/templates.py": "43b4b70cf85c0ca57b082eab6e531f39f2ecceb02f8026c7fed428cbdf3df4c4",
+        "kernel/lemma_math/values.py": "0bb04a0aa6aafedb85705242180fd2e6cbf676fd23bf271c2eb49f553885f529",
+        "kernel/lemma_math/vocabulary.py": "2279650be65626606fd62b7f72f2a8f780880acb5f9352cfa2086484430447a6",
+        "kernel/pyproject.toml": "1f97ac9f14987a2daed3fe8015f3f2aa688c3498ce6f18ca6399b4c7d225e9bd",
+        "kernel/tests/test_acceptance.py": "2ad67d6ca356e291a5a13f2c392615db868636a5aa9c857a190013ff8d1e705e",
+        "kernel/tests/test_api.py": "28b54572bcd08daacbf6d3ab6fa7a1eb607aaacf217b7e70bbc4bef30e3e2d54",
+        "kernel/uv.lock": "3a1dc7d14d4ffb107f14776048aa212a2b32bd35c2da830145eba6093c11a087"
+      }
+    }
+  },
+  "reproduction_script": "\"\"\"Compare rendered public results from fixed S0 and current S1 in isolated imports.\"\"\"\n\nimport ast\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\nimport subprocess\nimport sys\nfrom datetime import datetime, timezone\n\n\nREFERENCE = Path(\"/private/var/folders/dp/8fzpbyld1bgcxqwv9zxr5qq80000gn/T/vscode-agent-codex-sandbox-VjxaIt/lemma-s0\")\nCANDIDATE = Path(\"/Users/jbalkovec/Desktop/Lemma\")\nREPORT = REFERENCE / \"docs/benchmarks/s1-legacy-compatibility.json\"\nEXAMPLES = (\"neuron\", \"physics\", \"statistics\", \"multi_input_neuron\", \"batch_loss\", \"linear_system\")\nWORKER = r'''\nimport dataclasses\nimport json\nfrom pathlib import Path\nimport sys\nimport lemma_math\nfrom lemma_math import Session\n\nrequest = json.load(sys.stdin)\nexpected = Path(request[\"kernel\"]).resolve()\nassert Path(lemma_math.__file__).resolve().parent.parent == expected\n\ndef display(result):\n    if result.kind == \"value\":\n        return {\"kind\": \"value\", \"value_kind\": result.value.kind, \"presentation\": display(result.presentation)}\n    if result.kind == \"math\":\n        return {\"kind\": \"math\", \"text\": result.text, \"latex\": result.latex}\n    if result.kind == \"text\":\n        return {\"kind\": \"text\", \"text\": result.text}\n    return {\"kind\": \"error\", \"error\": dataclasses.asdict(result.error)}\n\noutputs = []\nfor case in request[\"cases\"]:\n    session = Session()\n    if case[\"mode\"] == \"run\":\n        results = session.run(case[\"source\"])\n    else:\n        method = session.evaluate if case[\"mode\"] == \"evaluate\" else session.eval_line\n        results = (method(case[\"source\"], line=case.get(\"line\", 1)),)\n    outputs.append({\"id\": case[\"id\"], \"results\": [display(result) for result in results]})\nprint(json.dumps({\"module\": str(Path(lemma_math.__file__).resolve()), \"outputs\": outputs}, sort_keys=True))\n'''\n\n\ndef parametrized_sources(path, function_name):\n    module = ast.parse(path.read_text())\n    function = next(item for item in module.body if isinstance(item, ast.FunctionDef) and item.name == function_name)\n    decorator = function.decorator_list[0]\n    return [item[0] for item in ast.literal_eval(decorator.args[1])]\n\n\ndef fingerprint(root):\n    files = sorted((root / \"kernel/lemma_math\").glob(\"*.py\"))\n    files += [root / \"kernel/pyproject.toml\", root / \"kernel/uv.lock\"]\n    files += [root / f\"kernel/examples/{name}.txt\" for name in EXAMPLES]\n    files += [root / \"kernel/tests/test_acceptance.py\", root / \"kernel/tests/test_api.py\"]\n    return {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest() for path in files}\n\n\ndef revision(root):\n    return subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], cwd=root, text=True).strip()\n\n\ndef main():\n    cases = []\n    for name in EXAMPLES:\n        source = (REFERENCE / f\"kernel/examples/{name}.txt\").read_text()\n        assert source == (CANDIDATE / f\"kernel/examples/{name}.txt\").read_text()\n        cases.append({\"id\": f\"example/{name}\", \"mode\": \"run\", \"source\": source})\n    fixture_groups = (\n        (\"acceptance/math\", \"test_acceptance.py\", \"test_s3_math_results\", \"run\", 1),\n        (\"acceptance/syntax\", \"test_acceptance.py\", \"test_s3_syntax_errors_have_locations\", \"run\", 1),\n        (\"api/errors\", \"test_api.py\", \"test_errors_keep_positions_and_ascii_suggestions\", \"eval_line\", 17),\n    )\n    for group, filename, function, mode, line in fixture_groups:\n        for index, source in enumerate(parametrized_sources(REFERENCE / \"kernel/tests\" / filename, function), 1):\n            cases.append({\"id\": f\"{group}/{index}\", \"mode\": mode, \"line\": line, \"source\": source})\n    extra = [\n        (\"api/value\", \"evaluate\", \"x^2\", 1),\n        (\"api/function\", \"evaluate\", \"f(x)=x^2\", 1),\n        (\"api/comment\", \"eval_line\", \"# note\", 1),\n        (\"api/parse-error\", \"eval_line\", \"x^\", 1),\n        (\"api/invalid-origin\", \"eval_line\", \"x\", 0),\n        (\"api/function-recovery\", \"run\", \"f(x)=x^2\\nf(x)=missing(x)\\nf'(x)\", 1),\n        (\"api/crlf\", \"run\", \"a = 3\\r\\n\\r\\nx^\\r\\na+1\\r\\n\", 1),\n        (\"api/deep-invalid\", \"eval_line\", \"(\" * 2000 + \"x\", 1),\n        (\"api/error-recovery\", \"run\", \"f(x)=x^\\nintegrate x^2 dx\", 1),\n    ]\n    for index, bad in enumerate((\"a = missing(2)\", \"a = 1/0\", \"a = x^\"), 1):\n        extra.append((f\"api/value-recovery/{index}\", \"run\", f\"a=3\\n{bad}\\na\", 1))\n    for case_id, mode, source, line in extra:\n        cases.append({\"id\": case_id, \"mode\": mode, \"source\": source, \"line\": line})\n\n    before = {label: fingerprint(root) for label, root in ((\"reference\", REFERENCE), (\"candidate\", CANDIDATE))}\n    outputs = {}\n    for label, root in ((\"reference\", REFERENCE), (\"candidate\", CANDIDATE)):\n        environment = dict(os.environ, PYTHONPATH=str(root / \"kernel\"), PYTHONDONTWRITEBYTECODE=\"1\", PYTHONHASHSEED=\"0\")\n        completed = subprocess.run(\n            [sys.executable, \"-c\", WORKER], cwd=root / \"kernel\", env=environment,\n            input=json.dumps({\"kernel\": str(root / \"kernel\"), \"cases\": cases}),\n            text=True, capture_output=True, check=True,\n        )\n        assert not completed.stderr, completed.stderr\n        outputs[label] = json.loads(completed.stdout)\n    after = {label: fingerprint(root) for label, root in ((\"reference\", REFERENCE), (\"candidate\", CANDIDATE))}\n    assert before == after, \"Sources changed during the comparison; rerun on a stable snapshot.\"\n    differences = []\n    for case, reference, candidate in zip(cases, outputs[\"reference\"][\"outputs\"], outputs[\"candidate\"][\"outputs\"], strict=True):\n        if reference != candidate:\n            differences.append({\"case_id\": case[\"id\"], \"reference\": reference, \"candidate\": candidate})\n    example_result_count = sum(len(item[\"results\"]) for item in outputs[\"reference\"][\"outputs\"][:len(EXAMPLES)])\n    total_result_count = sum(len(item[\"results\"]) for item in outputs[\"reference\"][\"outputs\"])\n    report = {\n        \"generated_at_utc\": datetime.now(timezone.utc).isoformat(),\n        \"scope\": \"Rendered public result compatibility on six legacy examples and selected existing acceptance/API fixtures; not a proof for all possible legacy programs.\",\n        \"implementations\": {\n            label: {\"root\": str(root), \"git_head\": revision(root), \"sha256\": before[label], \"imported_module\": outputs[label][\"module\"]}\n            for label, root in ((\"reference\", REFERENCE), (\"candidate\", CANDIDATE))\n        },\n        \"environment\": {\"python\": sys.version, \"executable\": sys.executable, \"PYTHONHASHSEED\": \"0\", \"PYTHONDONTWRITEBYTECODE\": \"1\"},\n        \"command\": f\"PYTHONDONTWRITEBYTECODE=1 {sys.executable} {Path(__file__).resolve()}\",\n        \"reproduction_script\": Path(__file__).read_text(),\n        \"summary\": {\n            \"example_programs\": len(EXAMPLES), \"example_result_lines\": example_result_count,\n            \"additional_cases\": len(cases) - len(EXAMPLES), \"additional_result_lines\": total_result_count - example_result_count,\n            \"total_cases\": len(cases), \"total_result_lines\": total_result_count,\n            \"differing_cases\": len(differences),\n        },\n        \"cases\": cases,\n        \"results\": outputs[\"reference\"][\"outputs\"],\n        \"differences\": differences,\n        \"source_snapshots_stable_during_run\": True,\n    }\n    REPORT.parent.mkdir(parents=True, exist_ok=True)\n    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + \"\\n\")\n    print(json.dumps({\"report\": str(REPORT), \"summary\": report[\"summary\"], \"differences\": differences}, indent=2))\n    return bool(differences)\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+  "results": [
+    {
+      "id": "example/neuron",
+      "results": [
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "sigmoid{\\left(z \\right)} = \\frac{1}{1 + e^{- z}}",
+          "text": "sigmoid(z) = 1/(1 + exp(-z))"
+        },
+        {
+          "kind": "math",
+          "latex": "predict{\\left(w, b, x \\right)} = \\frac{1}{e^{- b - w x} + 1}",
+          "text": "predict(w, b, x) = 1/(exp(-b - w*x) + 1)"
+        },
+        {
+          "kind": "math",
+          "latex": "loss{\\left(w, b, x, y \\right)} = \\frac{\\left(- y + \\frac{1}{e^{- b - w x} + 1}\\right)^{2}}{2}",
+          "text": "loss(w, b, x, y) = (-y + 1/(exp(-b - w*x) + 1))**2/2"
+        },
+        {
+          "kind": "math",
+          "latex": "cross_{entropy}{\\left(w, b, x, y \\right)} = - y \\log{\\left(\\frac{1}{e^{- b - w x} + 1} \\right)} - \\left(1 - y\\right) \\log{\\left(1 - \\frac{1}{e^{- b - w x} + 1} \\right)}",
+          "text": "cross_entropy(w, b, x, y) = -y*log(1/(exp(-b - w*x) + 1)) - (1 - y)*log(1 - 1/(exp(-b - w*x) + 1))"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "dweight{\\left(w, b, x, y \\right)} = \\frac{x \\left(- y + \\frac{1}{e^{- b - w x} + 1}\\right) e^{- b - w x}}{\\left(e^{- b - w x} + 1\\right)^{2}}",
+          "text": "dweight(w, b, x, y) = x*(-y + 1/(exp(-b - w*x) + 1))*exp(-b - w*x)/(exp(-b - w*x) + 1)**2"
+        },
+        {
+          "kind": "math",
+          "latex": "dbias{\\left(w, b, x, y \\right)} = \\frac{\\left(- y + \\frac{1}{e^{- b - w x} + 1}\\right) e^{- b - w x}}{\\left(e^{- b - w x} + 1\\right)^{2}}",
+          "text": "dbias(w, b, x, y) = (-y + 1/(exp(-b - w*x) + 1))*exp(-b - w*x)/(exp(-b - w*x) + 1)**2"
+        },
+        {
+          "kind": "math",
+          "latex": "ce_{weight}{\\left(w, b, x, y \\right)} = - \\frac{x y e^{- b - w x}}{e^{- b - w x} + 1} + \\frac{x \\left(1 - y\\right) e^{- b - w x}}{\\left(1 - \\frac{1}{e^{- b - w x} + 1}\\right) \\left(e^{- b - w x} + 1\\right)^{2}}",
+          "text": "ce_weight(w, b, x, y) = -x*y*exp(-b - w*x)/(exp(-b - w*x) + 1) + x*(1 - y)*exp(-b - w*x)/((1 - 1/(exp(-b - w*x) + 1))*(exp(-b - w*x) + 1)**2)"
+        },
+        {
+          "kind": "math",
+          "latex": "ce_{bias}{\\left(w, b, x, y \\right)} = - \\frac{y e^{- b - w x}}{e^{- b - w x} + 1} + \\frac{\\left(1 - y\\right) e^{- b - w x}}{\\left(1 - \\frac{1}{e^{- b - w x} + 1}\\right) \\left(e^{- b - w x} + 1\\right)^{2}}",
+          "text": "ce_bias(w, b, x, y) = -y*exp(-b - w*x)/(exp(-b - w*x) + 1) + (1 - y)*exp(-b - w*x)/((1 - 1/(exp(-b - w*x) + 1))*(exp(-b - w*x) + 1)**2)"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "w_{0} = \\frac{1}{2}",
+          "text": "w0 = 1/2"
+        },
+        {
+          "kind": "math",
+          "latex": "b_{0} = \\frac{1}{10}",
+          "text": "b0 = 1/10"
+        },
+        {
+          "kind": "math",
+          "latex": "input_{value} = 2",
+          "text": "input_value = 2"
+        },
+        {
+          "kind": "math",
+          "latex": "target = 1",
+          "text": "target = 1"
+        },
+        {
+          "kind": "math",
+          "latex": "learning_{rate} = \\frac{1}{10}",
+          "text": "learning_rate = 1/10"
+        },
+        {
+          "kind": "math",
+          "latex": "loss_{before} = 0.0311850074286809",
+          "text": "loss_before = 0.0311850074286809"
+        },
+        {
+          "kind": "math",
+          "latex": "weight_{gradient} = -0.0935874678657067",
+          "text": "weight_gradient = -0.0935874678657067"
+        },
+        {
+          "kind": "math",
+          "latex": "bias_{gradient} = -0.0467937339328533",
+          "text": "bias_gradient = -0.0467937339328533"
+        },
+        {
+          "kind": "math",
+          "latex": "w_{1} = 0.509358746786571",
+          "text": "w1 = 0.509358746786571"
+        },
+        {
+          "kind": "math",
+          "latex": "b_{1} = 0.104679373393285",
+          "text": "b1 = 0.104679373393285"
+        },
+        {
+          "kind": "math",
+          "latex": "loss_{after} = 0.0301060999870077",
+          "text": "loss_after = 0.0301060999870077"
+        },
+        {
+          "kind": "math",
+          "latex": "0.287335325115431",
+          "text": "0.287335325115431"
+        },
+        {
+          "kind": "math",
+          "latex": "\\frac{2 \\left(-1 + \\frac{1}{e^{- \\frac{11}{10}} + 1}\\right)}{\\left(e^{- \\frac{11}{10}} + 1\\right)^{2} e^{\\frac{11}{10}}}",
+          "text": "2*(-1 + 1/(exp(-11/10) + 1))*exp(-11/10)/(exp(-11/10) + 1)**2"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "example/physics",
+      "results": [
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "kinetic{\\left(mass, velocity \\right)} = \\frac{mass velocity^{2}}{2}",
+          "text": "kinetic(mass, velocity) = mass*velocity**2/2"
+        },
+        {
+          "kind": "math",
+          "latex": "momentum{\\left(mass, velocity \\right)} = mass velocity",
+          "text": "momentum(mass, velocity) = mass*velocity"
+        },
+        {
+          "kind": "math",
+          "latex": "sensitivity{\\left(mass, velocity \\right)} = mass",
+          "text": "sensitivity(mass, velocity) = mass"
+        },
+        {
+          "kind": "math",
+          "latex": "12",
+          "text": "12"
+        },
+        {
+          "kind": "math",
+          "latex": "3",
+          "text": "3"
+        },
+        {
+          "kind": "math",
+          "latex": "work = 9",
+          "text": "work = 9"
+        },
+        {
+          "kind": "math",
+          "latex": "12",
+          "text": "12"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "remaining{\\left(rate, time \\right)} = e^{- rate time}",
+          "text": "remaining(rate, time) = exp(-rate*time)"
+        },
+        {
+          "kind": "math",
+          "latex": "rate_{sensitivity}{\\left(rate, time \\right)} = - time e^{- rate time}",
+          "text": "rate_sensitivity(rate, time) = -time*exp(-rate*time)"
+        },
+        {
+          "kind": "math",
+          "latex": "-0.735758882342885",
+          "text": "-0.735758882342885"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "example/statistics",
+      "results": [
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "nll{\\left(\\mu, \\sigma, observation \\right)} = \\log{\\left(\\sigma \\right)} + \\frac{\\left(- \\mu + observation\\right)^{2}}{2 \\sigma^{2}}",
+          "text": "nll(mu, sigma, observation) = log(sigma) + (-mu + observation)**2/(2*sigma**2)"
+        },
+        {
+          "kind": "math",
+          "latex": "dmean{\\left(\\mu, \\sigma, observation \\right)} = \\frac{2 \\mu - 2 observation}{2 \\sigma^{2}}",
+          "text": "dmean(mu, sigma, observation) = (2*mu - 2*observation)/(2*sigma**2)"
+        },
+        {
+          "kind": "math",
+          "latex": "dscale{\\left(\\mu, \\sigma, observation \\right)} = \\frac{1}{\\sigma} - \\frac{\\left(- \\mu + observation\\right)^{2}}{\\sigma^{3}}",
+          "text": "dscale(mu, sigma, observation) = 1/sigma - (-mu + observation)**2/sigma**3"
+        },
+        {
+          "kind": "math",
+          "latex": "curvature{\\left(\\mu, \\sigma, observation \\right)} = \\frac{1}{\\sigma^{2}}",
+          "text": "curvature(mu, sigma, observation) = sigma**(-2)"
+        },
+        {
+          "kind": "math",
+          "latex": "- \\frac{3}{4}",
+          "text": "-3/4"
+        },
+        {
+          "kind": "math",
+          "latex": "- \\frac{5}{8}",
+          "text": "-5/8"
+        },
+        {
+          "kind": "math",
+          "latex": "\\frac{1}{4}",
+          "text": "1/4"
+        },
+        {
+          "kind": "math",
+          "latex": "normalizer = \\sqrt{2} \\sqrt{\\pi}",
+          "text": "normalizer = sqrt(2)*sqrt(pi)"
+        },
+        {
+          "kind": "math",
+          "latex": "2.506628274631",
+          "text": "2.50662827463100"
+        },
+        {
+          "kind": "math",
+          "latex": "- \\frac{3}{4}",
+          "text": "-3/4"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "example/multi_input_neuron",
+      "results": [
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "sigmoid{\\left(z \\right)}\\quad\\text{defined function}",
+          "text": "sigmoid(z) = 1 ./ (1+exp(-z))"
+        },
+        {
+          "kind": "math",
+          "latex": "predict{\\left(w, b, x \\right)}\\quad\\text{defined function}",
+          "text": "predict(w, b, x) = sigmoid(dot(w,x)+b)"
+        },
+        {
+          "kind": "math",
+          "latex": "loss{\\left(w, b, x, y \\right)}\\quad\\text{defined function}",
+          "text": "loss(w, b, x, y) = (predict(w,b,x)-y)^2/2"
+        },
+        {
+          "kind": "math",
+          "latex": "w = \\left[\\frac{1}{5}, - \\frac{1}{10}, \\frac{3}{10}\\right]",
+          "text": "w = vector([1/5, -1/10, 3/10])"
+        },
+        {
+          "kind": "math",
+          "latex": "x = \\left[1, 2, -1\\right]",
+          "text": "x = vector([1, 2, -1])"
+        },
+        {
+          "kind": "math",
+          "latex": "b = \\frac{1}{10}",
+          "text": "b = 1/10"
+        },
+        {
+          "kind": "math",
+          "latex": "y = 1",
+          "text": "y = 1"
+        },
+        {
+          "kind": "math",
+          "latex": "prediction = \\frac{1}{1 + e^{\\frac{1}{5}}}",
+          "text": "prediction = 1/(1 + exp(1/5))"
+        },
+        {
+          "kind": "math",
+          "latex": "loss_{before} = 0.151158712300309",
+          "text": "loss_before = 0.151158712300309"
+        },
+        {
+          "kind": "math",
+          "latex": "gradient = \\left[\\frac{\\left(-1 + \\frac{1}{1 + e^{\\frac{1}{5}}}\\right) \\left(1 - \\frac{1}{1 + e^{\\frac{1}{5}}}\\right)}{1 + e^{\\frac{1}{5}}}, \\frac{2 \\left(-1 + \\frac{1}{1 + e^{\\frac{1}{5}}}\\right) \\left(1 - \\frac{1}{1 + e^{\\frac{1}{5}}}\\right)}{1 + e^{\\frac{1}{5}}}, - \\frac{\\left(-1 + \\frac{1}{1 + e^{\\frac{1}{5}}}\\right) \\left(1 - \\frac{1}{1 + e^{\\frac{1}{5}}}\\right)}{1 + e^{\\frac{1}{5}}}\\right]",
+          "text": "gradient = vector([(-1 + 1/(1 + exp(1/5)))*(1 - 1/(1 + exp(1/5)))/(1 + exp(1/5)), 2*(-1 + 1/(1 + exp(1/5)))*(1 - 1/(1 + exp(1/5)))/(1 + exp(1/5)), -(-1 + 1/(1 + exp(1/5)))*(1 - 1/(1 + exp(1/5)))/(1 + exp(1/5))])"
+        },
+        {
+          "kind": "math",
+          "latex": "w_{next} = \\left[- \\frac{\\left(-1 + \\frac{1}{1 + e^{\\frac{1}{5}}}\\right) \\left(1 - \\frac{1}{1 + e^{\\frac{1}{5}}}\\right)}{10 \\left(1 + e^{\\frac{1}{5}}\\right)} + \\frac{1}{5}, - \\frac{1}{10} - \\frac{\\left(-1 + \\frac{1}{1 + e^{\\frac{1}{5}}}\\right) \\left(1 - \\frac{1}{1 + e^{\\frac{1}{5}}}\\right)}{5 \\left(1 + e^{\\frac{1}{5}}\\right)}, \\frac{\\left(-1 + \\frac{1}{1 + e^{\\frac{1}{5}}}\\right) \\left(1 - \\frac{1}{1 + e^{\\frac{1}{5}}}\\right)}{10 \\left(1 + e^{\\frac{1}{5}}\\right)} + \\frac{3}{10}\\right]",
+          "text": "w_next = vector([-(-1 + 1/(1 + exp(1/5)))*(1 - 1/(1 + exp(1/5)))/(10*(1 + exp(1/5))) + 1/5, -1/10 - (-1 + 1/(1 + exp(1/5)))*(1 - 1/(1 + exp(1/5)))/(5*(1 + exp(1/5))), (-1 + 1/(1 + exp(1/5)))*(1 - 1/(1 + exp(1/5)))/(10*(1 + exp(1/5))) + 3/10])"
+        },
+        {
+          "kind": "math",
+          "latex": "loss_{after} = 0.140212429505573",
+          "text": "loss_after = 0.140212429505573"
+        },
+        {
+          "kind": "math",
+          "latex": "\\left[-0.136093026575247, -0.272186053150493, 0.136093026575247\\right]",
+          "text": "vector([-0.136093026575247, -0.272186053150493, 0.136093026575247])"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "example/batch_loss",
+      "results": [
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "sigmoid{\\left(z \\right)}\\quad\\text{defined function}",
+          "text": "sigmoid(z) = 1 ./ (1+exp(-z))"
+        },
+        {
+          "kind": "math",
+          "latex": "predict_{batch}{\\left(features, weights, bias \\right)}\\quad\\text{defined function}",
+          "text": "predict_batch(features, weights, bias) = sigmoid(features*weights+bias)"
+        },
+        {
+          "kind": "math",
+          "latex": "batch_{loss}{\\left(features, weights, bias, targets \\right)}\\quad\\text{defined function}",
+          "text": "batch_loss(features, weights, bias, targets) = mean((predict_batch(features,weights,bias)-targets).^2)/2"
+        },
+        {
+          "kind": "math",
+          "latex": "features = \\left[\\begin{matrix}1 & 2\\\\0 & -1\\\\2 & 1\\end{matrix}\\right]",
+          "text": "features = matrix([[1, 2], [0, -1], [2, 1]])"
+        },
+        {
+          "kind": "math",
+          "latex": "weights = \\left[\\frac{1}{5}, - \\frac{1}{10}\\right]",
+          "text": "weights = vector([1/5, -1/10])"
+        },
+        {
+          "kind": "math",
+          "latex": "targets = \\left[1, 0, 1\\right]",
+          "text": "targets = vector([1, 0, 1])"
+        },
+        {
+          "kind": "math",
+          "latex": "predictions = \\left[\\frac{1}{e^{- \\frac{1}{10}} + 1}, \\frac{1}{e^{- \\frac{1}{5}} + 1}, \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right]",
+          "text": "predictions = vector([1/(exp(-1/10) + 1), 1/(exp(-1/5) + 1), 1/(exp(-2/5) + 1)])"
+        },
+        {
+          "kind": "math",
+          "latex": "objective = 0.114835631845801",
+          "text": "objective = 0.114835631845801"
+        },
+        {
+          "kind": "math",
+          "latex": "residuals = \\left[-1 + \\frac{1}{e^{- \\frac{1}{10}} + 1}, \\frac{1}{e^{- \\frac{1}{5}} + 1}, -1 + \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right]",
+          "text": "residuals = vector([-1 + 1/(exp(-1/10) + 1), 1/(exp(-1/5) + 1), -1 + 1/(exp(-2/5) + 1)])"
+        },
+        {
+          "kind": "math",
+          "latex": "gradient = \\left[\\frac{2 \\left(-1 + \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right)}{3 \\left(e^{- \\frac{2}{5}} + 1\\right)} + \\frac{\\left(-1 + \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right)}{3 \\left(e^{- \\frac{1}{10}} + 1\\right)}, \\frac{2 \\left(-1 + \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right)}{3 \\left(e^{- \\frac{1}{10}} + 1\\right)} - \\frac{1 - \\frac{1}{e^{- \\frac{1}{5}} + 1}}{3 \\left(e^{- \\frac{1}{5}} + 1\\right)^{2}} + \\frac{\\left(-1 + \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right)}{3 \\left(e^{- \\frac{2}{5}} + 1\\right)}\\right]",
+          "text": "gradient = vector([2*(-1 + 1/(exp(-2/5) + 1))*(1 - 1/(exp(-2/5) + 1))/(3*(exp(-2/5) + 1)) + (-1 + 1/(exp(-1/10) + 1))*(1 - 1/(exp(-1/10) + 1))/(3*(exp(-1/10) + 1)), 2*(-1 + 1/(exp(-1/10) + 1))*(1 - 1/(exp(-1/10) + 1))/(3*(exp(-1/10) + 1)) - (1 - 1/(exp(-1/5) + 1))/(3*(exp(-1/5) + 1)**2) + (-1 + 1/(exp(-2/5) + 1))*(1 - 1/(exp(-2/5) + 1))/(3*(exp(-2/5) + 1))])"
+        },
+        {
+          "kind": "math",
+          "latex": "weights_{next} = \\left[- \\frac{\\left(-1 + \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right)}{30 \\left(e^{- \\frac{1}{10}} + 1\\right)} - \\frac{\\left(-1 + \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right)}{15 \\left(e^{- \\frac{2}{5}} + 1\\right)} + \\frac{1}{5}, - \\frac{1}{10} - \\frac{\\left(-1 + \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{2}{5}} + 1}\\right)}{30 \\left(e^{- \\frac{2}{5}} + 1\\right)} + \\frac{1 - \\frac{1}{e^{- \\frac{1}{5}} + 1}}{30 \\left(e^{- \\frac{1}{5}} + 1\\right)^{2}} - \\frac{\\left(-1 + \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right) \\left(1 - \\frac{1}{e^{- \\frac{1}{10}} + 1}\\right)}{15 \\left(e^{- \\frac{1}{10}} + 1\\right)}\\right]",
+          "text": "weights_next = vector([-(-1 + 1/(exp(-1/10) + 1))*(1 - 1/(exp(-1/10) + 1))/(30*(exp(-1/10) + 1)) - (-1 + 1/(exp(-2/5) + 1))*(1 - 1/(exp(-2/5) + 1))/(15*(exp(-2/5) + 1)) + 1/5, -1/10 - (-1 + 1/(exp(-2/5) + 1))*(1 - 1/(exp(-2/5) + 1))/(30*(exp(-2/5) + 1)) + (1 - 1/(exp(-1/5) + 1))/(30*(exp(-1/5) + 1)**2) - (-1 + 1/(exp(-1/10) + 1))*(1 - 1/(exp(-1/10) + 1))/(15*(exp(-1/10) + 1))])"
+        },
+        {
+          "kind": "math",
+          "latex": "objective_{next} = 0.111349235457621",
+          "text": "objective_next = 0.111349235457621"
+        },
+        {
+          "kind": "math",
+          "latex": "\\left[3\\right]",
+          "text": "[3]"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "example/linear_system",
+      "results": [
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "kind": "math",
+          "latex": "coefficients = \\left[\\begin{matrix}3 & 1\\\\1 & 2\\end{matrix}\\right]",
+          "text": "coefficients = matrix([[3, 1], [1, 2]])"
+        },
+        {
+          "kind": "math",
+          "latex": "rhs = \\left[9, 8\\right]",
+          "text": "rhs = vector([9, 8])"
+        },
+        {
+          "kind": "math",
+          "latex": "solution = \\left[2, 3\\right]",
+          "text": "solution = vector([2, 3])"
+        },
+        {
+          "kind": "math",
+          "latex": "residual = \\left[0, 0\\right]",
+          "text": "residual = vector([0, 0])"
+        },
+        {
+          "kind": "math",
+          "latex": "rhs_{columns} = \\left[\\begin{matrix}9 & 1\\\\8 & 0\\end{matrix}\\right]",
+          "text": "rhs_columns = matrix([[9, 1], [8, 0]])"
+        },
+        {
+          "kind": "math",
+          "latex": "solutions = \\left[\\begin{matrix}2 & \\frac{2}{5}\\\\3 & - \\frac{1}{5}\\end{matrix}\\right]",
+          "text": "solutions = matrix([[2, 2/5], [3, -1/5]])"
+        },
+        {
+          "kind": "math",
+          "latex": "symbolic = \\left[\\begin{matrix}t & 1\\\\0 & 1\\end{matrix}\\right]",
+          "text": "symbolic = matrix([[t, 1], [0, 1]])"
+        },
+        {
+          "kind": "math",
+          "latex": "numeric = \\left[\\begin{matrix}2 & 1\\\\0 & 1\\end{matrix}\\right]",
+          "text": "numeric = matrix([[2, 1], [0, 1]])"
+        },
+        {
+          "kind": "math",
+          "latex": "numeric_{solution} = \\left[2, 1\\right]",
+          "text": "numeric_solution = vector([2, 1])"
+        },
+        {
+          "kind": "math",
+          "latex": "first_{component} = 2",
+          "text": "first_component = 2"
+        },
+        {
+          "kind": "math",
+          "latex": "second_{row} = \\left[1, 2\\right]",
+          "text": "second_row = vector([1, 2])"
+        },
+        {
+          "kind": "math",
+          "latex": "\\left[2, 2\\right]",
+          "text": "[2, 2]"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "acceptance/math/1",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "f{\\left(x \\right)} = x^{2}",
+          "text": "f(x) = x**2"
+        },
+        {
+          "kind": "math",
+          "latex": "2 x",
+          "text": "2*x"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/math/2",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "f{\\left(x \\right)} = x^{2} \\sin{\\left(x \\right)}",
+          "text": "f(x) = x**2*sin(x)"
+        },
+        {
+          "kind": "math",
+          "latex": "x^{2} \\cos{\\left(x \\right)} + 2 x \\sin{\\left(x \\right)}",
+          "text": "x**2*cos(x) + 2*x*sin(x)"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/math/3",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "\\frac{x^{3}}{3}",
+          "text": "x**3/3"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/math/4",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "x = -2, \\quad x = 2",
+          "text": "x = -2, x = 2"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/syntax/1",
+      "results": [
+        {
+          "error": {
+            "column": 11,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "Expected an expression.",
+            "related": [],
+            "suggestion": "Add an operand; unary + is unsupported, so write x^2 rather than x^+2."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/syntax/2",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "a = 3",
+          "text": "a = 3"
+        },
+        {
+          "error": {
+            "column": 11,
+            "end_column": null,
+            "end_line": null,
+            "line": 2,
+            "message": "Expected ')'.",
+            "related": [],
+            "suggestion": "Close the parentheses opened at column 5."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/syntax/3",
+      "results": [
+        {
+          "error": {
+            "column": 3,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "Unexpected character '$'.",
+            "related": [],
+            "suggestion": "Use ASCII names, numbers, and operators such as x, pi, sqrt(x), and *."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/syntax/4",
+      "results": [
+        {
+          "error": {
+            "column": 15,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "Expected '='.",
+            "related": [],
+            "suggestion": "Write solve lhs = rhs for x."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "acceptance/syntax/5",
+      "results": [
+        {
+          "error": {
+            "column": 14,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "Missing integration differential.",
+            "related": [],
+            "suggestion": "Write an expression followed by dx or d variable."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/1",
+      "results": [
+        {
+          "error": {
+            "column": 2,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "'missing' is not a defined function.",
+            "related": [],
+            "suggestion": "For multiplication write missing (2) or missing*(2); otherwise define the function first."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/2",
+      "results": [
+        {
+          "error": {
+            "column": 5,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "Unexpected character '$'.",
+            "related": [],
+            "suggestion": "Use ASCII names, numbers, and operators such as x, pi, sqrt(x), and *."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/3",
+      "results": [
+        {
+          "error": {
+            "column": 6,
+            "end_column": 7,
+            "end_line": 17,
+            "line": 17,
+            "message": "Division by zero.",
+            "related": [
+              {
+                "label": "Left operand",
+                "span": {
+                  "end": {
+                    "column": 6,
+                    "line": 17
+                  },
+                  "start": {
+                    "column": 5,
+                    "line": 17
+                  }
+                }
+              },
+              {
+                "label": "Right operand",
+                "span": {
+                  "end": {
+                    "column": 8,
+                    "line": 17
+                  },
+                  "start": {
+                    "column": 7,
+                    "line": 17
+                  }
+                }
+              }
+            ],
+            "suggestion": "Use a nonzero denominator; division by zero is undefined."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/4",
+      "results": [
+        {
+          "error": {
+            "column": 7,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "Expected a single input line.",
+            "related": [],
+            "suggestion": "Pass one line to eval_line; use Session.run for a complete document."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/5",
+      "results": [
+        {
+          "error": {
+            "column": 2,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "Expected a single input line.",
+            "related": [],
+            "suggestion": "Pass one line to eval_line; use Session.run for a complete document."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/6",
+      "results": [
+        {
+          "error": {
+            "column": 4,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "Adjacent numbers are ambiguous.",
+            "related": [],
+            "suggestion": "Check the decimal spelling, or separate numeric factors with an explicit *."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/7",
+      "results": [
+        {
+          "error": {
+            "column": 3,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "Adjacent numbers are ambiguous.",
+            "related": [],
+            "suggestion": "Check the decimal spelling, or separate numeric factors with an explicit *."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/8",
+      "results": [
+        {
+          "error": {
+            "column": 5,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "A command cannot be used as an expression.",
+            "related": [],
+            "suggestion": "Write each command on its own line, or use forms such as diff(expr,x) and N(expr)."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/9",
+      "results": [
+        {
+          "error": {
+            "column": 6,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "A command cannot be used as an expression.",
+            "related": [],
+            "suggestion": "Write each command on its own line, or use forms such as diff(expr,x) and N(expr)."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/10",
+      "results": [
+        {
+          "error": {
+            "column": 1,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "Numeric approximation needs an argument.",
+            "related": [],
+            "suggestion": "Use N(expr), such as N(pi)."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/11",
+      "results": [
+        {
+          "error": {
+            "column": 1,
+            "end_column": 4,
+            "end_line": 17,
+            "line": 17,
+            "message": "The expression is undefined.",
+            "related": [],
+            "suggestion": "Check the function domain and remove undefined arithmetic."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/12",
+      "results": [
+        {
+          "error": {
+            "column": 8,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "A calculus variable must be a bare name.",
+            "related": [],
+            "suggestion": "Use a variable name such as x, rather than a value or expression."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/errors/13",
+      "results": [
+        {
+          "error": {
+            "column": 10,
+            "end_column": null,
+            "end_line": null,
+            "line": 17,
+            "message": "Repeated substitution target.",
+            "related": [],
+            "suggestion": "Use distinct target names; replacements are simultaneous."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/value",
+      "results": [
+        {
+          "kind": "value",
+          "presentation": {
+            "kind": "math",
+            "latex": "x^{2}",
+            "text": "x**2"
+          },
+          "value_kind": "scalar"
+        }
+      ]
+    },
+    {
+      "id": "api/function",
+      "results": [
+        {
+          "kind": "value",
+          "presentation": {
+            "kind": "math",
+            "latex": "f{\\left(x \\right)} = x^{2}",
+            "text": "f(x) = x**2"
+          },
+          "value_kind": "function"
+        }
+      ]
+    },
+    {
+      "id": "api/comment",
+      "results": [
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "api/parse-error",
+      "results": [
+        {
+          "error": {
+            "column": 3,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "Expected an expression.",
+            "related": [],
+            "suggestion": "Add the missing operand, for example x^2."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/invalid-origin",
+      "results": [
+        {
+          "error": {
+            "column": 1,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "Invalid source line.",
+            "related": [],
+            "suggestion": "Use a one-based line number, starting at 1."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/function-recovery",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "f{\\left(x \\right)} = x^{2}",
+          "text": "f(x) = x**2"
+        },
+        {
+          "error": {
+            "column": 6,
+            "end_column": null,
+            "end_line": null,
+            "line": 2,
+            "message": "'missing' is not a defined function.",
+            "related": [],
+            "suggestion": "For multiplication write missing (x) or missing*(x); otherwise define the function first."
+          },
+          "kind": "error"
+        },
+        {
+          "kind": "math",
+          "latex": "2 x",
+          "text": "2*x"
+        }
+      ]
+    },
+    {
+      "id": "api/crlf",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "a = 3",
+          "text": "a = 3"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        },
+        {
+          "error": {
+            "column": 3,
+            "end_column": null,
+            "end_line": null,
+            "line": 3,
+            "message": "Expected an expression.",
+            "related": [],
+            "suggestion": "Add the missing operand, for example x^2."
+          },
+          "kind": "error"
+        },
+        {
+          "kind": "math",
+          "latex": "4",
+          "text": "4"
+        },
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "id": "api/deep-invalid",
+      "results": [
+        {
+          "error": {
+            "column": 1,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "This expression could not be evaluated.",
+            "related": [],
+            "suggestion": "Check the expression and function arguments, or try a simpler expression."
+          },
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "id": "api/error-recovery",
+      "results": [
+        {
+          "error": {
+            "column": 8,
+            "end_column": null,
+            "end_line": null,
+            "line": 1,
+            "message": "Expected an expression.",
+            "related": [],
+            "suggestion": "Add the missing operand, for example x^2."
+          },
+          "kind": "error"
+        },
+        {
+          "kind": "math",
+          "latex": "\\frac{x^{3}}{3}",
+          "text": "x**3/3"
+        }
+      ]
+    },
+    {
+      "id": "api/value-recovery/1",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "a = 3",
+          "text": "a = 3"
+        },
+        {
+          "error": {
+            "column": 5,
+            "end_column": null,
+            "end_line": null,
+            "line": 2,
+            "message": "'missing' is not a defined function.",
+            "related": [],
+            "suggestion": "For multiplication write missing (2) or missing*(2); otherwise define the function first."
+          },
+          "kind": "error"
+        },
+        {
+          "kind": "math",
+          "latex": "3",
+          "text": "3"
+        }
+      ]
+    },
+    {
+      "id": "api/value-recovery/2",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "a = 3",
+          "text": "a = 3"
+        },
+        {
+          "error": {
+            "column": 6,
+            "end_column": 7,
+            "end_line": 2,
+            "line": 2,
+            "message": "Division by zero.",
+            "related": [
+              {
+                "label": "Left operand",
+                "span": {
+                  "end": {
+                    "column": 6,
+                    "line": 2
+                  },
+                  "start": {
+                    "column": 5,
+                    "line": 2
+                  }
+                }
+              },
+              {
+                "label": "Right operand",
+                "span": {
+                  "end": {
+                    "column": 8,
+                    "line": 2
+                  },
+                  "start": {
+                    "column": 7,
+                    "line": 2
+                  }
+                }
+              }
+            ],
+            "suggestion": "Use a nonzero denominator; division by zero is undefined."
+          },
+          "kind": "error"
+        },
+        {
+          "kind": "math",
+          "latex": "3",
+          "text": "3"
+        }
+      ]
+    },
+    {
+      "id": "api/value-recovery/3",
+      "results": [
+        {
+          "kind": "math",
+          "latex": "a = 3",
+          "text": "a = 3"
+        },
+        {
+          "error": {
+            "column": 7,
+            "end_column": null,
+            "end_line": null,
+            "line": 2,
+            "message": "Expected an expression.",
+            "related": [],
+            "suggestion": "Add the missing operand, for example x^2."
+          },
+          "kind": "error"
+        },
+        {
+          "kind": "math",
+          "latex": "3",
+          "text": "3"
+        }
+      ]
+    }
+  ],
+  "scope": "Rendered public result compatibility on six legacy examples and selected existing acceptance/API fixtures; not a proof for all possible legacy programs.",
+  "source_snapshots_stable_during_run": true,
+  "summary": {
+    "additional_cases": 34,
+    "additional_result_lines": 50,
+    "differing_cases": 0,
+    "example_programs": 6,
+    "example_result_lines": 95,
+    "total_cases": 40,
+    "total_result_lines": 145
+  }
+}
