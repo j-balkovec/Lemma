@@ -6,9 +6,16 @@ from typing import TYPE_CHECKING, NoReturn
 
 import sympy as sp
 
+from .assumptions import fact_truth, split
 from .ast import Expr, Group, ListLiteral, PlotExpr, Position, Span
 from .errors import fail
-from .values import ListValue, PlotValue, ScalarValue
+from .values import (
+    ConditionalValue,
+    DomainAssumption,
+    ListValue,
+    PlotValue,
+    ScalarValue,
+)
 
 if TYPE_CHECKING:
     from .evaluator import Evaluator
@@ -33,6 +40,9 @@ def capture_plot(
     if len(members) > 16:
         _too_many(node)
     value = local.value(node.expression)
+    facts: tuple[DomainAssumption, ...] = ()
+    if isinstance(value, ConditionalValue):
+        value, facts = split(value)
     values = value.items if isinstance(value, ListValue) else (value,)
     if not values or any(not isinstance(item, ScalarValue) for item in values):
         _bad_curves(node)
@@ -40,6 +50,7 @@ def capture_plot(
         _too_many(node)
     curves = tuple(item for item in values if isinstance(item, ScalarValue))
     symbols = set().union(*(curve._expression.free_symbols for curve in curves))
+    symbols.update(symbol for fact in facts for symbol in fact._expression.free_symbols)
     if node.variable is None:
         if not symbols:
             _plot_fail(
@@ -64,6 +75,22 @@ def capture_plot(
                 f"Unresolved plot parameters: {names}.",
                 "Bind every parameter to a numeric scalar, or substitute values with at(...).",
             )
+    for fact in facts:
+        if (
+            fact.property == "integer"
+            and sp.Symbol(variable) in fact._expression.free_symbols
+        ):
+            _plot_fail(
+                node,
+                "Integer-constrained curves require discrete plotting.",
+                "Use an unconstrained real curve; discrete plot semantics are not implemented yet.",
+            )
+        if not fact._expression.free_symbols and fact_truth(fact) is not True:
+            _plot_fail(
+                node,
+                "Plot assumptions cannot be established.",
+                "Substitute exact values that prove every retained requirement first.",
+            )
     lower, upper = ScalarValue(sp.Integer(-10)), ScalarValue(sp.Integer(10))
     if node.bounds is not None:
         lower = _bound(node.bounds.lower, evaluator)
@@ -80,7 +107,16 @@ def capture_plot(
     if len(curve_spans) != len(curves):
         curve_spans = (_expression_span(node.expression),) * len(curves)
     return PlotValue(
-        variable, curves, lower, upper, span, curve_spans, source, document_id, revision
+        variable,
+        curves,
+        lower,
+        upper,
+        span,
+        curve_spans,
+        source,
+        document_id,
+        revision,
+        facts,
     )
 
 

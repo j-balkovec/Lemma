@@ -13,10 +13,11 @@ from dataclasses import dataclass, field
 import sympy as sp
 from sympy.core.relational import Relational
 
+from .assumptions import fact_truth
 from .ast import Span
 from .plot_data import PlotData, PlotGap, PlotSeries, SamplingPolicy, Segment
 from .results import ErrorResult, MathError
-from .values import PlotValue
+from .values import DomainAssumption, PlotValue
 
 
 def _error(message: str, suggestion: str, span: Span) -> ErrorResult:
@@ -205,6 +206,7 @@ class _CurveSampler:
     variable: sp.Symbol
     index: int
     budget: _Budget
+    assumptions: tuple[DomainAssumption, ...] = ()
     cache: dict[float, float | None] = field(default_factory=dict)
     evaluations: int = 0
     gaps: list[PlotGap] = field(default_factory=list)
@@ -225,10 +227,22 @@ class _CurveSampler:
         self.evaluations += 1
         self.budget.evaluations += 1
         try:
-            value = _finite_real(
-                self.expression.subs(self.variable, sp.Float(point, policy.precision)),
-                policy.precision,
-            )
+            numeric_point = sp.Float(point, policy.precision)
+            if any(
+                fact_truth(
+                    DomainAssumption(
+                        fact.property,
+                        fact._expression.subs(self.variable, numeric_point),
+                    )
+                )
+                is not True
+                for fact in self.assumptions
+            ):
+                value = None
+            else:
+                value = _finite_real(
+                    self.expression.subs(self.variable, numeric_point), policy.precision
+                )
         except Exception:
             # A backend numeric failure is an invalid sample, never a host crash.
             value = None
@@ -409,7 +423,11 @@ def sample_plot(
         series: list[PlotSeries] = []
         gaps: list[PlotGap] = []
         warnings = ["Finite sampling cannot certify all features or continuity."]
-        analysis_unknown = False
+        if value.assumptions:
+            warnings.append(
+                "Explicit assumptions restrict the plotted domain; coverage is unknown."
+            )
+        analysis_unknown = bool(value.assumptions)
         unresolved = False
         for index, curve in enumerate(value._curves, start=1):
             expression = curve._expression
@@ -432,7 +450,9 @@ def sample_plot(
             )
             poles = tuple(sorted(set(poles) | set(branch_poles)))
             analysis_unknown = analysis_unknown or unknown or conditional
-            sampler = _CurveSampler(expression, variable, index, budget)
+            sampler = _CurveSampler(
+                expression, variable, index, budget, value.assumptions
+            )
             sampler.sample(lower, upper, poles, switches)
             series.append(PlotSeries(sp.sstr(expression), tuple(sampler.segments)))
             gaps.extend(sampler.gaps)

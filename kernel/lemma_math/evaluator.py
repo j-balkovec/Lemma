@@ -5,7 +5,10 @@ from typing import TypeAlias
 
 import sympy as sp
 
+from .assumptions import guarded, map_operand, normalize, scope_symbols, scoped, split
+from .assumptions import substitute as substitute_assumptions
 from .ast import (
+    AssumingExpr,
     Binary,
     BooleanLiteral,
     Call,
@@ -29,8 +32,6 @@ from .ast import (
 )
 from .conditions import (
     compare,
-    replace_predicate,
-    replace_scalar,
     require_unconditional,
 )
 from .diagnostics import allocation_error, call_span, invalid_arguments
@@ -51,10 +52,13 @@ from .values import (
     ArgumentValue,
     BindingValue,
     BooleanValue,
+    ConditionalValue,
+    DomainAssumption,
     FunctionTemplate,
     FunctionValue,
     ListValue,
     MathValue,
+    OperandValue,
     PlotValue,
     ScalarValue,
 )
@@ -119,12 +123,14 @@ class Evaluator:
         source: str = "",
         document_id: str | None = None,
         revision: str | None = None,
+        scope: Mapping[sp.Symbol, sp.Symbol] | None = None,
     ) -> None:
         self._environment = environment
         self._symbols = dict(symbols or {})
         self._source = source
         self._document_id = document_id
         self._revision = revision
+        self._scope = dict(scope or {})
 
     def symbol_for(self, name: str) -> sp.Symbol:
         """Resolve a formal calculus variable, preserving hygienic function slots."""
@@ -142,26 +148,51 @@ class Evaluator:
             source=self._source,
             document_id=self._document_id,
             revision=self._revision,
+            scope={
+                symbol: temporary
+                for symbol, temporary in self._scope.items()
+                if symbol
+                not in {
+                    identity
+                    for name in names
+                    for identity in (sp.Symbol(name.name), self.symbol_for(name.name))
+                }
+            },
         )
 
     def value(self, node: Expr) -> BindingValue:
+        """Evaluate a value and refine its free symbols only inside a local scope."""
+        return scoped(self._value(node), self._scope, node)
+
+    def _value(self, node: Expr) -> BindingValue:
         """Evaluate scalar, collection, or function syntax into an immutable value."""
         match node:
-            case BooleanLiteral(value, _):
-                return BooleanValue(sp.true if value else sp.false)
+            case AssumingExpr():
+                return self._assuming(node)
+            case BooleanLiteral(literal, _):
+                return BooleanValue(sp.true if literal else sp.false)
             case Comparison(_, left, right, _):
-                return compare(node, self.expression(left), self.expression(right))
+                first, first_facts = self._scalar_operand(left)
+                second, second_facts = self._scalar_operand(right)
+                return guarded(
+                    compare(node, first, second), (*first_facts, *second_facts), node
+                )
             case LogicalNot(operand, _):
-                return BooleanValue(sp.Not(self.predicate(operand)._expression))
+                predicate, facts = self._boolean_operand(operand)
+                return guarded(BooleanValue(sp.Not(predicate._expression)), facts, node)
             case Logical(operator, left, right, _):
-                first = self.predicate(left)
+                first, facts = self._boolean_operand(left)
                 if (operator == "and" and first.truth is False) or (
                     operator == "or" and first.truth is True
                 ):
-                    return first
-                second = self.predicate(right)
+                    return guarded(first, facts, node)
+                second, more = self._boolean_operand(right)
                 operation = sp.And if operator == "and" else sp.Or
-                return BooleanValue(operation(first._expression, second._expression))
+                return guarded(
+                    BooleanValue(operation(first._expression, second._expression)),
+                    (*facts, *more),
+                    node,
+                )
             case PiecewiseExpr():
                 return self._piecewise(node)
             case Number(text, _):
@@ -181,15 +212,24 @@ class Evaluator:
                 result = self.value(operand)
             case Negative(operand, position):
                 zero = Number("0", position)
-                result = binary_value(
-                    "-",
-                    ScalarValue(sp.Integer(0)),
-                    self.math_value(operand),
-                    Binary("-", zero, operand, position),
+                value, facts = self._math_operand(operand)
+                result = guarded(
+                    binary_value(
+                        "-",
+                        ScalarValue(sp.Integer(0)),
+                        value,
+                        Binary("-", zero, operand, position),
+                    ),
+                    facts,
+                    node,
                 )
             case Binary(operator, left, right, _):
-                result = binary_value(
-                    operator, self.math_value(left), self.math_value(right), node
+                first, first_facts = self._math_operand(left)
+                second, second_facts = self._math_operand(right)
+                result = guarded(
+                    binary_value(operator, first, second, node),
+                    (*first_facts, *second_facts),
+                    node,
                 )
             case ListLiteral(elements, _):
                 if len(elements) > MAX_ENTRIES:
@@ -221,7 +261,10 @@ class Evaluator:
                 )
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
-        if not isinstance(result, (FunctionValue, PlotValue, BooleanValue)):
+        if isinstance(result, ConditionalValue):
+            if isinstance(result.value, ScalarValue):
+                _validate_math(result.value, node.position, node.span)
+        elif not isinstance(result, (FunctionValue, PlotValue, BooleanValue)):
             _validate_math(
                 result,
                 node.position,
@@ -232,6 +275,13 @@ class Evaluator:
     def math_value(self, node: Expr) -> MathValue:
         """Require a mathematical value, excluding a function object."""
         value = self.value(node)
+        if isinstance(value, ConditionalValue):
+            fail(
+                "This operation does not support conditional values yet.",
+                node.position,
+                "Substitute values satisfying all requirements first, or use a supported scalar operation.",
+                span=node.span,
+            )
         if isinstance(value, BooleanValue):
             fail(
                 "A Boolean value cannot be used as a mathematical operand.",
@@ -267,32 +317,125 @@ class Evaluator:
             )
         return value
 
-    def argument(self, node: Expr) -> ArgumentValue:
+    def argument(self, node: Expr) -> OperandValue:
         """Permit explicit predicates in template arguments while preserving math guards."""
         value = self.value(node)
         if isinstance(value, (FunctionValue, PlotValue)):
             return self.math_value(node)
         return value
 
-    def _piecewise(self, node: PiecewiseExpr) -> ScalarValue:
+    def _math_operand(
+        self, node: Expr
+    ) -> tuple[MathValue, tuple[DomainAssumption, ...]]:
+        value, facts = split(self.argument(node))
+        if isinstance(value, BooleanValue):
+            fail(
+                "A Boolean value cannot be used as a mathematical operand.",
+                node.position,
+                "Use predicates as conditions; use scalar expressions for arithmetic, collections and plots.",
+                span=node.span,
+            )
+        return value, facts
+
+    def _scalar_operand(
+        self, node: Expr
+    ) -> tuple[sp.Expr, tuple[DomainAssumption, ...]]:
+        value, facts = self._math_operand(node)
+        if not isinstance(value, ScalarValue):
+            fail(
+                "A scalar expression is required.",
+                node.position,
+                "Use a scalar value; this argument cannot be a collection.",
+                span=node.span,
+            )
+        return value._expression, facts
+
+    def _boolean_operand(
+        self, node: Expr
+    ) -> tuple[BooleanValue, tuple[DomainAssumption, ...]]:
+        value, facts = split(self.argument(node))
+        if not isinstance(value, BooleanValue):
+            fail(
+                "A Boolean condition is required.",
+                node.position,
+                "Use true, false, or a comparison such as x>0.",
+                span=node.span,
+            )
+        return value, facts
+
+    def _assuming(self, node: AssumingExpr) -> OperandValue:
+        facts: list[DomainAssumption] = []
+        for declaration in node.declarations:
+            expression, inherited = self._scalar_operand(declaration.target)
+            facts.extend(inherited)
+            facts.append(DomainAssumption(declaration.property, expression))
+        remaining = normalize(tuple(facts), node)
+        symbols = scope_symbols(remaining, node)
+        combined = {
+            original: symbols.get(temporary, temporary)
+            for original, temporary in self._scope.items()
+        }
+        combined.update(symbols)
+        local = Evaluator(
+            self._environment,
+            self._symbols,
+            source=self._source,
+            document_id=self._document_id,
+            revision=self._revision,
+            scope=combined,
+        )
+        try:
+            value = local.argument(node.expression)
+            if not isinstance(split(value)[0], (ScalarValue, BooleanValue)):
+                fail(
+                    "Assumption scopes require a scalar or Boolean result.",
+                    node.position,
+                    "Put the scope on individual scalar expressions, not a collection, function or plot.",
+                    span=node.span,
+                )
+            value = map_operand(
+                value,
+                lambda expression: expression.xreplace(
+                    {temporary: original for original, temporary in symbols.items()}
+                ),
+                node,
+            )
+        except InputError as error:
+            from dataclasses import replace
+
+            message, suggestion = error.error.message, error.error.suggestion
+            for original, temporary in symbols.items():
+                for spelling in (str(temporary), temporary.name):
+                    message = message.replace(spelling, str(original))
+                    suggestion = suggestion.replace(spelling, str(original))
+            raise InputError(
+                replace(error.error, message=message, suggestion=suggestion)
+            ) from None
+        return guarded(value, remaining, node)
+
+    def _piecewise(self, node: PiecewiseExpr) -> OperandValue:
         branches: list[tuple[sp.Expr, sp.Basic]] = []
+        facts: list[DomainAssumption] = []
         for expression, condition in node.branches:
-            predicate = self.predicate(condition)
+            predicate, conditions = self._boolean_operand(condition)
+            facts.extend(conditions)
             if predicate.truth is False:
                 continue
-            value = self.expression(expression)
+            value, conditions = self._scalar_operand(expression)
+            facts.extend(conditions)
             if predicate.truth is True:
                 if not branches:
-                    return ScalarValue(value)
+                    return guarded(ScalarValue(value), tuple(facts), node)
                 branches.append((value, sp.true))
                 break
             branches.append((value, predicate._expression))
         else:
-            fallback = self.expression(node.fallback)
+            fallback, conditions = self._scalar_operand(node.fallback)
+            facts.extend(conditions)
             if not branches:
-                return ScalarValue(fallback)
+                return guarded(ScalarValue(fallback), tuple(facts), node)
             branches.append((fallback, sp.true))
-        return ScalarValue(sp.Piecewise(*branches))
+        return guarded(ScalarValue(sp.Piecewise(*branches)), tuple(facts), node)
 
     def expression(self, node: Expr) -> sp.Expr:
         """Require a scalar backend expression for a scalar-only argument."""
@@ -345,7 +488,7 @@ class Evaluator:
                 )
         return ScalarValue(sp.Symbol(node.name))
 
-    def _call(self, node: Call) -> ArgumentValue:
+    def _call(self, node: Call) -> OperandValue:
         if node.name in STRUCTURED_NAMES and node.primes:
             fail(
                 "Primes on structured built-ins are not supported.",
@@ -372,16 +515,26 @@ class Evaluator:
                     node.position,
                     "Call N with 1 argument, such as N(pi).",
                 )
-            return map_scalars(
-                self.math_value(node.arguments[0]),
-                lambda scalar: ScalarValue(scalar._expression.evalf()),
+            argument, facts = self._math_operand(node.arguments[0])
+            return guarded(
+                map_scalars(
+                    argument,
+                    lambda scalar: ScalarValue(scalar._expression.evalf()),
+                ),
+                facts,
+                node,
             )
         operation = builtin(node.name) if node.name not in self._environment else None
         if operation is not None and not node.primes and len(node.arguments) == 1:
-            argument = self.math_value(node.arguments[0])
+            argument, facts = self._math_operand(node.arguments[0])
             if not isinstance(argument, ListValue):
-                return map_scalars(
-                    argument, lambda scalar: ScalarValue(operation(scalar._expression))
+                return guarded(
+                    map_scalars(
+                        argument,
+                        lambda scalar: ScalarValue(operation(scalar._expression)),
+                    ),
+                    facts,
+                    node,
                 )
         function = self._name(Name(node.name, node.position))
         if not isinstance(function, FunctionValue):
@@ -397,8 +550,20 @@ class Evaluator:
         )
 
     def apply_function(
+        self, function: FunctionValue, arguments: tuple[OperandValue, ...], node: Call
+    ) -> OperandValue:
+        """Lift explicit argument requirements through an immutable captured function."""
+        unpacked = tuple(split(argument) for argument in arguments)
+        result = self._apply_function(
+            function, tuple(value for value, _ in unpacked), node
+        )
+        return guarded(
+            result, tuple(fact for _, facts in unpacked for fact in facts), node
+        )
+
+    def _apply_function(
         self, function: FunctionValue, arguments: tuple[ArgumentValue, ...], node: Call
-    ) -> ArgumentValue:
+    ) -> OperandValue:
         """Apply captured functions without replacing scalar symbols by arrays."""
         if len(arguments) != len(function.parameters):
             fail(
@@ -426,7 +591,7 @@ class Evaluator:
 
     def _apply_template(
         self, function: FunctionValue, arguments: tuple[ArgumentValue, ...], node: Call
-    ) -> ArgumentValue:
+    ) -> OperandValue:
         template = function._body
         assert isinstance(template, FunctionTemplate)
         environment = dict(template.captures)
@@ -452,7 +617,8 @@ class Evaluator:
         local = Evaluator(environment, symbols)
         try:
             value = local.argument(template.expression)
-            if isinstance(value, BooleanValue):
+            payload, facts = split(value)
+            if isinstance(payload, BooleanValue):
                 if template.derivatives:
                     fail(
                         "A Boolean function cannot be differentiated.",
@@ -460,7 +626,15 @@ class Evaluator:
                         "Differentiate a scalar-valued function instead.",
                         span=call_span(node),
                     )
-                return replace_predicate(value, substitutions, node)
+                return substitute_assumptions(value, substitutions, node)
+            if facts and template.derivatives:
+                fail(
+                    "Calculus of conditional values is not supported yet.",
+                    node.position,
+                    "Establish the requirements first, or differentiate an unconditional smooth expression.",
+                    span=call_span(node),
+                )
+            value = payload
             for name in template.derivatives:
 
                 def derivative(
@@ -475,13 +649,12 @@ class Evaluator:
                     value,
                     derivative,
                 )
-            return map_scalars(
+            renamed = map_scalars(
                 value,
-                lambda scalar: ScalarValue(
-                    replace_scalar(
-                        _rename_bound_variables(scalar._expression), substitutions, node
-                    )
-                ),
+                lambda scalar: ScalarValue(_rename_bound_variables(scalar._expression)),
+            )
+            return substitute_assumptions(
+                guarded(renamed, facts, node), substitutions, node
             )
         except InputError as error:
             original = error.error
@@ -522,25 +695,33 @@ class Evaluator:
 
         return map_scalars(value, apply)
 
-    def _substitute(self, node: Substitute) -> ArgumentValue:
+    def _substitute(self, node: Substitute) -> OperandValue:
         local = self.with_variables(tuple(binding.target for binding in node.bindings))
         expression = local.argument(node.expression)
-        replacements = {
-            self.symbol_for(binding.target.name): self.expression(binding.expression)
-            for binding in node.bindings
-        }
-        if isinstance(expression, BooleanValue):
-            return replace_predicate(expression, replacements, node, simultaneous=True)
-        return map_scalars(
-            expression,
-            lambda scalar: ScalarValue(
-                replace_scalar(
-                    _rename_bound_variables(scalar._expression),
-                    replacements,
-                    node,
-                    simultaneous=True,
-                )
-            ),
+        replacements = {}
+        inherited: list[DomainAssumption] = []
+        for binding in node.bindings:
+            replacement, facts = self._scalar_operand(binding.expression)
+            replacements[self.symbol_for(binding.target.name)] = replacement
+            inherited.extend(facts)
+        payload, facts = split(expression)
+        if isinstance(payload, BooleanValue):
+            renamed: OperandValue = expression
+        else:
+            renamed = guarded(
+                map_scalars(
+                    payload,
+                    lambda scalar: ScalarValue(
+                        _rename_bound_variables(scalar._expression)
+                    ),
+                ),
+                facts,
+                node,
+            )
+        return guarded(
+            substitute_assumptions(renamed, replacements, node, simultaneous=True),
+            tuple(inherited),
+            node,
         )
 
     @staticmethod

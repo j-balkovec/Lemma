@@ -6,6 +6,7 @@ from dataclasses import fields, is_dataclass
 import sympy as sp
 
 from .ast import (
+    AssumingExpr,
     Binary,
     BooleanLiteral,
     Call,
@@ -75,6 +76,7 @@ def uses_structures(
                 Logical,
                 LogicalNot,
                 PiecewiseExpr,
+                AssumingExpr,
             ),
         ):
             return True
@@ -163,7 +165,7 @@ def protect_arguments(
     def protect(scalar: ScalarValue) -> ScalarValue:
         for symbol in scalar._expression.free_symbols:
             if symbol not in protected:
-                protected[symbol] = sp.Dummy(symbol.name)
+                protected[symbol] = sp.Dummy(symbol.name, **symbol.assumptions0)
         return ScalarValue(scalar._expression.xreplace(protected))
 
     values: list[ArgumentValue] = []
@@ -171,7 +173,7 @@ def protect_arguments(
         if isinstance(argument, BooleanValue):
             for symbol in argument._expression.free_symbols:
                 if symbol not in protected:
-                    protected[symbol] = sp.Dummy(symbol.name)
+                    protected[symbol] = sp.Dummy(symbol.name, **symbol.assumptions0)
             values.append(BooleanValue(argument._expression.xreplace(protected)))
         else:
             values.append(map_scalars(argument, protect))
@@ -180,6 +182,13 @@ def protect_arguments(
 
 def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
     match expression:
+        case AssumingExpr(operand, declarations, _):
+            return _free_names(operand, bound).union(
+                *(
+                    _free_names(declaration.target, bound)
+                    for declaration in declarations
+                )
+            )
         case Name(name, _):
             return frozenset() if name in bound else frozenset({name})
         case FunctionReference(name, _, _):
@@ -241,6 +250,8 @@ def free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
 def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
     """Track local calculus symbols that can survive without capturing globals."""
     match expression:
+        case AssumingExpr(operand, _, _):
+            return _calculus_outputs(operand, bound)
         case OperationExpr(operation, _):
             if isinstance(operation, Transform):
                 return _calculus_outputs(operation.expression, bound)

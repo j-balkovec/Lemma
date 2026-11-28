@@ -14,6 +14,8 @@ from .results import (
 from .session import Session
 from .values import (
     BooleanValue,
+    ConditionalValue,
+    DomainAssumption,
     FunctionValue,
     ListValue,
     MatrixValue,
@@ -26,6 +28,8 @@ from .values import (
 
 __all__ = [
     "BooleanValue",
+    "ConditionalValue",
+    "DomainAssumption",
     "ErrorResult",
     "EvaluationResult",
     "FunctionValue",

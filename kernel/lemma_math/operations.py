@@ -6,25 +6,30 @@ from typing import TYPE_CHECKING
 
 import sympy as sp
 
+from .assumptions import guarded
 from .ast import Derivative, Integral, Limit, Operation, Summation, Transform
 from .conditions import require_unconditional
 from .errors import fail
 from .structured import map_scalars
-from .values import MathValue, ScalarValue
+from .values import OperandValue, ScalarValue
 
 if TYPE_CHECKING:
     from .evaluator import Evaluator
 
 
-def evaluate_operation(statement: Operation, evaluator: Evaluator) -> MathValue:
+def evaluate_operation(statement: Operation, evaluator: Evaluator) -> OperandValue:
     """Map a scalar mathematical operation over leaves, retaining kind and shape."""
     if isinstance(statement, Transform):
-        expression = evaluator.math_value(statement.expression)
-        return map_scalars(
-            expression,
-            lambda scalar: ScalarValue(
-                _transform(statement.operation, scalar._expression)
+        expression, facts = evaluator._math_operand(statement.expression)
+        return guarded(
+            map_scalars(
+                expression,
+                lambda scalar: ScalarValue(
+                    _transform(statement.operation, scalar._expression)
+                ),
             ),
+            facts,
+            statement.expression,
         )
     local = evaluator.with_variables((statement.variable,))
     expression = local.math_value(statement.expression)

@@ -206,6 +206,27 @@ class PiecewiseExpr:
     span: Span | None = field(default=None, compare=False)
 
 
+AssumptionProperty: TypeAlias = Literal["real", "positive", "negative", "integer"]
+
+
+@dataclass(frozen=True, slots=True)
+class AssumptionDeclaration:
+    """A contextual property declaration for one locally refined scalar name."""
+
+    property: AssumptionProperty
+    target: Name
+
+
+@dataclass(frozen=True, slots=True)
+class AssumingExpr:
+    """An expression evaluated with explicit, lexically scoped domain facts."""
+
+    expression: Expr
+    declarations: tuple[AssumptionDeclaration, ...]
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
 Expr: TypeAlias = (
     Number
     | Name
@@ -224,6 +245,7 @@ Expr: TypeAlias = (
     | Logical
     | LogicalNot
     | PiecewiseExpr
+    | AssumingExpr
 )
 
 

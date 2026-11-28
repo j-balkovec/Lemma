@@ -1,4 +1,4 @@
-"""Measure warm v0.5 scenario evaluation with a cleared SymPy memo cache."""
+"""Measure warm condition/domain scenarios with a cleared SymPy memo cache."""
 
 import argparse
 import hashlib
@@ -21,6 +21,9 @@ def main() -> None:
     parser.add_argument("--samples", type=int, default=30)
     parser.add_argument("--warmups", type=int, default=5)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--suite", choices=("conditions", "assumptions"), default="conditions"
+    )
     args = parser.parse_args()
     if args.samples < 2 or args.warmups < 0:
         parser.error("Use at least two samples and nonnegative warmups.")
@@ -31,6 +34,14 @@ def main() -> None:
         "clip(x)=piecewise(-1,x < -1,1,x > 1,x)\nclip(1/2)",
         "clip(x)=piecewise(-1,x < -1,1,x > 1,x)\nplot(clip(x),x,-3,3)",
     )
+    if args.suite == "assumptions":
+        programs = (
+            "assuming(sqrt(x^2),real(x))",
+            "assuming(sqrt(x^2),positive(x))",
+            "a=assuming(x/x,positive(x))\nat(a-a,x=2)",
+            "f(t)=assuming(sqrt(t^2),positive(t))\nf(3)",
+            "plot(assuming(sqrt(x^2),positive(x)),x,-2,2)",
+        )
     cases = []
     for program in programs:
         times = []
@@ -59,6 +70,8 @@ def main() -> None:
         "sympy": sp.__version__,
         "warmups": args.warmups,
         "samples": args.samples,
+        "suite": args.suite,
+        "harness_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "scope": "Warm process; clear SymPy cache before each new Session; includes all scenario lines, parsing/capture/evaluation/rendered summaries. Excludes sampling, image rendering, host startup and I/O.",
         "source_sha256": {
             str(path.relative_to(kernel)): hashlib.sha256(path.read_bytes()).hexdigest()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass, field
 from typing import Literal, TypeAlias
 
@@ -9,7 +10,7 @@ import sympy as sp
 from sympy.core.relational import Relational
 from sympy.logic.boolalg import BooleanFunction
 
-from .ast import Expr, Span
+from .ast import AssumptionProperty, Expr, Span
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +151,54 @@ ArgumentValue: TypeAlias = MathValue | BooleanValue
 
 
 @dataclass(frozen=True, slots=True)
+class DomainAssumption:
+    """An explicit immutable domain requirement with a private scalar subject."""
+
+    property: AssumptionProperty
+    _expression: sp.Expr
+
+    @builtins.property
+    def text(self) -> str:
+        """Stable display spelling for the retained requirement."""
+        return f"{self.property}({sp.sstr(self._expression)})"
+
+    @builtins.property
+    def free_symbols(self) -> frozenset[str]:
+        """Free names needed to establish the requirement."""
+        return frozenset(str(symbol) for symbol in self._expression.free_symbols)
+
+
+@dataclass(frozen=True, slots=True)
+class ConditionalValue:
+    """A scalar or predicate whose explicit requirements remain unresolved."""
+
+    value: ScalarValue | BooleanValue
+    assumptions: tuple[DomainAssumption, ...]
+    kind: Literal["conditional"] = field(default="conditional", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.value, (ScalarValue, BooleanValue))
+            or not isinstance(self.assumptions, tuple)
+            or not self.assumptions
+            or any(not isinstance(fact, DomainAssumption) for fact in self.assumptions)
+        ):
+            raise ValueError(
+                "Conditional values require a scalar or predicate and immutable nonempty domain facts."
+            )
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Free names in the payload and all retained requirements."""
+        return self.value.free_symbols.union(
+            *(fact.free_symbols for fact in self.assumptions)
+        )
+
+
+OperandValue: TypeAlias = ArgumentValue | ConditionalValue
+
+
+@dataclass(frozen=True, slots=True)
 class FunctionTemplate:
     """A structured body and immutable definition-time lexical bindings."""
 
@@ -200,6 +249,7 @@ class PlotValue:
     source: str
     document_id: str | None = None
     revision: str | None = None
+    assumptions: tuple[DomainAssumption, ...] = ()
     kind: Literal["plot"] = field(default="plot", init=False)
 
     def __post_init__(self) -> None:
@@ -209,6 +259,8 @@ class PlotValue:
             or any(not isinstance(curve, ScalarValue) for curve in self._curves)
             or not isinstance(self.curve_spans, tuple)
             or any(not isinstance(span, Span) for span in self.curve_spans)
+            or not isinstance(self.assumptions, tuple)
+            or any(not isinstance(fact, DomainAssumption) for fact in self.assumptions)
         ):
             raise ValueError("Plot curves and source spans must be immutable tuples.")
 
@@ -228,5 +280,14 @@ class PlotValue:
         return frozenset()
 
 
-Value: TypeAlias = MathValue | BooleanValue | FunctionValue | SolutionValue | PlotValue
-BindingValue: TypeAlias = MathValue | BooleanValue | FunctionValue | PlotValue
+Value: TypeAlias = (
+    MathValue
+    | BooleanValue
+    | ConditionalValue
+    | FunctionValue
+    | SolutionValue
+    | PlotValue
+)
+BindingValue: TypeAlias = (
+    MathValue | BooleanValue | ConditionalValue | FunctionValue | PlotValue
+)

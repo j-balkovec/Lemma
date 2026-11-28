@@ -3,6 +3,9 @@
 from typing import cast
 
 from .ast import (
+    AssumingExpr,
+    AssumptionDeclaration,
+    AssumptionProperty,
     Bounds,
     Call,
     Derivative,
@@ -29,6 +32,37 @@ FORMS = frozenset(
 
 def lower_call(call: Call) -> Expr:
     """Give special forms precise arity and binding rules; leave normal calls alone."""
+    if call.name == "assuming":
+        if call.primes or not 2 <= len(call.arguments) <= 33:
+            fail(
+                "Invalid assuming form.",
+                call.position,
+                "Use assuming(expr, real(x), positive(y), ...) with 1 to 32 declarations and no primes.",
+                span=call.span,
+            )
+        declarations = []
+        for argument in call.arguments[1:]:
+            if (
+                not isinstance(argument, Call)
+                or argument.primes
+                or argument.name not in {"real", "positive", "negative", "integer"}
+                or len(argument.arguments) != 1
+                or not isinstance(argument.arguments[0], Name)
+            ):
+                fail(
+                    "Invalid assumption declaration.",
+                    argument.position,
+                    "Use real(x), positive(x), negative(x), or integer(x) with one bare name.",
+                    span=argument.span,
+                )
+            declarations.append(
+                AssumptionDeclaration(
+                    cast(AssumptionProperty, argument.name), argument.arguments[0]
+                )
+            )
+        return AssumingExpr(
+            call.arguments[0], tuple(declarations), call.position, call.span
+        )
     if call.name == "plot":
         return _plot(call)
     if call.name == "piecewise":

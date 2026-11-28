@@ -1,0 +1,182 @@
+"""Local intrinsic-symbol refinement and explicit immutable domain requirements."""
+
+from collections.abc import Callable, Mapping
+
+import sympy as sp
+
+from .ast import Expr
+from .conditions import replace_predicate, replace_scalar
+from .errors import fail
+from .structured import map_scalars
+from .values import (
+    ArgumentValue,
+    BindingValue,
+    BooleanValue,
+    ConditionalValue,
+    DomainAssumption,
+    FunctionValue,
+    OperandValue,
+    PlotValue,
+    ScalarValue,
+)
+
+
+def fact_truth(fact: DomainAssumption) -> bool | None:
+    """Check finite-real/sign/exact-integer facts without any global query context."""
+    result = getattr(fact._expression, f"is_{fact.property}")
+    return True if result is True else False if result is False else None
+
+
+def normalize(
+    facts: tuple[DomainAssumption, ...], node: Expr
+) -> tuple[DomainAssumption, ...]:
+    """Discharge proved requirements, reject false ones and deduplicate unknowns."""
+    result: list[DomainAssumption] = []
+    seen: set[DomainAssumption] = set()
+    properties: dict[sp.Expr, set[str]] = {}
+    for fact in facts:
+        truth = fact_truth(fact)
+        if truth is False:
+            fail(
+                f"Assumption violated: {fact.text}.",
+                node.position,
+                "Use values satisfying every retained assumption, or choose a different scope.",
+                span=node.span,
+            )
+        if truth is True:
+            continue
+        names = properties.setdefault(fact._expression, set())
+        names.add(fact.property)
+        if {"positive", "negative"} <= names:
+            fail(
+                "Contradictory assumptions.",
+                node.position,
+                "A value cannot be both strictly positive and strictly negative.",
+                span=node.span,
+            )
+        if fact not in seen:
+            if len(result) >= 128:
+                fail(
+                    "Too many retained assumptions; the limit is 128.",
+                    node.position,
+                    "Split the calculation into smaller scopes or establish some requirements with exact values.",
+                    span=node.span,
+                )
+            seen.add(fact)
+            result.append(fact)
+    return tuple(result)
+
+
+def split(value: OperandValue) -> tuple[ArgumentValue, tuple[DomainAssumption, ...]]:
+    """Expose a flat payload and its requirements at an audited lifting boundary."""
+    return (
+        (value.value, value.assumptions)
+        if isinstance(value, ConditionalValue)
+        else (value, ())
+    )
+
+
+def guarded(
+    value: OperandValue, facts: tuple[DomainAssumption, ...], node: Expr
+) -> OperandValue:
+    """Combine requirements without changing ordinary unconditional value kinds."""
+    payload, inherited = split(value)
+    remaining = normalize((*inherited, *facts), node)
+    if not remaining:
+        return payload
+    if not isinstance(payload, (ScalarValue, BooleanValue)):
+        fail(
+            "Conditional collections are not supported yet.",
+            node.position,
+            "Use conditional scalar results, or substitute values that establish their requirements first.",
+            span=node.span,
+        )
+    return ConditionalValue(payload, remaining)
+
+
+def map_operand(
+    value: OperandValue, transform: Callable[[sp.Basic], sp.Basic], node: Expr
+) -> OperandValue:
+    """Transform payloads and fact subjects together, retaining a flat wrapper."""
+    payload, facts = split(value)
+    changed = tuple(
+        DomainAssumption(fact.property, transform(fact._expression)) for fact in facts
+    )
+    # Check requirements before transforming a potentially undefined payload.
+    changed = normalize(changed, node)
+    if isinstance(payload, BooleanValue):
+        result: ArgumentValue = BooleanValue(transform(payload._expression))
+    else:
+        result = map_scalars(
+            payload, lambda scalar: ScalarValue(transform(scalar._expression))
+        )
+    return guarded(result, changed, node)
+
+
+def substitute(
+    value: OperandValue,
+    replacements: Mapping[sp.Symbol, sp.Expr],
+    node: Expr,
+    *,
+    simultaneous: bool = False,
+) -> OperandValue:
+    """Substitute scalar subjects and payload simultaneously or hygienically."""
+    payload, facts = split(value)
+    changed = tuple(
+        DomainAssumption(
+            fact.property,
+            replace_scalar(
+                fact._expression, replacements, node, simultaneous=simultaneous
+            ),
+        )
+        for fact in facts
+    )
+    changed = normalize(changed, node)
+    if isinstance(payload, BooleanValue):
+        result: ArgumentValue = replace_predicate(
+            payload, replacements, node, simultaneous=simultaneous
+        )
+    else:
+        result = map_scalars(
+            payload,
+            lambda scalar: ScalarValue(
+                replace_scalar(
+                    scalar._expression, replacements, node, simultaneous=simultaneous
+                )
+            ),
+        )
+    return guarded(result, changed, node)
+
+
+def scope_symbols(
+    facts: tuple[DomainAssumption, ...], node: Expr
+) -> dict[sp.Symbol, sp.Symbol]:
+    """Create private temporary symbols for compatible simple-symbol requirements."""
+    flags: dict[sp.Symbol, dict[str, bool]] = {}
+    for fact in normalize(facts, node):
+        subject = fact._expression
+        if isinstance(subject, sp.Symbol):
+            flags.setdefault(subject, dict(subject.assumptions0))[fact.property] = True
+    try:
+        return {
+            symbol: sp.Dummy(f"<scope:{symbol.name}>", **properties)
+            for symbol, properties in flags.items()
+        }
+    except ValueError:
+        fail(
+            "Contradictory assumptions.",
+            node.position,
+            "Use compatible real, sign and integer facts.",
+            span=node.span,
+        )
+
+
+def scoped(
+    value: BindingValue, symbols: Mapping[sp.Symbol, sp.Symbol], node: Expr
+) -> BindingValue:
+    """Refine copied values without rewriting functions or bound CAS variables."""
+    if not symbols or isinstance(value, (FunctionValue, PlotValue)):
+        return value
+    return map_operand(
+        value, lambda expression: expression.subs(symbols, simultaneous=True), node
+    )

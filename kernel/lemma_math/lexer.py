@@ -62,6 +62,7 @@ KEYWORDS = frozenset(
         "and",
         "or",
         "piecewise",
+        "assuming",
     }
 )
 

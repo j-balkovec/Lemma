@@ -7,6 +7,7 @@ from .errors import fail
 from .results import MathResult
 from .values import (
     BooleanValue,
+    ConditionalValue,
     FunctionTemplate,
     FunctionValue,
     ListValue,
@@ -24,6 +25,18 @@ def render_value(
 ) -> MathResult:
     """Render and validate a value before its definition is committed."""
     match value:
+        case ConditionalValue(payload, facts):
+            payload_presentation = render_value(payload, position)
+            text = ", ".join(fact.text for fact in facts)
+            latex = ", ".join(
+                rf"\operatorname{{{fact.property}}}\left({sp.latex(fact._expression)}\right)"
+                for fact in facts
+            )
+            return _container(
+                f"{payload_presentation.text} where {text}",
+                rf"{payload_presentation.latex}\quad\text{{where }} {latex}",
+                name,
+            )
         case BooleanValue(expression):
             truth = value.truth
             if truth is not None:
@@ -34,13 +47,20 @@ def render_value(
             lower, upper = value.domain
             count = value.curve_count
             noun = "curve" if count == 1 else "curves"
-            return _container(
+            summary = _container(
                 f"plot({count} {noun}, {value.variable} in [{lower}, {upper}])",
                 rf"\operatorname{{plot}}\left({_name(value.variable)} \in "
                 rf"\left[{sp.latex(value._lower._expression)}, "
                 rf"{sp.latex(value._upper._expression)}\right]\right)",
                 name,
             )
+            if value.assumptions:
+                requirements = ", ".join(fact.text for fact in value.assumptions)
+                return MathResult(
+                    f"{summary.text} where {requirements}",
+                    summary.latex + r"\quad\text{restricted domain}",
+                )
+            return summary
         case ListValue(items):
             rendered = tuple(render_value(item, position) for item in items)
             return _container(
