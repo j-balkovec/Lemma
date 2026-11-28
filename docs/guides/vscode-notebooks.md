@@ -18,7 +18,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`extensions/vscode/dist/lemma-math-0.1.0.vsix`. Reload an existing window if asked.
+`extensions/vscode/dist/lemma-math-0.1.1.vsix`. Reload an existing window if asked.
 The build uses Node 22+; using an already built VSIX needs no npm installation.
 This is local/private distribution; it does not publish to Marketplace.
 
@@ -76,10 +76,18 @@ launcher paths. Refresh it after moving the repository or changing an extension
 version whose old payload was removed. An unrelated kernel named `lemma` is not
 overwritten; choose another prefix in that case.
 
+After upgrading the extension, refresh registration, reload VS Code, select
+**Lemma Math** again, and restart the kernel before rerunning cells. An already
+running kernel keeps its loaded implementation until restarted; existing saved
+outputs also keep their old MIME representations until rerun.
+
 ## State, results and errors
 
-Each kernel has one Session, and separate kernels have separate state. Every
-mathematical line emits text and LaTeX; plots also emit PNG and sampling warnings.
+Each kernel has one Session, and separate kernels have separate state. Mathematical
+values emit text and LaTeX. Plots emit PNG with a plain-text fallback and sampling
+warnings. They omit the LaTeX summary because VS Code otherwise prefers that
+summary to the image. If an older output shows only `plot(...)`, upgrade/refresh
+the host and rerun the cell after restarting the kernel.
 A cell stops on its first error and preserves earlier successful definitions.
 Errors show the cell's one-based line/column and a suggestion, without a Python
 stack trace. Silent execution updates state but emits no results or plot images.
@@ -96,6 +104,16 @@ previously completed definitions; restart clears them. Some backend calls can
 delay interruption, so this is not a hard resource guarantee for arbitrary CAS
 work. Cells have 1 MiB/10,000-line source, 16-plot and 24 MiB output limits.
 Python source, shell commands and IPython magics are not Lemma syntax.
+
+## A more advanced example
+
+[damped-oscillator.ipynb](../../kernel/examples/notebooks/damped-oscillator.ipynb)
+works through exact initial-condition solving with a matrix, prime derivatives,
+an ODE residual, energy dissipation, four graphs, a damping comparison and
+symbolic parameter sensitivity. Its eleven code cells run from top to bottom
+using the same kernel. The tests check exact identities plus independently
+computed numerical values and finite-difference sensitivity. This is a verified
+analytical candidate for a particular model, not a general numerical ODE solver.
 
 ## Current scope
 

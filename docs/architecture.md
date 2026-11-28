@@ -59,8 +59,9 @@ The VSIX includes a generated copy of maintained Python sources.
 The optional Jupyter adapter owns transport and a Session for each kernel.
 Cells execute sequentially when requested, stop at their first error, and retain
 earlier successful definitions. Standard interruption/restart controls handle
-execution; restart recreates state. Each mathematical line publishes text/LaTeX,
-and plots additionally publish PNG/warnings when the renderer is installed.
+execution; restart recreates state. Mathematical values publish text/LaTeX;
+plots publish PNG with a plain-text fallback and sampling warnings when the
+renderer is installed. Plot bundles omit LaTeX so its summary cannot outrank PNG.
 Editor intelligence follows preceding source; kernel completion follows executed
 bindings. Neither automatically recomputes edited cells. These host policies do
 not alter v0.6 mathematics or `Session.run`'s continue-after-error behavior.

@@ -127,3 +127,49 @@ extension. Refresh registration after moving either one.
 - The next mathematical packet remains conditional solution/result sets under
   ADR 0007; this host pivot does not complete the rest of S2. Git push and
   Marketplace publication remain owner actions.
+
+## v0.1.1 plot display correction and advanced example
+
+The owner reported that `plot(f(x),x,-3,3)` displayed a summary instead of a
+graph. Their saved notebook contains a valid PNG alongside a LaTeX summary.
+[VS Code's default MIME ordering](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/notebook/common/notebookCommon.ts#L46)
+prefers LaTeX to PNG, so verifying image bytes alone missed the actual display
+choice. The host will emit PNG with a plain-text fallback for plots, retaining
+LaTeX for other mathematical values. Core presentations remain unchanged.
+
+Scope: notebook host MIME selection, runtime/protocol regression tests, a new
+damped-oscillator notebook with exact initial-condition solving, residual/energy
+checks, several graphs and parameter sensitivity, and the corresponding guide
+and patch release. Verify the example against independent analytical values,
+execute all its cells through real Jupyter, rebuild/install the VSIX and refresh
+the kernelspec. Preserve the owner's modified getting-started notebook and all
+running kernel state; adopting the patch requires a deliberate kernel restart.
+
+Delivered locally as host/extension **0.1.1**; language semantics remain v0.6.
+The two new MIME regressions failed before the fix and passed afterward. Final
+verification on 2026-11-28:
+
+- From `kernel/`, `uv run --extra plotting --extra notebook pytest -q`:
+  **1,159 passed in 24.98 s**. This includes all eleven advanced-example cells,
+  four PNG outputs, exact matrix/initial-value/ODE/energy identities, independent
+  numerical state/energy checks and a central finite-difference sensitivity oracle.
+- `uv run --extra plotting --extra notebook ruff format --check .`: 88 files
+  formatted; `uv run --extra plotting --extra notebook ruff check .`: passed;
+  `uv run --extra plotting --extra notebook mypy --strict .`: 76 sources clean.
+- From `extensions/vscode/`, `npm run format:check`, `npm run check`, `npm test`,
+  `npm run test:vscode`, `npm audit` and `npm run package`: passed; ten Node tests,
+  real VS Code host exit 0, zero audit vulnerabilities.
+- VS Code CLI installed `dist/lemma-math-0.1.1.vsix`; the installed payload's
+  `lemma_jupyter/install.py --user` refreshed registration. A fresh, owned kernel
+  reported implementation 0.1.1 and executed the advanced notebook from an unrelated
+  temporary directory: **11 successful cells, four PNGs, zero competing LaTeX
+  plot summaries**. The comparison graph was visually inspected as a PNG.
+- The 53-file VSIX is **94,507 bytes**, SHA-256
+  `b8bebf9e1afca3efba2ad0e6b43a9483d70133c0a040a22751ba378f1e239187`.
+  Every packaged Python/JSON file matches maintained source; no node_modules,
+  test outputs or Python caches are included. Core source is unchanged.
+
+Reload VS Code, select Lemma Math again, then restart and rerun the notebook.
+Existing sessions retain loaded 0.1.0 code; saved results retain old MIME bundles
+until execution replaces them. The owner's existing getting-started notebook
+changes are preserved and excluded from the agent's commits.

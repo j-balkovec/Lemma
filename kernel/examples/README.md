@@ -18,6 +18,7 @@ programs remain valid and are not globally reassociated in VS Code.
 | [assumptions.txt](assumptions.txt) | Scoped domains, guarded constant results, numeric discharge and a restricted-domain plot |
 | [editor-tour.lemma](editor-tour.lemma) | VS Code editing and `# %%` cell boundaries for conversion to a notebook |
 | [getting-started.ipynb](notebooks/getting-started.ipynb) | Standard Jupyter cells, retained state, eager capture, exact math and a visible plot |
+| [damped-oscillator.ipynb](notebooks/damped-oscillator.ipynb) | Exact initial-condition matrix solve, ODE/energy residuals, four plots, damping comparison and symbolic parameter sensitivity |
 
 Run the reference checks from the kernel directory:
 
@@ -47,4 +48,6 @@ requirements and their propagation through calculations and plots.
 
 Notebook setup and execution are covered by the
 [VS Code/notebook guide](../../docs/guides/vscode-notebooks.md). The notebook test
-validates its format and executes every code cell through the notebook host.
+validates the formats and executes every code cell through the notebook host.
+The advanced oscillator checks also compare independent analytical values and
+a central finite-difference sensitivity estimate.

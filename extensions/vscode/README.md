@@ -71,13 +71,21 @@ f'(x)
 plot(f(x),x,-3,3)
 ```
 
-Every mathematical line returns plain text and LaTeX; plots additionally return
-PNG and explicit sampling warnings. A cell stops at its first error and retains
+Mathematical values return plain text and LaTeX. Plots return PNG with a plain-text
+fallback and explicit sampling warnings. They omit a competing LaTeX summary,
+which VS Code would otherwise display ahead of the image. A cell stops at its first error and retains
 earlier successful definitions. Restart clears state. Editing a previous cell
 does not replay later cells: restart and Run All to recompute in source order.
 Interrupt uses standard Jupyter controls; it is not a hard resource guarantee for
 every possible CAS call. Python code, shell commands and IPython magics are not
 part of Lemma.
+
+After an extension upgrade, refresh the kernel registration, reload VS Code,
+select **Lemma Math** again, then restart the kernel and rerun cells to use the
+updated payload. Existing saved outputs retain their old representation until rerun.
+For a longer workflow, open `kernel/examples/notebooks/damped-oscillator.ipynb`:
+exact initial-condition solving, derivatives, equation/energy checks, four plots,
+damping comparisons and parameter sensitivity.
 
 ## Development
 
@@ -97,6 +105,6 @@ installed app, otherwise the official test runner downloads a test copy.
 `LEMMA_TEST_PYTHON` can select a Python interpreter for the Node subprocess tests.
 
 The build copies the core/host Python files and catalog into ignored payload
-directories. Runtime npm dependencies are unnecessary. `dist/lemma-math-0.1.0.vsix`
+directories. Runtime npm dependencies are unnecessary. `dist/lemma-math-0.1.1.vsix`
 is the local installable package. This release is local/private and does not
 publish to Marketplace or decide the project's public distribution license.

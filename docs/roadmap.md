@@ -25,6 +25,9 @@ VS Code extension and standard Jupyter kernel now provide `.lemma` editing,
 IntelliSense, syntax diagnostics and explicit cell execution with rich math/plots.
 See the [guide](guides/vscode-notebooks.md), [host decision](decisions/0008-vscode-and-jupyter-hosts.md)
 and [implementation record](plans/vscode-notebooks.md). Language semantics remain v0.6.
+Host v0.1.1 corrects plot MIME selection so images display in VS Code and adds
+the [damped-oscillator notebook](../kernel/examples/notebooks/damped-oscillator.ipynb)
+as an advanced exact-math, linear-system and plotting workflow.
 
 ## Already built
 

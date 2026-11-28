@@ -25,6 +25,10 @@ become core dependencies. Core package=false/import policy remains unchanged.
 Each kernel owns one Session. Evaluate cells only on explicit execute requests,
 preserve prior successful lines, stop on the first error, and publish text/LaTeX
 plus optional PNG. Errors carry Lemma coordinates/suggestions, not Python traces.
+Since host v0.1.1, plot output contains PNG and a plain-text fallback, without a
+competing LaTeX summary: [VS Code's default display order](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/notebook/common/notebookCommon.ts#L46)
+prefers LaTeX to PNG. Other mathematical outputs retain text/LaTeX. Pure-core
+plot presentations are unchanged.
 Standard Jupyter interruption/restart controls manage execution; restart resets
 all mathematical state. A notebook edit does not retroactively change captured
 functions. Do not replay unrelated cells behind the user's back.

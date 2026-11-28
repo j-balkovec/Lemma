@@ -66,7 +66,7 @@ From `extensions/vscode/`:
 - Type check: `npm run build` (generates the payload/catalog), then `npm run check`
 - Unit, real parser-worker and TextMate tests: `npm test`
 - Real VS Code extension-host tests: `npm run test:vscode`
-- Local VSIX: `npm run package`; output is `dist/lemma-math-0.1.0.vsix`
+- Local VSIX: `npm run package`; output is `dist/lemma-math-0.1.1.vsix`
 - Dependency audit: `npm audit`
 
 Never publish the extension to Marketplace or push Git without an owner request.
@@ -113,3 +113,4 @@ Append a line here every time an agent makes a mistake worth preventing.
 - Hygienic diagnostic normalization must preserve real identifiers such as `_x`. Use impossible private spellings and normalize both Dummy and display-normalized Symbol spellings, including nested scopes; never replace a valid identifier globally in an error string.
 - Editor ranges use original AST spans, including pasted aliases such as `θ`; canonical identifier length is not source width. Convert code-point positions to UTF-16 explicitly.
 - A blocked kernel cannot reliably flush a readiness message through its own event loop. Interruption tests synchronize through an explicit test-only readiness marker before signaling the owned process.
+- A valid image in a notebook MIME bundle does not prove it will be displayed. VS Code prefers LaTeX to PNG; plot outputs must offer PNG with plain-text fallback, while non-plot values retain LaTeX.
