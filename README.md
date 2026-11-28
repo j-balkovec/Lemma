@@ -62,7 +62,7 @@ Mistakes come back as values with a position and a hint, never a stack trace. Ty
 - **Whiteboard syntax:** implicit multiplication (`2x`, `x sin(x)`), `name(...)` as a call and `name (...)` as a product, ambiguous input rejected with a suggestion.
 - **Plots (v0.4):** `plot(x^2)`, `plot(f(x))`, explicit ranges and multiple scalar curves; optional Matplotlib exports PNG/SVG with domain and sampling warnings.
 
-The full rules live in [v0.2](kernel/specs/v0.2.md), [v0.3](kernel/specs/v0.3.md) and [v0.4](kernel/specs/v0.4.md). The [examples](kernel/examples/) cover neurons, physics, statistics, linear systems and plots. The test suite runs them through the public API.
+The full rules live in the [versioned language specifications](kernel/specs/README.md). The [examples](kernel/examples/README.md) cover neurons, physics, statistics, linear systems and plots. The test suite runs them through the public API.
 
 ## Running it
 
@@ -108,13 +108,17 @@ The [scientific-language plan](docs/plans/scientific-language.md) distinguishes 
 ## Repository
 
 ```
-kernel/        the language: lemma_math package, specs, examples, tests, research notes
-docs/          vision, roadmap, architecture, engineering standards, decisions
-spikes/        the first SymPy prototype (S3), kept for reference
-branding/      the logo and the script that renders it
+AGENTS.md      agent entry point; links to the canonical operating manual
+kernel/        maintained core, optional plot host, specs, examples, tests, benchmarks
+docs/          guides, design, roadmap, research, reports and generated plot images
+spikes/        isolated historical prototypes, kept for reference
+branding/      saved logo artwork and design notes
 ```
 
-Start with [docs/vision.md](docs/vision.md) for the why, [docs/architecture.md](docs/architecture.md) for how it fits together, and [kernel/LANGUAGE_DESIGN.md](kernel/LANGUAGE_DESIGN.md) for the language direction.
+The [documentation index](docs/README.md) is the navigation hub. Start with
+[vision](docs/vision.md) for the why, [architecture](docs/architecture.md) for how
+it fits together, and [language direction](kernel/LANGUAGE_DESIGN.md) for the
+long-term design. Contributors and agents start with [AGENTS.md](AGENTS.md).
 
 ---
 

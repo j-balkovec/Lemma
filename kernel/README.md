@@ -5,7 +5,7 @@ A pure Python implementation of [v0.2](specs/v0.2.md) and
 mathematical values and composable operations over SymPy. S0 closed the six
 known v0.3 regressions; see the [implementation record](../docs/plans/s0-s1-implementation.md). The
 [language direction](LANGUAGE_DESIGN.md) describes where it is heading. The original
-[v0 spec](../docs/specs/lemma-math.md) and
+[v0 spec](specs/v0.md) and
 [ADR 0001](../docs/decisions/0001-lemma-math-on-sympy.md) record its starting point.
 
 Python with SymPy is the maintained architecture
@@ -13,6 +13,11 @@ Python with SymPy is the maintained architecture
 semantics; SymPy provides exact algebra and scalar text/LaTeX rendering. Future
 native acceleration requires a measured bottleneck and an end-to-end improvement
 while preserving the conformance suite.
+
+The [specification index](specs/README.md) lists versions and language decisions.
+The [documentation index](../docs/README.md) links guides, research and release
+evidence. Historical structured-math research lives in
+[docs/research/structured-math](../docs/research/structured-math/README.md).
 
 ## Development
 

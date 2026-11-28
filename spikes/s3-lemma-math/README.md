@@ -1,7 +1,10 @@
-# Spike S3: Lemma Math to SymPy
+# Historical spike S3: Lemma Math to SymPy
+
+This isolated prototype predates the maintained [kernel](../../kernel/README.md).
+Its S3 label is historical; see the [prototype index](../README.md).
 
 Throwaway spike S3: can Lemma Math be a thin layer over SymPy? A hand-written Pratt parser for the
-part of `docs/specs/lemma-math.md` v0 that S3's acceptance criteria need,
+part of the [original v0 specification](../../kernel/specs/v0.md) that S3's acceptance criteria need,
 lowered to SymPy, returned as plain text and LaTeX.
 
 Run everything from this folder (the package is not installed into the venv; see

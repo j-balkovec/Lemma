@@ -93,7 +93,7 @@ scientific extensions remain proposals and do not alter the existing contracts.
 The repository's vision, roadmap and operating instructions follow this direction.
 The v0 spec and ADR 0001 record the starting point; this direction supersedes
 ADR 0002's permanent ASCII-only rule for future design.
-References: [v0 spec](../docs/specs/lemma-math.md),
+References: [v0 spec](specs/v0.md),
 [Wolfram expression model](https://reference.wolfram.com/language/guide/Expressions.html.en),
 [Wolfram evaluation rules](https://reference.wolfram.com/language/tutorial/Evaluation.html.en),
 [SymPy symbols and substitution](https://docs.sympy.org/latest/tutorials/intro-tutorial/gotchas.html).

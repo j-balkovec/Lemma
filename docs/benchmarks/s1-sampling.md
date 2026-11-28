@@ -1,7 +1,7 @@
 # S1 construction and sampling measurements
 
 Measured 2026-11-28 on Apple M5, macOS 27.0.1 arm64, Python 3.12.13 and
-SymPy 1.14.0. [Raw evidence](s1-sampling.json) includes all 20 timed samples
+SymPy 1.14.0. [Raw evidence](data/s1-sampling.json) includes all 20 timed samples
 per case, the complete sampling policy, implementation file hashes, source
 revision, evaluation/vertex counts, coverage and warnings.
 

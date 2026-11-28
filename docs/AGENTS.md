@@ -1,6 +1,6 @@
 # Agent operating manual
 
-Read this file fully before every task. Also read [vision.md](vision.md) once per session, and [engineering.md](engineering.md) before writing code.
+Read this file fully before every task. Also read [vision.md](vision.md) once per session, and [engineering.md](engineering.md) before writing code. The root [AGENTS.md](../AGENTS.md) points here; this is the canonical operating manual. Use the [documentation index](README.md) for navigation.
 
 ## Project in one paragraph
 
@@ -9,24 +9,26 @@ Lemma is a small math language with whiteboard-style syntax. Its pure Python cor
 ## Repo layout (update when it changes)
 
 ```
-kernel/              the language
+AGENTS.md            repository-wide entry point linking to this manual
+kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
   lemma_host/        optional static plot renderer, isolated worker and export CLI
   benchmarks/        reproducible construction/sampling/rendering/CLI measurements
-  specs/             language specs (v0.2, v0.3, v0.4) and language-level decisions
+  specs/             all language specs (v0 through v0.4) and language-level decisions
   examples/          executable example programs, run by the tests
-  research/          notes comparing conventions in other languages
   tests/             the conformance suite
 docs/                vision, roadmap, architecture, engineering standards, this manual
-  specs/             the original v0 language spec
+  README.md          documentation navigation hub
   decisions/         repository-level decisions (ADRs)
   plans/             proposed scientific-language delivery plan and acceptance gates
   research/          sourced plotting, physics/numerics and statistics research
+    structured-math/ historical v0.3 research and backend probes
   guides/            user workflows, including implemented v0.4 plotting
-  benchmarks/        raw measured evidence and methodology
+  benchmarks/        readable performance/compatibility reports and methodology
+    data/            preserved raw JSON evidence
   examples/          generated example plot images
-spikes/              throwaway prototypes (s3-lemma-math: the first SymPy prototype)
-branding/            logo, its design notes and renderer
+spikes/              isolated historical prototypes (see its README)
+branding/            saved logo artwork and design notes
 ```
 
 ## Commands
@@ -43,11 +45,11 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Full suite including rendering: `uv run --extra plotting pytest`
 - Plot export: `uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg`
 - Plot example: `uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg`
-- Plot benchmarks: `uv run --extra plotting python -m benchmarks.plotting --output ../docs/benchmarks/s1-integration.json`
+- Plot benchmarks: `uv run --extra plotting python -m benchmarks.plotting --output ../docs/benchmarks/data/plotting-local.json` (use a new filename for new evidence)
 
 ## Who owns what
 
-- **Language agent (Codex):** the Lemma Math language and its implementation: `kernel/`, the specs in `kernel/specs/`, `docs/specs/lemma-math.md`.
+- **Language agent (Codex):** the Lemma Math language and its implementation in `kernel/`, including every versioned spec in `kernel/specs/`.
 - **Tooling agent (Claude):** everything around the language: these docs, the README, packaging, CI, the future terminal host and editor support. It does not change language behaviour; if the language seems to need a change, it says so instead.
 - **Project owner:** decides direction, accepts ADRs, and approves language changes.
 
@@ -55,7 +57,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 
 1. **One task, one change.** Implement exactly what the task or spec asks. No drive-by refactors, no "while I was here" edits.
 2. **Incremental.** Smallest working step first. Get it running end to end before generalizing.
-3. **Minimal dependencies.** Do not add a Python dependency without stating why. Currently allowed at runtime: SymPy. Development tools (pytest, ruff, mypy) need no decision. Anything else needs an ADR.
+3. **Minimal dependencies.** Do not add a Python dependency without stating why. SymPy is the core runtime dependency; optional host rendering uses Matplotlib under [ADR 0005](decisions/0005-matplotlib-plot-host.md). Development tools (pytest, ruff, mypy) need no decision. Anything else needs an ADR.
 4. **Preserve behaviour.** Working programs keep working. Deliberate semantic changes get a new language version and a spec update.
 5. **Specs are the contract.** Write the spec with examples first, then tests for its acceptance criteria, then code. Report which criteria pass.
 6. **Respect the budgets** in [vision.md](vision.md). If a change risks them, say so.

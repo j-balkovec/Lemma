@@ -18,7 +18,7 @@ Lemma Math needs an input syntax. The spec draft said "Unicode accepted as input
 
 ## Decision
 
-D. Lemma Math source is plain ASCII. Results are typeset via SymPy's LaTeX printer. The LaTeX alias table in `specs/lemma-math.md` is the complete list of accepted LaTeX input; anything else is an error suggesting the Lemma form. Pasted Unicode symbols are normalized to ASCII names but never required or suggested.
+D. Lemma Math source is plain ASCII. Results are typeset via SymPy's LaTeX printer. The LaTeX alias table in the [original v0 spec](../../kernel/specs/v0.md) is the complete list of accepted LaTeX input; anything else is an error suggesting the Lemma form. Pasted Unicode symbols are normalized to ASCII names but never required or suggested.
 
 ## Consequences
 

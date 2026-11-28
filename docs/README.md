@@ -1,0 +1,42 @@
+# Documentation
+
+Lemma's maintained implementation is Python/SymPy. S0 correctness fixes and S1
+plotting are delivered in v0.4; S2–S6 are planned extensions.
+
+## Start here
+
+| Task | Read |
+| --- | --- |
+| Run the language from Python | [Kernel README and public API](../kernel/README.md) |
+| Export a graph | [Plotting guide](guides/plotting.md) |
+| Try complete programs | [Executable examples](../kernel/examples/README.md) |
+| Find exact language rules | [Versioned specifications](../kernel/specs/README.md) |
+| See what is built and what is next | [Roadmap](roadmap.md) |
+| Work on the repository | [Agent operating manual](AGENTS.md) and [engineering standards](engineering.md) |
+
+## Design and delivery
+
+- [Vision](vision.md): product goals, performance budgets and non-goals.
+- [Architecture](architecture.md): core/host boundaries and evaluation pipeline.
+- [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
+- [System requirements](system_requirements.md): host and editor requirements;
+  consult the roadmap and guide for delivered scope.
+- [Repository ADRs](decisions/): architecture and dependency decisions, each with
+  its own status. Language-level decisions live with the specifications.
+- [Scientific-language plan](plans/scientific-language.md): S0–S6 dependencies,
+  acceptance gates and open decisions.
+- [S0/S1 implementation record](plans/s0-s1-implementation.md): delivered changes,
+  validation and limits.
+- [Repository organization record](plans/repository-organization.md): this layout
+  cleanup and verification.
+
+## Supporting material
+
+- [Research index](research/README.md): sourced proposals and historical v0.3 notes.
+- [Benchmark evidence](benchmarks/README.md): readable reports and preserved raw data.
+- [Generated plot examples](examples/): images used by the plotting guide;
+  executable source programs live in the kernel examples.
+- [Historical spikes](../spikes/README.md) and [branding](../branding/README.md).
+
+Specifications own implemented behavior. Guides explain how to use it; research
+and future plans do not introduce supported APIs.

@@ -61,9 +61,9 @@ Measure warm construction/sampling/rendering separately from cold start. Existin
 - Renderer-cache profiling found repeated font discovery around 8 seconds.
   Host-owned font caching preserves new-worker isolation while avoiding repeated
   discovery; cache initialization and fresh-process latency are reported separately.
-- [Raw sampling evidence](../benchmarks/s1-sampling.json),
-  [integration performance](../benchmarks/s1-integration.json) and
-  [legacy compatibility](../benchmarks/s1-legacy-compatibility.json) preserve
+- [Raw sampling evidence](../benchmarks/data/s1-sampling.json),
+  [integration performance](../benchmarks/data/s1-integration.json) and
+  [legacy compatibility](../benchmarks/data/s1-legacy-compatibility.json) preserve
   environments, inputs, complete samples/results and source fingerprints.
 - The compatibility comparison found zero differences in 40 cases / 145 public
   result lines against the fixed S0 baseline. This is sampled evidence, not a

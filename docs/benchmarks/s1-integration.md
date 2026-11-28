@@ -2,7 +2,7 @@
 
 Measured 2026-11-28 on macOS ARM64, Python 3.12.13, SymPy 1.14.0,
 Matplotlib 3.11.2 and NumPy 2.5.5. These are local observations, not universal
-latency guarantees. [Raw evidence](s1-integration.json) includes all samples,
+latency guarantees. [Raw evidence](data/s1-integration.json) includes all samples,
 source hashes, the complete policy, versions and measured scopes.
 
 ## Construction and sampling
@@ -35,7 +35,7 @@ This small n is indicative, not a reliability bound. Initial empty-cache font
 discovery plus the command took **8.29 s**, measured
 separately. The font cache is host-owned and contains no mathematical state.
 
-The [pre-cache raw baseline](s1-integration-before-cache.json) recorded repeated
+The [pre-cache raw baseline](data/s1-integration-before-cache.json) recorded repeated
 CLI exports around 8.2 s because every worker rediscovered fonts in a new temporary
 directory. An isolated renderer probe confirmed fresh caches around 7.8–8.0 s
 and the same cache reused around 0.19 s (renderer-only). Cache reuse addresses
@@ -61,7 +61,7 @@ From kernel:
 
 ```sh
 uv sync --python 3.12 --extra plotting
-uv run --extra plotting python -m benchmarks.plotting --samples 20 --warmups 5 --cold-samples 5 --output ../docs/benchmarks/s1-integration.json
+uv run --extra plotting python -m benchmarks.plotting --samples 20 --warmups 5 --cold-samples 5 --output ../docs/benchmarks/data/plotting-local.json
 ```
 
 The first CLI run creates a fresh temporary host font cache and is timed separately;
@@ -71,14 +71,14 @@ programs are stored in the harness and raw data. The earlier independent
 
 ## Legacy compatibility
 
-The [original detailed corpus](s1-legacy-compatibility.json) and
-[final comparison](s1-final-compatibility.json) found zero display/kind/error
+The [original detailed corpus](data/s1-legacy-compatibility.json) and
+[final comparison](data/s1-final-compatibility.json) found zero display/kind/error
 differences for 40 cases / 145 result lines against fixed S0. This is sampled
 evidence only. To rerun, check out fixed S0 commit 6ef394b into a separate folder
 and pass that folder's kernel path to:
 
 ```sh
-uv run python -m benchmarks.compatibility --reference /absolute/path/to/s0/kernel --cases ../docs/benchmarks/s1-legacy-compatibility.json --output compatibility.json
+uv run python -m benchmarks.compatibility --reference /absolute/path/to/s0/kernel --cases ../docs/benchmarks/data/s1-legacy-compatibility.json --output compatibility.json
 ```
 
 The absolute temporary paths in the original raw report preserve provenance; the

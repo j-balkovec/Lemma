@@ -1,6 +1,6 @@
 # Elementwise operations and broadcasting research
 
-Date: 2026-11-27. Design research for Milestone 2; recommendations below are **not current Lemma behavior**. Read against the implemented [v0.2 spec](../specs/v0.2.md) and [language direction](../LANGUAGE_DESIGN.md).
+Date: 2026-11-27. Design research for Milestone 2; recommendations below are **not current Lemma behavior**. Read against the implemented [v0.2 spec](../../../kernel/specs/v0.2.md) and [language direction](../../../kernel/LANGUAGE_DESIGN.md).
 
 ## Comparison
 

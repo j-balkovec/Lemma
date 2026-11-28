@@ -1,6 +1,12 @@
 # Architecture
 
-The Lemma Math core is a Python library in `kernel/lemma_math/`, with SymPy providing algebra. Python and SymPy are the chosen ongoing architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). The language rules themselves are in the [specs](../kernel/specs/); the direction is in [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md).
+The Lemma Math core is a Python library in `kernel/lemma_math/`, with SymPy providing algebra. Python and SymPy are the chosen ongoing architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). The language rules themselves are in the [specification index](../kernel/specs/README.md); the direction is in [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md).
+
+The [documentation index](README.md) separates user guides, delivered contracts,
+future plans, research and measured evidence. All versioned specs live with the
+kernel; research lives under [docs/research](research/README.md), and raw benchmark
+snapshots under [docs/benchmarks/data](benchmarks/data/). Package, test and example
+paths remain independent of documentation organization.
 
 ## The pipeline
 
@@ -54,7 +60,7 @@ Profile representative programs before choosing an optimization. Consider a nati
 
 ## Prototype
 
-`spikes/s3-lemma-math/` is the first prototype that proved the approach ([ADR 0001](decisions/0001-lemma-math-on-sympy.md)). It is kept for reference and is not part of the language.
+[spikes/s3-lemma-math](../spikes/s3-lemma-math/README.md) is the first prototype that proved the approach ([ADR 0001](decisions/0001-lemma-math-on-sympy.md)). It is kept for reference and is not part of the maintained language. The [spike index](../spikes/README.md) distinguishes its historical S3 label from the current roadmap stage.
 
 ## Scientific extension status
 
