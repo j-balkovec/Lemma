@@ -1,6 +1,6 @@
 # Scientific-language delivery plan
 
-Status: **S0/S1 delivered 2026-11-28; S2–S6 remain proposed**. This plan originated
+Status: **S0/S1 and the first S2 slice delivered 2026-11-28; remaining S2/S3–S6 proposed**. This plan originated
 2026-11-27. The [v0.4 spec](../../kernel/specs/v0.4.md) now owns implemented plot
 semantics; research examples beyond that contract remain candidates. See the
 [implementation record](s0-s1-implementation.md) for commands, evidence and limits.
@@ -141,6 +141,14 @@ cold import separately; no latency numbers are claimed in this plan.
 
 ## S2: foundations before breadth
 
+The first slice is implemented in [v0.5](../../kernel/specs/v0.5.md): comparisons,
+booleans, unresolved predicates, guarded scalar piecewise functions and conditional
+plots. [ADR 0006](../decisions/0006-conditions-and-piecewise.md) and the
+[implementation record](s2-conditions.md) specify compatibility and limits.
+Piecewise calculus is deferred, stored-value substitution does not replay branch
+order, and simplification can erase domain obligations. Scoped assumptions/domains
+are the next contract; the rest of S2 below remains proposed.
+
 This covers the old L3 symbolic-programming milestone. Specify in small slices:
 
 - Relations/booleans, piecewise boundaries, three-valued unknown predicates,
@@ -272,6 +280,7 @@ is versioned; a broad Wolfram comparison score never substitutes for these check
 
 S0/S1's packet is delivered: regression fixes, accepted ADRs, v0.4 semantics,
 pure sampling, actual exports, reviewed host isolation and measured performance.
-Next, scope S2 into a small relation/Boolean/piecewise contract with explicit
-unknown/domain semantics before general solver breadth. No S2 code is included
-in the S0/S1 run. Reassess priorities using real usage; dates follow evidence.
+The first S2 relation/Boolean/piecewise packet is now delivered separately in v0.5.
+Next specify scoped assumptions and preservation of domain obligations before
+general solver breadth. Precision, sets, strings/options and modules remain
+separate contracts. Reassess priorities using real usage; dates follow evidence.

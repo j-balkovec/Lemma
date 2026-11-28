@@ -4,7 +4,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a small math language with whiteboard-style syntax. Its pure Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). The v0.4 core captures/samples plots without I/O; `kernel/lemma_host/` optionally exports PNG/SVG with Matplotlib and isolated worker deadlines. Editor integration remains future work.
+Lemma is a small math language with whiteboard-style syntax. Its pure Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; v0.5 adds predicates and scalar piecewise functions as the first S2 slice. `kernel/lemma_host/` optionally exports PNG/SVG with Matplotlib and isolated worker deadlines. Editor integration remains future work.
 
 ## Repo layout (update when it changes)
 
@@ -14,7 +14,7 @@ kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
   lemma_host/        optional static plot renderer, isolated worker and export CLI
   benchmarks/        reproducible construction/sampling/rendering/CLI measurements
-  specs/             all language specs (v0 through v0.4) and language-level decisions
+  specs/             all language specs (v0 through v0.5) and language-level decisions
   examples/          executable example programs, run by the tests
   tests/             the conformance suite
 docs/                vision, roadmap, architecture, engineering standards, this manual
@@ -46,6 +46,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Plot export: `uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg`
 - Plot example: `uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg`
 - Plot benchmarks: `uv run --extra plotting python -m benchmarks.plotting --output ../docs/benchmarks/data/plotting-local.json` (use a new filename for new evidence)
+- Conditions benchmarks: `uv run python -m benchmarks.conditions --output ../docs/benchmarks/data/conditions-local.json`
 
 ## Who owns what
 
@@ -71,7 +72,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Errors are values with a position and a suggestion, never crashes or stack traces.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
-- S0/S1 are delivered; [v0.4](../kernel/specs/v0.4.md), [ADR 0004](decisions/0004-plot-values-and-host-rendering.md) and [ADR 0005](decisions/0005-matplotlib-plot-host.md) own current plotting behavior. S2–S6 in the roadmap/research remain proposals; do not advertise their candidate APIs as implemented.
+- S0/S1 and the first S2 slice are delivered. [v0.4](../kernel/specs/v0.4.md), [ADR 0004](decisions/0004-plot-values-and-host-rendering.md) and [ADR 0005](decisions/0005-matplotlib-plot-host.md) own plotting; [v0.5](../kernel/specs/v0.5.md) and [ADR 0006](decisions/0006-conditions-and-piecewise.md) own conditions. Piecewise calculus is deferred; stored-value substitution and erased-domain limits are explicit. Remaining S2/S3–S6 APIs are proposals.
 
 ## Lessons learned
 

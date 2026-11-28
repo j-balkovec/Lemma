@@ -5,8 +5,11 @@ data analysis compose in one program. Python and SymPy remain the core
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Wolfram supplies the breadth and
 coherence benchmark; Lemma keeps its own syntax and specified semantics.
 
-Updated **2026-11-28: S0 and S1 are implemented**. The six L2 regressions are fixed;
-real 2D plots export through an optional Matplotlib host. S2–S6 remain proposed.
+Updated **2026-11-28: S0/S1 and the first S2 slice are implemented**. The six L2
+regressions are fixed; real 2D plots export through an optional Matplotlib host.
+v0.5 adds comparisons, booleans and scalar piecewise functions. Remaining S2 and
+S3–S6 are proposed. See the [conditions guide](guides/conditions.md) and
+[first S2 record](plans/s2-conditions.md) for the exact scope and limits.
 See the [implementation record](plans/s0-s1-implementation.md) and
 [plotting guide](guides/plotting.md). The detailed
 [scientific-language plan](plans/scientific-language.md) owns dependencies,
@@ -22,6 +25,7 @@ acceptance criteria, risks and the decision backlog. Research:
 | L1: v0.2 foundation | Typed values, eager capture, reusable derivative functions, composable calculus and simultaneous substitution |
 | L2: v0.3 structured math | Lists, vectors, matrices, indexing, broadcasting, bilinear products and restricted exact linear solving; the six known regressions were fixed in S0 |
 | S1: v0.4 plots | Captured scalar curves, finite real sampling with gaps/warnings, optional PNG/SVG host and process deadlines |
+| First S2 slice: v0.5 conditions | Explicit predicates, unknown truth, logic, guarded scalar piecewise functions, conditional plots and versioned calculus/domain limits |
 
 Matrices and `linsolve` are not future work from scratch. Today `linsolve(A,b)`
 requires a square, provably invertible matrix and matching vector/matrix RHS.
@@ -46,6 +50,15 @@ Descriptive statistics can start
 after S2; units/constants and statistics can proceed in parallel once their shared
 value contracts are stable. Existing `TODO(L3)` references still mean symbolic
 programming, now covered by S2; stage labels do not silently rename that milestone.
+
+## Next S2 packet
+
+Specify scoped assumptions and domain obligations with stable symbol identity,
+capture and contradiction handling. The first slice deliberately does not retain
+domain obligations erased by CAS simplification, replay source short circuiting
+during stored-value substitution, or claim classical piecewise calculus at a
+switch. Resolve those boundaries before broadening conditional solvers. Precision,
+sets, strings/options and local/module semantics remain separate S2 packets.
 
 ## First usable plotting release
 

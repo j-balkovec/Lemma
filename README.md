@@ -61,6 +61,7 @@ Mistakes come back as values with a position and a hint, never a stack trace. Ty
 - **Structured math (v0.3):** lists, one-based indexing, vectors, matrices, dot products, elementwise operators (`.*`, `./`, `.^`), `linsolve`, with shape errors that point at the operand that is wrong.
 - **Whiteboard syntax:** implicit multiplication (`2x`, `x sin(x)`), `name(...)` as a call and `name (...)` as a product, ambiguous input rejected with a suggestion.
 - **Plots (v0.4):** `plot(x^2)`, `plot(f(x))`, explicit ranges and multiple scalar curves; optional Matplotlib exports PNG/SVG with domain and sampling warnings.
+- **Conditions (v0.5):** exact comparisons, `true`/`false`, `not`/`and`/`or`, unresolved predicates and guarded scalar piecewise functions, with an explicit fallback.
 
 The full rules live in the [versioned language specifications](kernel/specs/README.md). The [examples](kernel/examples/README.md) cover neurons, physics, statistics, linear systems and plots. The test suite runs them through the public API.
 
@@ -101,9 +102,21 @@ explicit ranges, warnings and generated examples.
 
 Python with SymPy is the long-term core architecture: Lemma owns language semantics, while SymPy supplies exact algebra and rendering. Keeping that boundary preserves the existing results and presentation; the tests remain the conformance suite. Rewriting the front end alone would still require Python and SymPy, so it would not deliver a self-contained native binary. [ADR 0003](docs/decisions/0003-python-sympy-core.md) records this decision.
 
-S0's structured-math regressions are fixed and S1's real 2D plotting is implemented. The [roadmap](docs/roadmap.md) now moves toward scientific foundations, numerical solvers and richer linear algebra, physical constants with units, statistics, and selected advanced physics packages.
+S0's structured-math regressions and S1's real 2D plotting are delivered. The first
+S2 slice adds [conditions and piecewise functions](docs/guides/conditions.md):
 
-The [scientific-language plan](docs/plans/scientific-language.md) distinguishes delivered S0/S1 from future work. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). Performance changes require measured end-to-end gains under ADR 0003.
+```text
+safe(x)=piecewise(1/x,x!=0,0)
+safe(0)
+clip(x)=piecewise(-1,x < -1,1,x > 1,x)
+plot(clip(x),x,-3,3)
+```
+
+Piecewise calculus is deferred until its boundary semantics are specified. The
+[roadmap](docs/roadmap.md) next covers scoped assumptions/domains and remaining
+scientific foundations, then numerics, quantities/constants and statistics.
+
+The [scientific-language plan](docs/plans/scientific-language.md) distinguishes delivered S0/S1 and the first S2 slice from future work. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). Performance changes require measured end-to-end gains under ADR 0003.
 
 ## Repository
 

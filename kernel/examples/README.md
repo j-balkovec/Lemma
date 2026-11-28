@@ -12,6 +12,7 @@ Session API. The language file extension remains a separate product decision.
 | [batch_loss.txt](batch_loss.txt) | Matrix/vector prediction, reductions and a batch update |
 | [linear_system.txt](linear_system.txt) | Exact solves, matrix right-hand sides and residuals |
 | [plotting.txt](plotting.txt) | Direct/function/multiple scalar curves and optional SVG/PNG export |
+| [conditions.txt](conditions.txt) | Predicates, guarded reciprocal, clipping, exact boundaries and a piecewise plot |
 
 Run the reference checks from the kernel directory:
 
@@ -33,4 +34,6 @@ uv sync --extra plotting
 uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg
 ```
 
-See the [guide](../../docs/guides/plotting.md) for capture, domains and sampling warnings.
+See the [plotting guide](../../docs/guides/plotting.md) for capture, domains and
+sampling warnings, and [conditions guide](../../docs/guides/conditions.md) for
+the v0.5 first S2 slice and its limits.

@@ -1,6 +1,6 @@
 # Lemma Math as an independent language
 
-**Status:** S0 closes the v0.3 regressions; S1 real 2D plotting is implemented in v0.4. S2–S6 remain proposed.
+**Status:** S0 closes the v0.3 regressions; S1 plots are v0.4; the first S2 conditions/piecewise slice is v0.5. Remaining S2/S3–S6 are proposed.
 **Date:** Updated 2026-11-28
 **Decider:** Jakob
 
@@ -87,6 +87,12 @@ diagnostics, v0 regression cases, and the original prototype spike S3 performanc
 Structured math is specified in [v0.3](specs/v0.3.md), with its known regressions
 closed in S0. [v0.4](specs/v0.4.md) adds plot values and sampling. Further
 scientific extensions remain proposals and do not alter the existing contracts.
+
+[v0.5](specs/v0.5.md) now implements the first S2 slice: explicit predicates,
+three-valued truth inspection, Boolean logic and guarded scalar piecewise
+functions. Its versioned limits defer piecewise calculus and full preservation
+of domain obligations. Scoped assumptions/domains are next; the
+[conditions guide](../docs/guides/conditions.md) describes supported workflows.
 
 ## Related documents and references
 

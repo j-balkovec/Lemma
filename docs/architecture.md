@@ -21,7 +21,8 @@ source line
      operations.py   scalar calculus that keeps the shape of structured values
      structured*.py  entrywise arithmetic, indexing, linear algebra, with shape checks
      templates.py    definition-time capture for shape-generic functions
-  -> values.py       immutable language values (scalar, function, solution, list, vector, matrix)
+     conditions.py   explicit predicates and conditional substitution/calculus guards
+  -> values.py       immutable language values (scalar, Boolean, function, solution, list, vector, matrix, plot)
   -> rendering.py    presentation snapshots: plain text and LaTeX
   -> results.py      what callers get back: value, text or error results
   -> plot_capture.py exact scalar curves and local plot binding -> PlotValue
@@ -49,6 +50,10 @@ across workers for startup performance, without storing mathematical state.
 - Calculus variables and summation indices are local; they shadow session values without changing them.
 - Substitution with `at(...)` is simultaneous and cannot capture internally bound variables.
 - Numbers are exact unless asked otherwise (`N(...)`, `approx`, at SymPy's default 15 significant digits).
+- [v0.5 conditions](../kernel/specs/v0.5.md) add distinct Boolean values and ordered
+  piecewise AST evaluation. Numeric MathValue stays unchanged. Template functions
+  preserve branch order; captured CAS values use simultaneous substitution and can
+  lose domain obligations through simplification. Piecewise calculus is deferred.
 
 ## Testing
 
@@ -64,7 +69,9 @@ Profile representative programs before choosing an optimization. Consider a nati
 
 ## Scientific extension status
 
-Plots are implemented under [v0.4](../kernel/specs/v0.4.md). Quantities, conditional
+Plots are implemented under [v0.4](../kernel/specs/v0.4.md); predicates and scalar
+piecewise functions under [v0.5](../kernel/specs/v0.5.md) and
+[ADR 0006](decisions/0006-conditions-and-piecewise.md). Quantities, conditional
 solutions, numerical trajectories and distributions in the [delivery plan](plans/scientific-language.md)
 remain future work requiring specifications and public-boundary ADRs.
 

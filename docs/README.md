@@ -1,7 +1,8 @@
 # Documentation
 
 Lemma's maintained implementation is Python/SymPy. S0 correctness fixes and S1
-plotting are delivered in v0.4; S2–S6 are planned extensions.
+plotting are delivered; v0.5 adds the first S2 slice of conditions and piecewise
+functions. Remaining S2 work and S3–S6 are planned extensions.
 
 ## Start here
 
@@ -9,6 +10,7 @@ plotting are delivered in v0.4; S2–S6 are planned extensions.
 | --- | --- |
 | Run the language from Python | [Kernel README and public API](../kernel/README.md) |
 | Export a graph | [Plotting guide](guides/plotting.md) |
+| Use conditions and piecewise functions | [Conditions guide](guides/conditions.md) |
 | Try complete programs | [Executable examples](../kernel/examples/README.md) |
 | Find exact language rules | [Versioned specifications](../kernel/specs/README.md) |
 | See what is built and what is next | [Roadmap](roadmap.md) |
@@ -27,6 +29,8 @@ plotting are delivered in v0.4; S2–S6 are planned extensions.
   acceptance gates and open decisions.
 - [S0/S1 implementation record](plans/s0-s1-implementation.md): delivered changes,
   validation and limits.
+- [First S2 implementation record](plans/s2-conditions.md): v0.5 contracts,
+  compatibility limits and verification.
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
 

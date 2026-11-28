@@ -30,7 +30,8 @@ and units, solve or approximate it, plot it, compare observations and reproduce
 the result. That includes probability, statistics, numerical linear algebra,
 differential equations and selected advanced physics packages.
 
-S0 correctness fixes and S1 plotting are delivered. The
+S0 correctness fixes, S1 plotting and the first S2 slice of predicates/piecewise
+functions are delivered. The
 [roadmap](roadmap.md) and [delivery plan](plans/scientific-language.md)
 define the sequence and proof of completion. Ambition does not imply a universal
 solver: each supported problem family needs independent mathematical validation,
