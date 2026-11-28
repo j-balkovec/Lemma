@@ -1,7 +1,7 @@
 # Lemma Math as an independent language
 
-**Status:** Language foundation implemented; v0.3 structured math implemented with six known regressions. Scientific expansion below is proposed, not implemented.
-**Date:** 2026-11-27
+**Status:** S0 closes the v0.3 regressions; S1 real 2D plotting is implemented in v0.4. S2–S6 remain proposed.
+**Date:** Updated 2026-11-28
 **Decider:** Jakob
 
 ## Context
@@ -60,18 +60,19 @@ Matching Wolfram's breadth is a long-term ambition with no feature-parity promis
 
 L0/v0 and L1/v0.2 establish the scalar language and reusable semantic values.
 L2/v0.3 adds lists, vectors, matrices, indexing, contractions, broadcasting and
-restricted exact linear solves. Six known regressions keep L2 open.
+restricted exact linear solves. S0 fixes the six known regressions and strict checks.
 
-The proposed [roadmap](../docs/roadmap.md) and
+The [roadmap](../docs/roadmap.md) and
 [scientific-language plan](../docs/plans/scientific-language.md) now own delivery
 order: close the correctness baseline, make plots visible through a minimal host,
 then build scientific foundations, numerics, quantities/constants, statistics and
 selected advanced packages. Existing L3 symbolic-programming work maps to S2 in
 that plan; plotting need not wait for all of it.
 
-Future `plot(x^2)` / `plot(f(x))` are first-priority acceptance examples, not valid
-calls today. [Proposed ADR 0004](../docs/decisions/0004-plot-values-and-host-rendering.md)
-keeps plot values and sampling separate from host display/export. Each later
+`plot(x^2)` / `plot(f(x))` are supported in [v0.4](specs/v0.4.md).
+[ADR 0004](../docs/decisions/0004-plot-values-and-host-rendering.md)
+keeps values/sampling separate from optional Matplotlib host display/export.
+The [guide](../docs/guides/plotting.md) documents the working commands. Each later
 solver/statistics/physics family needs independent analytical or numerical oracles,
 specified domains, precision/status metadata and bounded execution.
 
@@ -83,9 +84,9 @@ substitution, retaining existing precision/domain defaults and display APIs.
 The semantic-value API is additive; no caller changes are required.
 Tests cover scope hygiene, symbolic/numeric agreement, independent finite differences,
 diagnostics, v0 regression cases, and the original prototype spike S3 performance budget.
-Structured math is specified in [v0.3](specs/v0.3.md) and implemented with the six
-known regressions tracked in the roadmap. New scientific extensions remain
-proposals and do not alter these existing specifications.
+Structured math is specified in [v0.3](specs/v0.3.md), with its known regressions
+closed in S0. [v0.4](specs/v0.4.md) adds plot values and sampling. Further
+scientific extensions remain proposals and do not alter the existing contracts.
 
 ## Related documents and references
 

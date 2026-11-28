@@ -8,14 +8,14 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](docs/system_requirements.md)
 [![SymPy](https://img.shields.io/badge/backend-SymPy-3B5526?logo=sympy&logoColor=white)](docs/decisions/0001-lemma-math-on-sympy.md)
-[![Language v0.3](https://img.shields.io/badge/language-v0.3-C8B08A)](kernel/specs/v0.3.md)
+[![Language v0.4](https://img.shields.io/badge/language-v0.4-C8B08A)](kernel/specs/v0.4.md)
 [![uv](https://img.shields.io/badge/managed%20with-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 <br>
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-C8B08A)](docs/roadmap.md)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
 [![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
 
-[Tour](#a-quick-look) · [Spec](kernel/specs/v0.3.md) · [Design](kernel/LANGUAGE_DESIGN.md) · [Roadmap](docs/roadmap.md) · [Decisions](docs/decisions/)
+[Tour](#a-quick-look) · [Plotting](docs/guides/plotting.md) · [Spec](kernel/specs/v0.4.md) · [Design](kernel/LANGUAGE_DESIGN.md) · [Roadmap](docs/roadmap.md) · [Decisions](docs/decisions/)
 
 </div>
 
@@ -23,7 +23,7 @@
 
 I wanted to type `f'(x)` instead of `diff(f(x), x)`, keep definitions around, and get exact answers I can trust. Lemma is that: a plain-text math language with a whiteboard feel, evaluated by SymPy underneath.
 
-It is early. The language is specified, tested and usable from Python today; there is no command-line tool or editor support yet.
+It is early. The language is usable from Python, with an optional local command-line host for PNG/SVG plots. Editor integration remains future work.
 
 ## A quick look
 
@@ -60,8 +60,9 @@ Mistakes come back as values with a position and a hint, never a stack trace. Ty
 - **Functions as values:** `g = f'` is a function you can call, pass around and substitute into with `at(expr, x=...)`.
 - **Structured math (v0.3):** lists, one-based indexing, vectors, matrices, dot products, elementwise operators (`.*`, `./`, `.^`), `linsolve`, with shape errors that point at the operand that is wrong.
 - **Whiteboard syntax:** implicit multiplication (`2x`, `x sin(x)`), `name(...)` as a call and `name (...)` as a product, ambiguous input rejected with a suggestion.
+- **Plots (v0.4):** `plot(x^2)`, `plot(f(x))`, explicit ranges and multiple scalar curves; optional Matplotlib exports PNG/SVG with domain and sampling warnings.
 
-The full rules live in the [v0.2](kernel/specs/v0.2.md) and [v0.3](kernel/specs/v0.3.md) specs. The [examples](kernel/examples/) are real programs: a sigmoid neuron with its gradients, a three-input neuron, batch loss, kinetic energy, Gaussian likelihoods and a linear system. The test suite runs every one of them.
+The full rules live in [v0.2](kernel/specs/v0.2.md), [v0.3](kernel/specs/v0.3.md) and [v0.4](kernel/specs/v0.4.md). The [examples](kernel/examples/) cover neurons, physics, statistics, linear systems and plots. The test suite runs them through the public API.
 
 ## Running it
 
@@ -86,13 +87,23 @@ print(session.evaluate("g(2)").presentation.text)   # 12
 
 `Session.run(source)` evaluates a whole program top to bottom and keeps going after errors. The public API is described in the [kernel README](kernel/README.md#public-api).
 
+For a graph, from `kernel/`:
+
+```sh
+uv sync --extra plotting
+uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg
+```
+
+See the [plotting guide](docs/guides/plotting.md) for functions, multiple curves,
+explicit ranges, warnings and generated examples.
+
 ## Where it's going
 
 Python with SymPy is the long-term core architecture: Lemma owns language semantics, while SymPy supplies exact algebra and rendering. Keeping that boundary preserves the existing results and presentation; the tests remain the conformance suite. Rewriting the front end alone would still require Python and SymPy, so it would not deliver a self-contained native binary. [ADR 0003](docs/decisions/0003-python-sympy-core.md) records this decision.
 
-The proposed [roadmap](docs/roadmap.md) makes plotting the first new feature priority after closing the known structured-math regressions: `plot(x^2)` and `plot(f(x))`, with explicit ranges and an existing rendering library. These calls are **not supported yet**. Next come scientific foundations, numerical solvers and richer linear algebra, physical constants with units, statistics, and selected advanced physics packages.
+S0's structured-math regressions are fixed and S1's real 2D plotting is implemented. The [roadmap](docs/roadmap.md) now moves toward scientific foundations, numerical solvers and richer linear algebra, physical constants with units, statistics, and selected advanced physics packages.
 
-The [scientific-language plan](docs/plans/scientific-language.md) includes the Wolfram comparison, dependencies, acceptance programs and release gates. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). These are documentation proposals, not implemented features. Performance work still requires profiling and measured end-to-end gains under ADR 0003.
+The [scientific-language plan](docs/plans/scientific-language.md) distinguishes delivered S0/S1 from future work. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). Performance changes require measured end-to-end gains under ADR 0003.
 
 ## Repository
 

@@ -1,6 +1,8 @@
 # Statistics and data: research and proposed scope
 
 Research date: **2026-11-27**. Status: planning, not implemented language syntax.
+Snapshot note: S0/S1 were delivered 2026-11-28; statistics extensions below remain
+proposals. Consult the [current roadmap](../roadmap.md) for delivered status.
 This note supports the [roadmap](../roadmap.md); it does not change the
 [v0.3 contract](../../kernel/specs/v0.3.md) or add dependencies.
 

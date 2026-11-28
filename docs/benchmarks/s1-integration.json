@@ -1,0 +1,1096 @@
+{
+  "measured_utc": "2026-11-28T09:35:57.789169+00:00",
+  "python": "3.12.13 (main, Jun 23 2026, 15:44:24) [Clang 22.1.3 ]",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "dependencies": {
+    "sympy": "1.14.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5"
+  },
+  "source_sha256": {
+    "lemma_math/__init__.py": "30ffdc04bae8510f0fb1bd1688f67ae359111858b887fcf6b46fb1e9a7be6a92",
+    "lemma_math/ast.py": "6844f8a56e1ce7d865b2ea7f90a8922a10ca01f93da510419b66fc87ea0b5348",
+    "lemma_math/diagnostics.py": "7e6fd6081406eaaaa951ec44d4ae369255426446c7b70e22f30311033c199db5",
+    "lemma_math/errors.py": "76890bb5e39f6c6f556e03507ba13dcf73c5810a9d595eafc9c716ad601234f5",
+    "lemma_math/evaluator.py": "a82ac35289a685ef8f3d95acc3764aa424736e6f47505c893742efc1e2a59d45",
+    "lemma_math/forms.py": "4ea0d8f8e294585d4e202121c7f408e8d5435d28da2b45bf381790458174f7b7",
+    "lemma_math/lexer.py": "23f4fa5f6428ea4565648d7876c30287053250aa9ef85114a622bdc50d91e8a8",
+    "lemma_math/operations.py": "e0c30c0e6d0ebfd452faffa244deb0e9fbfcef2d4524db19541e17a387e2d287",
+    "lemma_math/parser.py": "9e554ac4c503a2d3f789f6bf49a66d0e4143593c47517607da4dd8758ed19bf2",
+    "lemma_math/plot_capture.py": "4a58766ed13de9fb6485e22e770183e07d7b31907e33b44dd033784426ca231c",
+    "lemma_math/plot_data.py": "dcdfd708cca77ace8be7ef020269db377177fbe671eb4834b63dea3e538c4456",
+    "lemma_math/plotting.py": "e0878612802ebb5fa891c2dd6e9997c54ba0ac9602b4ba77fde0af5cc705c6aa",
+    "lemma_math/pratt.py": "a931b456e771cd2a536203dcfb7bd3cb3d7a7f265e3db1d263e64379619b62d2",
+    "lemma_math/rendering.py": "f26c32f680836846f5e02343142492dbe1663e1359033c3ca8cb35ecd7cb2692",
+    "lemma_math/results.py": "292ab17109d1b2c3688a94ebd9b37347bfaa4a3aff6e5f41878d3236ef983f74",
+    "lemma_math/session.py": "ced64afb822cf497bb68f0b503fe8016744d23fd791c7be808f29f500e7d7f1b",
+    "lemma_math/structured.py": "9005ca507449d9c1aa60ee8a1824623f17c359905d9a30538f1f11bf52938e6e",
+    "lemma_math/structured_arithmetic.py": "cb100876df468581712679c60807e576c738c976d87b36da7a68cf6a7577b0f2",
+    "lemma_math/structured_indexing.py": "1582339dd43913dd2b6485ebdd137bd18b3a46a94883aa0530c1f66912e88e38",
+    "lemma_math/structured_linalg.py": "c2a8dccf8aeb092b3b7ba27f466871a2a04d503e5bff0b1ba296e696d6c99600",
+    "lemma_math/templates.py": "bf23641f6bc63ae075bd42977e53e33bbf25ea41bd00b8d7c15da37ef1491580",
+    "lemma_math/values.py": "23779848a87c7b58f255f8817aa9986254ea5778f2dc81f3f89a8af7b684bee1",
+    "lemma_math/vocabulary.py": "2279650be65626606fd62b7f72f2a8f780880acb5f9352cfa2086484430447a6",
+    "lemma_host/__init__.py": "d029bc1bcc56678feeeb193ca5da5d560c18f4d2a1bcc76b78992de39bacf2a8",
+    "lemma_host/__main__.py": "7ba6ef47c3bc79a2deef3fb80e437a5b4ecd358a3090759309f066fbf36bf2dc",
+    "lemma_host/_worker.py": "84f6dbfb8734b852281a2a81904431902e72c3bb891f10fd9ada5b07f0ae3b7e",
+    "lemma_host/errors.py": "be34903fd3dc9d4bb99cdea0242042d920a518299922757c7e03c35a697815ee",
+    "lemma_host/process.py": "1d5d46779e816b79363bc29a0533400842b8d3d813babcb1e7eca125931b59bd",
+    "lemma_host/rendering.py": "7e667ca222a76cad8821c2d23947006a6a009b85148381611bcbbd00f29c4dc3"
+  },
+  "policy": "Default SamplingPolicy; clear SymPy cache before each capture/sample pair.",
+  "warmups_per_case": 5,
+  "samples_per_case": 20,
+  "construction_scope": "New Session, parsing, exact capture and summary rendering.",
+  "rendering_scope": "Warm renderer on precomputed default x^2 data; no sampling or file I/O.",
+  "cold_cli_scope": "Fresh CLI interpreter plus owned worker, sampling, SVG and export; host font cache primed by a separately timed first run.",
+  "initial_empty_cache_cli_ms": 8292.727290999892,
+  "cases": [
+    {
+      "source": "plot(x^2)",
+      "construction": {
+        "samples_ms": [
+          0.15929200003483857,
+          0.14137499988464697,
+          0.2409170001556049,
+          0.13629099998979655,
+          0.16550000009374344,
+          0.14333399985844153,
+          0.17916699994202645,
+          0.12708300005215278,
+          0.14291699994828377,
+          0.12158300000919553,
+          0.13450000005832408,
+          0.11637500006145274,
+          0.13954199994259397,
+          0.14016599993738055,
+          0.11891700000887795,
+          0.14750000013918907,
+          0.1254169999356236,
+          0.14087499994275277,
+          0.12670899991462647,
+          0.14370899998539244
+        ],
+        "p50_ms": 0.14052049994006666,
+        "p95_ms": 0.18225449995270537
+      },
+      "sampling": {
+        "samples_ms": [
+          30.62404100001004,
+          30.640083000207596,
+          31.16891699983171,
+          30.687500000112777,
+          31.010665999929188,
+          30.458500000122513,
+          30.926375000035478,
+          30.615458999818657,
+          30.509208000012222,
+          30.449042000100235,
+          30.64416600000186,
+          30.210084000145798,
+          36.260500000025786,
+          30.707041999903595,
+          31.034458000021914,
+          30.800666999994064,
+          30.92929100012043,
+          30.609040999934223,
+          30.744624999897496,
+          31.16116600017449
+        ],
+        "p50_ms": 30.697271000008186,
+        "p95_ms": 31.423496149841412
+      },
+      "observed": [
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 953,
+          "vertices": 721,
+          "coverage": "sampled"
+        }
+      ],
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity."
+      ]
+    },
+    {
+      "source": "plot(sin(x),x,-pi,pi)",
+      "construction": {
+        "samples_ms": [
+          0.3859170001305756,
+          0.3612079999584239,
+          0.3845000001092558,
+          0.4032079998523841,
+          0.4550419998849975,
+          0.38408299997172435,
+          0.41850000002341403,
+          0.41216700014956587,
+          0.3812919999290898,
+          0.6049589999292948,
+          0.4199580000658898,
+          0.409624999974767,
+          0.41599999985919567,
+          0.4496670001117309,
+          0.41400000009161886,
+          0.4034590001538163,
+          0.40975000001708395,
+          0.41766599997572484,
+          0.4221670001243183,
+          0.39566699979332043
+        ],
+        "p50_ms": 0.4109585000833249,
+        "p95_ms": 0.46253784988721236
+      },
+      "sampling": {
+        "samples_ms": [
+          23.87216699980854,
+          23.715459000186456,
+          24.27208399990377,
+          24.360375000014756,
+          24.50454199993146,
+          25.040125000032276,
+          24.44500000001426,
+          24.61441599984937,
+          24.430749999964974,
+          24.443166000082783,
+          30.650499999865133,
+          24.706167000204005,
+          24.805834000062532,
+          24.37704199996915,
+          25.104542000008223,
+          25.41487500002404,
+          26.997208000011597,
+          27.315167000097063,
+          26.290499999959138,
+          26.0017919999882
+        ],
+        "p50_ms": 24.660291500026688,
+        "p95_ms": 27.481933650085466
+      },
+      "observed": [
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 473,
+          "vertices": 401,
+          "coverage": "sampled"
+        }
+      ],
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity."
+      ]
+    },
+    {
+      "source": "plot([sin(x),cos(x)],x,-pi,pi)",
+      "construction": {
+        "samples_ms": [
+          0.5331669999577571,
+          0.5013750001126027,
+          0.5089159999442927,
+          0.4867909999575204,
+          0.4776660000516131,
+          0.5156250001618901,
+          0.4668750000291766,
+          0.5639580001570721,
+          0.4710419998446014,
+          0.43929200001002755,
+          0.45666699998037075,
+          0.4675830000451242,
+          0.46208399999159155,
+          0.4269170001407474,
+          0.4464999999527208,
+          0.4601660000389529,
+          0.5375410000851844,
+          0.4398749999836582,
+          0.46712499988643685,
+          0.46087500004432513
+        ],
+        "p50_ms": 0.46735399996578053,
+        "p95_ms": 0.5388618500887787
+      },
+      "sampling": {
+        "samples_ms": [
+          52.58091600012449,
+          48.26275000004898,
+          52.73579200002132,
+          47.142209000185176,
+          47.253791999992245,
+          46.98629199992865,
+          64.23400000016954,
+          45.60120799987999,
+          45.588750000206346,
+          45.03308299990749,
+          45.51191700011259,
+          44.60025000003043,
+          44.68016600003466,
+          44.79924999986906,
+          49.839250000104585,
+          45.07200000011835,
+          44.554333999940354,
+          45.16879099992366,
+          44.70804200013845,
+          45.1188340000499
+        ],
+        "p50_ms": 45.55033350015947,
+        "p95_ms": 53.31070240002873
+      },
+      "observed": [
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        },
+        {
+          "evaluations": 946,
+          "vertices": 802,
+          "coverage": "sampled"
+        }
+      ],
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity."
+      ]
+    },
+    {
+      "source": "plot(1/x,x,-1,1)",
+      "construction": {
+        "samples_ms": [
+          0.18266699999003322,
+          0.19083299980593438,
+          0.19166699985362357,
+          0.18158300008508377,
+          0.19483300002320902,
+          0.1934169999913138,
+          0.21466700013661466,
+          0.20908300007249636,
+          0.20145799999227165,
+          0.18683300004340708,
+          0.19320799992783577,
+          0.21275000017340062,
+          0.2170830000522983,
+          0.17541600004733482,
+          0.1805829999739217,
+          0.1964579998912086,
+          0.21383400007835007,
+          0.18033400010608602,
+          0.23375000000669388,
+          0.215708000041559
+        ],
+        "p50_ms": 0.1941250000072614,
+        "p95_ms": 0.21791635005001808
+      },
+      "sampling": {
+        "samples_ms": [
+          81.41700000010132,
+          80.64791700007845,
+          86.64383300015288,
+          81.64729199984322,
+          81.70316699988689,
+          80.68391599999813,
+          82.43720799987386,
+          81.66045899997698,
+          81.20154199991703,
+          81.01312500002678,
+          81.54437500002132,
+          80.55804099990382,
+          80.77475000004597,
+          80.67925000000287,
+          80.42399999999361,
+          82.27729200007161,
+          81.60095799985356,
+          80.79383299991605,
+          86.43966599993291,
+          80.76562499991269
+        ],
+        "p50_ms": 81.30927100000918,
+        "p95_ms": 86.44987434994391
+      },
+      "observed": [
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 2142,
+          "vertices": 1544,
+          "coverage": "unknown"
+        }
+      ],
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity.",
+        "Some intervals remain unresolved; coverage is unknown."
+      ]
+    },
+    {
+      "source": "plot(tan(x),x,-pi,pi)",
+      "construction": {
+        "samples_ms": [
+          0.3871669998716243,
+          0.45366700010163186,
+          0.44575000015356636,
+          0.3842080000140413,
+          0.3811670001141465,
+          0.40012499994190875,
+          0.4097080000065034,
+          0.3902920000200538,
+          0.4081669999322912,
+          0.424207999913051,
+          0.42341700009274064,
+          0.4724590000932949,
+          0.4037910000533884,
+          0.40854099984244385,
+          0.41383400002814597,
+          0.42158300016126304,
+          0.3937920000680606,
+          0.4257500002040615,
+          0.42104099998141464,
+          0.3827919999821461
+        ],
+        "p50_ms": 0.40912449992447364,
+        "p95_ms": 0.454606600101215
+      },
+      "sampling": {
+        "samples_ms": [
+          287.64779200014345,
+          293.2217079999191,
+          287.5740419999602,
+          287.8359999999702,
+          287.03666599994904,
+          285.8902499999658,
+          287.7635419999933,
+          287.3963750000712,
+          294.1551660001096,
+          287.6752500001203,
+          289.09558299983473,
+          287.5427909998507,
+          304.53749999992397,
+          299.53629200008436,
+          304.1237079999064,
+          301.831416999903,
+          296.03662499994243,
+          290.1264579998042,
+          295.2181250000194,
+          296.6247920001024
+        ],
+        "p50_ms": 289.61102049981946,
+        "p95_ms": 304.14439759990734
+      },
+      "observed": [
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4075,
+          "vertices": 2867,
+          "coverage": "unknown"
+        }
+      ],
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity.",
+        "Some intervals remain unresolved; coverage is unknown."
+      ]
+    },
+    {
+      "source": "plot(sin(200x),x,0,2pi)",
+      "construction": {
+        "samples_ms": [
+          0.717417000032583,
+          0.7361670000136655,
+          0.7689159999699768,
+          0.8064579999427224,
+          0.7483750000574219,
+          0.782625000056214,
+          0.7499999999254214,
+          0.807249999979831,
+          0.7571660000849079,
+          0.7171669999479491,
+          0.7356670000717713,
+          0.7504580000841088,
+          0.7760830001188879,
+          0.7654160001493437,
+          0.760167000180445,
+          0.7937499999570719,
+          0.8559589998640149,
+          0.8047920000535669,
+          0.7599169998684374,
+          0.7727910001449345
+        ],
+        "p50_ms": 0.7627915001648944,
+        "p95_ms": 0.8096854499740402
+      },
+      "sampling": {
+        "samples_ms": [
+          347.09720799992283,
+          345.065040999998,
+          345.88020899991534,
+          345.80462500002795,
+          352.25129200011907,
+          346.04250000006687,
+          346.72120899995207,
+          345.93841699984296,
+          345.3835419998086,
+          347.183042000097,
+          352.4068750000424,
+          347.7042499998788,
+          348.3604999998988,
+          362.95454199989763,
+          345.01458299996557,
+          344.81366599993635,
+          346.27337500000976,
+          354.0429160000258,
+          346.5350000001308,
+          345.21658399989974
+        ],
+        "p50_ms": 346.4041875000703,
+        "p95_ms": 354.4884973000194
+      },
+      "observed": [
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        },
+        {
+          "evaluations": 4097,
+          "vertices": 2817,
+          "coverage": "unknown"
+        }
+      ],
+      "warnings": [
+        "Finite sampling cannot certify all features or continuity.",
+        "Sampling budget exhausted; coverage is unknown.",
+        "Some intervals remain unresolved; coverage is unknown."
+      ]
+    }
+  ],
+  "rendering": {
+    "png": {
+      "samples_ms": [
+        20.770416000004843,
+        19.92970800006333,
+        20.668040999908044,
+        20.303083999806404,
+        20.590792000120928,
+        20.54116699991937,
+        20.46812499997941,
+        20.313834000035058,
+        20.523541999864392,
+        19.828666999956113,
+        37.12012500000128,
+        20.463124999878346,
+        21.301541999946494,
+        20.69958300012331,
+        20.986875000062355,
+        20.450167000035435,
+        20.869708000191167,
+        20.588708000104816,
+        21.159291999993002,
+        20.5468330000258
+      ],
+      "p50_ms": 20.567770500065308,
+      "p95_ms": 22.092471149949233,
+      "image_bytes": 35881
+    },
+    "svg": {
+      "samples_ms": [
+        13.299500000130138,
+        14.144957999860708,
+        13.749457999892911,
+        14.342374999841923,
+        13.213624999934837,
+        14.014042000098925,
+        13.51195799998095,
+        33.871667000084926,
+        13.707541999792738,
+        13.720791999958237,
+        13.532582999914666,
+        13.937666999936482,
+        13.607708999870738,
+        13.83912500000406,
+        13.808458000085011,
+        13.967207999940001,
+        13.305583999908777,
+        14.405249999981606,
+        13.59720800019204,
+        13.9697500001148
+      ],
+      "p50_ms": 13.778957999988961,
+      "p95_ms": 15.378570849986772,
+      "image_bytes": 31792
+    }
+  },
+  "cold_cli": {
+    "samples_ms": [
+      515.3230000000804,
+      516.273874999797,
+      523.3643330000177,
+      525.4935410000598,
+      507.6879999999164
+    ],
+    "p50_ms": 516.273874999797,
+    "p95_ms": 525.0676994000514
+  },
+  "limits": "Local measurements; finite sampling is not certified; cold n is small; concurrent local work may affect timings.",
+  "sampling_policy": {
+    "precision": 15,
+    "initial_points": 65,
+    "max_depth": 10,
+    "max_evaluations": 4097,
+    "max_total_evaluations": 16384,
+    "max_curves": 16,
+    "max_points": 32768,
+    "absolute_tolerance": 0.0001,
+    "relative_tolerance": 0.001,
+    "singularity_limit": 128
+  },
+  "harness_sha256": "a3f79b28c2cfb06741d5e3d90044c5731a9b1c982a329d566120ca07c7733f98"
+}

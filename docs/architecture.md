@@ -18,9 +18,16 @@ source line
   -> values.py       immutable language values (scalar, function, solution, list, vector, matrix)
   -> rendering.py    presentation snapshots: plain text and LaTeX
   -> results.py      what callers get back: value, text or error results
+  -> plot_capture.py exact scalar curves and local plot binding -> PlotValue
+     plotting.py     bounded pure sampling -> PlotData (segments/gaps/warnings)
 ```
 
 `session.py` ties it together. A `Session` owns the bindings for one program and evaluates lines in order; that is the only place state lives.
+
+The separate `lemma_host` package renders immutable plot data through optional
+Matplotlib. A bounded JSON worker covers evaluation/sampling/rendering under a
+deadline; the parent owns export and exact child cleanup. Host font caches persist
+across workers for startup performance, without storing mathematical state.
 
 ## Boundaries
 
@@ -49,14 +56,13 @@ Profile representative programs before choosing an optimization. Consider a nati
 
 `spikes/s3-lemma-math/` is the first prototype that proved the approach ([ADR 0001](decisions/0001-lemma-math-on-sympy.md)). It is kept for reference and is not part of the language.
 
-## Proposed scientific extensions
+## Scientific extension status
 
-The [delivery plan](plans/scientific-language.md) describes future plots,
-quantities, conditional solutions, numerical trajectories and distributions.
-These are not current value kinds or public APIs. Each addition needs a versioned
-spec and an ADR for new public boundaries; existing results remain compatible.
+Plots are implemented under [v0.4](../kernel/specs/v0.4.md). Quantities, conditional
+solutions, numerical trajectories and distributions in the [delivery plan](plans/scientific-language.md)
+remain future work requiring specifications and public-boundary ADRs.
 
-For plotting, [proposed ADR 0004](decisions/0004-plot-values-and-host-rendering.md)
+For plotting, [ADR 0004](decisions/0004-plot-values-and-host-rendering.md)
 separates captured mathematical values, bounded sampling, renderer-independent
 data and host-owned display/export. Plotting windows, files, browsers and optional
 rendering libraries belong to the host. The no-I/O/no-source-execution core

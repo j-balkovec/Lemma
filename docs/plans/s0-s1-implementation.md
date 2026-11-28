@@ -48,6 +48,69 @@ Measure warm construction/sampling/rendering separately from cold start. Existin
 
 - Starting baseline: 797 passed / 6 failed; lint clean; two format violations;
   strict typing has one existing test narrowing error. Confirmed 2026-11-28.
-- Python/SymPy remains authoritative. Historical memory describing a planned
-  rewrite is superseded by accepted ADR 0003 and the owner's current instructions.
-- Further decisions, commands, results and limitations are recorded below.
+- Python/SymPy remains authoritative under accepted ADR 0003.
+- S0 repaired all six failures and added 29 focused capture/diagnostic regressions.
+  Independent review found a nested-Dummy name leak; that is fixed and covered.
+- S1 added versioned plot capture/inference, pure bounded sampling, typed data,
+  optional static exports, a JSON worker and explicit deadlines. Review found
+  scope-shadowing, span, inherited-pipe, file-size, cleanup and legend defects;
+  each was fixed with a regression before sign-off.
+- Metadata for shape-generic functions is conservative before invocation;
+  actual evaluated values and plot inference use exact free symbols.
+- Any proved-empty curve fails a multi-curve sampling request as a whole.
+- Renderer-cache profiling found repeated font discovery around 8 seconds.
+  Host-owned font caching preserves new-worker isolation while avoiding repeated
+  discovery; cache initialization and fresh-process latency are reported separately.
+- [Raw sampling evidence](../benchmarks/s1-sampling.json),
+  [integration performance](../benchmarks/s1-integration.json) and
+  [legacy compatibility](../benchmarks/s1-legacy-compatibility.json) preserve
+  environments, inputs, complete samples/results and source fingerprints.
+- The compatibility comparison found zero differences in 40 cases / 145 public
+  result lines against the fixed S0 baseline. This is sampled evidence, not a
+  universal proof for every possible program.
+
+## Final verification, 2026-11-28
+
+All commands below ran from `kernel/` on macOS ARM64 with Python 3.12.13.
+
+| Command / check | Observed result |
+| --- | --- |
+| `uv run --extra plotting pytest -q --tb=short` | 936 passed in 15.35 s; includes all original tests and plot/host regressions |
+| `uv run --extra plotting ruff format --check .` | 66 files already formatted |
+| `uv run --extra plotting ruff check .` | All checks passed |
+| `uv run --extra plotting mypy --strict .` | 53 source files clean |
+| Isolated core-only `uv run --locked pytest -q --tb=short` | 927 passed, 9 renderer-specific tests skipped in 5.36 s; Matplotlib absent |
+| Isolated core-only `uv run --locked mypy --strict .` | 53 source files clean |
+| Final configurable compatibility helper against fixed S0 | 40 cases / 145 result lines, zero differences; stable source hashes |
+| Two simultaneous isolated exports | Correct independent `a=2` / `a=7` bindings, distinct revisions and genuine SVG bytes |
+| Independent inherited-pipe deadline review | Five controlled deadline errors in 0.101–0.105 s at 0.1 s timeout; thread count 1→1 |
+| CLI example and direct expression | Three real example SVGs and one visually inspected PNG exported |
+| Fresh locked plotting environment | Installed 24 packages and exported a real function SVG with the documented workflow |
+| External working directory | Host launch with explicit PYTHONPATH kept the SVG in the caller's directory |
+| Documentation checks | Local targets/reference links/code fences valid; benchmark JSON parses; measured runtime hashes match final source |
+
+The core-only run used a separate environment selected by
+`UV_PROJECT_ENVIRONMENT`, created with `uv sync --locked --python 3.12` without
+plotting extras. It did not remove dependencies from the full test environment.
+The skipped tests require actual Matplotlib rendering and passed in the full run.
+
+Performance, raw sample sizes and methodology are in
+[the integration report](../benchmarks/s1-integration.md). Representative p95:
+default x^2 construction 0.18 ms, sampling 31.42 ms, warm PNG/SVG rendering
+22.09/15.38 ms, and fresh CLI with initialized font cache 525.07 ms.
+An empty font cache makes the first command about 8.29 s. Tangent and high-frequency
+sampling are slower and can retain unknown coverage; no blanket plot latency or
+complete-domain guarantee is claimed.
+
+## Delivered scope and follow-ups
+
+S0 and S1 are delivered. Accepted ADRs 0004/0005, v0.4, the public API, the host,
+examples, guide and roadmap now agree. The renderer is optional and the core
+remains SymPy-only. No source evaluation, alternate CAS, graphical editor,
+interactive plotting or S2 implementation was added.
+
+Remaining limits: macOS ARM64 is the verified platform; first font discovery is
+slow; vertical autoscaling can be unhelpful near poles; finite sampling may miss
+features; source-domain holes erased by eager algebra cannot be reconstructed;
+and a multiple-file filesystem error may leave a subset of completed exports.
+The next scoped implementation task is S2's relation/Boolean/piecewise contract.

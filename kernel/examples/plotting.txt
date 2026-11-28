@@ -1,0 +1,5 @@
+# Exact capture followed by real-curve sampling in the optional plot host.
+f(x) = x^2 sin(x)
+plot(x^2)
+plot(f(x),x,-5,5)
+plot([sin(x),cos(x)],x,-pi,pi)

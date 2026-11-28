@@ -8,6 +8,10 @@ Session API. The language file extension remains a separate product decision.
 | [neuron.txt](neuron.txt) | Sigmoid, squared error, cross entropy, reusable gradients, numeric substitution, and one loss-reducing update |
 | [physics.txt](physics.txt) | Momentum, second derivatives, definite integration, and decay sensitivity |
 | [statistics.txt](statistics.txt) | Gaussian likelihood gradients, curvature, and an infinite-bound normalization integral |
+| [multi_input_neuron.txt](multi_input_neuron.txt) | Vector inputs and an independently checked gradient update |
+| [batch_loss.txt](batch_loss.txt) | Matrix/vector prediction, reductions and a batch update |
+| [linear_system.txt](linear_system.txt) | Exact solves, matrix right-hand sides and residuals |
+| [plotting.txt](plotting.txt) | Direct/function/multiple scalar curves and optional SVG/PNG export |
 
 Run the reference checks from the kernel directory:
 
@@ -22,4 +26,11 @@ loss; this is not a guarantee for arbitrary objectives or learning rates.
 
 Physics examples use positive mass values; the Gaussian likelihood examples use
 positive scale values. These are input choices, not new implicit domain assumptions.
-Lists, vectors, matrices, and batches belong to the next structured-math milestone.
+Lists, vectors, matrices and batches are supported by v0.3. Plotting is v0.4:
+
+```sh
+uv sync --extra plotting
+uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg
+```
+
+See the [guide](../../docs/guides/plotting.md) for capture, domains and sampling warnings.

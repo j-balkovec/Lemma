@@ -1,8 +1,9 @@
 # Scientific-language delivery plan
 
-Status: **proposed plan, 2026-11-27**. All new syntax, value types, dependencies
-and acceptance programs below are design candidates. Nothing is implemented by
-this document. Existing v0/v0.2/v0.3 specifications remain the language contract.
+Status: **S0/S1 delivered 2026-11-28; S2–S6 remain proposed**. This plan originated
+2026-11-27. The [v0.4 spec](../../kernel/specs/v0.4.md) now owns implemented plot
+semantics; research examples beyond that contract remain candidates. See the
+[implementation record](s0-s1-implementation.md) for commands, evidence and limits.
 
 ## Target and recommendation
 
@@ -96,7 +97,7 @@ Advanced packages depend on the foundations they actually use; statistical
 inference does not block a diffusion package, nor do physical units block all
 time-series work. The graph shows representative branches, not universal gates.
 
-## S0: establish the baseline
+## S0: establish the baseline — completed
 
 Deliver six targeted regression fixes: two calculus free-symbol metadata cases,
 structured derivative presentation, leaked hygiene names in indexing errors,
@@ -109,7 +110,7 @@ Exit: all current tests pass, strict types/lint/format pass, no output/coordinat
 regressions and no unreviewed semantic changes. The six failures are known work,
 not a reason to silently change specifications in this documentation task.
 
-## S1: first useful plots
+## S1: first useful plots — implemented
 
 Deliver the [plotting design](../research/plotting.md) and resolve
 [ADR 0004](../decisions/0004-plot-values-and-host-rendering.md). Candidate calls:
@@ -269,7 +270,8 @@ existing checks, dependency/license evidence and a runnable user workflow. Keep
 successful text, LaTeX, errors and positions as regression contracts. New behavior
 is versioned; a broad Wolfram comparison score never substitutes for these checks.
 
-Next packet: close S0; review ADR 0004; pin the plot grammar, inference/capture
-errors, data schema and legacy summary; measure a small headless plot spike before
-implementing S1. Finish `plot(x^2)` correctly and visibly before expanding scope.
-Reassess the next priority using actual usage. Dates follow feasibility evidence.
+S0/S1's packet is delivered: regression fixes, accepted ADRs, v0.4 semantics,
+pure sampling, actual exports, reviewed host isolation and measured performance.
+Next, scope S2 into a small relation/Boolean/piecewise contract with explicit
+unknown/domain semantics before general solver breadth. No S2 code is included
+in the S0/S1 run. Reassess priorities using real usage; dates follow evidence.

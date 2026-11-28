@@ -1,6 +1,9 @@
 # Physics, quantities and numerical computing
 
 Research date: **2026-11-27**. Status: **proposed roadmap, no implementation**.
+Snapshot note: S0's six regressions and S1 plotting were completed 2026-11-28;
+the [current roadmap](../roadmap.md) owns status. Physics/numerical extensions
+below remain research proposals.
 This supports the stages in the [roadmap](../roadmap.md); future names below are
 design sketches, not accepted grammar or available functions.
 

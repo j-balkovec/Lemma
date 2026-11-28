@@ -1,6 +1,9 @@
 # Plotting research and candidate design
 
-Research date: **2026-11-27**. Status: **proposal; nothing below is implemented**.
+Research date: **2026-11-27**. Historical proposal; S1's bounded 2D subset was
+implemented 2026-11-28 under [v0.4](../../kernel/specs/v0.4.md). The
+[guide](../guides/plotting.md) and implementation record own current behavior;
+broader candidates here remain future work.
 Read alongside the [roadmap](../roadmap.md), [architecture](../architecture.md)
 and [Python/SymPy decision](../decisions/0003-python-sympy-core.md).
 
@@ -20,7 +23,7 @@ warns that finite sampling can miss features. Wolfram's broader
 provides the later capability map: parametric curves, surfaces, contours and fields.
 Do not promise Wolfram compatibility or that every picture certifies mathematics.
 
-## What exists today
+## Starting point on 2026-11-27
 
 The [AST](../../kernel/lemma_math/ast.py) has function calls but no plot form.
 [Values](../../kernel/lemma_math/values.py) contain scalars, functions, solutions,

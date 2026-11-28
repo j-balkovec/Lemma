@@ -4,14 +4,16 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a small math language with whiteboard-style syntax. Its core is the pure Python library in `kernel/lemma_math/`, with SymPy providing algebra: source text in, typed mathematical values and located errors out. Python and SymPy are the chosen ongoing architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). The core has no I/O, no CLI and no editor integration yet; those are hosts to be built on top of it.
+Lemma is a small math language with whiteboard-style syntax. Its pure Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). The v0.4 core captures/samples plots without I/O; `kernel/lemma_host/` optionally exports PNG/SVG with Matplotlib and isolated worker deadlines. Editor integration remains future work.
 
 ## Repo layout (update when it changes)
 
 ```
 kernel/              the language
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
-  specs/             language specs (v0.2, v0.3) and language-level decisions
+  lemma_host/        optional static plot renderer, isolated worker and export CLI
+  benchmarks/        reproducible construction/sampling/rendering/CLI measurements
+  specs/             language specs (v0.2, v0.3, v0.4) and language-level decisions
   examples/          executable example programs, run by the tests
   research/          notes comparing conventions in other languages
   tests/             the conformance suite
@@ -20,6 +22,9 @@ docs/                vision, roadmap, architecture, engineering standards, this 
   decisions/         repository-level decisions (ADRs)
   plans/             proposed scientific-language delivery plan and acceptance gates
   research/          sourced plotting, physics/numerics and statistics research
+  guides/            user workflows, including implemented v0.4 plotting
+  benchmarks/        raw measured evidence and methodology
+  examples/          generated example plot images
 spikes/              throwaway prototypes (s3-lemma-math: the first SymPy prototype)
 branding/            logo, its design notes and renderer
 ```
@@ -34,6 +39,11 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Lint: `uv run ruff check .`
 - Types: `uv run mypy --strict .`
 - Examples only: `uv run pytest -q tests/test_workflows.py tests/test_structured_programs.py`
+- Plot dependencies: `uv sync --python 3.12 --extra plotting`
+- Full suite including rendering: `uv run --extra plotting pytest`
+- Plot export: `uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg`
+- Plot example: `uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg`
+- Plot benchmarks: `uv run --extra plotting python -m benchmarks.plotting --output ../docs/benchmarks/s1-integration.json`
 
 ## Who owns what
 
@@ -59,7 +69,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Errors are values with a position and a suggestion, never crashes or stack traces.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
-- The [scientific roadmap](roadmap.md), [delivery plan](plans/scientific-language.md) and research notes describe proposals. Do not advertise or implement their candidate APIs as existing behavior; new syntax, public values and dependencies still require specs/ADRs and acceptance tests.
+- S0/S1 are delivered; [v0.4](../kernel/specs/v0.4.md), [ADR 0004](decisions/0004-plot-values-and-host-rendering.md) and [ADR 0005](decisions/0005-matplotlib-plot-host.md) own current plotting behavior. S2–S6 in the roadmap/research remain proposals; do not advertise their candidate APIs as implemented.
 
 ## Lessons learned
 

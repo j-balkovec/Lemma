@@ -20,7 +20,7 @@ Plenty of tools render math, and plenty compute it. Few let you write `f(x) = x^
 4. **Plain text is the source of truth.** Lemma programs are readable, diffable text files.
 5. **Own the meaning, borrow the algebra.** Lemma defines its values, scopes and evaluation rules in Python; SymPy supplies the algebra and scalar rendering. This is the chosen architecture ([ADR 0003](decisions/0003-python-sympy-core.md)).
 6. **A language first.** The core is a library with no opinions about editors, terminals or documents. Hosts are built on top of it.
-7. **Fast feedback.** Typical expressions evaluate in under 200 ms p95 in a warm process (today: a few milliseconds), and the conformance suite runs in seconds.
+7. **Fast feedback.** Established scalar acceptance cases stay under 200 ms p95 in a warm process. Plot capture, sampling, rendering and cold start have [separate measured scopes](benchmarks/s1-integration.md); expensive or oscillatory computations need explicit limits.
 
 ## Ambition
 
@@ -30,8 +30,8 @@ and units, solve or approximate it, plot it, compare observations and reproduce
 the result. That includes probability, statistics, numerical linear algebra,
 differential equations and selected advanced physics packages.
 
-Plotting is the first new feature priority after the existing correctness work.
-The proposed [roadmap](roadmap.md) and [delivery plan](plans/scientific-language.md)
+S0 correctness fixes and S1 plotting are delivered. The
+[roadmap](roadmap.md) and [delivery plan](plans/scientific-language.md)
 define the sequence and proof of completion. Ambition does not imply a universal
 solver: each supported problem family needs independent mathematical validation,
 clear domains, numerical diagnostics and explicit limitations.

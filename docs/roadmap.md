@@ -5,8 +5,10 @@ data analysis compose in one program. Python and SymPy remain the core
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Wolfram supplies the breadth and
 coherence benchmark; Lemma keeps its own syntax and specified semantics.
 
-This is a **proposed delivery plan, 2026-11-27**, not an announcement of new
-features. No implementation or dependency changes accompany it. The detailed
+Updated **2026-11-28: S0 and S1 are implemented**. The six L2 regressions are fixed;
+real 2D plots export through an optional Matplotlib host. S2–S6 remain proposed.
+See the [implementation record](plans/s0-s1-implementation.md) and
+[plotting guide](guides/plotting.md). The detailed
 [scientific-language plan](plans/scientific-language.md) owns dependencies,
 acceptance criteria, risks and the decision backlog. Research:
 [plotting](research/plotting.md), [physics and numerics](research/physics-and-numerics.md),
@@ -18,7 +20,8 @@ acceptance criteria, risks and the decision backlog. Research:
 | --- | --- |
 | L0: v0 language | Definitions, exact algebra, calculus, scalar solve, transformations and located errors |
 | L1: v0.2 foundation | Typed values, eager capture, reusable derivative functions, composable calculus and simultaneous substitution |
-| L2: v0.3 structured math | Lists, vectors, matrices, indexing, broadcasting, bilinear products and restricted exact linear solving implemented; six known regressions keep this milestone open |
+| L2: v0.3 structured math | Lists, vectors, matrices, indexing, broadcasting, bilinear products and restricted exact linear solving; the six known regressions were fixed in S0 |
+| S1: v0.4 plots | Captured scalar curves, finite real sampling with gaps/warnings, optional PNG/SVG host and process deadlines |
 
 Matrices and `linsolve` are not future work from scratch. Today `linsolve(A,b)`
 requires a square, provably invertible matrix and matching vector/matrix RHS.
@@ -38,15 +41,15 @@ statistics package. See [v0.3](../kernel/specs/v0.3.md).
 | S5: statistics and data | Summaries, distributions, sampling and inference with plots | S2; numerical parts use S3 and S1 | Defined axes/missing-data/variance conventions, reproducible RNG, validated probability and fit results |
 | S6: advanced scientific packages | Selected transforms, fields, PDEs, tensors and research workflows | Relevant earlier stages | One bounded problem family per package; residual, convergence and domain evidence, not a universal solver claim |
 
-S1 is the first new feature priority. Do not wait for all of S2, a full notebook,
-or general PDE support to make a plot visible. Descriptive statistics can start
+S1 shipped without waiting for all of S2, a full notebook or PDE support.
+Descriptive statistics can start
 after S2; units/constants and statistics can proceed in parallel once their shared
 value contracts are stable. Existing `TODO(L3)` references still mean symbolic
 programming, now covered by S2; stage labels do not silently rename that milestone.
 
 ## First usable plotting release
 
-**Proposed syntax, not supported today:**
+**Supported in v0.4:**
 
 ```text
 plot(x^2)
@@ -57,17 +60,16 @@ plot([sin(x), cos(x)], x, -pi, pi)
 ```
 
 Shorthand infers exactly one free variable after existing bindings are captured.
-The candidate default interval is [-10,10] and must be visible to the user.
+The default interval is [-10,10] and is visible in the summary.
 An already bound `x` is not magically restored: `x=3` followed by `plot(x^2)`
 needs the explicit-binder form. No guessing parameters, joining across known
 poles, or silently discarding imaginary parts. The
-[plotting proposal](research/plotting.md) specifies these edge cases.
+[v0.4 specification](../kernel/specs/v0.4.md) owns these edge cases.
 
-Recommend an optional Matplotlib host renderer first, then Plotly for interactive
-HTML after static plotting is reliable. The core returns mathematical plot values
-and sampled data; hosts own windows, browsers and exports. This needs
-[proposed ADR 0004](decisions/0004-plot-values-and-host-rendering.md), not an
-unreviewed change to the current library's no-I/O contract.
+The optional Matplotlib host exports static PNG/SVG. Plotly/interactive HTML remains
+future work. The core returns mathematical plot values and sampled data; the host
+owns files and process deadlines under [ADR 0004](decisions/0004-plot-values-and-host-rendering.md)
+and [ADR 0005](decisions/0005-matplotlib-plot-host.md). The core's no-I/O contract remains.
 
 ## Usability runs through every stage
 

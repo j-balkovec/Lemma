@@ -1,9 +1,9 @@
 # Lemma Math
 
 A pure Python implementation of [v0.2](specs/v0.2.md) and
-[v0.3 structured math](specs/v0.3.md), with typed mathematical values and
-composable operations over SymPy. Six known v0.3 regressions remain tracked in the
-[roadmap](../docs/roadmap.md). The
+[v0.3 structured math](specs/v0.3.md), plus [v0.4 plots](specs/v0.4.md), with typed
+mathematical values and composable operations over SymPy. S0 closed the six
+known v0.3 regressions; see the [implementation record](../docs/plans/s0-s1-implementation.md). The
 [language direction](LANGUAGE_DESIGN.md) describes where it is heading. The original
 [v0 spec](../docs/specs/lemma-math.md) and
 [ADR 0001](../docs/decisions/0001-lemma-math-on-sympy.md) record its starting point.
@@ -30,16 +30,18 @@ Python 3.11+ is required. SymPy is the only direct runtime dependency; pytest,
 ruff, and mypy are development tools. The lockfile pins resolved dependencies.
 The project deliberately uses `package = false` and pytest's `pythonpath` instead
 of an editable installation: hidden `.pth` files on macOS Desktop can break imports.
-SymPy has no typing metadata; its imports are the sole untyped dependency boundary.
-Strict checking still covers all library and test source.
+SymPy is the untyped algebra boundary. The optional Matplotlib host imports may
+be absent in core-only environments; installed renderer APIs and all project
+source remain strictly checked.
 
 ## Public API
 
 `Session.evaluate(source, line=1)` returns a typed mathematical result. Its
 `ValueResult.value` is a `ScalarValue`, `ListValue`, `VectorValue`, `MatrixValue`,
-`FunctionValue`, or `SolutionValue`;
+`FunctionValue`, `SolutionValue`, or `PlotValue`;
 `ValueResult.presentation` holds the derived text/LaTeX output. Blank/comment lines
-return `TextResult`; invalid input returns `ErrorResult`. Backend fields on values
+return `TextResult`; invalid input returns `ErrorResult`. Optional `document_id`
+and `revision` keywords on evaluate preserve plot source identity. Backend fields on values
 are private and are not a supported client API.
 
 ```python
@@ -104,7 +106,7 @@ Use a **new Session** when recomputing an edited document: definitions capture
 current values, including called functions, rather than looking them up lazily.
 Calls on one Session are sequential; separate documents use separate instances.
 
-There is no protocol, serialization, REPL, stdio handling, or file access. The
+The lemma_math core has no protocol, serialization, REPL, stdio handling or file access. The
 library never writes to stdout. It does not execute Python source or use SymPy's
 string-expression parsers. Result echoing and document formats belong to
 hosts built on the library.
@@ -182,16 +184,27 @@ performance case warms the process, then times 100 fresh-session scenarios with
 SymPy's memo cache cleared before every sample; warm p95 must stay below 200 ms.
 This does not establish a latency bound for arbitrary integrals, limits, or solves.
 
-The library is synchronous. Timeouts, cancellation, process isolation, startup
-measurement, and protocol contracts are left to future hosts. SymPy can
+The core is synchronous. The separate optional plot host implements process
+isolation/deadlines; direct core calls remain synchronous. SymPy can
 return conditional or unevaluated symbolic expressions; their LaTeX is not
 guaranteed to render cleanly in every LaTeX renderer.
 
-## Proposed expansion
+## Plotting and next stages
 
-The [scientific-language plan](../docs/plans/scientific-language.md) prioritizes
-plotting, then domain/precision foundations, numerical solvers, quantities and
-physical constants, statistics and selected advanced physics. The proposed
-`plot(x^2)` and `plot(f(x))` calls are not supported today. No rendering/numerical
-dependency is added by the plan; the public API and runtime requirements above
-describe the current implementation.
+`plot(x^2)`, `plot(f(x))` and explicit finite ranges are implemented. Install only
+the optional renderer and export with:
+
+```sh
+uv sync --extra plotting
+uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg
+```
+
+The [plotting guide](../docs/guides/plotting.md) covers multiple curves, eager
+capture, domains, warnings and deadlines. `sample_plot` produces immutable
+`PlotData` without renderer imports or I/O; existing display APIs return summaries.
+Structured-function metadata is conservative before argument shapes are known;
+evaluated scalar curves determine plot inference exactly.
+
+The next [planned stages](../docs/plans/scientific-language.md) are domain/precision
+foundations, numerics, quantities/constants, statistics and advanced packages.
+Those remain proposals; plotting does not imply general numerical solvers.

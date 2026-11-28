@@ -8,6 +8,12 @@
 
 Development tools, installed by `uv sync`: pytest, ruff, mypy.
 
+Optional plotting: `uv sync --extra plotting` adds Matplotlib 3.10+ below 4 and
+its locked transitive dependencies. No GUI toolkit is needed for PNG/SVG export.
+The pure language/sampler remains usable with SymPy alone. See
+[ADR 0005](decisions/0005-matplotlib-plot-host.md) for dependency/license evidence
+and the [plotting guide](guides/plotting.md) for commands, cache and platform limits.
+
 Python and SymPy are the chosen runtime architecture
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Packaging and future hosts use
 this core; native acceleration is considered only after profiling and benchmarks
