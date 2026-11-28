@@ -12,6 +12,7 @@ from .ast import (
     Name,
     Operation,
     OperationExpr,
+    PlotExpr,
     Summation,
     Transform,
     TransformOperator,
@@ -25,6 +26,8 @@ FORMS = frozenset(
 
 def lower_call(call: Call) -> Expr:
     """Give special forms precise arity and binding rules; leave normal calls alone."""
+    if call.name == "plot":
+        return _plot(call)
     if call.name not in FORMS:
         return call
     if call.primes:
@@ -53,6 +56,35 @@ def lower_call(call: Call) -> Expr:
         case _:
             operation = Transform(cast(TransformOperator, call.name), arguments[0])
     return OperationExpr(operation, call.position, call.span)
+
+
+def _plot(call: Call) -> PlotExpr:
+    if call.primes:
+        fail(
+            "A plot cannot be differentiated with primes.",
+            call.position,
+            "Differentiate the expression first, such as plot(diff(f(x),x),x,-5,5).",
+        )
+    if len(call.arguments) not in (1, 4):
+        fail(
+            "Incorrect number of arguments for plot.",
+            call.position,
+            "Use plot(expr) or plot(expr, variable, lower, upper).",
+        )
+    variable = None
+    bounds = None
+    if len(call.arguments) == 4:
+        argument = call.arguments[1]
+        if not isinstance(argument, Name):
+            fail(
+                "A plotting variable must be a bare name.",
+                argument.position,
+                "Use plot(expr, x, lower, upper) with a variable name.",
+                span=argument.span,
+            )
+        variable = argument
+        bounds = Bounds(call.arguments[2], call.arguments[3])
+    return PlotExpr(call.arguments[0], variable, bounds, call.position, call.span)
 
 
 def _check_arity(call: Call) -> None:

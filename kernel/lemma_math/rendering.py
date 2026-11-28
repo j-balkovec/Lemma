@@ -10,6 +10,7 @@ from .values import (
     FunctionValue,
     ListValue,
     MatrixValue,
+    PlotValue,
     ScalarValue,
     SolutionValue,
     Value,
@@ -22,6 +23,17 @@ def render_value(
 ) -> MathResult:
     """Render and validate a value before its definition is committed."""
     match value:
+        case PlotValue():
+            lower, upper = value.domain
+            count = value.curve_count
+            noun = "curve" if count == 1 else "curves"
+            return _container(
+                f"plot({count} {noun}, {value.variable} in [{lower}, {upper}])",
+                rf"\operatorname{{plot}}\left({_name(value.variable)} \in "
+                rf"\left[{sp.latex(value._lower._expression)}, "
+                rf"{sp.latex(value._upper._expression)}\right]\right)",
+                name,
+            )
         case ListValue(items):
             rendered = tuple(render_value(item, position) for item in items)
             return _container(

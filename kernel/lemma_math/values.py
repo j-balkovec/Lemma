@@ -117,7 +117,7 @@ class FunctionTemplate:
     """A structured body and immutable definition-time lexical bindings."""
 
     expression: Expr
-    captures: tuple[tuple[str, MathValue | FunctionValue], ...]
+    captures: tuple[tuple[str, MathValue | FunctionValue | PlotValue], ...]
     source: str
     free_symbols: frozenset[str]
     derivatives: tuple[str, ...] = ()
@@ -182,3 +182,4 @@ class PlotValue:
 
 
 Value: TypeAlias = MathValue | FunctionValue | SolutionValue | PlotValue
+BindingValue: TypeAlias = MathValue | FunctionValue | PlotValue

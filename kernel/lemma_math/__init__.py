@@ -1,5 +1,7 @@
 """Lemma Math: mathematical values and evaluation, independent of any client."""
 
+from .plot_data import PlotData, PlotGap, PlotSeries, SamplingPolicy
+from .plotting import sample_plot
 from .results import (
     ErrorResult,
     EvaluationResult,
@@ -14,6 +16,7 @@ from .values import (
     FunctionValue,
     ListValue,
     MatrixValue,
+    PlotValue,
     ScalarValue,
     SolutionValue,
     Value,
@@ -26,14 +29,20 @@ __all__ = [
     "FunctionValue",
     "ListValue",
     "MatrixValue",
+    "PlotData",
+    "PlotGap",
+    "PlotSeries",
+    "PlotValue",
     "MathError",
     "MathResult",
     "Result",
     "ScalarValue",
+    "SamplingPolicy",
     "Session",
     "SolutionValue",
     "TextResult",
     "Value",
     "ValueResult",
     "VectorValue",
+    "sample_plot",
 ]

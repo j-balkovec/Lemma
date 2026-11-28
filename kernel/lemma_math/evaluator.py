@@ -17,6 +17,7 @@ from .ast import (
     Negative,
     Number,
     OperationExpr,
+    PlotExpr,
     Position,
     Span,
     Substitute,
@@ -35,9 +36,17 @@ from .structured import (
     structured_call,
 )
 from .templates import calculus_parameters, protect_arguments
-from .values import FunctionTemplate, FunctionValue, ListValue, MathValue, ScalarValue
+from .values import (
+    BindingValue,
+    FunctionTemplate,
+    FunctionValue,
+    ListValue,
+    MathValue,
+    PlotValue,
+    ScalarValue,
+)
 
-Environment: TypeAlias = Mapping[str, MathValue | FunctionValue]
+Environment: TypeAlias = Mapping[str, BindingValue]
 
 
 def validate_variable(name: Name) -> None:
@@ -45,7 +54,7 @@ def validate_variable(name: Name) -> None:
     if (
         constant(name.name) is not None
         or name.name in KEYWORDS | STRUCTURED_NAMES
-        or name.name == "N"
+        or name.name in {"N", "plot"}
     ):
         fail(
             f"{name.name!r} is reserved.",
@@ -90,10 +99,19 @@ class Evaluator:
     """Evaluate immutable mathematical values against an explicit lexical environment."""
 
     def __init__(
-        self, environment: Environment, symbols: Mapping[str, sp.Symbol] | None = None
+        self,
+        environment: Environment,
+        symbols: Mapping[str, sp.Symbol] | None = None,
+        *,
+        source: str = "",
+        document_id: str | None = None,
+        revision: str | None = None,
     ) -> None:
         self._environment = environment
         self._symbols = dict(symbols or {})
+        self._source = source
+        self._document_id = document_id
+        self._revision = revision
 
     def symbol_for(self, name: str) -> sp.Symbol:
         """Resolve a formal calculus variable, preserving hygienic function slots."""
@@ -105,13 +123,19 @@ class Evaluator:
         for name in names:
             validate_variable(name)
             environment[name.name] = ScalarValue(self.symbol_for(name.name))
-        return Evaluator(environment, self._symbols)
+        return Evaluator(
+            environment,
+            self._symbols,
+            source=self._source,
+            document_id=self._document_id,
+            revision=self._revision,
+        )
 
-    def value(self, node: Expr) -> MathValue | FunctionValue:
+    def value(self, node: Expr) -> BindingValue:
         """Evaluate scalar, collection, or function syntax into an immutable value."""
         match node:
             case Number(text, _):
-                result: MathValue | FunctionValue = ScalarValue(sp.Rational(text))
+                result: BindingValue = ScalarValue(sp.Rational(text))
             case Name():
                 result = self._name(node)
             case FunctionReference(name, primes, position):
@@ -155,9 +179,19 @@ class Evaluator:
                 result = evaluate_operation(operation, self)
             case Substitute():
                 result = self._substitute(node)
+            case PlotExpr():
+                from .plot_capture import capture_plot
+
+                result = capture_plot(
+                    node,
+                    self,
+                    source=self._source,
+                    document_id=self._document_id,
+                    revision=self._revision,
+                )
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
-        if not isinstance(result, FunctionValue):
+        if not isinstance(result, (FunctionValue, PlotValue)):
             _validate_math(
                 result,
                 node.position,
@@ -168,6 +202,13 @@ class Evaluator:
     def math_value(self, node: Expr) -> MathValue:
         """Require a mathematical value, excluding a function object."""
         value = self.value(node)
+        if isinstance(value, PlotValue):
+            fail(
+                "A plot cannot be used as a mathematical operand.",
+                node.position,
+                "Use the plot as a top-level result or alias; compute with its original expression instead.",
+                span=node.span,
+            )
         if isinstance(value, FunctionValue):
             name = node.name if isinstance(node, (Name, FunctionReference)) else "f"
             fail(
@@ -189,7 +230,14 @@ class Evaluator:
             )
         return value._expression
 
-    def _name(self, node: Name) -> MathValue | FunctionValue:
+    def _name(self, node: Name) -> BindingValue:
+        if node.name == "plot":
+            fail(
+                "Plotting needs an argument.",
+                node.position,
+                "Use plot(expr), or plot(expr,x,lower,upper).",
+                span=node.span,
+            )
         if node.name == "N":
             fail(
                 "Numeric approximation needs an argument.",

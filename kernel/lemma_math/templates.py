@@ -25,7 +25,13 @@ from .ast import (
 )
 from .errors import fail
 from .structured import map_scalars
-from .values import FunctionTemplate, FunctionValue, MathValue, ScalarValue
+from .values import (
+    BindingValue,
+    FunctionTemplate,
+    FunctionValue,
+    MathValue,
+    ScalarValue,
+)
 from .vocabulary import STRUCTURED_NAMES
 
 
@@ -47,7 +53,7 @@ def syntax_nodes(expression: Expr) -> Iterator[object]:
 
 def uses_structures(
     expression: Expr,
-    environment: Mapping[str, MathValue | FunctionValue],
+    environment: Mapping[str, BindingValue],
     parameters: tuple[str, ...],
 ) -> bool:
     """Identify explicit structured syntax or captured structured dependencies."""
@@ -79,7 +85,7 @@ def uses_structures(
 def make_template(
     parameters: tuple[str, ...],
     expression: Expr,
-    environment: Mapping[str, MathValue | FunctionValue],
+    environment: Mapping[str, BindingValue],
     source: str,
     scalar_functions: frozenset[str],
 ) -> FunctionTemplate:
@@ -189,6 +195,11 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
                 )
             return names
     return frozenset()
+
+
+def free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
+    """Return lexical free names, excluding mathematical local binders."""
+    return _free_names(expression, bound)
 
 
 def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]:

@@ -9,6 +9,8 @@ from .ast import (
     FunctionDefinition,
     Integral,
     Limit,
+    Name,
+    PlotExpr,
     Position,
     Solve,
     Statement,
@@ -29,17 +31,31 @@ from .results import (
     TextResult,
     ValueResult,
 )
-from .templates import make_template, uses_structures
-from .values import FunctionValue, MathValue, ScalarValue, SolutionValue, Value
+from .templates import free_names, make_template, syntax_nodes, uses_structures
+from .values import (
+    BindingValue,
+    FunctionValue,
+    PlotValue,
+    ScalarValue,
+    SolutionValue,
+    Value,
+)
 
 
 class Session:
     """Own document-local definitions; use a fresh session when recomputing edits."""
 
     def __init__(self) -> None:
-        self._environment: dict[str, MathValue | FunctionValue] = {}
+        self._environment: dict[str, BindingValue] = {}
 
-    def evaluate(self, source: str, line: int = 1) -> EvaluationResult:
+    def evaluate(
+        self,
+        source: str,
+        line: int = 1,
+        *,
+        document_id: str | None = None,
+        revision: str | None = None,
+    ) -> EvaluationResult:
         """Evaluate one line into an immutable mathematical value or diagnostic.
 
         Definitions capture current values and commit after successful rendering.
@@ -47,7 +63,9 @@ class Session:
         User input and backend failures return error values, never exceptions.
         """
         try:
-            return self._evaluate(parse_line(source, line), source)
+            return self._evaluate(
+                parse_line(source, line), source, document_id, revision
+            )
         except InputError as error:
             return ErrorResult(error.error)
         except Exception:
@@ -72,8 +90,19 @@ class Session:
             for line, text in enumerate(source.split("\n"), 1)
         )
 
-    def _evaluate(self, statement: Statement, source: str) -> EvaluationResult:
-        evaluator = Evaluator(self._environment)
+    def _evaluate(
+        self,
+        statement: Statement,
+        source: str,
+        document_id: str | None,
+        revision: str | None,
+    ) -> EvaluationResult:
+        evaluator = Evaluator(
+            self._environment,
+            source=source,
+            document_id=document_id,
+            revision=revision,
+        )
         match statement:
             case Empty():
                 return TextResult("")
@@ -109,6 +138,19 @@ class Session:
         parameters = tuple(parameter.name for parameter in statement.parameters)
         for parameter in statement.parameters:
             validate_variable(parameter)
+        names = free_names(statement.body, frozenset(parameters))
+        for node in syntax_nodes(statement.body):
+            if isinstance(node, PlotExpr) or (
+                isinstance(node, Name)
+                and node.name in names
+                and isinstance(self._environment.get(node.name), PlotValue)
+            ):
+                fail(
+                    "Functions cannot return plots in v0.4.",
+                    node.position,
+                    "Define a mathematical function, then plot(f(x),x,lower,upper) at top level.",
+                    span=node.span,
+                )
         if uses_structures(statement.body, self._environment, parameters):
             body = make_template(
                 parameters,

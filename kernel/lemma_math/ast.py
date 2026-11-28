@@ -142,6 +142,17 @@ class Index:
     span: Span | None = field(default=None, compare=False)
 
 
+@dataclass(frozen=True, slots=True)
+class PlotExpr:
+    """A captured real-curve request with optional local variable and bounds."""
+
+    expression: Expr
+    variable: Name | None
+    bounds: Bounds | None
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
 Expr: TypeAlias = (
     Number
     | Name
@@ -154,6 +165,7 @@ Expr: TypeAlias = (
     | Substitute
     | ListLiteral
     | Index
+    | PlotExpr
 )
 
 
