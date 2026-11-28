@@ -7,6 +7,7 @@ dependencies = ["sympy>=1.14,<2"]
 
 [project.optional-dependencies]
 plotting = ["matplotlib>=3.10,<4"]
+notebook = ["ipykernel>=7.4,<8", "nbformat>=5.10,<6"]
 
 [dependency-groups]
 dev = ["pytest>=9.2", "ruff>=0.14", "mypy>=1.18"]
@@ -33,5 +34,5 @@ strict = true
 # SymPy is untyped; the optional renderer can be absent in core-only installs.
 # Installed renderer APIs and all project source remain strictly checked.
 [[tool.mypy.overrides]]
-module = ["sympy", "sympy.*", "matplotlib", "matplotlib.*"]
+module = ["sympy", "sympy.*", "matplotlib", "matplotlib.*", "ipykernel", "ipykernel.*", "jupyter_client", "jupyter_client.*", "jupyter_core", "jupyter_core.*", "nbformat", "nbformat.*"]
 ignore_missing_imports = true

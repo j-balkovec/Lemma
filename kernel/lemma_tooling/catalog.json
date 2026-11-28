@@ -1,0 +1,576 @@
+[
+  {
+    "name": "sin",
+    "signature": "sin(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Sine of a scalar, vector or matrix (entrywise for numeric structures).",
+    "snippet": "sin(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "cos",
+    "signature": "cos(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Cosine; exact symbolic arithmetic is preserved.",
+    "snippet": "cos(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "tan",
+    "signature": "tan(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Tangent; poles remain domain errors.",
+    "snippet": "tan(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "asin",
+    "signature": "asin(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Principal inverse sine.",
+    "snippet": "asin(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "acos",
+    "signature": "acos(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Principal inverse cosine.",
+    "snippet": "acos(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "atan",
+    "signature": "atan(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Principal inverse tangent.",
+    "snippet": "atan(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "exp",
+    "signature": "exp(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Exponential function.",
+    "snippet": "exp(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "ln",
+    "signature": "ln(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Natural logarithm.",
+    "snippet": "ln(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "log",
+    "signature": "log(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Natural logarithm; this release accepts one argument.",
+    "snippet": "log(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "sqrt",
+    "signature": "sqrt(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Principal square root; symbols stay complex unless explicitly assumed.",
+    "snippet": "sqrt(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "abs",
+    "signature": "abs(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Absolute value.",
+    "snippet": "abs(${1:x})",
+    "kind": "function"
+  },
+  {
+    "name": "N",
+    "signature": "N(expr)",
+    "parameters": [
+      "expr"
+    ],
+    "description": "Approximate at 15 significant digits; retain conditional requirements.",
+    "snippet": "N(${1:expr})",
+    "kind": "function"
+  },
+  {
+    "name": "diff",
+    "signature": "diff(expr, x)",
+    "parameters": [
+      "expr",
+      "x"
+    ],
+    "description": "Differentiate with a local scalar variable. Nest diff calls for higher derivatives.",
+    "snippet": "diff(${1:expr}, ${2:x})",
+    "kind": "function"
+  },
+  {
+    "name": "integrate",
+    "signature": "integrate(expr, x, lower?, upper?)",
+    "parameters": [
+      "expr",
+      "x",
+      "lower",
+      "upper"
+    ],
+    "description": "Indefinite integration with 2 arguments, or definite integration with 4.",
+    "snippet": "integrate(${1:expr}, ${2:x})",
+    "kind": "function"
+  },
+  {
+    "name": "limit",
+    "signature": "limit(expr, x, point)",
+    "parameters": [
+      "expr",
+      "x",
+      "point"
+    ],
+    "description": "Two-sided finite limit; infinite points use their inherent direction.",
+    "snippet": "limit(${1:expr}, ${2:x}, ${3:0})",
+    "kind": "function"
+  },
+  {
+    "name": "sum",
+    "signature": "sum(expr, k, lower, upper)",
+    "parameters": [
+      "expr",
+      "k",
+      "lower",
+      "upper"
+    ],
+    "description": "Inclusive summation; the index is local.",
+    "snippet": "sum(${1:expr}, ${2:k}, ${3:1}, ${4:n})",
+    "kind": "function"
+  },
+  {
+    "name": "at",
+    "signature": "at(expr, x=value, ...)",
+    "parameters": [
+      "expr",
+      "x=value"
+    ],
+    "description": "Simultaneous scoped substitution into values and retained requirements.",
+    "snippet": "at(${1:expr}, ${2:x}=${3:2})",
+    "kind": "function"
+  },
+  {
+    "name": "simplify",
+    "signature": "simplify(expr)",
+    "parameters": [
+      "expr"
+    ],
+    "description": "Simplify a mathematical expression.",
+    "snippet": "simplify(${1:expr})",
+    "kind": "function"
+  },
+  {
+    "name": "expand",
+    "signature": "expand(expr)",
+    "parameters": [
+      "expr"
+    ],
+    "description": "Expand a mathematical expression.",
+    "snippet": "expand(${1:expr})",
+    "kind": "function"
+  },
+  {
+    "name": "factor",
+    "signature": "factor(expr)",
+    "parameters": [
+      "expr"
+    ],
+    "description": "Factor a mathematical expression.",
+    "snippet": "factor(${1:expr})",
+    "kind": "function"
+  },
+  {
+    "name": "approx",
+    "signature": "approx(expr)",
+    "parameters": [
+      "expr"
+    ],
+    "description": "Approximate at 15 significant digits.",
+    "snippet": "approx(${1:expr})",
+    "kind": "function"
+  },
+  {
+    "name": "plot",
+    "signature": "plot(expr, x?, lower?, upper?)",
+    "parameters": [
+      "expr",
+      "x",
+      "lower",
+      "upper"
+    ],
+    "description": "Use plot(expr), or an explicit variable and finite increasing range; the optional host renders it.",
+    "snippet": "plot(${1:expr}, ${2:x}, ${3:-10}, ${4:10})",
+    "kind": "function"
+  },
+  {
+    "name": "piecewise",
+    "signature": "piecewise(value, condition, ..., fallback)",
+    "parameters": [
+      "value",
+      "condition",
+      "fallback"
+    ],
+    "description": "Ordered scalar branches with an explicit fallback; known inactive branches are skipped.",
+    "snippet": "piecewise(${1:value}, ${2:x>0}, ${3:0})",
+    "kind": "function"
+  },
+  {
+    "name": "assuming",
+    "signature": "assuming(expr, real(x), ...)",
+    "parameters": [
+      "expr",
+      "declaration"
+    ],
+    "description": "Scope finite-real/sign/integer facts and retain unresolved requirements.",
+    "snippet": "assuming(${1:expr}, ${2:real}(${3:x}))",
+    "kind": "function"
+  },
+  {
+    "name": "vector",
+    "signature": "vector([scalar, ...])",
+    "parameters": [
+      "entries"
+    ],
+    "description": "Construct a rank-one vector with exact scalar entries.",
+    "snippet": "vector([${1:1, 2, 3}])",
+    "kind": "function"
+  },
+  {
+    "name": "matrix",
+    "signature": "matrix([[scalar, ...], ...])",
+    "parameters": [
+      "rows"
+    ],
+    "description": "Construct a nonempty rectangular rank-two matrix.",
+    "snippet": "matrix([[${1:1, 0}], [${2:0, 1}]])",
+    "kind": "function"
+  },
+  {
+    "name": "dot",
+    "signature": "dot(a, b)",
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "description": "Bilinear vector dot product; complex conjugation is explicit.",
+    "snippet": "dot(${1:a}, ${2:b})",
+    "kind": "function"
+  },
+  {
+    "name": "matmul",
+    "signature": "matmul(a, b)",
+    "parameters": [
+      "a",
+      "b"
+    ],
+    "description": "Shape-checked matrix/vector contraction.",
+    "snippet": "matmul(${1:A}, ${2:b})",
+    "kind": "function"
+  },
+  {
+    "name": "transpose",
+    "signature": "transpose(value)",
+    "parameters": [
+      "value"
+    ],
+    "description": "Transpose without complex conjugation.",
+    "snippet": "transpose(${1:A})",
+    "kind": "function"
+  },
+  {
+    "name": "conjugate",
+    "signature": "conjugate(value)",
+    "parameters": [
+      "value"
+    ],
+    "description": "Explicit complex conjugation of scalars or numeric structures.",
+    "snippet": "conjugate(${1:A})",
+    "kind": "function"
+  },
+  {
+    "name": "asrow",
+    "signature": "asrow(vector)",
+    "parameters": [
+      "vector"
+    ],
+    "description": "Convert a vector into an explicit row matrix.",
+    "snippet": "asrow(${1:v})",
+    "kind": "function"
+  },
+  {
+    "name": "ascolumn",
+    "signature": "ascolumn(vector)",
+    "parameters": [
+      "vector"
+    ],
+    "description": "Convert a vector into an explicit column matrix.",
+    "snippet": "ascolumn(${1:v})",
+    "kind": "function"
+  },
+  {
+    "name": "row",
+    "signature": "row(A, i)",
+    "parameters": [
+      "A",
+      "i"
+    ],
+    "description": "Select a matrix row using a one-based exact index.",
+    "snippet": "row(${1:A}, ${2:1})",
+    "kind": "function"
+  },
+  {
+    "name": "column",
+    "signature": "column(A, j)",
+    "parameters": [
+      "A",
+      "j"
+    ],
+    "description": "Select a matrix column using a one-based exact index.",
+    "snippet": "column(${1:A}, ${2:1})",
+    "kind": "function"
+  },
+  {
+    "name": "linsolve",
+    "signature": "linsolve(A, b)",
+    "parameters": [
+      "A",
+      "b"
+    ],
+    "description": "Exact solve for square, provably invertible A; no silent least-squares fallback.",
+    "snippet": "linsolve(${1:A}, ${2:b})",
+    "kind": "function"
+  },
+  {
+    "name": "total",
+    "signature": "total(value)",
+    "parameters": [
+      "value"
+    ],
+    "description": "Sum all scalar entries of a vector or matrix.",
+    "snippet": "total(${1:v})",
+    "kind": "function"
+  },
+  {
+    "name": "mean",
+    "signature": "mean(value)",
+    "parameters": [
+      "value"
+    ],
+    "description": "Mean of all entries of a nonempty vector or matrix.",
+    "snippet": "mean(${1:v})",
+    "kind": "function"
+  },
+  {
+    "name": "length",
+    "signature": "length(value)",
+    "parameters": [
+      "value"
+    ],
+    "description": "Length of a list or vector.",
+    "snippet": "length(${1:v})",
+    "kind": "function"
+  },
+  {
+    "name": "shape",
+    "signature": "shape(value)",
+    "parameters": [
+      "value"
+    ],
+    "description": "Return scalar/vector/matrix extents.",
+    "snippet": "shape(${1:A})",
+    "kind": "function"
+  },
+  {
+    "name": "map",
+    "signature": "map(f, value)",
+    "parameters": [
+      "f",
+      "value"
+    ],
+    "description": "Map a unary scalar-returning function over numeric leaves.",
+    "snippet": "map(${1:f}, ${2:v})",
+    "kind": "function"
+  },
+  {
+    "name": "pi",
+    "signature": "pi",
+    "parameters": [],
+    "description": "Exact circle constant.",
+    "snippet": "pi",
+    "kind": "constant"
+  },
+  {
+    "name": "e",
+    "signature": "e",
+    "parameters": [],
+    "description": "Exact Euler constant.",
+    "snippet": "e",
+    "kind": "constant"
+  },
+  {
+    "name": "i",
+    "signature": "i",
+    "parameters": [],
+    "description": "Imaginary unit.",
+    "snippet": "i",
+    "kind": "constant"
+  },
+  {
+    "name": "inf",
+    "signature": "inf",
+    "parameters": [],
+    "description": "Positive infinity.",
+    "snippet": "inf",
+    "kind": "constant"
+  },
+  {
+    "name": "true",
+    "signature": "true",
+    "parameters": [],
+    "description": "Boolean true, distinct from numeric 1.",
+    "snippet": "true",
+    "kind": "constant"
+  },
+  {
+    "name": "false",
+    "signature": "false",
+    "parameters": [],
+    "description": "Boolean false, distinct from numeric 0.",
+    "snippet": "false",
+    "kind": "constant"
+  },
+  {
+    "name": "solve",
+    "signature": "solve lhs = rhs for x",
+    "parameters": [],
+    "description": "Legacy scalar equation solving over the default complex domain.",
+    "snippet": "solve ${1:x^2} = ${2:4} for ${3:x}",
+    "kind": "keyword"
+  },
+  {
+    "name": "lim",
+    "signature": "lim x->point expr",
+    "parameters": [],
+    "description": "Whiteboard limit command.",
+    "snippet": "lim ${1:x}->${2:0} ${3:sin(x)/x}",
+    "kind": "keyword"
+  },
+  {
+    "name": "not",
+    "signature": "not condition",
+    "parameters": [],
+    "description": "Boolean negation; unresolved predicates remain explicit.",
+    "snippet": "not ${1:condition}",
+    "kind": "keyword"
+  },
+  {
+    "name": "and",
+    "signature": "a and b",
+    "parameters": [],
+    "description": "Short-circuit conjunction with three-valued logic.",
+    "snippet": "and",
+    "kind": "keyword"
+  },
+  {
+    "name": "or",
+    "signature": "a or b",
+    "parameters": [],
+    "description": "Short-circuit disjunction with three-valued logic.",
+    "snippet": "or",
+    "kind": "keyword"
+  },
+  {
+    "name": "for",
+    "signature": "for x",
+    "parameters": [],
+    "description": "Choose the variable in a solve command.",
+    "snippet": "for ${1:x}",
+    "kind": "keyword"
+  },
+  {
+    "name": "from",
+    "signature": "from lower to upper",
+    "parameters": [],
+    "description": "Specify definite integration bounds.",
+    "snippet": "from ${1:0} to ${2:1}",
+    "kind": "keyword"
+  },
+  {
+    "name": "to",
+    "signature": "to upper",
+    "parameters": [],
+    "description": "Upper definite integration bound.",
+    "snippet": "to ${1:1}",
+    "kind": "keyword"
+  },
+  {
+    "name": "real",
+    "signature": "real(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Contextual real declaration inside assuming(...); this is not a global builtin function.",
+    "snippet": "real(${1:x})",
+    "kind": "declaration"
+  },
+  {
+    "name": "positive",
+    "signature": "positive(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Contextual positive declaration inside assuming(...); this is not a global builtin function.",
+    "snippet": "positive(${1:x})",
+    "kind": "declaration"
+  },
+  {
+    "name": "negative",
+    "signature": "negative(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Contextual negative declaration inside assuming(...); this is not a global builtin function.",
+    "snippet": "negative(${1:x})",
+    "kind": "declaration"
+  },
+  {
+    "name": "integer",
+    "signature": "integer(x)",
+    "parameters": [
+      "x"
+    ],
+    "description": "Contextual integer declaration inside assuming(...); this is not a global builtin function.",
+    "snippet": "integer(${1:x})",
+    "kind": "declaration"
+  }
+]

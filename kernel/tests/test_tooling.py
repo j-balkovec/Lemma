@@ -1,0 +1,138 @@
+"""Reference-parser analysis never evaluates source or imports the document cwd."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from lemma_math import Session
+from lemma_math.forms import FORMS
+from lemma_math.lexer import KEYWORDS
+from lemma_math.vocabulary import STRUCTURED_NAMES
+from lemma_tooling.analysis import MAX_SOURCE_BYTES, analyze
+from lemma_tooling.catalog import load_catalog
+from lemma_tooling.server import dispatch
+
+
+def test_analysis_extracts_symbols_parameters_aliases_and_original_coordinates() -> (
+    None
+):
+    result = analyze(
+        [{"uri": "file:///example.lemma", "text": "a=3\nf(x,y)=a*x+y\ng=f\nθ + $"}]
+    )
+    assert [item["name"] for item in result["symbols"]] == ["a", "f", "g"]
+    assert result["symbols"][1]["parameters"] == ["x", "y"]
+    assert result["symbols"][2]["kind"] == "function"
+    assert result["symbols"][2]["parameters"] == ["x", "y"]
+    error = result["diagnostics"][0]
+    assert (error["line"], error["column"]) == (4, 5)
+
+
+def test_analysis_is_parse_only_and_recovers_after_bad_lines(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("Editing must not execute mathematical source.")
+
+    monkeypatch.setattr(Session, "evaluate", forbidden)
+    result = analyze(
+        [{"uri": "untitled:lemma", "text": "a=1/0\nintegrate(exp(exp(x)),x)\nx^\nb=7"}]
+    )
+    assert [item["name"] for item in result["symbols"]] == ["a", "b"]
+    assert len(result["diagnostics"]) == 1
+    assert result["diagnostics"][0]["line"] == 3
+
+
+def test_reserved_definition_checks_and_notebook_document_identity() -> None:
+    result = analyze(
+        [{"uri": "cell:1", "text": "f(x)=x^2"}, {"uri": "cell:2", "text": "g=f\npi=3"}]
+    )
+    assert result["symbols"][1]["uri"] == "cell:2"
+    assert result["symbols"][1]["parameters"] == ["x"]
+    assert result["diagnostics"][0]["uri"] == "cell:2"
+    assert result["diagnostics"][0]["message"] == "'pi' is reserved."
+
+
+def test_alias_source_widths_and_partial_parameters_use_original_spans() -> None:
+    result = analyze([{"uri": "x", "text": "θ=3\nf(θ)=θ+\ng=sin"}])
+    assert result["symbols"][0]["name"] == "theta"
+    assert result["symbols"][0]["endColumn"] == 2
+    partial = result["symbols"][1]
+    assert partial["partial"] is True
+    assert partial["parameterSpans"] == [{"name": "theta", "column": 3, "endColumn": 4}]
+    assert result["symbols"][2]["parameters"] == ["x"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        None,
+        [],
+        {"protocol": 2},
+        {"protocol": 1, "method": "eval", "id": 1},
+        {"protocol": 1, "method": "analyze", "id": True, "documents": []},
+        {"protocol": 1, "method": "analyze", "id": 1, "documents": [{"uri": "x"}]},
+    ],
+)
+def test_worker_rejects_malformed_and_executable_requests(payload: object) -> None:
+    assert "error" in dispatch(payload)
+
+
+def test_source_budget_and_deep_nesting_are_controlled() -> None:
+    with pytest.raises(ValueError, match="limit"):
+        analyze([{"uri": "x", "text": "x" * (MAX_SOURCE_BYTES + 1)}])
+    result = analyze([{"uri": "x", "text": "(" * 2000 + "x"}])
+    assert result["diagnostics"][0]["message"] == "This line is too deeply nested."
+
+
+def test_help_catalog_matches_implemented_vocabulary() -> None:
+    entries = load_catalog()
+    names = {entry.name for entry in entries}
+    assert len(names) == len(entries)
+    assert (
+        STRUCTURED_NAMES
+        | FORMS
+        | KEYWORDS
+        | {"N", "pi", "e", "i", "inf", "plot", "piecewise", "assuming"}
+        <= names
+    )
+    assert {entry.name for entry in entries if entry.kind == "declaration"} == {
+        "real",
+        "positive",
+        "negative",
+        "integer",
+    }
+
+
+def test_isolated_worker_handles_multiple_snapshots_without_cwd_imports(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "sympy.py").write_text(
+        "raise RuntimeError('A document cwd must not be imported')"
+    )
+    launcher = Path(__file__).parents[1] / "lemma_tooling/launch.py"
+    requests = [
+        {
+            "protocol": 1,
+            "id": i,
+            "method": "analyze",
+            "documents": [{"uri": "file:///test.lemma", "text": source}],
+        }
+        for i, source in enumerate(("a=3", "f(x)=x^2\nx^"), 1)
+    ]
+    process = subprocess.run(
+        [sys.executable, "-I", str(launcher)],
+        input="\n".join(json.dumps(item) for item in requests) + "\n",
+        text=True,
+        capture_output=True,
+        cwd=tmp_path,
+        timeout=10,
+        check=True,
+    )
+    responses = [json.loads(line) for line in process.stdout.splitlines()]
+    assert [item["id"] for item in responses] == [1, 2]
+    assert responses[0]["symbols"][0]["name"] == "a"
+    assert responses[1]["diagnostics"][0]["line"] == 2
+    assert not process.stderr
