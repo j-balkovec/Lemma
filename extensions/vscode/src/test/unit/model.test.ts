@@ -7,6 +7,7 @@ import {
   helpEntries,
   inComment,
   isDeclarationContext,
+  legacyPlotOutput,
   notebookCells,
   signatureRanges,
   utf16Column,
@@ -15,6 +16,18 @@ import {
   type Analysis,
   type SourceSymbol,
 } from '../../model';
+
+test('legacy plot output is detected without flagging current rich output', () => {
+  assert.equal(
+    legacyPlotOutput(['text/latex', 'image/png', 'text/plain']),
+    true,
+  );
+  assert.equal(
+    legacyPlotOutput(['text/html', 'image/png', 'text/plain']),
+    false,
+  );
+  assert.equal(legacyPlotOutput(['text/latex', 'text/plain']), false);
+});
 
 test('code-point diagnostics become correct UTF-16 columns', () => {
   assert.equal(utf16Column('θ💥 x', 2), 1);

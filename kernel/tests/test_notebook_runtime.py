@@ -107,7 +107,7 @@ def test_function_plot_displays_image_instead_of_competing_latex_summary() -> No
     result = executor.execute("plot(f(x),x,-3,3)")
     assert result.error is None
     data = result.outputs[0]["data"]
-    assert set(data) == {"image/png", "text/plain"}
+    assert set(data) == {"image/png", "text/plain", "text/html"}
     assert data["text/plain"] == "plot(1 curve, x in [-3, 3])"
     assert base64.b64decode(data["image/png"]).startswith(b"\x89PNG\r\n\x1a\n")
     assert "text/latex" in executor.execute("f'(x)").outputs[0]["data"]
@@ -134,7 +134,7 @@ def test_advanced_oscillator_notebook_matches_independent_physics_checks() -> No
         ]
         for output in result.outputs:
             if "data" in output and "image/png" in output["data"]:
-                assert set(output["data"]) == {"image/png", "text/plain"}
+                assert set(output["data"]) == {"image/png", "text/plain", "text/html"}
                 images += 1
     assert images == 4
     assert results["initial-system"][-2:] == [

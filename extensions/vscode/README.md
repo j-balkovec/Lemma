@@ -71,9 +71,12 @@ f'(x)
 plot(f(x),x,-3,3)
 ```
 
-Mathematical values return plain text and LaTeX. Plots return PNG with a plain-text
-fallback and explicit sampling warnings. They omit a competing LaTeX summary,
-which VS Code would otherwise display ahead of the image. A cell stops at its first error and retains
+Cell outputs use left-aligned HTML/MathML, scrollable long equations and inline
+PNG plots. **Text** and **LaTeX** disclosure controls expose alternatives.
+Automatic mode uses readable text for function definitions. Add `#% display text`
+or `#% display math` at the top of a cell; `#% font-size 20` adjusts math size
+(12–32 px). Controls apply only to that cell; plots stay graphical. Existing
+text/LaTeX/PNG MIME fallbacks remain available. A cell stops at its first error and retains
 earlier successful definitions. Restart clears state. Editing a previous cell
 does not replay later cells: restart and Run All to recompute in source order.
 Interrupt uses standard Jupyter controls; it is not a hard resource guarantee for
@@ -81,7 +84,7 @@ every possible CAS call. Python code, shell commands and IPython magics are not
 part of Lemma.
 
 After an extension upgrade, refresh the kernel registration, reload VS Code,
-select **Lemma Math** again, then restart the kernel and rerun cells to use the
+select **Lemma Math (notebook 0.2.0)**, then restart the kernel and rerun cells to use the
 updated payload. Existing saved outputs retain their old representation until rerun.
 For a longer workflow, open `kernel/examples/notebooks/damped-oscillator.ipynb`:
 exact initial-condition solving, derivatives, equation/energy checks, four plots,
@@ -96,6 +99,7 @@ npm ci
 npm run format:check
 npm test
 npm run test:vscode
+npm run test:rendering
 npm run package
 ```
 
@@ -105,6 +109,12 @@ installed app, otherwise the official test runner downloads a test copy.
 `LEMMA_TEST_PYTHON` can select a Python interpreter for the Node subprocess tests.
 
 The build copies the core/host Python files and catalog into ignored payload
-directories. Runtime npm dependencies are unnecessary. `dist/lemma-math-0.1.1.vsix`
+directories. Runtime npm dependencies are unnecessary. `dist/lemma-math-0.2.0.vsix`
 is the local installable package. This release is local/private and does not
 publish to Marketplace or decide the project's public distribution license.
+
+`test:rendering` uses the installed editor and a loopback-only debugging port to
+check actual images, native math layout and text controls in its notebook iframe.
+It runs in an isolated profile and never attaches to the user's editor or kernel.
+Saved outputs can be repaired without recomputation using the command in the
+[notebook guide](../../docs/guides/vscode-notebooks.md).

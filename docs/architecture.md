@@ -59,9 +59,13 @@ The VSIX includes a generated copy of maintained Python sources.
 The optional Jupyter adapter owns transport and a Session for each kernel.
 Cells execute sequentially when requested, stop at their first error, and retain
 earlier successful definitions. Standard interruption/restart controls handle
-execution; restart recreates state. Mathematical values publish text/LaTeX;
-plots publish PNG with a plain-text fallback and sampling warnings when the
-renderer is installed. Plot bundles omit LaTeX so its summary cannot outrank PNG.
+execution; restart recreates state. Host 0.2.0 publishes passive HTML with native
+MathML, text/LaTeX alternatives and embedded PNG plots under
+[ADR 0009](decisions/0009-notebook-presentation.md). Conversion is bounded and
+validated; unsupported formulas retain their exact text. Function definitions
+default to readable text, and cell-local host comments select display/font size.
+Plot bundles omit LaTeX so its summary cannot outrank the image. A saved-output
+repair path updates presentation without re-evaluating source or altering state.
 Editor intelligence follows preceding source; kernel completion follows executed
 bindings. Neither automatically recomputes edited cells. These host policies do
 not alter v0.6 mathematics or `Session.run`'s continue-after-error behavior.

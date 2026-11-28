@@ -40,6 +40,8 @@ are planned extensions.
   requirements, validation and consequences for future solver/results design.
 - [Editor/notebook implementation record](plans/vscode-notebooks.md): delivered
   host scope, packaging, validation and remaining usability work.
+- [Notebook presentation repair](plans/notebook-presentation.md): inline images,
+  HTML/MathML/text controls, saved-output migration and visible frontend evidence.
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
 

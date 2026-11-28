@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import * as vscode from 'vscode';
+import { existsSync, writeFileSync } from 'node:fs';
 
 async function eventually(
   check: () => boolean,
@@ -136,5 +137,23 @@ export async function run(): Promise<void> {
   console.log(
     'VS Code integration: completion, signature, hover, definitions, symbols, Unicode diagnostics and partial locals passed.',
   );
+  if (process.env['LEMMA_RENDER_FIXTURE'])
+    await renderFixture(process.env['LEMMA_RENDER_FIXTURE']);
   await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+}
+
+/** Exercise generated host bundles in VS Code's real notebook output iframe. */
+async function renderFixture(path: string): Promise<void> {
+  const notebook = await vscode.workspace.openNotebookDocument(
+    vscode.Uri.file(path),
+  );
+  await vscode.window.showNotebookDocument(notebook);
+  await vscode.commands.executeCommand('workbench.action.closeSidebar');
+  await vscode.commands.executeCommand('workbench.action.closeAuxiliaryBar');
+  await vscode.commands.executeCommand('workbench.action.closePanel');
+  const ready = process.env['LEMMA_RENDER_READY'];
+  const done = process.env['LEMMA_RENDER_DONE'];
+  assert.ok(ready && done);
+  writeFileSync(ready, 'ready');
+  await eventually(() => existsSync(done), 60000);
 }

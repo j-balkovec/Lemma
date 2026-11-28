@@ -234,6 +234,15 @@ export function notebookCells(source: string): string[] {
   return cells.length ? cells : [''];
 }
 
+/** Legacy kernels offer a LaTeX plot summary that outranks their PNG. */
+export function legacyPlotOutput(mimes: readonly string[]): boolean {
+  return (
+    mimes.includes('image/png') &&
+    mimes.includes('text/latex') &&
+    !mimes.includes('text/html')
+  );
+}
+
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }

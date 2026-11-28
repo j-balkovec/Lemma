@@ -15,6 +15,7 @@ kernel/              the maintained language and optional host
   lemma_host/        optional static plot renderer, isolated worker and export CLI
   lemma_tooling/     shared help catalog and bounded parse-only analysis worker
   lemma_jupyter/     optional standard Jupyter kernel and kernelspec installer
+                     cell-local HTML/MathML/text presentation and saved-output repair
   benchmarks/        reproducible construction/sampling/rendering/CLI measurements
   specs/             all language specs (v0 through v0.6) and language-level decisions
   examples/          executable example programs, run by the tests
@@ -66,7 +67,8 @@ From `extensions/vscode/`:
 - Type check: `npm run build` (generates the payload/catalog), then `npm run check`
 - Unit, real parser-worker and TextMate tests: `npm test`
 - Real VS Code extension-host tests: `npm run test:vscode`
-- Local VSIX: `npm run package`; output is `dist/lemma-math-0.1.1.vsix`
+- Visible notebook rendering: `npm run test:rendering` (isolated installed-editor window, loopback debugging port, actual image/MathML/text controls)
+- Local VSIX: `npm run package`; output is `dist/lemma-math-0.2.0.vsix`
 - Dependency audit: `npm audit`
 
 Never publish the extension to Marketplace or push Git without an owner request.
@@ -75,6 +77,13 @@ Use the [setup guide](guides/vscode-notebooks.md) for local installation. Keep
 both optional extras. Test-editor profiles, payloads, node_modules and VSIX files
 are generated/ignored. Extension tests use an installed VS Code where available;
 otherwise the test runner downloads a separate copy.
+
+From `kernel/`, repair saved output presentation without recomputation:
+`uv run --extra plotting --extra notebook python -m lemma_jupyter.refresh --in-place PATH.ipynb`.
+The command retains a temporary original backup. Notebook display directives
+are host comments under [ADR 0009](decisions/0009-notebook-presentation.md):
+`#% display auto/text/math` and `#% font-size 12..32`. They are cell-local.
+The notebook extra includes optional latex2mathml; the pure core remains SymPy-only.
 
 ## Who owns what
 
@@ -114,3 +123,4 @@ Append a line here every time an agent makes a mistake worth preventing.
 - Editor ranges use original AST spans, including pasted aliases such as `θ`; canonical identifier length is not source width. Convert code-point positions to UTF-16 explicitly.
 - A blocked kernel cannot reliably flush a readiness message through its own event loop. Interruption tests synchronize through an explicit test-only readiness marker before signaling the owned process.
 - A valid image in a notebook MIME bundle does not prove it will be displayed. VS Code prefers LaTeX to PNG; plot outputs must offer PNG with plain-text fallback, while non-plot values retain LaTeX.
+- Installing a new extension/kernelspec does not replace live Python processes. Verify the selected host version and actual output iframe, use versioned kernel labels, and keep restart separate from installation so live state is not discarded.

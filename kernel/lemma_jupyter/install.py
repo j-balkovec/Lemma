@@ -9,6 +9,10 @@ from tempfile import TemporaryDirectory
 from jupyter_client.kernelspec import KernelSpecManager
 from jupyter_core.paths import jupyter_data_dir
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from lemma_jupyter.version import HOST_VERSION, KERNEL_DISPLAY_NAME  # noqa: E402
+
 
 def kernel_spec() -> dict[str, object]:
     """Use isolated Python and an absolute launcher, never the notebook's cwd."""
@@ -20,12 +24,12 @@ def kernel_spec() -> dict[str, object]:
             "-f",
             "{connection_file}",
         ],
-        "display_name": "Lemma Math",
+        "display_name": KERNEL_DISPLAY_NAME,
         "language": "lemma",
         "interrupt_mode": "signal",
         "metadata": {
             "debugger": False,
-            "lemma": {"implementation": "lemma-math", "version": "0.1.1"},
+            "lemma": {"implementation": "lemma-math", "version": HOST_VERSION},
         },
     }
 

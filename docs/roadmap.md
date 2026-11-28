@@ -28,6 +28,9 @@ and [implementation record](plans/vscode-notebooks.md). Language semantics remai
 Host v0.1.1 corrects plot MIME selection so images display in VS Code and adds
 the [damped-oscillator notebook](../kernel/examples/notebooks/damped-oscillator.ipynb)
 as an advanced exact-math, linear-system and plotting workflow.
+Host v0.2.0 adds explicit HTML/MathML/text presentation, per-cell display/font
+controls, versioned kernel labels, saved-output repair and an actual visible
+notebook renderer test under [ADR 0009](decisions/0009-notebook-presentation.md).
 
 ## Already built
 

@@ -18,7 +18,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`extensions/vscode/dist/lemma-math-0.1.1.vsix`. Reload an existing window if asked.
+`extensions/vscode/dist/lemma-math-0.2.0.vsix`. Reload an existing window if asked.
 The build uses Node 22+; using an already built VSIX needs no npm installation.
 This is local/private distribution; it does not publish to Marketplace.
 
@@ -54,7 +54,7 @@ environment change. The **Lemma Math** Output channel reports setup failures.
    Jupyter kernel using the selected Python environment and the installed payload.
 3. Open [getting-started.ipynb](../../kernel/examples/notebooks/getting-started.ipynb),
    or run **Lemma: New Notebook**.
-4. Choose **Select Kernel → Jupyter Kernel → Lemma Math**. Refresh the picker or
+4. Choose **Select Kernel → Jupyter Kernel → Lemma Math (notebook 0.2.0)**. Refresh the picker or
    reload the window if its list is cached.
 5. Press **Shift+Enter** to run one cell. Definitions persist for the next cell.
 
@@ -77,17 +77,19 @@ version whose old payload was removed. An unrelated kernel named `lemma` is not
 overwritten; choose another prefix in that case.
 
 After upgrading the extension, refresh registration, reload VS Code, select
-**Lemma Math** again, and restart the kernel before rerunning cells. An already
+**Lemma Math (notebook 0.2.0)** again, and restart the kernel before rerunning cells. An already
 running kernel keeps its loaded implementation until restarted; existing saved
 outputs also keep their old MIME representations until rerun.
 
 ## State, results and errors
 
-Each kernel has one Session, and separate kernels have separate state. Mathematical
-values emit text and LaTeX. Plots emit PNG with a plain-text fallback and sampling
-warnings. They omit the LaTeX summary because VS Code otherwise prefers that
-summary to the image. If an older output shows only `plot(...)`, upgrade/refresh
-the host and rerun the cell after restarting the kernel.
+Each kernel has one Session, and separate kernels have separate state. The host
+emits self-contained HTML: left-aligned equations rendered as native MathML,
+scrollable long expressions, readable text for function definitions, and inline
+PNG plots. **Text** and **LaTeX** disclosure controls provide alternatives.
+Standard text/LaTeX/PNG MIME representations remain available to other frontends.
+Plots have no competing LaTeX summary. Conversion failures fall back to text;
+they never turn a valid calculation into an error or discard domain requirements.
 A cell stops on its first error and preserves earlier successful definitions.
 Errors show the cell's one-based line/column and a suggestion, without a Python
 stack trace. Silent execution updates state but emits no results or plot images.
@@ -105,6 +107,48 @@ delay interruption, so this is not a hard resource guarantee for arbitrary CAS
 work. Cells have 1 MiB/10,000-line source, 16-plot and 24 MiB output limits.
 Python source, shell commands and IPython magics are not Lemma syntax.
 
+## Choose the presentation for one cell
+
+Automatic mode uses mathematics for scalar/structured results and readable text
+for function definitions. Add a host comment at the top of a cell to choose:
+
+```text
+#% display text
+f(x)=x^2+3*x
+f'(x)
+```
+
+Or request mathematics with a larger font:
+
+```text
+#% display math
+#% font-size 20
+integrate x^2 dx
+```
+
+`auto`, `text`, `math` and the alias `latex` are accepted display modes; font size
+is 12–32 px. Settings apply only to that cell. Plots remain images in text mode.
+These are host comments, not new mathematical functions or precision settings.
+Invalid directives are reported before the cell runs.
+
+To show a function's computed symbolic formula, evaluate a call such as `q(t)`
+on its own line with an unbound symbolic `t`. The display does not silently call
+functions merely to preview a definition; generic functions may need actual
+argument shapes first.
+
+To repair existing saved outputs without recomputing their values, from `kernel/`:
+
+```sh
+uv run --extra plotting --extra notebook python -m lemma_jupyter.refresh --in-place examples/notebooks/getting-started.ipynb
+```
+
+The command retains the original file in a temporary backup and reports its path.
+Source, cell IDs, execution counts, existing text and PNG bytes are preserved.
+Reopen the saved notebook if the editor has cached its old outputs. Save any
+unsaved edits first. Future execution needs the current kernel: the picker name
+includes its notebook-host version, and legacy plot bundles trigger an upgrade
+notification. Merely installing a VSIX does not change a live Python process.
+
 ## A more advanced example
 
 [damped-oscillator.ipynb](../../kernel/examples/notebooks/damped-oscillator.ipynb)
@@ -117,7 +161,7 @@ analytical candidate for a particular model, not a general numerical ODE solver.
 
 ## Current scope
 
-The v0.1 host provides editing and cell execution. Runtime shape/domain inference
+The v0.2 host provides editing, explicit display modes and cell execution. Runtime shape/domain inference
 while typing, full LSP interoperability, debugger support, automatically reactive
 notebooks and interactive plot widgets remain follow-ups. The example notebook
 ships without stored results; execute its cells to produce them locally.

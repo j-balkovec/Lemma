@@ -42,6 +42,8 @@ session          bindings for one program, public API
   Matplotlib is confined to the optional plot host under [ADR 0005](decisions/0005-matplotlib-plot-host.md),
   and ipykernel/nbformat to optional notebook tooling under
   [ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md).
+  Optional native MathML display adds latex2mathml under
+  [ADR 0009](decisions/0009-notebook-presentation.md).
 
 ## 3a. Editor tooling
 

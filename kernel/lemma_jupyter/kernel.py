@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 from lemma_tooling.intelligence import completion_matches, word_at
 
 from .runtime import CellExecutor
+from .version import HOST_VERSION
 
 if TYPE_CHECKING:
 
@@ -26,7 +27,7 @@ class LemmaKernel(_KernelBase):
     """A dedicated mathematical kernel; no Python shell, magics or source eval."""
 
     implementation = "lemma-math"
-    implementation_version = "0.1.1"
+    implementation_version = HOST_VERSION
     language = "lemma"
     language_version = "0.6.0"
     language_info = {
@@ -36,7 +37,7 @@ class LemmaKernel(_KernelBase):
         "file_extension": ".lemma",
         "pygments_lexer": "text",
     }
-    banner = "Lemma Math — exact mathematics backed by SymPy."
+    banner = f"Lemma Math v0.6 — notebook host {HOST_VERSION}, backed by SymPy."
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)

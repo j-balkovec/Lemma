@@ -19,6 +19,9 @@ from lemma_math.ast import FunctionDefinition, ValueDefinition
 from lemma_math.parser import parse_line
 from lemma_tooling.catalog import HelpEntry, load_catalog
 
+from .presentation import display_bundle, display_options
+from .version import HOST_VERSION
+
 MAX_SOURCE_BYTES = 1024 * 1024
 MAX_OUTPUT_BYTES = 24 * 1024 * 1024
 MAX_PLOTS = 16
@@ -65,6 +68,9 @@ class CellExecutor:
                     "Use at most 1 MiB and fewer than 10000 lines per cell.",
                 ),
             )
+        options = display_options(source)
+        if isinstance(options, MathError):
+            return CellResult((), options)
         revision = sha256(source.encode("utf-8")).hexdigest()
         outputs: list[dict[str, Any]] = []
         total_bytes = 0
@@ -98,9 +104,7 @@ class CellExecutor:
                 )
             if silent:
                 continue
-            bundle = {
-                "text/plain": result.presentation.text,
-            }
+            encoded_image: str | None = None
             warnings: tuple[str, ...] = ()
             if isinstance(result.value, PlotValue):
                 plots += 1
@@ -128,11 +132,21 @@ class CellExecutor:
                             image.suggestion,
                         ),
                     )
-                bundle["image/png"] = b64encode(image).decode("ascii")
+                encoded_image = b64encode(image).decode("ascii")
                 warnings = data.warnings
-            else:
-                # VS Code prefers LaTeX to PNG; a plot summary would hide the graph.
-                bundle["text/latex"] = "$$" + result.presentation.latex + "$$"
+            bundle = display_bundle(
+                result.presentation.text,
+                result.presentation.latex,
+                result.value.kind,
+                options,
+                name=statement.target.name
+                if isinstance(statement, (ValueDefinition, FunctionDefinition))
+                else None,
+                image=encoded_image,
+                function_source=text.split("#", 1)[0].strip()
+                if isinstance(statement, (ValueDefinition, FunctionDefinition))
+                else None,
+            )
             total_bytes += sum(len(value.encode("utf-8")) for value in bundle.values())
             if total_bytes > MAX_OUTPUT_BYTES:
                 return CellResult(
@@ -153,6 +167,8 @@ class CellExecutor:
                             "kind": result.value.kind,
                             "document_id": cell_id,
                             "revision": revision,
+                            "host_version": HOST_VERSION,
+                            "display": options.mode,
                         }
                     },
                 }

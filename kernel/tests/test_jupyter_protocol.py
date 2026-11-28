@@ -150,7 +150,8 @@ def test_real_plot_message_contains_png(running_kernel: tuple[Any, Any, Path]) -
         item["image/png"] for item in displays(messages) if "image/png" in item
     )
     assert base64.b64decode(image).startswith(b"\x89PNG\r\n\x1a\n")
-    assert set(displays(messages)[0]) == {"image/png", "text/plain"}
+    assert set(displays(messages)[0]) == {"image/png", "text/plain", "text/html"}
+    assert '<img class="lemma-plot"' in displays(messages)[0]["text/html"]
 
 
 def test_controlled_interrupt_and_restart_use_standard_kernel_controls(

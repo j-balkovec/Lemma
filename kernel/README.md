@@ -50,6 +50,11 @@ It parses with the maintained parser and never evaluates while typing.
 
 `lemma_jupyter/` is an optional standard Jupyter adapter. Each kernel owns one
 Session; explicit cell execution publishes text/LaTeX and optional PNG plots.
+Host 0.2.0 adds left-aligned HTML/MathML and text disclosure controls, plus
+`#% display auto/text/math` and `#% font-size 12..32` host comments. Function
+definitions default to text; plots remain graphical in text mode. Kernel picker
+labels identify the host version. [ADR 0009](../docs/decisions/0009-notebook-presentation.md)
+records the optional converter and safe fallback; core presentations are unchanged.
 A cell stops at its first error, preserving earlier successful definitions.
 Restart clears state; edited cells do not automatically replay later cells.
 This host policy differs deliberately from `Session.run`, which continues after
