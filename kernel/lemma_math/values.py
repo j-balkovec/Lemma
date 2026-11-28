@@ -7,7 +7,7 @@ from typing import Literal, TypeAlias
 
 import sympy as sp
 
-from .ast import Expr
+from .ast import Expr, Span
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,4 +150,35 @@ class SolutionValue:
     kind: Literal["solutions"] = field(default="solutions", init=False)
 
 
-Value: TypeAlias = MathValue | FunctionValue | SolutionValue
+@dataclass(frozen=True, slots=True)
+class PlotValue:
+    """Captured scalar curves and exact bounds, independent of any renderer."""
+
+    variable: str
+    _curves: tuple[ScalarValue, ...]
+    _lower: ScalarValue
+    _upper: ScalarValue
+    span: Span
+    curve_spans: tuple[Span, ...]
+    source: str
+    document_id: str | None = None
+    revision: str | None = None
+    kind: Literal["plot"] = field(default="plot", init=False)
+
+    @property
+    def curve_count(self) -> int:
+        """Number of captured scalar curves."""
+        return len(self._curves)
+
+    @property
+    def domain(self) -> tuple[str, str]:
+        """Exact display spellings of the finite real domain endpoints."""
+        return sp.sstr(self._lower._expression), sp.sstr(self._upper._expression)
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Captured plots have no free parameters; the plot variable is local."""
+        return frozenset()
+
+
+Value: TypeAlias = MathValue | FunctionValue | SolutionValue | PlotValue
