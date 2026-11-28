@@ -133,7 +133,7 @@ class FunctionValue:
 
     @property
     def free_symbols(self) -> frozenset[str]:
-        """Names free in the body after excluding local parameters."""
+        """Free scalar names, or conservative possible names for structured bodies."""
         if isinstance(self._body, FunctionTemplate):
             return self._body.free_symbols
         return frozenset(str(symbol) for symbol in self._body.free_symbols).difference(
@@ -164,6 +164,16 @@ class PlotValue:
     document_id: str | None = None
     revision: str | None = None
     kind: Literal["plot"] = field(default="plot", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self._curves, tuple)
+            or not self._curves
+            or any(not isinstance(curve, ScalarValue) for curve in self._curves)
+            or not isinstance(self.curve_spans, tuple)
+            or any(not isinstance(span, Span) for span in self.curve_spans)
+        ):
+            raise ValueError("Plot curves and source spans must be immutable tuples.")
 
     @property
     def curve_count(self) -> int:

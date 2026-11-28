@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from lemma_host import HostError, ProgramOutput, process, render_plot, run_program
-from lemma_host.__main__ import main
+from lemma_host.__main__ import _write_images, main
 from lemma_math.ast import Position, Span
 from lemma_math.plot_data import PlotData, PlotSeries, SamplingPolicy
 
@@ -117,6 +117,9 @@ def test_source_and_nonfinite_policy_are_bounded() -> None:
     )
     assert isinstance(result, HostError)
     assert "policy" in result.message
+    malformed = run_program("\ud800")
+    assert isinstance(malformed, HostError)
+    assert "UTF-8" in malformed.message
 
 
 def test_deadline_kills_and_reaps_only_its_owned_worker(
@@ -224,6 +227,7 @@ def test_worker_preserves_partial_sampling_warnings() -> None:
     assert isinstance(result, ProgramOutput)
     assert result.plots[0].warnings
     assert all(isinstance(warning, str) for warning in result.plots[0].warnings)
+    assert result.revision is not None and len(result.revision) == 64
 
 
 def test_core_import_does_not_import_host_or_renderer() -> None:
@@ -237,3 +241,99 @@ def test_core_import_does_not_import_host_or_renderer() -> None:
     assert completed.returncode == 0
     assert completed.stdout == b""
     assert completed.stderr == b""
+
+
+def test_deadline_covers_inherited_pipes_after_worker_exit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    program = (
+        "import subprocess,sys,json; "
+        "subprocess.Popen([sys.executable,'-c','import time;time.sleep(2)']); "
+        "print(json.dumps({'ok':True,'lines':[],'plots':[]}))"
+    )
+    monkeypatch.setattr(
+        process, "_worker_command", lambda: [sys.executable, "-c", program]
+    )
+    started = monotonic()
+    result = run_program("plot(x)", timeout=0.15)
+    assert isinstance(result, HostError)
+    assert "deadline" in result.message
+    assert monotonic() - started < 1
+
+
+def test_oversized_file_is_bounded_before_decoding_or_starting_worker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = tmp_path / "large.txt"
+    source.write_bytes(b"\xff" * (process.MAX_SOURCE_BYTES + 20))
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        raise AssertionError("Oversized input must be rejected before process startup.")
+
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    assert main([str(source), "--output", str(tmp_path / "x.svg")]) == 1
+    assert "source limit" in capsys.readouterr().err
+
+
+def test_export_cleanup_cannot_mask_the_original_filesystem_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from lemma_host.process import RenderedPlot
+
+    def denied(*args: object, **kwargs: object) -> None:
+        raise PermissionError("denied")
+
+    result = ProgramOutput((), (RenderedPlot(1, "svg", b"image", "plot", ()),))
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", denied)
+        patch.setattr(Path, "unlink", denied)
+        failure = _write_images(result, tmp_path / "x.svg")
+    assert isinstance(failure, HostError)
+    assert "could not be written" in failure.message
+    for path in tmp_path.glob(".lemma-*"):
+        path.unlink()
+
+
+def test_renderer_keeps_literal_underscore_labels_and_empty_first_segment() -> None:
+    _renderer_available()
+    sample = _data().series[0].segments[0]
+    data = replace(
+        _data(),
+        series=(PlotSeries("_x", ((), sample)), PlotSeries("_x + 1", (sample,))),
+    )
+    rendered = render_plot(data)
+    assert isinstance(rendered, bytes)
+    assert b"_x" in rendered and b"_x + 1" in rendered
+
+
+def test_host_reuses_its_owned_font_cache(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _renderer_available()
+    cache = tmp_path / "renderer-cache"
+    monkeypatch.setenv("LEMMA_PLOT_CACHE", str(cache))
+    first = run_program("plot(x^2)", timeout=60)
+    assert isinstance(first, ProgramOutput), first
+    files = {
+        path.name: path.stat().st_mtime_ns for path in cache.glob("fontlist*.json")
+    }
+    assert files
+    second = run_program("plot(x^2)", timeout=60)
+    assert isinstance(second, ProgramOutput), second
+    assert files == {
+        path.name: path.stat().st_mtime_ns for path in cache.glob("fontlist*.json")
+    }
+
+
+def test_unwritable_renderer_cache_returns_a_host_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    file = tmp_path / "file"
+    file.write_text("not a directory")
+    monkeypatch.setenv("LEMMA_PLOT_CACHE", str(file / "cache"))
+    result = run_program("plot(x^2)")
+    assert isinstance(result, HostError)
+    assert "LEMMA_PLOT_CACHE" in result.suggestion

@@ -31,7 +31,10 @@ def _evaluate(request: dict[str, Any]) -> dict[str, Any]:
     total_image_bytes = 0
     for line, text in enumerate(source.split("\n"), 1):
         result = session.evaluate(
-            text.removesuffix("\r"), line, document_id=request.get("document_id")
+            text.removesuffix("\r"),
+            line,
+            document_id=request.get("document_id"),
+            revision=request.get("revision"),
         )
         if isinstance(result, ErrorResult):
             error = result.error

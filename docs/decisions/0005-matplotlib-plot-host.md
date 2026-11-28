@@ -35,6 +35,19 @@ matching is used. A worker error or timeout produces no image files. All samplin
 warnings and original source locations appear in the CLI summary. Empty unknown
 sampling is an explicit error, never a successful blank graph.
 
+Transport pipes are nonblocking and draining shares the same deadline, including
+when an exited worker leaves a pipe inherited elsewhere. Cleanup cannot replace
+the original filesystem diagnostic with an exception. File input is capped before
+UTF-8 decoding/allocation, and source revisions are SHA-256 snapshots.
+
+The host reuses only Matplotlib's font files in a private user cache (macOS
+`~/Library/Caches/Lemma/matplotlib`, user-local application cache on Windows,
+XDG cache on Linux). `LEMMA_PLOT_CACHE` overrides the location. This is host-owned
+filesystem state, never mathematical Session/source/sample state. The first
+font discovery remains slower; repeated exports start fresh workers using the
+cache. Local measurements and the retained pre-cache baseline are in the
+[performance report](../benchmarks/s1-integration.md).
+
 Limits are 1 MiB UTF-8 source, 16 plot results, 32768 rendered points per result,
 8 MiB per image, 16 MiB total image bytes and 24 MiB worker JSON. The deadline
 defaults to 30 seconds and is configurable up to 3600 seconds. Multiple plots use

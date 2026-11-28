@@ -1,13 +1,14 @@
 # 0004: Plot values, bounded sampling and host rendering
 
-Status: **Proposed**, 2026-11-27. Documentation only; no new API, syntax,
-dependency or runtime behavior is approved or implemented by this document.
+Status: **Accepted**, 2026-11-28. Decided by the implementation agent under owner
+delegation for S0/S1. The proposal originated 2026-11-27; implemented semantics
+are specified in [v0.4](../../kernel/specs/v0.4.md).
 
 ## Context
 
 Plotting is the first new feature priority. Users should write `plot(x^2)` or
 `plot(f(x))` and see a graph. The current core returns immutable mathematical
-values, text/LaTeX snapshots and errors. It performs no I/O and has no plot value.
+values, text/LaTeX snapshots and errors. Before v0.4 it had no plot value.
 `ValueResult.presentation` is currently a `MathResult`; session bindings currently
 hold mathematical and function values. Adding a figure to rendering alone would
 miss these public contracts.
@@ -16,7 +17,7 @@ The [research](../research/plotting.md) compares established renderers and numer
 sampling limits. This proposal keeps the [current architecture](../architecture.md)
 and [Python/SymPy decision](0003-python-sympy-core.md).
 
-## Proposed boundary
+## Boundary
 
 ```text
 source -> parser binding form -> immutable captured PlotValue
@@ -25,7 +26,7 @@ source -> parser binding form -> immutable captured PlotValue
                               -> optional host adapter -> view/export
 ```
 
-These names are candidates, not exported classes or functions today.
+These are implemented public values/data and the pure `sample_plot` function.
 
 - `PlotValue` owns a captured expression snapshot, binder, exact interval and
   display metadata and immutable source spans/document revision. Backend expressions
@@ -40,13 +41,12 @@ These names are candidates, not exported classes or functions today.
   paths and optional UI actions. Importing/evaluating the core never opens a
   window, sets a global style, writes a file or launches a browser.
 
-Recommend Matplotlib's explicit Figure/canvas API for initial headless PNG/SVG
-output. Plotly is a later optional interactive adapter. Each needs a dependency
-ADR with pinned license/platform/import-cost evidence before adoption. See the
+Use Matplotlib's explicit Figure/canvas API for headless PNG/SVG under
+[ADR 0005](0005-matplotlib-plot-host.md). Plotly remains future work. See the
 [Matplotlib API guide](https://matplotlib.org/stable/users/explain/figure/api_interfaces.html)
 and [Plotly offline HTML export](https://plotly.com/python/interactive-html-export/).
 
-## Proposed public compatibility contract
+## Public compatibility contract
 
 1. Extend semantic `Value` and the binding environment deliberately to store
    `PlotValue`; do not smuggle plots into `ScalarValue` or `MathValue`.
@@ -54,7 +54,7 @@ and [Plotly offline HTML export](https://plotly.com/python/interactive-html-expo
    can be a `ValueResult` whose `value` is a `PlotValue` and whose existing
    `MathResult` presentation is a stable text/LaTeX summary. The host dispatches
    on the semantic value. Precise summary strings and type narrowing require
-   acceptance fixtures before implementation.
+   acceptance fixtures in the v0.4 tests.
 3. Keep `eval_line` and `run` as the existing display-oriented APIs. For plots they
    return that summary, never binary data in the `latex` field. Old programs keep
    their results byte for byte. A host uses `evaluate` to access the rich value.
@@ -68,8 +68,7 @@ and [Plotly offline HTML export](https://plotly.com/python/interactive-html-expo
    constructors, function results and collection embedding unless separately
    specified. Freeze diagnostics for unsupported compositions.
 
-The implementation spec must decide when sampling runs and how all-invalid plots
-are reported. Recommended separation: structural construction succeeds without
+The v0.4 specification separates construction and sampling. Construction succeeds without
 expensive sampling; a sampling result returns data or a typed located diagnostic.
 Partial-domain warnings travel with data and must be displayed by the host.
 A later sampling failure does not undo an already committed plot binding. Source
@@ -78,12 +77,12 @@ revision or clearly label them historical. No current-call location is fabricate
 Distinguish a proved empty real domain from zero finite samples under a policy:
 the latter has unknown coverage and may reflect a missed narrow valid region.
 
-## Proposed semantics and limits
+## Semantics and limits
 
 Use the one/four-argument forms in the research: explicit bare-variable binding,
 outer-environment bounds, eager capture elsewhere, one-free-symbol inference,
 visible default [-10,10], finite increasing intervals and scalar curves.
-The candidate `plot` name must have a reserved-name compatibility decision; no
+The name `plot` is reserved in v0.4; earlier bindings need renaming. No
 global plotting variable or general keyword-argument grammar is introduced here.
 
 Preserve exact expressions until numeric sampling. Do not silently project
@@ -121,5 +120,5 @@ its own reviewed design and equivalence/performance evidence.
 Direct substitution may be too slow for dense/interactively resampled plots; the
 spike must measure it. A plain summary preserves old display APIs but cannot make
 them rich renderers. A separate host adds packaging work, yet preserves the core's
-testable no-I/O boundary. No performance measurements or dependency approvals are
-claimed by this proposal.
+testable no-I/O boundary. Dependency approval is recorded in ADR 0005;
+performance claims are limited to [local measured scopes](../benchmarks/s1-integration.md).

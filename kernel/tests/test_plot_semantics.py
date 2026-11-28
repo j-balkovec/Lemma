@@ -1,8 +1,18 @@
 """Versioned plotting syntax, eager capture, diagnostics and display compatibility."""
 
 import pytest
+import sympy as sp
 
-from lemma_math import ErrorResult, MathResult, PlotValue, Session, ValueResult
+from lemma_math import (
+    ErrorResult,
+    FunctionValue,
+    MathResult,
+    PlotValue,
+    Session,
+    ValueResult,
+    VectorValue,
+    sample_plot,
+)
 from lemma_math.ast import Evaluate, Name, PlotExpr
 from lemma_math.parser import parse_line
 
@@ -175,3 +185,68 @@ def test_local_binders_shadow_outer_plot_values(definition: str, text: str) -> N
 def test_plot_cannot_be_rebound_as_variable_or_parameter() -> None:
     for source in ("plot=3", "f(plot)=plot+1", "plot(x,plot,0,1)"):
         assert isinstance(Session().evaluate(source), ErrorResult)
+
+
+@pytest.mark.parametrize("source", ["  plot()", "  plot'(x)"])
+def test_plot_form_failures_have_exact_callee_spans(source: str) -> None:
+    result = Session().evaluate(source, line=7)
+    assert isinstance(result, ErrorResult)
+    assert (
+        result.error.line,
+        result.error.column,
+        result.error.end_line,
+        result.error.end_column,
+    ) == (7, 3, 7, 7)
+
+
+def test_plot_locations_count_pasted_symbols_as_original_code_points() -> None:
+    source = "\tplot(θ^2,θ,0,a)"
+    result = Session().evaluate(source, line=9)
+    assert isinstance(result, ErrorResult)
+    assert result.error.column == source.index("a") + 1
+    assert result.error.end_column == source.index("a") + 2
+
+
+def test_failed_deferred_sampling_preserves_plot_and_rejects_missing_curve() -> None:
+    session = Session()
+    value = _plot(session, "p=plot([x,i],x,-1,1)")
+    assert isinstance(sample_plot(value), ErrorResult)
+    assert _plot(session, "p") is value
+
+
+def test_structured_function_metadata_is_conservative_but_results_are_exact() -> None:
+    session = Session()
+    result = session.evaluate("f(t)=diff(vector([t]),x)")
+    assert isinstance(result, ValueResult)
+    assert isinstance(result.value, FunctionValue)
+    assert result.value.free_symbols == frozenset({"x"})
+    answer = session.evaluate("f(3)")
+    assert isinstance(answer, ValueResult)
+    assert isinstance(answer.value, VectorValue)
+    assert answer.value.free_symbols == frozenset()
+
+
+def test_curve_limit_is_checked_before_evaluating_function_calls() -> None:
+    source = "plot([" + ",".join(["missing(x)"] * 17) + "],x,-1,1)"
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult)
+    assert result.error.message == "A plot has too many curves; the limit is 16."
+
+
+def test_summary_failure_does_not_commit_a_plot_definition(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session = Session()
+    session.evaluate("p=3")
+
+    def unavailable(value: object) -> str:
+        raise ValueError("internal backend detail")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sp, "latex", unavailable)
+        result = session.evaluate("p=plot(x^2)")
+    assert isinstance(result, ErrorResult)
+    assert "internal backend" not in result.error.message
+    answer = session.eval_line("p")
+    assert isinstance(answer, MathResult)
+    assert answer.text == "3"

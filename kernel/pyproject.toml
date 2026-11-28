@@ -30,8 +30,8 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 python_version = "3.11"
 strict = true
 
-# SymPy ships no typing metadata. Keep the library and tests checked strictly;
-# only imports from the external CAS are treated as untyped.
+# SymPy is untyped; the optional renderer can be absent in core-only installs.
+# Installed renderer APIs and all project source remain strictly checked.
 [[tool.mypy.overrides]]
-module = ["sympy", "sympy.*"]
+module = ["sympy", "sympy.*", "matplotlib", "matplotlib.*"]
 ignore_missing_imports = true

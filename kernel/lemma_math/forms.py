@@ -13,6 +13,8 @@ from .ast import (
     Operation,
     OperationExpr,
     PlotExpr,
+    Position,
+    Span,
     Summation,
     Transform,
     TransformOperator,
@@ -59,17 +61,23 @@ def lower_call(call: Call) -> Expr:
 
 
 def _plot(call: Call) -> PlotExpr:
+    span = Span(
+        call.position,
+        Position(call.position.line, call.position.column + len(call.name)),
+    )
     if call.primes:
         fail(
             "A plot cannot be differentiated with primes.",
             call.position,
             "Differentiate the expression first, such as plot(diff(f(x),x),x,-5,5).",
+            span=span,
         )
     if len(call.arguments) not in (1, 4):
         fail(
             "Incorrect number of arguments for plot.",
             call.position,
             "Use plot(expr) or plot(expr, variable, lower, upper).",
+            span=span,
         )
     variable = None
     bounds = None

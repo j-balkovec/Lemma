@@ -74,19 +74,25 @@ def render_plot(data: PlotData, image_format: str = "svg") -> bytes | HostError:
         axes.set_ylabel("value", usetex=False, parse_math=False)
         axes.grid(visible=True, color="#d9dde3", linewidth=0.7)
         colors = ("#2864b4", "#c14f26", "#258054", "#8651a3", "#aa7a10", "#267b8c")
+        handles: list[Any] = []
+        labels: list[str] = []
         for index, series in enumerate(data.series):
-            for part_index, part in enumerate(series.segments):
+            labeled = False
+            for part in series.segments:
                 if not part:
                     continue
-                axes.plot(
+                lines = axes.plot(
                     [point[0] for point in part],
                     [point[1] for point in part],
                     color=colors[index % len(colors)],
                     linewidth=1.7,
                     marker="." if len(part) == 1 else None,
-                    label=series.label if part_index == 0 else "_nolegend_",
                 )
-        axes.legend(loc="best")
+                if not labeled:
+                    handles.append(lines[0])
+                    labels.append(series.label)
+                    labeled = True
+        axes.legend(handles=handles, labels=labels, loc="best")
         if data.warnings:
             figure.text(
                 0.12,

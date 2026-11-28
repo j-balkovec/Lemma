@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .errors import HostError
-from .process import ProgramOutput, run_program
+from .process import MAX_SOURCE_BYTES, ProgramOutput, run_program
 
 
 def _write_images(output: ProgramOutput, target: Path) -> tuple[Path, ...] | HostError:
@@ -36,7 +36,10 @@ def _write_images(output: ProgramOutput, target: Path) -> tuple[Path, ...] | Hos
         )
     finally:
         for temporary_path, _ in temporary:
-            temporary_path.unlink(missing_ok=True)
+            try:
+                temporary_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -64,11 +67,18 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     image_format = arguments.output.suffix.lower().removeprefix(".")
     try:
-        source = (
-            arguments.expr
-            if arguments.expr is not None
-            else arguments.file.read_text(encoding="utf-8")
-        )
+        if arguments.expr is not None:
+            source = arguments.expr
+        else:
+            with arguments.file.open("rb") as stream:
+                raw = stream.read(MAX_SOURCE_BYTES + 1)
+            if len(raw) > MAX_SOURCE_BYTES:
+                print(
+                    "Error: The program exceeds the 1 MiB source limit.",
+                    file=sys.stderr,
+                )
+                return 1
+            source = raw.decode("utf-8")
     except (OSError, UnicodeError):
         print("Error: The source file could not be read as UTF-8.", file=sys.stderr)
         return 1
