@@ -146,7 +146,7 @@ def protect_arguments(
     def protect(scalar: ScalarValue) -> ScalarValue:
         for symbol in scalar._expression.free_symbols:
             if symbol not in protected:
-                protected[symbol] = sp.Dummy(str(symbol))
+                protected[symbol] = sp.Dummy(symbol.name)
         return ScalarValue(scalar._expression.xreplace(protected))
 
     values = tuple(map_scalars(argument, protect) for argument in arguments)

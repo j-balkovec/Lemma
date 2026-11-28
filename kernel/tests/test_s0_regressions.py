@@ -116,3 +116,41 @@ def test_structured_substitution_replacements_still_require_scalars() -> None:
     result = Session().evaluate("at(vector([x]),x=vector([1]))")
     assert isinstance(result, ErrorResult), result
     assert result.error.message == "A scalar expression is required."
+
+
+@pytest.mark.parametrize("depth", [2, 3])
+@pytest.mark.parametrize(
+    ("argument", "display"), [("x", "x"), ("_x", "_x"), ("x+1", "x + 1")]
+)
+def test_nested_function_index_diagnostics_preserve_original_symbol_names(
+    depth: int, argument: str, display: str
+) -> None:
+    session = Session()
+    session.evaluate("f(v,k)=v[k]")
+    session.evaluate("g(v,k)=f(v,k)")
+    if depth == 3:
+        session.evaluate("h(v,k)=g(v,k)")
+    name = "g" if depth == 2 else "h"
+    result = session.evaluate(f"{name}(vector([1]),{argument})")
+    assert isinstance(result, ErrorResult), result
+    assert result.error.message == (
+        f"Index must be a concrete exact integer; got {display}."
+    )
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("diff(vector([a*x]),x)", "vector([x])"),
+        ("integrate(vector([a+x]),x,0,1)", "vector([x + 1/2])"),
+        ("sum(vector([a+x]),x,1,2)", "vector([2*x + 3])"),
+    ],
+)
+def test_nested_function_argument_symbols_remain_free_under_binders(
+    body: str, expected: str
+) -> None:
+    results = Session().run(f"f(a)={body}\ng(a)=f(a)\nh(a)=g(a)\nh(x)")
+    assert all(not isinstance(result, ErrorResult) for result in results), results
+    result = results[-1]
+    assert isinstance(result, MathResult), result
+    assert result.text == expected
