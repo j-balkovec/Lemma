@@ -66,10 +66,13 @@ def render_value(
             arguments = ", ".join(parameters)
             latex_arguments = ", ".join(_name(parameter) for parameter in parameters)
             if isinstance(body, FunctionTemplate):
-                text = f"({arguments}) -> {body.source}"
+                source = body.source
+                for variable in body.derivatives:
+                    source = f"diff({source},{variable})"
+                text = f"({arguments}) -> {source}"
                 latex = rf"\operatorname{{function}}\left({latex_arguments}\right)"
                 if name is not None:
-                    text = f"{name}({arguments}) = {body.source}"
+                    text = f"{name}({arguments}) = {source}"
                     latex = rf"{_name(name)}{{\left({latex_arguments} \right)}}\quad\text{{defined function}}"
                 return MathResult(text, latex)
             _validate(body, position)

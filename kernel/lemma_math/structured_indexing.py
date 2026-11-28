@@ -20,9 +20,14 @@ def exact_index(value: MathValue, length: int, axis: int, span: Span) -> int:
     if not isinstance(value, ScalarValue) or not isinstance(
         value._expression, sp.Integer
     ):
-        rendered = (
-            sp.sstr(value._expression) if isinstance(value, ScalarValue) else value.kind
-        )
+        if isinstance(value, ScalarValue):
+            expression = value._expression
+            public_symbols = {
+                symbol: sp.Symbol(symbol.name) for symbol in expression.atoms(sp.Dummy)
+            }
+            rendered = sp.sstr(expression.xreplace(public_symbols))
+        else:
+            rendered = value.kind
         diagnostics.index_type_error(rendered, span)
     index = int(value._expression)
     if not 1 <= index <= length:

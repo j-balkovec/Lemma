@@ -2,7 +2,14 @@
 
 import pytest
 
-from lemma_math import ErrorResult, MathResult, Session, ValueResult
+from lemma_math import (
+    ErrorResult,
+    FunctionValue,
+    MathResult,
+    Session,
+    ValueResult,
+    VectorValue,
+)
 
 
 @pytest.mark.parametrize(
@@ -37,7 +44,7 @@ def test_structured_function_with_scalar_parameter_returns_a_vector_derivative()
     session.eval_line("g=f'")
     result = session.evaluate("g(3)")
     assert isinstance(result, ValueResult), result
-    assert result.value.kind == "vector"
+    assert isinstance(result.value, VectorValue)
     assert result.value.shape == (2,)
     assert result.value.free_symbols == frozenset()
     assert result.presentation.text == "vector([1, 6])"
@@ -108,12 +115,16 @@ def test_map_requires_a_container() -> None:
 
 
 @pytest.mark.parametrize("prefix", ["", "x=vector([1])\n"])
-def test_outer_bindings_do_not_change_scalar_parameter_classification(prefix: str) -> None:
+def test_outer_bindings_do_not_change_scalar_parameter_classification(
+    prefix: str,
+) -> None:
     results = Session().run(prefix + "f(x)=sin(x)\nf(vector([0,pi]))")
     assert isinstance(results[-1], ErrorResult)
 
 
-def test_shadowed_noncallable_builtin_is_rejected_when_defining_structured_function() -> None:
+def test_shadowed_noncallable_builtin_is_rejected_when_defining_structured_function() -> (
+    None
+):
     session = Session()
     session.evaluate("sin=2")
     result = session.evaluate("f(v)=sin(v)+vector([0])")
@@ -122,11 +133,14 @@ def test_shadowed_noncallable_builtin_is_rejected_when_defining_structured_funct
 
 
 @pytest.mark.parametrize("operation", ["diff", "integrate"])
-def test_calculus_output_symbols_are_in_structured_function_metadata(operation: str) -> None:
+def test_calculus_output_symbols_are_in_structured_function_metadata(
+    operation: str,
+) -> None:
     session = Session()
     session.evaluate("x=2")
     result = session.evaluate(f"f(t)={operation}(vector([t*x^2]),x)")
     assert isinstance(result, ValueResult)
+    assert isinstance(result.value, FunctionValue)
     assert result.value.free_symbols == frozenset({"x"})
 
 

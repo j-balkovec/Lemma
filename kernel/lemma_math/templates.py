@@ -105,6 +105,7 @@ def make_template(
             free.update(value.free_symbols)
         elif name not in scalar_functions | STRUCTURED_NAMES | {"pi", "e", "i", "inf"}:
             free.add(name)
+    free.update(_calculus_outputs(expression, frozenset(parameters)))
     return FunctionTemplate(
         expression,
         tuple((name, value) for name, value in environment.items() if name in names),
@@ -187,4 +188,48 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
                     operation.bounds.upper, bound
                 )
             return names
+    return frozenset()
+
+
+def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
+    """Track local calculus symbols that can survive without capturing globals."""
+    match expression:
+        case OperationExpr(operation, _):
+            if isinstance(operation, Transform):
+                return _calculus_outputs(operation.expression, bound)
+            variable = operation.variable.name
+            names = _calculus_outputs(operation.expression, bound | {variable})
+            if (
+                isinstance(operation, Derivative)
+                or isinstance(operation, Integral)
+                and operation.bounds is None
+            ) and variable not in bound:
+                names |= {variable}
+            if isinstance(operation, Limit):
+                names |= _calculus_outputs(operation.point, bound)
+            elif (
+                isinstance(operation, (Integral, Summation))
+                and operation.bounds is not None
+            ):
+                names |= _calculus_outputs(
+                    operation.bounds.lower, bound
+                ) | _calculus_outputs(operation.bounds.upper, bound)
+            return names
+        case Substitute(operand, bindings, _):
+            names = frozenset(binding.target.name for binding in bindings)
+            return _calculus_outputs(operand, bound | names).union(
+                *(_calculus_outputs(binding.expression, bound) for binding in bindings)
+            )
+        case Group(operand, _) | Negative(operand, _):
+            return _calculus_outputs(operand, bound)
+        case Binary(_, left, right, _):
+            return _calculus_outputs(left, bound) | _calculus_outputs(right, bound)
+        case Call(_, elements, _, _, _) | ListLiteral(elements, _):
+            return frozenset().union(
+                *(_calculus_outputs(element, bound) for element in elements)
+            )
+        case Index(base, indices, _):
+            return _calculus_outputs(base, bound).union(
+                *(_calculus_outputs(index, bound) for index in indices)
+            )
     return frozenset()

@@ -158,7 +158,11 @@ class Evaluator:
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
         if not isinstance(result, FunctionValue):
-            _validate_math(result, node.position)
+            _validate_math(
+                result,
+                node.position,
+                call_span(node) if isinstance(node, Call) else None,
+            )
         return result
 
     def math_value(self, node: Expr) -> MathValue:
@@ -361,7 +365,9 @@ class Evaluator:
             )
         value = self.math_value(node.arguments[1])
         if isinstance(value, ScalarValue):
-            invalid_arguments("map", "map(f, value) with a list, vector, or matrix", node)
+            invalid_arguments(
+                "map", "map(f, value) with a list, vector, or matrix", node
+            )
 
         def apply(scalar: ScalarValue) -> ScalarValue:
             result = self.apply_function(function, (scalar,), node)
@@ -372,17 +378,6 @@ class Evaluator:
         return map_scalars(value, apply)
 
     def _substitute(self, node: Substitute) -> MathValue:
-        for binding in node.bindings:
-            previous = self._environment.get(binding.target.name)
-            if previous is not None and not isinstance(
-                previous, (ScalarValue, FunctionValue)
-            ):
-                fail(
-                    "Only scalar symbols can be replaced by at.",
-                    binding.target.position,
-                    "Substitute scalar entries, or pass structured values as function arguments.",
-                    span=binding.target.span,
-                )
         local = self.with_variables(tuple(binding.target for binding in node.bindings))
         expression = local.math_value(node.expression)
         replacements = {
@@ -430,7 +425,9 @@ def _rename_bound_variables(expression: sp.Expr) -> sp.Expr:
     return expression if isinstance(expression, sp.Symbol) else expression.as_dummy()
 
 
-def _validate_math(value: MathValue, position: Position) -> None:
+def _validate_math(
+    value: MathValue, position: Position, span: Span | None = None
+) -> None:
     from .values import MatrixValue, VectorValue
 
     if isinstance(value, ScalarValue):
@@ -439,14 +436,15 @@ def _validate_math(value: MathValue, position: Position) -> None:
                 "The expression is undefined.",
                 position,
                 "Check the function domain and remove undefined arithmetic.",
+                span=span,
             )
     elif isinstance(value, ListValue):
         for item in value.items:
-            _validate_math(item, position)
+            _validate_math(item, position, span)
     elif isinstance(value, VectorValue):
         for item in value.entries:
-            _validate_math(item, position)
+            _validate_math(item, position, span)
     elif isinstance(value, MatrixValue):
         for row in value.rows:
             for item in row:
-                _validate_math(item, position)
+                _validate_math(item, position, span)
