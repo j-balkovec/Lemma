@@ -38,7 +38,33 @@ The project deliberately uses `package = false` and pytest's `pythonpath` instea
 of an editable installation: hidden `.pth` files on macOS Desktop can break imports.
 SymPy is the untyped algebra boundary. The optional Matplotlib host imports may
 be absent in core-only environments; installed renderer APIs and all project
-source remain strictly checked.
+source remain strictly checked. Optional notebook dependencies are installed with
+`uv sync --extra plotting --extra notebook`; the pure core still needs only SymPy.
+
+## VS Code and notebook hosts
+
+The [VS Code extension](../extensions/vscode/README.md) adds `.lemma` highlighting,
+completion, hover, signatures, definitions and parse-only live diagnostics.
+`lemma_tooling/` owns its bounded JSON analysis worker and shared help catalog.
+It parses with the maintained parser and never evaluates while typing.
+
+`lemma_jupyter/` is an optional standard Jupyter adapter. Each kernel owns one
+Session; explicit cell execution publishes text/LaTeX and optional PNG plots.
+A cell stops at its first error, preserving earlier successful definitions.
+Restart clears state; edited cells do not automatically replay later cells.
+This host policy differs deliberately from `Session.run`, which continues after
+errors. The mathematical results themselves are unchanged.
+
+```sh
+uv sync --python 3.12 --extra plotting --extra notebook
+uv run --extra plotting --extra notebook python -m lemma_jupyter.install --user
+```
+
+Open [getting-started.ipynb](examples/notebooks/getting-started.ipynb) in a Jupyter
+frontend and select **Lemma Math**. See the [guide](../docs/guides/vscode-notebooks.md)
+and [ADR 0008](../docs/decisions/0008-vscode-and-jupyter-hosts.md) for trust,
+source-versus-executed completion and installation details. Hosts own all I/O;
+`lemma_math/` has no dependency on them.
 
 ## Public API
 

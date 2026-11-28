@@ -5,7 +5,7 @@ data analysis compose in one program. Python and SymPy remain the core
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Wolfram supplies the breadth and
 coherence benchmark; Lemma keeps its own syntax and specified semantics.
 
-Updated **2026-11-28: S0/S1 and two S2 packets are implemented**. The six L2
+Updated **2026-11-28: S0/S1, two S2 packets and the editor/notebook pivot are implemented**. The six L2
 regressions are fixed; real 2D plots export through an optional Matplotlib host.
 v0.5 adds comparisons, booleans and scalar piecewise functions; v0.6 adds scoped
 finite-real/sign/integer assumptions and conditional scalar results. Remaining S2 and
@@ -20,6 +20,12 @@ acceptance criteria, risks and the decision backlog. Research:
 [plotting](research/plotting.md), [physics and numerics](research/physics-and-numerics.md),
 [statistics and data](research/statistics-and-data.md).
 
+The owner prioritized interactive use before more solver breadth. The local
+VS Code extension and standard Jupyter kernel now provide `.lemma` editing,
+IntelliSense, syntax diagnostics and explicit cell execution with rich math/plots.
+See the [guide](guides/vscode-notebooks.md), [host decision](decisions/0008-vscode-and-jupyter-hosts.md)
+and [implementation record](plans/vscode-notebooks.md). Language semantics remain v0.6.
+
 ## Already built
 
 | Milestone | Current state |
@@ -30,6 +36,7 @@ acceptance criteria, risks and the decision backlog. Research:
 | S1: v0.4 plots | Captured scalar curves, finite real sampling with gaps/warnings, optional PNG/SVG host and process deadlines |
 | First S2 slice: v0.5 conditions | Explicit predicates, unknown truth, logic, guarded scalar piecewise functions, conditional plots and versioned calculus/domain limits |
 | Second S2 packet: v0.6 assumptions | Scoped real/sign/integer facts, conditional scalars, requirement-preserving arithmetic/calls/substitution and domain-filtered plots |
+| Editor/notebook host v0.1 | Local VSIX, `.lemma` highlighting, completion/hover/signatures/navigation, reference-parser diagnostics and standard persistent Jupyter kernel with text/LaTeX/PNG, interruption and restart |
 
 Matrices and `linsolve` are not future work from scratch. Today `linsolve(A,b)`
 requires a square, provably invertible matrix and matching vector/matrix RHS.
@@ -55,7 +62,14 @@ after S2; units/constants and statistics can proceed in parallel once their shar
 value contracts are stable. Existing `TODO(L3)` references still mean symbolic
 programming, now covered by S2; stage labels do not silently rename that milestone.
 
-## Next S2 packet
+## Current priority and next S2 packet
+
+Use the delivered editor/notebook workflow on real derivations first. The next
+usability pass should address observed friction, then add release packaging and
+cross-platform evidence. Full LSP interoperability, debugger support, richer plot
+interaction and automatic dependency/recomputation tracking remain future work.
+The host milestone is independent of S2; it does not declare the remaining
+scientific foundations complete.
 
 Specify conditional solution/result sets: finite, empty, infinite and unresolved
 answers with explicit domains. These must preserve the requirements introduced by
@@ -100,8 +114,9 @@ and [ADR 0005](decisions/0005-matplotlib-plot-host.md). The core's no-I/O contra
   notes, a documented source-file format and host output contracts.
 - Add data import/export at the host boundary, reusable scientific examples and
   reproducible environment/backend metadata as the relevant stages arrive.
-- Add editor diagnostics/completion and notebook integration on the public API;
-  building a graphical editor remains a non-goal.
+- The first editor diagnostics/completion and standard notebook integration are
+  delivered on the public API; extend them from real usage. Building a graphical
+  editor remains a non-goal.
 - Expand plots to scatter/histograms, parametric/polar, contours/surfaces and
   vector fields as the underlying value/data models mature.
 

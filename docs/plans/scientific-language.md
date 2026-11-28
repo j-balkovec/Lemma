@@ -292,7 +292,10 @@ is versioned; a broad Wolfram comparison score never substitutes for these check
 S0/S1's packet is delivered: regression fixes, accepted ADRs, v0.4 semantics,
 pure sampling, actual exports, reviewed host isolation and measured performance.
 S2's relations/Boolean/piecewise packet is delivered in v0.5 and explicit scoped
-assumptions/conditional scalars in v0.6. Next specify conditional solution/result
-sets with finite/empty/infinite/unresolved outcomes and retained requirements.
+assumptions/conditional scalars in v0.6. The owner then prioritized editing and
+cell execution: the [VS Code/Jupyter milestone](vscode-notebooks.md) is delivered
+without changing mathematical semantics. Validate real workflows with those
+hosts before expanding them. The next mathematical packet remains conditional
+solution/result sets with finite/empty/infinite/unresolved outcomes and retained requirements.
 Precision, strings/options and modules remain separate contracts. Reassess
 priorities using real usage; dates follow evidence.

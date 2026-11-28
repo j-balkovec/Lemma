@@ -37,6 +37,34 @@ Matplotlib. A bounded JSON worker covers evaluation/sampling/rendering under a
 deadline; the parent owns export and exact child cleanup. Host font caches persist
 across workers for startup performance, without storing mathematical state.
 
+## Editor and notebook hosts
+
+[ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md) adds two sibling hosts;
+neither is imported by the language core:
+
+```
+VS Code native providers -> bounded JSON worker in lemma_tooling -> parser/AST
+standard Jupyter frontend -> lemma_jupyter -> per-kernel Session
+                                         -> optional lemma_host PNG rendering
+```
+
+The extension in `extensions/vscode/` owns TextMate highlighting and native
+completion, hover, signature, definition, symbol and diagnostic providers. The
+Python analysis worker uses the reference parser without evaluating documents.
+A shared help catalog serves both hosts. Python locations remain code points;
+the editor explicitly maps them to UTF-16. Analysis children use fixed isolated
+launchers, argument arrays, input/output/deadline budgets and Workspace Trust.
+The VSIX includes a generated copy of maintained Python sources.
+
+The optional Jupyter adapter owns transport and a Session for each kernel.
+Cells execute sequentially when requested, stop at their first error, and retain
+earlier successful definitions. Standard interruption/restart controls handle
+execution; restart recreates state. Each mathematical line publishes text/LaTeX,
+and plots additionally publish PNG/warnings when the renderer is installed.
+Editor intelligence follows preceding source; kernel completion follows executed
+bindings. Neither automatically recomputes edited cells. These host policies do
+not alter v0.6 mathematics or `Session.run`'s continue-after-error behavior.
+
 ## Boundaries
 
 - **Syntax is backend-independent.** The lexer, parser and AST never import SymPy. This keeps grammar and source-coordinate tests independent of algebra and makes the syntax layer easier to maintain.

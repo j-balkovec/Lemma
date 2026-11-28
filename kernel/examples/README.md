@@ -1,7 +1,9 @@
 # Executable language examples
 
 These plain-text programs are evaluated by the reference tests through the public
-Session API. The language file extension remains a separate product decision.
+Session API. New editor source files use `.lemma` under
+[ADR 0008](../../docs/decisions/0008-vscode-and-jupyter-hosts.md); existing `.txt`
+programs remain valid and are not globally reassociated in VS Code.
 
 | Program | Covers |
 | --- | --- |
@@ -14,6 +16,8 @@ Session API. The language file extension remains a separate product decision.
 | [plotting.txt](plotting.txt) | Direct/function/multiple scalar curves and optional SVG/PNG export |
 | [conditions.txt](conditions.txt) | Predicates, guarded reciprocal, clipping, exact boundaries and a piecewise plot |
 | [assumptions.txt](assumptions.txt) | Scoped domains, guarded constant results, numeric discharge and a restricted-domain plot |
+| [editor-tour.lemma](editor-tour.lemma) | VS Code editing and `# %%` cell boundaries for conversion to a notebook |
+| [getting-started.ipynb](notebooks/getting-started.ipynb) | Standard Jupyter cells, retained state, eager capture, exact math and a visible plot |
 
 Run the reference checks from the kernel directory:
 
@@ -40,3 +44,7 @@ sampling warnings, and [conditions guide](../../docs/guides/conditions.md) for
 the v0.5 first S2 slice and its limits.
 The [assumptions guide](../../docs/guides/assumptions.md) covers v0.6's explicit
 requirements and their propagation through calculations and plots.
+
+Notebook setup and execution are covered by the
+[VS Code/notebook guide](../../docs/guides/vscode-notebooks.md). The notebook test
+validates its format and executes every code cell through the notebook host.

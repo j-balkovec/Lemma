@@ -3,13 +3,16 @@
 Lemma's maintained implementation is Python/SymPy. S0 correctness fixes and S1
 plotting are delivered; v0.5 adds the first S2 slice of conditions and piecewise
 functions; v0.6 adds scoped assumptions and retained conditional scalar results.
-Remaining S2 work and S3–S6 are planned extensions.
+The local VS Code extension and standard Jupyter kernel are delivered under
+[ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md). Remaining S2 work and S3–S6
+are planned extensions.
 
 ## Start here
 
 | Task | Read |
 | --- | --- |
 | Run the language from Python | [Kernel README and public API](../kernel/README.md) |
+| Edit in VS Code or execute notebook cells | [Editor and notebook guide](guides/vscode-notebooks.md) |
 | Export a graph | [Plotting guide](guides/plotting.md) |
 | Use conditions and piecewise functions | [Conditions guide](guides/conditions.md) |
 | Simplify under explicit domains | [Scoped assumptions guide](guides/assumptions.md) |
@@ -35,6 +38,8 @@ Remaining S2 work and S3–S6 are planned extensions.
   compatibility limits and verification.
 - [Scoped assumptions implementation record](plans/s2-assumptions.md): v0.6
   requirements, validation and consequences for future solver/results design.
+- [Editor/notebook implementation record](plans/vscode-notebooks.md): delivered
+  host scope, packaging, validation and remaining usability work.
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
 

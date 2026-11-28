@@ -4,7 +4,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a small math language with whiteboard-style syntax. Its pure Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. `kernel/lemma_host/` optionally exports PNG/SVG with Matplotlib and isolated worker deadlines. Editor integration remains future work.
+Lemma is a small math language with whiteboard-style syntax. Its pure Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. Optional hosts provide Matplotlib exports, VS Code `.lemma` editing and standard Jupyter cell execution. [ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md) owns the editor/notebook boundary.
 
 ## Repo layout (update when it changes)
 
@@ -13,10 +13,13 @@ AGENTS.md            repository-wide entry point linking to this manual
 kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
   lemma_host/        optional static plot renderer, isolated worker and export CLI
+  lemma_tooling/     shared help catalog and bounded parse-only analysis worker
+  lemma_jupyter/     optional standard Jupyter kernel and kernelspec installer
   benchmarks/        reproducible construction/sampling/rendering/CLI measurements
   specs/             all language specs (v0 through v0.6) and language-level decisions
   examples/          executable example programs, run by the tests
   tests/             the conformance suite
+extensions/vscode/   native language providers, TextMate grammar, tests and VSIX build
 docs/                vision, roadmap, architecture, engineering standards, this manual
   README.md          documentation navigation hub
   decisions/         repository-level decisions (ADRs)
@@ -33,7 +36,8 @@ branding/            saved logo artwork and design notes
 
 ## Commands
 
-Run from `kernel/`. Never guess a command; if it is missing here, ask.
+Run Python commands from `kernel/`. The editor commands below run from
+`extensions/vscode/`. New host commands are defined by [ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md).
 
 - Install dependencies: `uv sync --python 3.12`
 - Tests: `uv run pytest`
@@ -48,18 +52,41 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Plot benchmarks: `uv run --extra plotting python -m benchmarks.plotting --output ../docs/benchmarks/data/plotting-local.json` (use a new filename for new evidence)
 - Conditions benchmarks: `uv run python -m benchmarks.conditions --output ../docs/benchmarks/data/conditions-local.json`
 - Assumptions benchmarks: `uv run python -m benchmarks.conditions --suite assumptions --output ../docs/benchmarks/data/assumptions-local.json`
+- All optional dependencies: `uv sync --python 3.12 --extra plotting --extra notebook`
+- Complete host/core suite: `uv run --extra plotting --extra notebook pytest`
+- Full format check: `uv run --extra plotting --extra notebook ruff format --check .`
+- Full lint: `uv run --extra plotting --extra notebook ruff check .`
+- Full types: `uv run --extra plotting --extra notebook mypy --strict .`
+- Register the notebook kernel: `uv run --extra plotting --extra notebook python -m lemma_jupyter.install --user`
+
+From `extensions/vscode/`:
+
+- Install locked development tools: `npm ci`
+- Format: `npm run format`; check: `npm run format:check`
+- Type check: `npm run build` (generates the payload/catalog), then `npm run check`
+- Unit, real parser-worker and TextMate tests: `npm test`
+- Real VS Code extension-host tests: `npm run test:vscode`
+- Local VSIX: `npm run package`; output is `dist/lemma-math-0.1.0.vsix`
+- Dependency audit: `npm audit`
+
+Never publish the extension to Marketplace or push Git without an owner request.
+Use the [setup guide](guides/vscode-notebooks.md) for local installation. Keep
+`uv run --extra plotting --extra notebook` on full-host commands so uv retains
+both optional extras. Test-editor profiles, payloads, node_modules and VSIX files
+are generated/ignored. Extension tests use an installed VS Code where available;
+otherwise the test runner downloads a separate copy.
 
 ## Who owns what
 
 - **Language agent (Codex):** the Lemma Math language and its implementation in `kernel/`, including every versioned spec in `kernel/specs/`.
-- **Tooling agent (Claude):** everything around the language: these docs, the README, packaging, CI, the future terminal host and editor support. It does not change language behaviour; if the language seems to need a change, it says so instead.
+- **Tooling agent (Claude by default; Codex for the owner-directed editor/notebook pivot):** docs, packaging, CI, plot/editor/notebook hosts and future terminal tooling. Tooling does not change language behaviour; needed semantic changes go through the language specification.
 - **Project owner:** decides direction, accepts ADRs, and approves language changes.
 
 ## How to work
 
 1. **One task, one change.** Implement exactly what the task or spec asks. No drive-by refactors, no "while I was here" edits.
 2. **Incremental.** Smallest working step first. Get it running end to end before generalizing.
-3. **Minimal dependencies.** Do not add a Python dependency without stating why. SymPy is the core runtime dependency; optional host rendering uses Matplotlib under [ADR 0005](decisions/0005-matplotlib-plot-host.md). Development tools (pytest, ruff, mypy) need no decision. Anything else needs an ADR.
+3. **Minimal dependencies.** Do not add a Python dependency without stating why. SymPy is the core runtime dependency; optional host rendering uses Matplotlib under [ADR 0005](decisions/0005-matplotlib-plot-host.md). Optional notebooks use ipykernel/nbformat under [ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md). Development tools need no runtime decision. Anything else needs an ADR.
 4. **Preserve behaviour.** Working programs keep working. Deliberate semantic changes get a new language version and a spec update.
 5. **Specs are the contract.** Write the spec with examples first, then tests for its acceptance criteria, then code. Report which criteria pass.
 6. **Respect the budgets** in [vision.md](vision.md). If a change risks them, say so.
@@ -84,3 +111,5 @@ Append a line here every time an agent makes a mistake worth preventing.
 - The repository may live in an iCloud-synced folder, which marks new files hidden. Python skips hidden `.pth` files, so `kernel/` uses `package = false` and pytest's `pythonpath` instead of an editable install.
 - Explicit SymPy `refine`/`ask` assumptions can still consult ambient contexts. Scope refinement uses fresh intrinsic-assumption symbols, simultaneous forward substitution that respects binders, and restoration of exact original identities; retain domain facts separately under ADR 0007.
 - Hygienic diagnostic normalization must preserve real identifiers such as `_x`. Use impossible private spellings and normalize both Dummy and display-normalized Symbol spellings, including nested scopes; never replace a valid identifier globally in an error string.
+- Editor ranges use original AST spans, including pasted aliases such as `θ`; canonical identifier length is not source width. Convert code-point positions to UTF-16 explicitly.
+- A blocked kernel cannot reliably flush a readiness message through its own event loop. Interruption tests synchronize through an explicit test-only readiness marker before signaling the owned process.

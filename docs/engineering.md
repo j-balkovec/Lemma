@@ -39,7 +39,21 @@ session          bindings for one program, public API
 - `lemma_math/` never reads globals; state lives on the `Session`.
 - No bare `except:` or `except Exception:` without converting to a typed error value. User mistakes and backend failures become `ErrorResult`s, never crashes.
 - No new runtime dependency without an ADR. SymPy is the core dependency;
-  Matplotlib is confined to the optional plot host under [ADR 0005](decisions/0005-matplotlib-plot-host.md).
+  Matplotlib is confined to the optional plot host under [ADR 0005](decisions/0005-matplotlib-plot-host.md),
+  and ipykernel/nbformat to optional notebook tooling under
+  [ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md).
+
+## 3a. Editor tooling
+
+- TypeScript is strict; keep runtime dependencies minimal and generated Python
+  payloads out of source control. Build copies the maintained core and host files.
+- Run Prettier, strict compilation, Node/TextMate tests and actual extension-host
+  tests. Hosts may do I/O; the core remains pure. Editor analysis never evaluates
+  a user's program, and Python launch requires Workspace Trust.
+- Use argument arrays and isolated fixed launchers. Kill only owned children;
+  enforce analysis deadlines/input/output budgets and reject malformed replies.
+- Python coordinates count original Unicode code points; VS Code ranges use
+  UTF-16. Notebook source-order intelligence is distinct from executed state.
 
 ## 4. Testing
 
