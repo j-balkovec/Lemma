@@ -26,7 +26,7 @@ class LemmaKernel(_KernelBase):
     """A dedicated mathematical kernel; no Python shell, magics or source eval."""
 
     implementation = "lemma-math"
-    implementation_version = "0.1.0"
+    implementation_version = "0.1.1"
     language = "lemma"
     language_version = "0.6.0"
     language_info = {

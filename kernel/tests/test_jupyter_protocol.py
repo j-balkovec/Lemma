@@ -143,12 +143,14 @@ def test_real_error_stops_cell_and_silent_execution_retains_state(
 def test_real_plot_message_contains_png(running_kernel: tuple[Any, Any, Path]) -> None:
     pytest.importorskip("matplotlib")
     _, client, _ = running_kernel
-    result, messages = execute(client, "plot(x^2,x,-1,1)")
+    execute(client, "f(x)=x^2+3*x")
+    result, messages = execute(client, "plot(f(x),x,-3,3)")
     assert result["status"] == "ok", result
     image = next(
         item["image/png"] for item in displays(messages) if "image/png" in item
     )
     assert base64.b64decode(image).startswith(b"\x89PNG\r\n\x1a\n")
+    assert set(displays(messages)[0]) == {"image/png", "text/plain"}
 
 
 def test_controlled_interrupt_and_restart_use_standard_kernel_controls(

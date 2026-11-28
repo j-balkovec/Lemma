@@ -100,7 +100,6 @@ class CellExecutor:
                 continue
             bundle = {
                 "text/plain": result.presentation.text,
-                "text/latex": "$$" + result.presentation.latex + "$$",
             }
             warnings: tuple[str, ...] = ()
             if isinstance(result.value, PlotValue):
@@ -131,6 +130,9 @@ class CellExecutor:
                     )
                 bundle["image/png"] = b64encode(image).decode("ascii")
                 warnings = data.warnings
+            else:
+                # VS Code prefers LaTeX to PNG; a plot summary would hide the graph.
+                bundle["text/latex"] = "$$" + result.presentation.latex + "$$"
             total_bytes += sum(len(value.encode("utf-8")) for value in bundle.values())
             if total_bytes > MAX_OUTPUT_BYTES:
                 return CellResult(

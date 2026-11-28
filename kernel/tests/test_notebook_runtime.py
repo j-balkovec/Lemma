@@ -1,6 +1,7 @@
 """Persistent cells, explicit errors and rich output use the unchanged core API."""
 
 import base64
+from math import cos, exp, sin, sqrt
 from pathlib import Path
 
 import pytest
@@ -97,3 +98,70 @@ def test_plot_output_is_real_png_with_warnings() -> None:
     )
     assert base64.b64decode(image).startswith(b"\x89PNG\r\n\x1a\n")
     assert any("stream" in output for output in result.outputs)
+
+
+def test_function_plot_displays_image_instead_of_competing_latex_summary() -> None:
+    pytest.importorskip("matplotlib")
+    executor = CellExecutor()
+    texts(executor, "f(x)=x^2+3*x")
+    result = executor.execute("plot(f(x),x,-3,3)")
+    assert result.error is None
+    data = result.outputs[0]["data"]
+    assert set(data) == {"image/png", "text/plain"}
+    assert data["text/plain"] == "plot(1 curve, x in [-3, 3])"
+    assert base64.b64decode(data["image/png"]).startswith(b"\x89PNG\r\n\x1a\n")
+    assert "text/latex" in executor.execute("f'(x)").outputs[0]["data"]
+
+
+def test_advanced_oscillator_notebook_matches_independent_physics_checks() -> None:
+    nbformat = pytest.importorskip("nbformat")
+    pytest.importorskip("matplotlib")
+    path = Path(__file__).parents[1] / "examples/notebooks/damped-oscillator.ipynb"
+    document = nbformat.read(path, as_version=4)
+    nbformat.validate(document)
+    executor = CellExecutor()
+    results: dict[str, list[str]] = {}
+    images = 0
+    for cell in document.cells:
+        if cell.cell_type != "code":
+            continue
+        result = executor.execute(cell.source, cell_id=cell.id)
+        assert result.error is None, (cell.id, result.error)
+        results[cell.id] = [
+            output["data"]["text/plain"]
+            for output in result.outputs
+            if "data" in output
+        ]
+        for output in result.outputs:
+            if "data" in output and "image/png" in output["data"]:
+                assert set(output["data"]) == {"image/png", "text/plain"}
+                images += 1
+    assert images == 4
+    assert results["initial-system"][-2:] == [
+        "coeffs = vector([1, 1/2])",
+        "vector([0, 0])",
+    ]
+    assert results["initial-values"][-2:] == ["1", "0"]
+    assert results["equation-check"][-1] == "0"
+    assert results["energy-check"][-3:-1] == ["0", "5/2"]
+    assert results["damping-family"][-1] == "0"
+
+    def response(time: float, damping: float) -> float:
+        frequency = sqrt(5 - damping**2)
+        return exp(-damping * time) * (
+            cos(frequency * time) + damping * sin(frequency * time) / frequency
+        )
+
+    velocity = -5 * exp(-1) * sin(2) / 2
+    assert float(results["numeric-state"][0]) == pytest.approx(
+        response(1, 1), abs=1e-14
+    )
+    assert float(results["numeric-state"][1]) == pytest.approx(velocity, abs=1e-14)
+    velocity_at_two = -5 * exp(-2) * sin(4) / 2
+    remaining_energy = (velocity_at_two**2 / 2 + 5 * response(2, 1) ** 2 / 2) / 2.5
+    assert float(results["energy-check"][-1]) == pytest.approx(
+        remaining_energy, abs=1e-14
+    )
+    step = 1e-5
+    sensitivity = (response(2, 1 + step) - response(2, 1 - step)) / (2 * step)
+    assert float(results["sensitivity"][-2]) == pytest.approx(sensitivity, abs=1e-9)

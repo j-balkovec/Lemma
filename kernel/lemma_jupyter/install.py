@@ -25,7 +25,7 @@ def kernel_spec() -> dict[str, object]:
         "interrupt_mode": "signal",
         "metadata": {
             "debugger": False,
-            "lemma": {"implementation": "lemma-math", "version": "0.1.0"},
+            "lemma": {"implementation": "lemma-math", "version": "0.1.1"},
         },
     }
 
