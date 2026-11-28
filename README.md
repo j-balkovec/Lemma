@@ -8,14 +8,14 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](docs/system_requirements.md)
 [![SymPy](https://img.shields.io/badge/backend-SymPy-3B5526?logo=sympy&logoColor=white)](docs/decisions/0001-lemma-math-on-sympy.md)
-[![Language v0.4](https://img.shields.io/badge/language-v0.4-C8B08A)](kernel/specs/v0.4.md)
+[![Language v0.6](https://img.shields.io/badge/language-v0.6-C8B08A)](kernel/specs/v0.6.md)
 [![uv](https://img.shields.io/badge/managed%20with-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 <br>
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-C8B08A)](docs/roadmap.md)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
 [![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
 
-[Tour](#a-quick-look) · [Plotting](docs/guides/plotting.md) · [Spec](kernel/specs/v0.4.md) · [Design](kernel/LANGUAGE_DESIGN.md) · [Roadmap](docs/roadmap.md) · [Decisions](docs/decisions/)
+[Tour](#a-quick-look) · [Plotting](docs/guides/plotting.md) · [Assumptions](docs/guides/assumptions.md) · [Spec](kernel/specs/README.md) · [Design](kernel/LANGUAGE_DESIGN.md) · [Roadmap](docs/roadmap.md) · [Decisions](docs/decisions/)
 
 </div>
 
@@ -62,6 +62,7 @@ Mistakes come back as values with a position and a hint, never a stack trace. Ty
 - **Whiteboard syntax:** implicit multiplication (`2x`, `x sin(x)`), `name(...)` as a call and `name (...)` as a product, ambiguous input rejected with a suggestion.
 - **Plots (v0.4):** `plot(x^2)`, `plot(f(x))`, explicit ranges and multiple scalar curves; optional Matplotlib exports PNG/SVG with domain and sampling warnings.
 - **Conditions (v0.5):** exact comparisons, `true`/`false`, `not`/`and`/`or`, unresolved predicates and guarded scalar piecewise functions, with an explicit fallback.
+- **Scoped assumptions (v0.6):** finite-real, positive, negative and integer domains; conditional scalar results retain requirements through simplification, calls, substitution and domain-restricted plots.
 
 The full rules live in the [versioned language specifications](kernel/specs/README.md). The [examples](kernel/examples/README.md) cover neurons, physics, statistics, linear systems and plots. The test suite runs them through the public API.
 
@@ -113,10 +114,19 @@ plot(clip(x),x,-3,3)
 ```
 
 Piecewise calculus is deferred until its boundary semantics are specified. The
-[roadmap](docs/roadmap.md) next covers scoped assumptions/domains and remaining
+[roadmap](docs/roadmap.md) next covers conditional solution sets and remaining
 scientific foundations, then numerics, quantities/constants and statistics.
 
-The [scientific-language plan](docs/plans/scientific-language.md) distinguishes delivered S0/S1 and the first S2 slice from future work. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). Performance changes require measured end-to-end gains under ADR 0003.
+Scoped assumptions are now delivered in [v0.6](docs/guides/assumptions.md):
+
+```text
+a=assuming(x/x,positive(x))
+a-a                         # 0 where positive(x)
+at(a,x=2)                   # 1
+plot(assuming(sqrt(x^2),positive(x)),x,-2,2)
+```
+
+The [scientific-language plan](docs/plans/scientific-language.md) distinguishes delivered S0/S1 and S2's conditions/assumptions packets from future work. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). Performance changes require measured end-to-end gains under ADR 0003.
 
 ## Repository
 

@@ -4,7 +4,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a small math language with whiteboard-style syntax. Its pure Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; v0.5 adds predicates and scalar piecewise functions as the first S2 slice. `kernel/lemma_host/` optionally exports PNG/SVG with Matplotlib and isolated worker deadlines. Editor integration remains future work.
+Lemma is a small math language with whiteboard-style syntax. Its pure Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. `kernel/lemma_host/` optionally exports PNG/SVG with Matplotlib and isolated worker deadlines. Editor integration remains future work.
 
 ## Repo layout (update when it changes)
 
@@ -14,7 +14,7 @@ kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
   lemma_host/        optional static plot renderer, isolated worker and export CLI
   benchmarks/        reproducible construction/sampling/rendering/CLI measurements
-  specs/             all language specs (v0 through v0.5) and language-level decisions
+  specs/             all language specs (v0 through v0.6) and language-level decisions
   examples/          executable example programs, run by the tests
   tests/             the conformance suite
 docs/                vision, roadmap, architecture, engineering standards, this manual
@@ -47,6 +47,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Plot example: `uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg`
 - Plot benchmarks: `uv run --extra plotting python -m benchmarks.plotting --output ../docs/benchmarks/data/plotting-local.json` (use a new filename for new evidence)
 - Conditions benchmarks: `uv run python -m benchmarks.conditions --output ../docs/benchmarks/data/conditions-local.json`
+- Assumptions benchmarks: `uv run python -m benchmarks.conditions --suite assumptions --output ../docs/benchmarks/data/assumptions-local.json`
 
 ## Who owns what
 
@@ -72,7 +73,7 @@ Run from `kernel/`. Never guess a command; if it is missing here, ask.
 - Errors are values with a position and a suggestion, never crashes or stack traces.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
-- S0/S1 and the first S2 slice are delivered. [v0.4](../kernel/specs/v0.4.md), [ADR 0004](decisions/0004-plot-values-and-host-rendering.md) and [ADR 0005](decisions/0005-matplotlib-plot-host.md) own plotting; [v0.5](../kernel/specs/v0.5.md) and [ADR 0006](decisions/0006-conditions-and-piecewise.md) own conditions. Piecewise calculus is deferred; stored-value substitution and erased-domain limits are explicit. Remaining S2/S3–S6 APIs are proposals.
+- S0/S1 and S2's conditions/explicit-assumptions packets are delivered. [v0.4](../kernel/specs/v0.4.md) and ADRs 0004/0005 own plotting; [v0.5](../kernel/specs/v0.5.md)/ADR 0006 own conditions; [v0.6](../kernel/specs/v0.6.md)/[ADR 0007](decisions/0007-scoped-assumptions.md) own explicit scopes and ConditionalValue. Retain requirements through every supported operation; reject unsupported consumers. Remaining solution sets, precision/options/modules, conditional calculus/collections and later stages are proposals.
 
 ## Lessons learned
 
@@ -81,3 +82,5 @@ Append a line here every time an agent makes a mistake worth preventing.
 - Input syntax decisions live in the language specs. ADR 0002 made input plain ASCII; [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md) keeps ASCII for now but no longer as a permanent rule. Do not add Unicode or LaTeX input without a spec.
 - Never clean up processes with `pkill -f <pattern>` or `killall`: the pattern matches unrelated programs. Kill exact PIDs, and make code under test reap its own children.
 - The repository may live in an iCloud-synced folder, which marks new files hidden. Python skips hidden `.pth` files, so `kernel/` uses `package = false` and pytest's `pythonpath` instead of an editable install.
+- Explicit SymPy `refine`/`ask` assumptions can still consult ambient contexts. Scope refinement uses fresh intrinsic-assumption symbols, simultaneous forward substitution that respects binders, and restoration of exact original identities; retain domain facts separately under ADR 0007.
+- Hygienic diagnostic normalization must preserve real identifiers such as `_x`. Use impossible private spellings and normalize both Dummy and display-normalized Symbol spellings, including nested scopes; never replace a valid identifier globally in an error string.

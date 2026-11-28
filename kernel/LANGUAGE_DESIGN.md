@@ -1,6 +1,6 @@
 # Lemma Math as an independent language
 
-**Status:** S0 closes the v0.3 regressions; S1 plots are v0.4; the first S2 conditions/piecewise slice is v0.5. Remaining S2/S3–S6 are proposed.
+**Status:** S0 closes v0.3 regressions; S1 plots are v0.4; S2 conditions/piecewise are v0.5 and scoped assumptions/conditional scalars are v0.6. Remaining S2/S3–S6 are proposed.
 **Date:** Updated 2026-11-28
 **Decider:** Jakob
 
@@ -90,9 +90,12 @@ scientific extensions remain proposals and do not alter the existing contracts.
 
 [v0.5](specs/v0.5.md) now implements the first S2 slice: explicit predicates,
 three-valued truth inspection, Boolean logic and guarded scalar piecewise
-functions. Its versioned limits defer piecewise calculus and full preservation
-of domain obligations. Scoped assumptions/domains are next; the
-[conditions guide](../docs/guides/conditions.md) describes supported workflows.
+functions. Its versioned limits defer piecewise calculus and implicit inference of
+all algebraic domains. [v0.6](specs/v0.6.md) now retains explicit scoped requirements
+through scalar composition, calls, substitution and plotting. The
+[conditions](../docs/guides/conditions.md) and [assumptions](../docs/guides/assumptions.md)
+guides describe supported workflows. Conditional solution/result contracts are
+next; conditional calculus and structured algebra still need specifications.
 
 ## Related documents and references
 

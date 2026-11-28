@@ -55,3 +55,10 @@ assumptions, conditional solution sets and complete S2 remain future packets.
 
 Backend references: [SymPy symbolic/fuzzy booleans](https://docs.sympy.org/latest/guides/booleans.html)
 and [Piecewise](https://docs.sympy.org/latest/modules/functions/elementary.html#piecewise).
+
+## Subsequent scoped-domain decision
+
+[ADR 0007](0007-scoped-assumptions.md) adds v0.6 explicit assumptions and conditional
+scalar values. Their facts survive simplification and composition. This addresses
+explicit scopes while retaining this ADR's historical limits for unwrapped v0.5
+values, captured-CAS substitution order and piecewise boundary calculus.

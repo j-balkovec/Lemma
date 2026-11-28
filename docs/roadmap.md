@@ -5,11 +5,14 @@ data analysis compose in one program. Python and SymPy remain the core
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Wolfram supplies the breadth and
 coherence benchmark; Lemma keeps its own syntax and specified semantics.
 
-Updated **2026-11-28: S0/S1 and the first S2 slice are implemented**. The six L2
+Updated **2026-11-28: S0/S1 and two S2 packets are implemented**. The six L2
 regressions are fixed; real 2D plots export through an optional Matplotlib host.
-v0.5 adds comparisons, booleans and scalar piecewise functions. Remaining S2 and
+v0.5 adds comparisons, booleans and scalar piecewise functions; v0.6 adds scoped
+finite-real/sign/integer assumptions and conditional scalar results. Remaining S2 and
 S3–S6 are proposed. See the [conditions guide](guides/conditions.md) and
 [first S2 record](plans/s2-conditions.md) for the exact scope and limits.
+The [assumptions guide](guides/assumptions.md) and
+[v0.6 record](plans/s2-assumptions.md) cover retained requirements and decision changes.
 See the [implementation record](plans/s0-s1-implementation.md) and
 [plotting guide](guides/plotting.md). The detailed
 [scientific-language plan](plans/scientific-language.md) owns dependencies,
@@ -26,6 +29,7 @@ acceptance criteria, risks and the decision backlog. Research:
 | L2: v0.3 structured math | Lists, vectors, matrices, indexing, broadcasting, bilinear products and restricted exact linear solving; the six known regressions were fixed in S0 |
 | S1: v0.4 plots | Captured scalar curves, finite real sampling with gaps/warnings, optional PNG/SVG host and process deadlines |
 | First S2 slice: v0.5 conditions | Explicit predicates, unknown truth, logic, guarded scalar piecewise functions, conditional plots and versioned calculus/domain limits |
+| Second S2 packet: v0.6 assumptions | Scoped real/sign/integer facts, conditional scalars, requirement-preserving arithmetic/calls/substitution and domain-filtered plots |
 
 Matrices and `linsolve` are not future work from scratch. Today `linsolve(A,b)`
 requires a square, provably invertible matrix and matching vector/matrix RHS.
@@ -53,12 +57,16 @@ programming, now covered by S2; stage labels do not silently rename that milesto
 
 ## Next S2 packet
 
-Specify scoped assumptions and domain obligations with stable symbol identity,
-capture and contradiction handling. The first slice deliberately does not retain
-domain obligations erased by CAS simplification, replay source short circuiting
-during stored-value substitution, or claim classical piecewise calculus at a
-switch. Resolve those boundaries before broadening conditional solvers. Precision,
-sets, strings/options and local/module semantics remain separate S2 packets.
+Specify conditional solution/result sets: finite, empty, infinite and unresolved
+answers with explicit domains. These must preserve the requirements introduced by
+[ADR 0007](decisions/0007-scoped-assumptions.md); do not flatten them into bare
+expressions or silently return both roots of a positive-domain square.
+
+v0.6 retains explicit scope facts, including facts erased from a simplified scalar
+payload. It does not reconstruct every historical algebraic domain hole, replay
+captured source branch order or establish piecewise boundary calculus. Conditional
+calculus/structured algebra and discrete plotting remain explicit errors. Precision,
+strings/options and local/module semantics are separate S2 packets.
 
 ## First usable plotting release
 

@@ -22,7 +22,8 @@ source line
      structured*.py  entrywise arithmetic, indexing, linear algebra, with shape checks
      templates.py    definition-time capture for shape-generic functions
      conditions.py   explicit predicates and conditional substitution/calculus guards
-  -> values.py       immutable language values (scalar, Boolean, function, solution, list, vector, matrix, plot)
+     assumptions.py  local symbol refinement, domain checks and conditional lifting
+  -> values.py       immutable values, including explicit conditional scalars/predicates
   -> rendering.py    presentation snapshots: plain text and LaTeX
   -> results.py      what callers get back: value, text or error results
   -> plot_capture.py exact scalar curves and local plot binding -> PlotValue
@@ -54,6 +55,12 @@ across workers for startup performance, without storing mathematical state.
   piecewise AST evaluation. Numeric MathValue stays unchanged. Template functions
   preserve branch order; captured CAS values use simultaneous substitution and can
   lose domain obligations through simplification. Piecewise calculus is deferred.
+- [v0.6 scopes](../kernel/specs/v0.6.md) preserve explicit DomainAssumption values
+  in a flat ConditionalValue. Scalar arithmetic, calls, transforms and simultaneous
+  substitution combine requirements; plot sampling checks them before evaluation.
+  Fresh intrinsic symbols refine copied free expressions and are restored on scope
+  exit; bound variables retain lexical shadowing. No global assumption context is
+  used. Conditional collections, equations/calculus and integer line plots reject.
 
 ## Testing
 
@@ -71,7 +78,9 @@ Profile representative programs before choosing an optimization. Consider a nati
 
 Plots are implemented under [v0.4](../kernel/specs/v0.4.md); predicates and scalar
 piecewise functions under [v0.5](../kernel/specs/v0.5.md) and
-[ADR 0006](decisions/0006-conditions-and-piecewise.md). Quantities, conditional
+[ADR 0006](decisions/0006-conditions-and-piecewise.md). Scoped explicit facts and
+conditional scalar values are [v0.6](../kernel/specs/v0.6.md) under
+[ADR 0007](decisions/0007-scoped-assumptions.md). Quantities, conditional
 solutions, numerical trajectories and distributions in the [delivery plan](plans/scientific-language.md)
 remain future work requiring specifications and public-boundary ADRs.
 

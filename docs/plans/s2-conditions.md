@@ -4,6 +4,10 @@ Started 2026-11-28 under the owner's instruction to proceed. This packet deliver
 the first S2 slice; assumptions, sets, modules, options and general solvers remain
 separate work. No additional approval pause is required for this authorized packet.
 
+Follow-up: [v0.6 scoped assumptions](s2-assumptions.md) now retains explicit domain
+requirements. This record preserves the original v0.5 validation and limits; the
+[roadmap](../roadmap.md) owns current delivery status.
+
 ## Contract and interfaces
 
 Specify [v0.5](../../kernel/specs/v0.5.md) and

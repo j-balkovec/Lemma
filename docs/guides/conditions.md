@@ -98,7 +98,9 @@ The corresponding function call with `(1,i)` skips the later condition and retur
 Simplification can also discard domain restrictions. For example,
 `at(x<0 or x>=0,x=i)` is true after the predicate has simplified to true;
 calling `f(x)=x<0 or x>=0` with i still encounters an invalid ordered comparison.
-Preserving those obligations belongs to the later S2 domain/assumption work.
+Explicit [v0.6 assumption scopes](assumptions.md) now retain declared requirements
+through simplification. Ordinary unwrapped v0.5 values keep the behavior above;
+complete domain inference remains future work.
 
 Newly reserved names are `true`, `false`, `not`, `and`, `or`, `piecewise`; rename
 older bindings using them. No new dependencies or Python execution are introduced.

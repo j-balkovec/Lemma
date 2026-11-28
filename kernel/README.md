@@ -2,7 +2,7 @@
 
 A pure Python implementation of [v0.2](specs/v0.2.md) and
 [v0.3 structured math](specs/v0.3.md), [v0.4 plots](specs/v0.4.md), and
-[v0.5 conditions](specs/v0.5.md), with typed
+[v0.5 conditions](specs/v0.5.md) and [v0.6 scoped assumptions](specs/v0.6.md), with typed
 mathematical values and composable operations over SymPy. S0 closed the six
 known v0.3 regressions; see the [implementation record](../docs/plans/s0-s1-implementation.md). The
 [language direction](LANGUAGE_DESIGN.md) describes where it is heading. The original
@@ -44,7 +44,7 @@ source remain strictly checked.
 
 `Session.evaluate(source, line=1)` returns a typed mathematical result. Its
 `ValueResult.value` is a `ScalarValue`, `ListValue`, `VectorValue`, `MatrixValue`,
-`FunctionValue`, `SolutionValue`, `PlotValue`, or `BooleanValue`;
+`FunctionValue`, `SolutionValue`, `PlotValue`, `BooleanValue`, or `ConditionalValue`;
 `ValueResult.presentation` holds the derived text/LaTeX output. Blank/comment lines
 return `TextResult`; invalid input returns `ErrorResult`. Optional `document_id`
 and `revision` keywords on evaluate preserve plot source identity. Backend fields on values
@@ -220,6 +220,14 @@ short circuiting, predicate functions and conditional plots.
 Piecewise calculus is explicitly deferred, including backend-generated conditional
 inputs. Simultaneous substitution does not replay source branch order, and
 simplification can erase domain obligations. These versioned limits are specified
-in v0.5. Remaining [planned stages](../docs/plans/scientific-language.md) include
-scoped domains/assumptions, precision, numerics, quantities/constants, statistics
-and advanced packages; those are not implied by the implemented first S2 slice.
+in v0.5. v0.6 adds `assuming(expr,real(x),positive(y),...)` and ConditionalValue:
+explicit requirements survive scalar arithmetic, logic, calls, transforms and
+simultaneous substitution, including constant payloads. DomainAssumption exposes
+its property/text/free names; backend subjects remain private. Plots retain and
+check requirements before sampling. See the [assumptions guide](../docs/guides/assumptions.md).
+
+Conditional collections, calculus, equations and discrete plotting remain explicit
+errors until specified. Ordinary unwrapped values retain their prior behavior;
+this packet does not infer every historical algebraic domain hole. Remaining
+[planned stages](../docs/plans/scientific-language.md) include conditional solution
+sets, precision/options, modules, numerics, quantities/constants and statistics.

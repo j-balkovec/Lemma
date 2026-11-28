@@ -1,6 +1,6 @@
 # Scientific-language delivery plan
 
-Status: **S0/S1 and the first S2 slice delivered 2026-11-28; remaining S2/S3–S6 proposed**. This plan originated
+Status: **S0/S1 and S2 conditions/scoped-assumptions packets delivered 2026-11-28; remaining S2/S3–S6 proposed**. This plan originated
 2026-11-27. The [v0.4 spec](../../kernel/specs/v0.4.md) now owns implemented plot
 semantics; research examples beyond that contract remain candidates. See the
 [implementation record](s0-s1-implementation.md) for commands, evidence and limits.
@@ -145,9 +145,13 @@ The first slice is implemented in [v0.5](../../kernel/specs/v0.5.md): comparison
 booleans, unresolved predicates, guarded scalar piecewise functions and conditional
 plots. [ADR 0006](../decisions/0006-conditions-and-piecewise.md) and the
 [implementation record](s2-conditions.md) specify compatibility and limits.
-Piecewise calculus is deferred, stored-value substitution does not replay branch
-order, and simplification can erase domain obligations. Scoped assumptions/domains
-are the next contract; the rest of S2 below remains proposed.
+Piecewise calculus is deferred and stored-value substitution does not replay branch
+order. [v0.6](../../kernel/specs/v0.6.md) now adds scoped finite-real/sign/integer
+facts and conditional scalar values under [ADR 0007](../decisions/0007-scoped-assumptions.md).
+Its [implementation record](s2-assumptions.md) covers validation and limits.
+Explicit facts survive simplification, scalar composition, calls, substitution and
+plot sampling. This does not infer every algebraic domain hole. Conditional
+solution/result sets are the next contract; the rest of S2 below remains proposed.
 
 This covers the old L3 symbolic-programming milestone. Specify in small slices:
 
@@ -254,21 +258,28 @@ Use manufactured/analytic solutions, conservation and refinement studies. Long
 chaotic trajectories need invariant/statistical checks rather than unrealistic
 pointwise equality. Ship documented problem families, not merely backend calls.
 
-## Decisions required before implementation
+## Decision backlog and accepted foundations
 
 | Decision | Recommended direction | Evidence required |
 | --- | --- | --- |
-| Plot/API/host | ADR 0004; pure core and optional renderer | Compatibility audit and visible plotting spike |
+| Plot/API/host | Accepted ADRs 0004/0005; implemented pure core and optional Matplotlib host | Delivered S1 records and current plotting tests |
 | Reserved names/grammar | Versioned plot binder, then unified options/namespaces | Parser goldens and old-name migration cases |
-| Domains/general solutions | Scoped assumptions, conditional/unknown values | Domain/branch and capture fixtures |
+| Domains/general solutions | Scoped facts/conditional scalars accepted in ADR 0007; general solution sets remain proposed | v0.6 fixtures; conditional solver/domain/result contract still required |
 | Numerical backend | Established SymPy/SciPy adapters where suitable | Problem coverage, accuracy, interruption and pinned license audit |
 | Quantities/constants | Own semantic contract; evaluate SymPy units/Pint/data adapters | Dimension/affine/exactness/edition fixtures |
 | Statistics/RNG | Exact summaries first; explicit probability/RNG metadata | Oracles, reproducibility and rollback |
 | Host/package | Minimal plot host, then scripts/REPL/editor consumers | Clean install, offline use, help and cancellation contract |
 
-These remain proposals. No dependency is installed or approved here. Matplotlib/
-Plotly, SciPy/NumPy, mpmath and a units library must earn a specific role through
-an integration spike. Do not maintain invisible competing semantic policies.
+Accepted plot/scoped-domain decisions above are implemented. Remaining entries
+are proposals. SymPy stays the core dependency and Matplotlib the optional host;
+Plotly, SciPy/NumPy, mpmath or a units library require evidence and a specific ADR
+before acquiring a new role. Do not maintain invisible competing semantic policies.
+
+Future solver, approximate-result and quantity designs must retain domain facts
+alongside their own solution/precision/status/unit metadata. Do not discard a
+ConditionalValue wrapper to fit a backend API. Canonical symbol restoration and
+no global assumption context are established boundaries; extending conditional
+calculus, structured algebra or discrete plotting needs a new explicit contract.
 
 ## Common gate and next work packet
 
@@ -280,7 +291,8 @@ is versioned; a broad Wolfram comparison score never substitutes for these check
 
 S0/S1's packet is delivered: regression fixes, accepted ADRs, v0.4 semantics,
 pure sampling, actual exports, reviewed host isolation and measured performance.
-The first S2 relation/Boolean/piecewise packet is now delivered separately in v0.5.
-Next specify scoped assumptions and preservation of domain obligations before
-general solver breadth. Precision, sets, strings/options and modules remain
-separate contracts. Reassess priorities using real usage; dates follow evidence.
+S2's relations/Boolean/piecewise packet is delivered in v0.5 and explicit scoped
+assumptions/conditional scalars in v0.6. Next specify conditional solution/result
+sets with finite/empty/infinite/unresolved outcomes and retained requirements.
+Precision, strings/options and modules remain separate contracts. Reassess
+priorities using real usage; dates follow evidence.

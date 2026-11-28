@@ -24,6 +24,9 @@ session          bindings for one program, public API
 
 - Syntax modules never import SymPy. SymPy objects stay private to values and evaluation.
 - One source of truth per piece of state; all state lives on the `Session`.
+- ConditionalValue consumers preserve/check explicit domain requirements. Reject
+  unsupported conditioned operations rather than silently unwrap their payloads
+  ([ADR 0007](decisions/0007-scoped-assumptions.md)).
 - New module, new public type or new boundary: write or update an ADR.
 - [Historical spikes](../spikes/README.md) are isolated experiments. Production code never imports from them.
 

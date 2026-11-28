@@ -13,6 +13,7 @@ Session API. The language file extension remains a separate product decision.
 | [linear_system.txt](linear_system.txt) | Exact solves, matrix right-hand sides and residuals |
 | [plotting.txt](plotting.txt) | Direct/function/multiple scalar curves and optional SVG/PNG export |
 | [conditions.txt](conditions.txt) | Predicates, guarded reciprocal, clipping, exact boundaries and a piecewise plot |
+| [assumptions.txt](assumptions.txt) | Scoped domains, guarded constant results, numeric discharge and a restricted-domain plot |
 
 Run the reference checks from the kernel directory:
 
@@ -37,3 +38,5 @@ uv run --extra plotting python -m lemma_host examples/plotting.txt --output curv
 See the [plotting guide](../../docs/guides/plotting.md) for capture, domains and
 sampling warnings, and [conditions guide](../../docs/guides/conditions.md) for
 the v0.5 first S2 slice and its limits.
+The [assumptions guide](../../docs/guides/assumptions.md) covers v0.6's explicit
+requirements and their propagation through calculations and plots.
