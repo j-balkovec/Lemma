@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { AnalysisClient } from '../../analysisClient';
+
+const root = resolve(__dirname, '../../..');
+const python =
+  process.env['LEMMA_TEST_PYTHON'] ??
+  resolve(root, '../../kernel/.venv/bin/python');
+
+test('real isolated worker returns reference-parser symbols and diagnostics', async () => {
+  const client = new AnalysisClient(
+    python,
+    join(root, 'python/lemma_tooling/launch.py'),
+    5000,
+  );
+  try {
+    const first = await client.analyze([
+      { uri: 'file:///one.lemma', text: 'a=3\nf(x)=x^2\nx^' },
+    ]);
+    assert.deepEqual(
+      first.symbols.map((item) => item.name),
+      ['a', 'f'],
+    );
+    assert.equal(first.diagnostics[0]?.column, 3);
+    const second = await client.analyze([
+      { uri: 'file:///one.lemma', text: 'b=7' },
+    ]);
+    assert.deepEqual(
+      second.symbols.map((item) => item.name),
+      ['b'],
+    );
+  } finally {
+    client.dispose();
+  }
+});
+
+test('owned worker deadlines, malformed output and disposal reject cleanly', async () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'lemma-client-'));
+  try {
+    const slow = join(temporary, 'slow.py');
+    writeFileSync(slow, 'import time\ntime.sleep(60)\n');
+    const timed = new AnalysisClient(python, slow, 100);
+    await assert.rejects(timed.analyze([]), /deadline/);
+    timed.dispose();
+    const bad = join(temporary, 'bad.py');
+    writeFileSync(
+      bad,
+      "import time\nprint('not json',flush=True)\ntime.sleep(60)\n",
+    );
+    const malformed = new AnalysisClient(python, bad, 5000);
+    await assert.rejects(malformed.analyze([]), /protocol/);
+    malformed.dispose();
+    const closed = new AnalysisClient(python, slow, 5000);
+    const pending = closed.analyze([]);
+    closed.dispose();
+    await assert.rejects(pending, /closed/);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('source and worker-output limits are enforced', async () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'lemma-client-limit-'));
+  const flood = join(temporary, 'flood.py');
+  writeFileSync(
+    flood,
+    "import sys,time\nsys.stdout.write('x'*(3*1024*1024));sys.stdout.flush()\ntime.sleep(60)\n",
+  );
+  const client = new AnalysisClient(python, flood, 5000);
+  try {
+    await assert.rejects(
+      client.analyze([{ uri: 'x', text: 'x'.repeat(512 * 1024 + 1) }]),
+      /limit/,
+    );
+    await assert.rejects(client.analyze([]), /output limit/);
+  } finally {
+    client.dispose();
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});

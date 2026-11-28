@@ -19,6 +19,13 @@ venv/
 .coverage
 htmlcov/
 
+# Extension builds and isolated editor tests
+node_modules/
+*.vsix
+.vscode-test/
+extensions/vscode/python/
+extensions/vscode/src/generated/
+
 # Editors
 .vscode/
 .idea/

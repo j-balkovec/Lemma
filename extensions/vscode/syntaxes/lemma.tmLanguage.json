@@ -1,0 +1,53 @@
+{
+  "name": "Lemma Math",
+  "scopeName": "source.lemma",
+  "patterns": [
+    { "name": "comment.line.number-sign.lemma", "match": "#.*$" },
+    {
+      "name": "entity.name.function.definition.lemma",
+      "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\([^#\\n()]*\\)\\s*=(?!=))"
+    },
+    {
+      "name": "variable.other.definition.lemma",
+      "match": "(?<=^|\\s)[A-Za-z_][A-Za-z_0-9]*(?=\\s*=(?!=))"
+    },
+    {
+      "name": "constant.language.boolean.lemma",
+      "match": "\\b(?:true|false)\\b"
+    },
+    {
+      "name": "keyword.operator.logical.lemma",
+      "match": "\\b(?:not|and|or)\\b"
+    },
+    {
+      "name": "keyword.control.lemma",
+      "match": "\\b(?:integrate|solve|lim|sum|simplify|expand|factor|approx|diff|limit|at|plot|piecewise|assuming|for|from|to)\\b"
+    },
+    {
+      "name": "support.function.lemma",
+      "match": "\\b(?:sin|cos|tan|asin|acos|atan|exp|ln|log|sqrt|abs|N|vector|matrix|dot|matmul|transpose|conjugate|asrow|ascolumn|row|column|linsolve|total|mean|length|shape|map)(?=\\(|\\b)"
+    },
+    {
+      "name": "constant.language.math.lemma",
+      "match": "\\b(?:pi|e|i|inf)\\b|[π∞]"
+    },
+    { "name": "support.function.pasted.lemma", "match": "√" },
+    {
+      "name": "constant.numeric.lemma",
+      "match": "(?<![A-Za-z_0-9])(?:[0-9]+(?:\\.(?![.+*/^-])[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+    },
+    {
+      "name": "entity.name.function.lemma",
+      "match": "\\b[A-Za-z_][A-Za-z_0-9]*'*(?=\\()|\\b[A-Za-z_][A-Za-z_0-9]*'+"
+    },
+    {
+      "name": "keyword.operator.math.lemma",
+      "match": "->|==|!=|<=|>=|\\.\\.|\\.[+*/^\\-]|[+*/^@=<>\\-']"
+    },
+    { "name": "punctuation.section.lemma", "match": "[()\\[\\],:]" },
+    {
+      "name": "variable.other.lemma",
+      "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b|θ"
+    }
+  ]
+}
