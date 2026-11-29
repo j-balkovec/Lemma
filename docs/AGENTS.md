@@ -94,6 +94,7 @@ otherwise the test runner downloads a separate copy.
 
 Append a line here every time an agent makes a mistake worth preventing.
 
+- Before committing all work, identify iCloud conflict copies and keep owner-edited examples out of unrelated changes.
 - Input syntax decisions live in the language specs. ADR 0002 made input plain ASCII; [LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md) keeps ASCII for now but no longer as a permanent rule. Do not add Unicode or LaTeX input without a spec.
 - Never clean up processes with `pkill -f <pattern>` or `killall`: the pattern matches unrelated programs. Kill exact PIDs, and make code under test reap its own children.
 - The repository may live in an iCloud-synced folder, which marks new files hidden. Python skips hidden `.pth` files, so `kernel/` uses `package = false` and pytest's `pythonpath` instead of an editable install.
