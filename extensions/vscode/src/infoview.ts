@@ -1,5 +1,12 @@
 import * as vscode from 'vscode';
-import type { InspectorState } from './inspector';
+import type { ExecutionLine } from './model';
+
+export interface InspectorState {
+  document: string;
+  status: 'idle' | 'running' | 'ready' | 'stale' | 'error';
+  message: string;
+  lines: ExecutionLine[];
+}
 
 export class Infoview implements vscode.Disposable {
   private panel: vscode.WebviewPanel | undefined;

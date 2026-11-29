@@ -1,9 +1,9 @@
 # Cursor-following info panel
 
-Status: **Partially delivered**. The editor-group Infoview and Explorer inspector run the active buffer manually or automatically in trusted workspaces; see [ADR 0013](../decisions/0013-automatic-editor-runs.md).
+Status: **Partially delivered**. The editor-group Infoview runs the active buffer manually or automatically in trusted workspaces; see [ADR 0013](../decisions/0013-automatic-editor-runs.md).
 
 Phase 2a adds one reusable editor-group panel beside the active Lemma editor,
-keeping the Explorer inspector. Cursor movement reads the latest run without
+replacing the Explorer inspector. Cursor movement reads the latest run without
 executing; switching to a non-Lemma editor preserves the last panel state.
 The panel shows the cursor result, source-order binding deltas and all results.
 A whole-run timeout reports “Run timed out” and marks its lines not run; it does

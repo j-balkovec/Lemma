@@ -2,7 +2,7 @@
 
 The VS Code extension is Lemma's primary user-facing host. It edits plain-text
 `.lemma` programs, provides language help and diagnostics, and can explicitly
-run the active buffer in a session inspector.
+run the active buffer in the Infoview.
 
 ## Install locally
 
@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`extensions/vscode/dist/lemma-math-0.5.0.vsix`. Reload the window if asked.
+`extensions/vscode/dist/lemma-math-0.6.0.vsix`. Reload the window if asked.
 This builds and installs locally; it does not publish to the Marketplace.
 
 Open [editor-tour.lemma](../../kernel/examples/editor-tour.lemma). The extension
@@ -38,21 +38,16 @@ sources, so another workspace does not need a Lemma checkout.
 Analysis uses the reference parser and never evaluates calculations. Use
 **Lemma: Run File** or the editor's Run button to evaluate the active buffer,
 including unsaved edits. Each run starts from a fresh session, evaluates lines
-top-to-bottom, and records values and errors in the inspector. It is an
+top-to-bottom, and records values and errors in the Infoview. It is an
 interpreter run, not a build or compile cycle. Results are marked stale when
 you edit the source; run again to refresh them.
-
-Open **Lemma Inspector** in the Explorer sidebar, or use **Lemma: Focus
-Inspector**. It shows each executed line, its definition and value, expression
-results, and located errors with suggestions. Math is rendered locally with
-KaTeX and has a plain-text fallback.
 
 The **Lemma Infoview** opens beside a Lemma editor automatically. Use **Lemma:
 Open Infoview** to reopen it. It follows the active Lemma editor's cursor,
 showing the current result, bindings in scope and a collapsible list of all
 results. Hover an operation label to see its source; select it or a defining
 line to navigate. A timed-out run reports that lines were not run because the
-worker returns no partial results. The Explorer inspector remains available.
+worker returns no partial results.
 
 The Lemma status-bar item shows the run state and runs the file when clicked,
 including when the editor title bar is hidden.
@@ -85,7 +80,7 @@ definition whose value is an operation includes its target in the label.
 | `at`, `assuming` | SUBSTITUTE, ASSUMING |
 | Other expressions | EVALUATE |
 
-The inspector shows only the latest run of the current document. Each run
+The Infoview shows only the latest run of the current document. Each run
 recomputes from a fresh session; there is no persistent REPL state or cross-file execution yet. The
 language core and Python API remain usable independently of VS Code.
 
@@ -117,10 +112,10 @@ the scope at that line.
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.5.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.6.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
 **Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
-opens Lemma Inspector automatically with the results. If Python or SymPy is
+shows the results in the Infoview. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.
 

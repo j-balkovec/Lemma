@@ -18,10 +18,6 @@ execFileSync(
   { stdio: 'inherit' },
 );
 fs.copyFileSync(
-  path.join(output, 'webview/inspector.js'),
-  path.join(root, 'dist/webview/inspector.js'),
-);
-fs.copyFileSync(
   path.join(output, 'webview/infoview.js'),
   path.join(root, 'dist/webview/infoview.js'),
 );

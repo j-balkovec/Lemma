@@ -1,8 +1,8 @@
 {
   "name": "lemma-math",
   "displayName": "Lemma Math",
-  "description": "Language support, execution and an inspector for Lemma programs.",
-  "version": "0.5.0",
+  "description": "Language support, execution and an Infoview for Lemma programs.",
+  "version": "0.6.0",
   "publisher": "lemma-math",
   "private": true,
   "license": "UNLICENSED",
@@ -21,10 +21,8 @@
   "activationEvents": [
     "onLanguage:lemma",
     "onCommand:lemma.runFile",
-    "onCommand:lemma.focusInspector",
     "onCommand:lemma.configurePython",
     "onCommand:lemma.restartLanguageService",
-    "onView:lemma.inspector",
     "onCommand:lemma.openInfoview"
   ],
   "capabilities": {
@@ -60,24 +58,11 @@
         "path": "./syntaxes/lemma.tmLanguage.json"
       }
     ],
-    "views": {
-      "explorer": [
-        {
-          "id": "lemma.inspector",
-          "name": "Lemma Inspector",
-          "type": "webview"
-        }
-      ]
-    },
     "commands": [
       {
         "command": "lemma.runFile",
         "title": "Lemma: Run File",
         "icon": "$(play)"
-      },
-      {
-        "command": "lemma.focusInspector",
-        "title": "Lemma: Focus Inspector"
       },
       {
         "command": "lemma.configurePython",
@@ -97,13 +82,6 @@
         {
           "command": "lemma.runFile",
           "when": "resourceLangId == lemma",
-          "group": "navigation"
-        }
-      ],
-      "view/title": [
-        {
-          "command": "lemma.runFile",
-          "when": "view == lemma.inspector",
           "group": "navigation"
         }
       ]
@@ -174,7 +152,7 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/unit/*.test.js",
     "test:vscode": "npm run build && node scripts/test-vscode.cjs",
-    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.5.0.vsix",
+    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.6.0.vsix",
     "vscode:prepublish": "npm run build"
   },
   "overrides": {

@@ -9,7 +9,7 @@ fixes, v0.5 conditions and v0.6 scoped assumptions remain supported.
 ## Current editor priority
 
 The extension supports editing, parse-only diagnostics, automatic and manual execution and a
-session inspector and a [cursor-following info panel](plans/info-panel.md).
+[cursor-following info panel](plans/info-panel.md).
 The [UX review](plans/extension-ux-review.md) guides the next work:
 
 1. Return ordered per-line results and binding deltas (delivered).

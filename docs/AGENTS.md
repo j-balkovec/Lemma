@@ -4,8 +4,8 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and explicit
-execution with a session inspector. [ADR 0010](decisions/0010-editor-first-host.md)
+Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and automatic or manual
+execution with an Infoview. [ADR 0010](decisions/0010-editor-first-host.md)
 and [ADR 0011](decisions/0011-vscode-session-inspector.md) own the host
 direction.
 
@@ -55,7 +55,7 @@ From `extensions/vscode/`:
 - Type check: `npm run build` (generates the payload/catalog), then `npm run check`
 - Unit, real parser-worker and TextMate tests: `npm test`
 - Real VS Code extension-host tests: `npm run test:vscode`
-- Local VSIX: `npm run package`; output is `dist/lemma-math-0.5.0.vsix`
+- Local VSIX: `npm run package`; output is `dist/lemma-math-0.6.0.vsix`
 - Dependency audit: `npm audit`
 
 Never publish the extension to Marketplace or push Git without an owner request.

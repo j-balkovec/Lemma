@@ -2,8 +2,7 @@ import * as vscode from 'vscode';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { InspectorViewProvider, type InspectorState } from './inspector';
-import { Infoview } from './infoview';
+import { Infoview, type InspectorState } from './infoview';
 import { LanguageWorkerClient } from './workerClient';
 import {
   callContexts,
@@ -44,7 +43,6 @@ class LanguageHost implements vscode.Disposable {
   private readonly reported = new Set<string>();
   private readonly subscriptions: vscode.Disposable[] = [];
   private readonly root: string;
-  private readonly inspector: InspectorViewProvider;
   private readonly infoview: Infoview;
   private lastLemmaEditor: vscode.TextEditor | undefined;
   private lastActiveLemmaDocument: vscode.TextDocument | undefined;
@@ -66,11 +64,6 @@ class LanguageHost implements vscode.Disposable {
     const activeDocument = vscode.window.activeTextEditor?.document;
     if (activeDocument?.languageId === 'lemma')
       this.lastActiveLemmaDocument = activeDocument;
-    this.inspector = new InspectorViewProvider(
-      context.extensionUri,
-      () => void this.runActiveDocument(),
-      (line) => this.revealLine(line),
-    );
     this.infoview = new Infoview(
       context.extensionUri,
       (line) => void this.revealInfoviewLine(line),
@@ -86,12 +79,7 @@ class LanguageHost implements vscode.Disposable {
       this.runDiagnostics,
       this.output,
       this.status,
-      this.inspector,
       this.infoview,
-      vscode.window.registerWebviewViewProvider(
-        InspectorViewProvider.viewId,
-        this.inspector,
-      ),
     );
     const selector: vscode.DocumentSelector = { language: 'lemma' };
     this.subscriptions.push(
@@ -186,9 +174,6 @@ class LanguageHost implements vscode.Disposable {
       vscode.commands.registerCommand('lemma.runFile', () =>
         this.runActiveDocument(),
       ),
-      vscode.commands.registerCommand('lemma.focusInspector', () =>
-        this.focusInspector(),
-      ),
       vscode.commands.registerCommand('lemma.configurePython', () =>
         this.configurePython(),
       ),
@@ -278,7 +263,6 @@ class LanguageHost implements vscode.Disposable {
   }
 
   private updateViews(state: InspectorState): void {
-    this.inspector.update(state);
     const editor = this.lastLemmaEditor;
     if (!editor || editor.document.isClosed || !state.document) return;
     if (
@@ -307,26 +291,6 @@ class LanguageHost implements vscode.Disposable {
 
   private revision(source: string): string {
     return createHash('sha256').update(source).digest('hex');
-  }
-
-  private async focusInspector(): Promise<boolean> {
-    try {
-      await vscode.commands.executeCommand('workbench.view.explorer');
-      await vscode.commands.executeCommand(
-        `${InspectorViewProvider.viewId}.focus`,
-      );
-      return this.inspector.isVisible;
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Inspector view is unavailable.';
-      this.output.appendLine(`Could not focus Lemma Inspector: ${message}`);
-      void vscode.window.showWarningMessage(
-        'Could not open Lemma Inspector. Open it from the Explorer view list.',
-      );
-      return false;
-    }
   }
 
   private activeLemmaDocument(): vscode.TextDocument | undefined {
@@ -433,7 +397,6 @@ class LanguageHost implements vscode.Disposable {
     const run = { uri, revision, client };
     this.activeRun = run;
     this.updateInspector();
-    if (manual) await this.focusInspector();
     try {
       const result = await client.run(source);
       if (
@@ -545,29 +508,6 @@ class LanguageHost implements vscode.Disposable {
         this.activeRun = undefined;
         this.updateInspector();
       }
-    }
-  }
-
-  private async revealLine(line: number): Promise<void> {
-    const document = this.activeLemmaDocument();
-    if (!document || line > document.lineCount) return;
-    try {
-      const editor = await vscode.window.showTextDocument(document);
-      const position = new vscode.Position(line - 1, 0);
-      editor.revealRange(
-        new vscode.Range(position, position),
-        vscode.TextEditorRevealType.InCenterIfOutsideViewport,
-      );
-      editor.selection = new vscode.Selection(position, position);
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Cannot open the Lemma source.';
-      this.output.appendLine(`Could not reveal Lemma source line: ${message}`);
-      void vscode.window.showErrorMessage(
-        `Could not open the Lemma source line: ${message}`,
-      );
     }
   }
 

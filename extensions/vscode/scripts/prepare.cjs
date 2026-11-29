@@ -18,6 +18,8 @@ function copyPackage(name) {
 }
 fs.rmSync(path.join(root, 'dist/generated/host.json'), { force: true });
 fs.rmSync(path.join(root, 'dist/analysisClient.js'), { force: true });
+fs.rmSync(path.join(root, 'dist/inspector.js'), { force: true });
+fs.rmSync(path.join(root, 'dist/inspector.js.map'), { force: true });
 fs.rmSync(path.join(root, 'python'), {
   recursive: true,
   force: true,

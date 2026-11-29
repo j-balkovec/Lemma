@@ -246,10 +246,6 @@ export async function run(): Promise<void> {
       vscode.ConfigurationTarget.Workspace,
     );
   }
-  const inspectorFocused = await vscode.commands.executeCommand<boolean>(
-    'lemma.focusInspector',
-  );
-  assert.equal(inspectorFocused, true);
   const directory = mkdtempSync(join(tmpdir(), 'lemma-runs-'));
   const log = join(directory, 'runs');
   const fake = join(directory, 'python');
@@ -338,7 +334,7 @@ export async function run(): Promise<void> {
     rmSync(directory, { recursive: true, force: true });
   }
   console.log(
-    'VS Code integration: language features, Unicode diagnostics, active-buffer execution and inspector focus passed.',
+    'VS Code integration: language features, Unicode diagnostics, active-buffer execution and Infoview passed.',
   );
   await vscode.commands.executeCommand('workbench.action.closeAllEditors');
 }

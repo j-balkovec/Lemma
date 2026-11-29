@@ -8,9 +8,9 @@ A precise language for exact calculation in a plain-text editor, with clear feed
 
 Lemma is a mathematical language used in VS Code. The `.lemma` file is the program and the only source of truth: evaluation follows source order in a fresh session, with no hidden persistent kernel state or out-of-order execution. The extension is the primary host; the Python/SymPy core remains independent and owns language semantics.
 
-Today the extension offers editing, parse-only diagnostics and automatic or explicit execution of the active buffer. Its inspector shows results, definitions and errors from the latest run, marking them stale after edits. It renders math locally with a plain-text fallback.
+Today the extension offers editing, parse-only diagnostics and automatic or explicit execution of the active buffer. Its Infoview shows results, definitions and errors from the latest run, marking them stale after edits. It renders math locally with a plain-text fallback.
 
-The Lean-inspired Infoview sits beside the source editor and follows its cursor. At line N, it shows that line's result as rendered LaTeX with a plain-text fallback, and bindings in scope after N, including each name, value and linked defining line. Shadowed bindings are dimmed; later definitions are absent. The extension folds the worker's binding deltas from line 1 through N and renders using locally bundled KaTeX. The Explorer inspector remains available.
+The Lean-inspired Infoview sits beside the source editor and follows its cursor. At line N, it shows that line's result as rendered LaTeX with a plain-text fallback, and bindings in scope after N, including each name, value and linked defining line. Shadowed bindings are dimmed; later definitions are absent. The extension folds the worker's binding deltas from line 1 through N and renders using locally bundled KaTeX.
 
 Later, per-line snapshot caching should allow an edit at line k to re-evaluate from k, with per-line deadlines and cancellation when a new revision arrives. Trusted workspaces rerun on save by default; [ADR 0013](decisions/0013-automatic-editor-runs.md) also defines opt-in reruns while typing. See the [roadmap](roadmap.md) and [info panel plan](plans/info-panel.md).
 

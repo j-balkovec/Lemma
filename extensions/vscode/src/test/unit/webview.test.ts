@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 test('packaged webview runs without CommonJS and signals readiness', () => {
   const script = readFileSync(
-    resolve(__dirname, '../../webview/inspector.js'),
+    resolve(__dirname, '../../webview/infoview.js'),
     'utf8',
   );
   const messages: unknown[] = [];

@@ -21,10 +21,10 @@ Status: review and proposals, not implemented features. The extension-host exerc
 - **Long execution is opaque** (M/L; covered in part): show the executing line, elapsed time and a cancel action. Automatic reruns now cancel the previous whole-file run; line-level progress remains future work.
 - **Stale results need context** (S; partly covered): editing marks the entire previous snapshot stale, but a user comparing an edit with prior output has no indication of which lines changed. Consider highlighting the first changed line while preserving a clear stale label.
 
-## Inspector and results display
+## Infoview and results display
 
-- **The current view is a run log, not cursor scope** (L; covered): on the editor tour, results and definitions are mixed in source order. A cursor-following view with defining-line links would answer what is available at a given point.
-- **Long values in a narrow Explorer** (M; partly covered): a matrix or long symbolic expression can require horizontal scrolling. Consider a resizable side-by-side presentation and compact/copyable text, while keeping the source visible.
+- **The former view was a run log** (L; resolved): on the editor tour, results and definitions are mixed in source order. A cursor-following view with defining-line links would answer what is available at a given point.
+- **Long values in a narrow panel** (M; partly covered): a matrix or long symbolic expression can require horizontal scrolling. Consider a resizable side-by-side presentation and compact/copyable text, while keeping the source visible.
 
 ## Errors and diagnostics
 
