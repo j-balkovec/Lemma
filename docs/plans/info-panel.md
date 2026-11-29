@@ -47,7 +47,11 @@ Status: proposed; the current worker does not yet implement this section.
   document eviction and conservative accounting of retained object graphs.
   Oversized or unaccountable snapshots must be skipped or evicted rather than
   exceeding the configured budget. Eviction affects performance only, never
-  results. Include bounds, hits, misses and eviction behavior in tests.
+  results. The tooling prototype stores internally generated snapshots and
+  result records as immutable serialized bytes; its budget accounts for those
+  bytes and per-entry Python allocation overhead. Temporary serialization and
+  the live session are outside the retained-cache budget. Include bounds, hits,
+  misses and eviction behavior in tests.
 - Stream ordered, bounded line-result messages carrying the request and revision
   identifiers, including reused prefix results, followed by a completion
   message. Validate message shape, ordering, and cumulative output limits in

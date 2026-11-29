@@ -99,70 +99,70 @@ def execute(source: str) -> dict[str, Any]:
         raise ValueError("Source snapshot exceeds the line limit.")
 
     session = Session()
-    results: list[dict[str, Any]] = []
-    for line, raw_source in enumerate(source_lines, 1):
-        text = raw_source.removesuffix("\r")
-        if not text.strip() or text.lstrip().startswith("#"):
-            continue
-
-        name: str | None = None
-        try:
-            statement = parse_line(text, line)
-        except (InputError, RecursionError):
-            statement = None
-        if isinstance(statement, (FunctionDefinition, ValueDefinition)):
-            name = statement.target.name
-
-        label = operation_label(statement)
-
-        result = session.evaluate(text, line)
-        if isinstance(result, ErrorResult):
-            results.append(
-                {
-                    "line": line,
-                    "source": text,
-                    "kind": "error",
-                    "label": label,
-                    "binding": None,
-                    "error": asdict(result.error),
-                }
-            )
-        elif isinstance(result, ValueResult):
-            binding = None
-            if name is not None and isinstance(
-                statement, (FunctionDefinition, ValueDefinition)
-            ):
-                presentation = render_value(result.value, statement.target.position)
-                binding = {
-                    "name": name,
-                    "kind": "function"
-                    if isinstance(result.value, FunctionValue)
-                    else "value",
-                    "text": presentation.text,
-                    "latex": presentation.latex,
-                    "line": line,
-                }
-            results.append(
-                {
-                    "line": line,
-                    "source": text,
-                    "kind": "value",
-                    "label": label,
-                    "binding": binding,
-                    "name": name,
-                    "text": result.presentation.text,
-                    "latex": result.presentation.latex,
-                }
-            )
-        elif isinstance(result, TextResult) and result.text:
-            results.append(
-                {
-                    "line": line,
-                    "source": text,
-                    "kind": "text",
-                    "label": label,
-                    "binding": None,
-                    "text": result.text,
-                }
-            )
+    results = [
+        item
+        for line, raw in enumerate(source_lines, 1)
+        if (item := execute_line(session, line, raw)) is not None
+    ]
     return {"revision": sha256(source_bytes).hexdigest(), "lines": results}
+
+
+def execute_line(session: Session, line: int, raw_source: str) -> dict[str, Any] | None:
+    """Evaluate a physical source line using the supplied document session."""
+    text = raw_source.removesuffix("\r")
+    if not text.strip() or text.lstrip().startswith("#"):
+        return None
+
+    name: str | None = None
+    try:
+        statement = parse_line(text, line)
+    except (InputError, RecursionError):
+        statement = None
+    if isinstance(statement, (FunctionDefinition, ValueDefinition)):
+        name = statement.target.name
+    label = operation_label(statement)
+    result = session.evaluate(text, line)
+    if isinstance(result, ErrorResult):
+        return {
+            "line": line,
+            "source": text,
+            "kind": "error",
+            "label": label,
+            "binding": None,
+            "error": asdict(result.error),
+        }
+    if isinstance(result, ValueResult):
+        binding = None
+        if name is not None and isinstance(
+            statement, (FunctionDefinition, ValueDefinition)
+        ):
+            presentation = render_value(result.value, statement.target.position)
+            binding = {
+                "name": name,
+                "kind": "function"
+                if isinstance(result.value, FunctionValue)
+                else "value",
+                "text": presentation.text,
+                "latex": presentation.latex,
+                "line": line,
+            }
+        return {
+            "line": line,
+            "source": text,
+            "kind": "value",
+            "label": label,
+            "binding": binding,
+            "name": name,
+            "text": result.presentation.text,
+            "latex": result.presentation.latex,
+        }
+    if isinstance(result, TextResult) and result.text:
+        return {
+            "line": line,
+            "source": text,
+            "kind": "text",
+            "label": label,
+            "binding": None,
+            "text": result.text,
+        }
+    return None

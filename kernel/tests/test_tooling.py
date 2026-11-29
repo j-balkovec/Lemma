@@ -1,6 +1,7 @@
 """Reference-parser analysis never evaluates source or imports the document cwd."""
 
 import json
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ from lemma_tooling.analysis import MAX_SOURCE_BYTES, analyze
 from lemma_tooling.catalog import load_catalog
 from lemma_tooling.execution import execute, operation_label
 from lemma_tooling.server import dispatch
+from lemma_tooling.snapshot_cache import SnapshotCache
 
 
 def test_analysis_extracts_symbols_parameters_aliases_and_original_coordinates() -> (
@@ -108,6 +110,51 @@ def test_run_binding_deltas_and_revision() -> None:
     assert lines[1]["binding"]["text"] == "2"
     assert lines[2]["binding"]["kind"] == "function"
     assert lines[3]["binding"] is None
+
+
+def test_cached_runs_match_fresh_runs_across_seeded_edits() -> None:
+    examples = Path(__file__).parents[1] / "examples"
+    rng = random.Random(381)
+    cache = SnapshotCache()
+    for filename in ("editor-tour.lemma", "linear_system.txt", "assumptions.txt"):
+        lines = (examples / filename).read_text().split("\n")
+        for _ in range(12):
+            index = rng.randrange(len(lines) + 1)
+            action = rng.choice(("insert", "replace", "delete"))
+            if action == "insert" or not lines:
+                lines.insert(index, rng.choice(("a=3", "f(x)=a*x", "x^", "# note", "")))
+            elif action == "replace" and index < len(lines):
+                lines[index] = rng.choice(("a=5", "f(2)", "1/0", "assuming(x,real(x))"))
+            elif index < len(lines):
+                lines.pop(index)
+            source = "\n".join(lines)
+            assert cache.run(filename, source) == execute(source)
+
+
+def test_cache_reuses_prefix_and_respects_bounds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = SnapshotCache(max_bytes=100000, max_documents=1)
+    assert cache.run("a", "x=3\ny=x+1\ny")["lines"][-1]["text"] == "4"
+    calls: list[int] = []
+    original = Session.evaluate
+
+    def counted(self: Session, source: str, line: int = 1, **kwargs: object) -> object:
+        calls.append(line)
+        return original(self, source, line, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Session, "evaluate", counted)
+    assert cache.run("a", "x=3\ny=x+1\ny+1")["lines"][-1]["text"] == "5"
+    assert calls == [3]
+    assert cache.retained_bytes <= cache.max_bytes
+    cache.run("b", "z=2")
+    calls.clear()
+    cache.run("a", "x=3\ny=x+1\ny+1")
+    assert calls == [1, 2, 3]
+    tiny = SnapshotCache(max_bytes=1)
+    source = "a=1\na+1\na+2"
+    assert tiny.run("tiny", source) == execute(source)
+    assert tiny.retained_bytes == 0
 
 
 def test_execution_enforces_source_and_line_limits() -> None:
