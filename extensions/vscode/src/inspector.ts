@@ -62,7 +62,8 @@ export class InspectorViewProvider
           !('type' in message)
         )
           return;
-        if (message.type === 'run') this.onRun();
+        if (message.type === 'ready') this.sendState();
+        else if (message.type === 'run') this.onRun();
         else if (
           message.type === 'revealLine' &&
           'line' in message &&
@@ -118,7 +119,7 @@ export class InspectorViewProvider
 <body>
   <main id="app"></main>
   <script defer src="${katexScript}"></script>
-  <script defer src="${script}"></script>
+  <script type="module" src="${script}"></script>
 </body>
 </html>`;
   }

@@ -42,6 +42,8 @@ window.addEventListener('message', (event: MessageEvent<unknown>) => {
     render(event.data.state);
 });
 
+vscode.postMessage({ type: 'ready' });
+
 function render(value: unknown): void {
   if (!app || !isState(value)) return;
   vscode.setState(value);

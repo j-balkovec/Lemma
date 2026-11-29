@@ -148,7 +148,7 @@
     "format": "prettier --write src scripts syntaxes *.json *.md",
     "format:check": "prettier --check src scripts syntaxes *.json *.md",
     "prepare:payload": "node scripts/prepare.cjs",
-    "build": "npm run prepare:payload && tsc -p tsconfig.json",
+    "build": "npm run prepare:payload && tsc -p tsconfig.json && node scripts/build-webview.cjs",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/unit/*.test.js",
     "test:vscode": "npm run build && node scripts/test-vscode.cjs",
