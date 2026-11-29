@@ -125,7 +125,7 @@ npm ci
 npm run package
 ```
 
-Install `extensions/vscode/dist/lemma-math-0.2.0.vsix` using **Extensions:
+Install `extensions/vscode/dist/lemma-math-0.3.0.vsix` using **Extensions:
 Install from VSIX…**. See the [VS Code guide](docs/guides/vscode.md) for
 available editing and run/inspector features.
 

@@ -18,7 +18,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`extensions/vscode/dist/lemma-math-0.2.0.vsix`. Reload the window if asked.
+`extensions/vscode/dist/lemma-math-0.3.0.vsix`. Reload the window if asked.
 This builds and installs locally; it does not publish to the Marketplace.
 
 Open [editor-tour.lemma](../../kernel/examples/editor-tour.lemma). The extension
@@ -88,9 +88,27 @@ and bundles KaTeX and its fonts for offline rendering. The local VSIX is private
 development packaging; Marketplace publication and public licensing remain
 separate owner decisions.
 
+<<<<<<< HEAD
 ## Notebooks
 
 Lemma no longer ships or supports a Jupyter kernel. The previous implementation
 and edited notebook examples are retained as historical material under
 [`spikes/jupyter-notebooks`](../../spikes/jupyter-notebooks/README.md); they are
 not part of current setup, testing or compatibility guarantees.
+||||||| parent of 6816649 (Make running Lemma files discoverable)
+The planned [info panel](../plans/info-panel.md) will follow the cursor and show
+the scope at that line.
+=======
+The planned [info panel](../plans/info-panel.md) will follow the cursor and show
+the scope at that line.
+
+## Quick run
+
+After upgrading, uninstall an older Lemma Math extension if necessary, install the
+0.3.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+workspace and click the **play button** at the top right of the editor, or press
+**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
+opens Lemma Inspector automatically with the results. If Python or SymPy is
+unavailable, use **Configure Python** in the error notification and select an
+interpreter with SymPy installed.
+>>>>>>> 6816649 (Make running Lemma files discoverable)

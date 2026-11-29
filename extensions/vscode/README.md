@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`dist/lemma-math-0.2.0.vsix`. This creates a local package; it does not publish to
+`dist/lemma-math-0.3.0.vsix`. This creates a local package; it does not publish to
 the Marketplace.
 
 Open `kernel/examples/editor-tour.lemma`. The extension discovers `kernel/.venv`
@@ -84,8 +84,24 @@ and bundles KaTeX and its fonts locally for offline rendering. Node and npm are
 not needed to install or use the VSIX. Public licensing and Marketplace
 distribution remain separate owner decisions.
 
+<<<<<<< HEAD
 ## Notebook support
 
 Lemma no longer ships or supports a Jupyter kernel. Historical examples are
 preserved under [`spikes/jupyter-notebooks`](../../spikes/jupyter-notebooks/README.md);
 they are not maintained or tested.
+||||||| parent of 6816649 (Make running Lemma files discoverable)
+The [info panel plan](../../docs/plans/info-panel.md) describes the next host milestone.
+=======
+The [info panel plan](../../docs/plans/info-panel.md) describes the next host milestone.
+
+## Quick run
+
+After upgrading, uninstall an older Lemma Math extension if necessary, install the
+0.3.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+workspace and click the **play button** at the top right of the editor, or press
+**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
+opens Lemma Inspector automatically with the results. If Python or SymPy is
+unavailable, use **Configure Python** in the error notification and select an
+interpreter with SymPy installed.
+>>>>>>> 6816649 (Make running Lemma files discoverable)

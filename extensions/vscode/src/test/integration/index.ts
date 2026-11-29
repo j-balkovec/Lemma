@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import * as vscode from 'vscode';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 async function eventually(
   check: () => boolean,
@@ -116,6 +118,62 @@ export async function run(): Promise<void> {
     ],
   );
   assert.equal(execution?.lines[2]?.text, '6');
+  for (const example of [
+    'editor-tour.lemma',
+    'linear_system.txt',
+    'plotting.txt',
+    'assumptions.txt',
+  ]) {
+    const source = readFileSync(
+      resolve(extension.extensionPath, '../../kernel/examples', example),
+      'utf8',
+    );
+    const exampleDocument = await vscode.workspace.openTextDocument({
+      language: 'lemma',
+      content: source,
+    });
+    await vscode.window.showTextDocument(exampleDocument);
+    const result = await vscode.commands.executeCommand<{
+      lines: { kind: string }[];
+    }>('lemma.runFile');
+    assert.ok(result?.lines.length, `${example} should produce results`);
+    console.log(
+      `${example}: ${result.lines.length} lines, ${result.lines.filter((line) => line.kind === 'error').length} errors`,
+    );
+  }
+  const erroneous = await vscode.workspace.openTextDocument({
+    language: 'lemma',
+    content: 'x^',
+  });
+  await vscode.window.showTextDocument(erroneous);
+  const errorResult = await vscode.commands.executeCommand<{
+    lines: { kind: string }[];
+  }>('lemma.runFile');
+  assert.equal(errorResult?.lines[0]?.kind, 'error');
+  await vscode.window.showTextDocument(runnable);
+  const configuration = vscode.workspace.getConfiguration('lemma');
+  const previousPython =
+    configuration.inspect<string>('pythonPath')?.workspaceValue;
+  try {
+    for (const badPython of [
+      '/definitely/missing/lemma-python',
+      resolve(extension.extensionPath, '../../kernel/.venv/pyvenv.cfg'),
+    ]) {
+      await configuration.update(
+        'pythonPath',
+        badPython,
+        vscode.ConfigurationTarget.Workspace,
+      );
+      const failed = await vscode.commands.executeCommand('lemma.runFile');
+      assert.equal(failed, undefined, `${badPython} must fail cleanly`);
+    }
+  } finally {
+    await configuration.update(
+      'pythonPath',
+      previousPython,
+      vscode.ConfigurationTarget.Workspace,
+    );
+  }
   const inspectorFocused = await vscode.commands.executeCommand<boolean>(
     'lemma.focusInspector',
   );

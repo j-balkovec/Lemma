@@ -266,7 +266,12 @@ class LanguageHost implements vscode.Disposable {
         message,
         lines: [],
       });
-      void vscode.window.showWarningMessage(message);
+      void vscode.window
+        .showWarningMessage(message, 'Manage Workspace Trust')
+        .then((choice) => {
+          if (choice)
+            void vscode.commands.executeCommand('workbench.trust.manage');
+        });
       return undefined;
     }
     if (this.activeRun) {
@@ -312,7 +317,16 @@ class LanguageHost implements vscode.Disposable {
         lines: [],
       };
       this.output.appendLine(`Run failed for ${label}: ${message}`);
-      void vscode.window.showErrorMessage(`Lemma run failed: ${message}`);
+      void vscode.window
+        .showErrorMessage(
+          `Lemma run failed: ${message}`,
+          'Configure Python',
+          'Show Output',
+        )
+        .then((choice) => {
+          if (choice === 'Configure Python') void this.configurePython();
+          if (choice === 'Show Output') this.output.show();
+        });
       return undefined;
     } finally {
       this.activeRun = undefined;
