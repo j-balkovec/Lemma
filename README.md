@@ -26,10 +26,10 @@ Programs are plain text; the Python/SymPy implementation provides exact
 symbolic computation, typed values and located diagnostics. The VS Code
 extension is the primary user-facing host.
 
-The extension currently provides editing support, navigation, help and
-parse-only diagnostics. Direct execution and a panel for inspecting variables,
-definitions and results are the next host milestone. Jupyter integration is
-shelved; the language core and Python API remain available independently.
+The extension provides editing support and parse-only diagnostics, plus an
+explicit Run command and an Explorer-side inspector for definitions, values,
+results and errors. Jupyter integration is shelved; the language core and Python
+API remain available independently.
 
 ## Example
 
@@ -48,12 +48,12 @@ g(pi)
 The language supports exact arithmetic, reusable functions, calculus,
 structured values, plots, conditions and scoped assumptions. For example:
 
-| Expression | Result |
-|---|---|
-| `integrate x^2 dx` | `x^3/3` |
-| `solve x^2 - 4 = 0 for x` | `x = -2, x = 2` |
-| `lim x->0 sin(x)/x` | `1` |
-| `linsolve(A, vector([9,8]))` | `[2, 3]` |
+| Expression                   | Result          |
+| ---------------------------- | --------------- |
+| `integrate x^2 dx`           | `x^3/3`         |
+| `solve x^2 - 4 = 0 for x`    | `x = -2, x = 2` |
+| `lim x->0 sin(x)/x`          | `1`             |
+| `linsolve(A, vector([9,8]))` | `[2, 3]`        |
 
 Results expose plain-text and LaTeX presentations through the Python API.
 Errors include source locations and suggestions. Rendering is a host concern;
@@ -75,6 +75,9 @@ plain text remains available independently.
   supported operations.
 - **VS Code editing:** highlighting, completion, hover, signatures, navigation,
   document symbols and parser diagnostics.
+- **Session inspector:** run the active buffer without saving; inspect executed
+  definitions, mathematical values, results and located errors beside the code.
+  Results are marked stale when the source changes.
 
 The [versioned specifications](kernel/specs/README.md) define supported
 behavior. [Executable examples](kernel/examples/README.md) and tests exercise
@@ -124,19 +127,19 @@ npm run package
 
 Install `extensions/vscode/dist/lemma-math-0.2.0.vsix` using **Extensions:
 Install from VSIX…**. See the [VS Code guide](docs/guides/vscode.md) for
-available editing features and the planned editor/session-panel workflow.
+available editing and run/inspector features.
 
 ## Direction
 
 Lemma keeps its language semantics in a Python/SymPy core and treats the editor
-as its primary interaction surface. The next host milestone is an explicit
-execution flow with a session panel showing executed variables, their
-definitions and mathematical values beside the source. Session lifetime,
-reset/re-execution behavior and rendering are open design questions to validate
-with a working prototype.
+as its primary interaction surface. Run File explicitly recomputes the current
+buffer in a fresh session; the local inspector shows source definitions and
+their executed values. Automatic re-execution and inline plot images remain
+future work.
 
 Lemma is not a proof assistant and does not provide Lean-style proof checking.
 See the [editor-first host decision](docs/decisions/0010-editor-first-host.md),
+[session inspector decision](docs/decisions/0011-vscode-session-inspector.md),
 [vision](docs/vision.md) and [roadmap](docs/roadmap.md) for the current scope.
 
 ## Repository

@@ -1,15 +1,28 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { dirname } from 'node:path';
-import { decodeAnalysis, type Analysis, type SourceDocument } from './model';
+import {
+  decodeAnalysis,
+  decodeExecution,
+  type Analysis,
+  type ExecutionSnapshot,
+  type SourceDocument,
+} from './model';
+
+const MAX_SOURCE_BYTES = 512 * 1024;
+const MAX_DOCUMENTS = 128;
+const MAX_LINES = 10000;
+const MAX_PENDING_REQUESTS = 64;
+const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
+const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 
 interface Pending {
-  resolve: (value: Analysis) => void;
+  resolve: (value: unknown) => void;
   reject: (error: Error) => void;
   timer: NodeJS.Timeout;
 }
 
-/** One owned parse-only process. Deadline/protocol failures kill only that child. */
-export class AnalysisClient {
+/** One owned Python worker. Deadline/protocol failures kill only that child. */
+export class LanguageWorkerClient {
   private child: ChildProcessWithoutNullStreams | undefined;
   private buffer = Buffer.alloc(0);
   private sequence = 0;
@@ -25,44 +38,74 @@ export class AnalysisClient {
   }
 
   analyze(documents: SourceDocument[]): Promise<Analysis> {
-    if (this.disposed)
-      return Promise.reject(new Error('Language service is closed.'));
     if (
-      documents.length > 128 ||
+      documents.length > MAX_DOCUMENTS ||
       documents.reduce(
         (total, item) => total + Buffer.byteLength(item.text),
         0,
-      ) >
-        512 * 1024
+      ) > MAX_SOURCE_BYTES
     )
       return Promise.reject(
         new Error('Source snapshot exceeds the analysis limit.'),
       );
-    if (this.pending.size >= 64)
-      return Promise.reject(new Error('Too many source-analysis requests.'));
+    return this.request('analyze', { documents }, decodeAnalysis);
+  }
+
+  run(source: string): Promise<ExecutionSnapshot> {
+    if (
+      Buffer.byteLength(source) > MAX_SOURCE_BYTES ||
+      source.split('\n').length > MAX_LINES
+    )
+      return Promise.reject(new Error('Program exceeds the execution limit.'));
+    return this.request('run', { source }, decodeExecution);
+  }
+
+  private request<T>(
+    method: 'analyze' | 'run',
+    payload: Record<string, unknown>,
+    decode: (value: unknown, identifier: number) => T,
+  ): Promise<T> {
+    if (this.disposed)
+      return Promise.reject(new Error('Language service is closed.'));
+    if (this.pending.size >= MAX_PENDING_REQUESTS)
+      return Promise.reject(new Error('Too many Python worker requests.'));
     const identifier = ++this.sequence;
     const request =
       JSON.stringify({
         protocol: 1,
         id: identifier,
-        method: 'analyze',
-        documents,
+        method,
+        ...payload,
       }) + '\n';
-    if (Buffer.byteLength(request) > 4 * 1024 * 1024)
+    if (Buffer.byteLength(request) > MAX_REQUEST_BYTES)
       return Promise.reject(
-        new Error('Analysis request exceeds the size limit.'),
+        new Error('Python worker request exceeds the size limit.'),
       );
     this.start();
-    return new Promise<Analysis>((resolve, reject) => {
+    return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(
-        () => this.fail(new Error('Language-service deadline expired.')),
+        () => this.fail(new Error('Python worker deadline expired.')),
         this.timeout,
       );
-      this.pending.set(identifier, { resolve, reject, timer });
+      this.pending.set(identifier, {
+        resolve: (value) => {
+          try {
+            resolve(decode(value, identifier));
+          } catch (error) {
+            reject(
+              error instanceof Error
+                ? error
+                : new Error('Invalid Python worker response.'),
+            );
+          }
+        },
+        reject,
+        timer,
+      });
       const child = this.child!;
       child.stdin.write(request, (error) => {
         if (error && this.child === child)
-          this.fail(new Error('Cannot send a source-analysis request.'));
+          this.fail(new Error('Cannot send a Python worker request.'));
       });
     });
   }
@@ -78,13 +121,13 @@ export class AnalysisClient {
     for (const stream of [child.stdin, child.stdout, child.stderr])
       stream.on('error', () => {
         if (this.child === child)
-          this.fail(new Error('Language-service pipe failed.'));
+          this.fail(new Error('Python worker pipe failed.'));
       });
     child.stdout.on('data', (chunk: Buffer) => {
       if (this.child !== child) return;
       this.buffer = Buffer.concat([this.buffer, chunk]);
-      if (this.buffer.length > 2 * 1024 * 1024) {
-        this.fail(new Error('Language-service output limit exceeded.'));
+      if (this.buffer.length > MAX_RESPONSE_BYTES) {
+        this.fail(new Error('Python worker output limit exceeded.'));
         return;
       }
       let newline: number;
@@ -100,22 +143,14 @@ export class AnalysisClient {
               ? (response as { id: unknown }).id
               : undefined;
           if (typeof identifier !== 'number')
-            throw new Error('Invalid language-service request identifier.');
+            throw new Error('Invalid Python worker request identifier.');
           const request = this.pending.get(identifier);
           if (!request) continue;
           this.pending.delete(identifier);
           clearTimeout(request.timer);
-          try {
-            request.resolve(decodeAnalysis(response, identifier));
-          } catch (error) {
-            request.reject(
-              error instanceof Error
-                ? error
-                : new Error('Invalid analysis response.'),
-            );
-          }
+          request.resolve(response);
         } catch {
-          this.fail(new Error('Invalid language-service protocol response.'));
+          this.fail(new Error('Invalid Python worker protocol response.'));
           return;
         }
       }
@@ -124,9 +159,7 @@ export class AnalysisClient {
     child.stderr.on('data', (chunk: Buffer) => {
       stderrBytes += chunk.length;
       if (stderrBytes > 65536 && this.child === child)
-        this.fail(
-          new Error('Language-service error output exceeded its limit.'),
-        );
+        this.fail(new Error('Python worker error output exceeded its limit.'));
     });
     child.on('error', () => {
       if (this.child === child)
@@ -140,7 +173,7 @@ export class AnalysisClient {
       if (this.child === child)
         this.fail(
           new Error(
-            'Language service exited. Check the selected Python environment and SymPy installation.',
+            'Python worker exited. Check the selected Python environment and SymPy installation.',
           ),
         );
     });
@@ -160,6 +193,6 @@ export class AnalysisClient {
 
   dispose(): void {
     this.disposed = true;
-    this.fail(new Error('Language service closed.'));
+    this.fail(new Error('Python worker closed.'));
   }
 }

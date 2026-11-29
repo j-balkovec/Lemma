@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { AnalysisClient } from '../../analysisClient';
+import { LanguageWorkerClient } from '../../workerClient';
 
 const root = resolve(__dirname, '../../..');
 const python =
@@ -11,7 +11,7 @@ const python =
   resolve(root, '../../kernel/.venv/bin/python');
 
 test('real isolated worker returns reference-parser symbols and diagnostics', async () => {
-  const client = new AnalysisClient(
+  const client = new LanguageWorkerClient(
     python,
     join(root, 'python/lemma_tooling/launch.py'),
     5000,
@@ -32,6 +32,22 @@ test('real isolated worker returns reference-parser symbols and diagnostics', as
       second.symbols.map((item) => item.name),
       ['b'],
     );
+    const execution = await client.run('a=3\nf(x)=a*x\nf(2)\nx^\nb=7');
+    assert.deepEqual(
+      execution.lines.map((item) => [item.line, item.kind]),
+      [
+        [1, 'value'],
+        [2, 'value'],
+        [3, 'value'],
+        [4, 'error'],
+        [5, 'value'],
+      ],
+    );
+    assert.equal(execution.lines[0]?.kind, 'value');
+    if (execution.lines[0]?.kind === 'value') {
+      assert.equal(execution.lines[0].name, 'a');
+      assert.equal(execution.lines[0].text, 'a = 3');
+    }
   } finally {
     client.dispose();
   }
@@ -42,7 +58,7 @@ test('owned worker deadlines, malformed output and disposal reject cleanly', asy
   try {
     const slow = join(temporary, 'slow.py');
     writeFileSync(slow, 'import time\ntime.sleep(60)\n');
-    const timed = new AnalysisClient(python, slow, 100);
+    const timed = new LanguageWorkerClient(python, slow, 100);
     await assert.rejects(timed.analyze([]), /deadline/);
     timed.dispose();
     const bad = join(temporary, 'bad.py');
@@ -50,10 +66,10 @@ test('owned worker deadlines, malformed output and disposal reject cleanly', asy
       bad,
       "import time\nprint('not json',flush=True)\ntime.sleep(60)\n",
     );
-    const malformed = new AnalysisClient(python, bad, 5000);
+    const malformed = new LanguageWorkerClient(python, bad, 5000);
     await assert.rejects(malformed.analyze([]), /protocol/);
     malformed.dispose();
-    const closed = new AnalysisClient(python, slow, 5000);
+    const closed = new LanguageWorkerClient(python, slow, 5000);
     const pending = closed.analyze([]);
     closed.dispose();
     await assert.rejects(pending, /closed/);
@@ -69,11 +85,15 @@ test('source and worker-output limits are enforced', async () => {
     flood,
     "import sys,time\nsys.stdout.write('x'*(3*1024*1024));sys.stdout.flush()\ntime.sleep(60)\n",
   );
-  const client = new AnalysisClient(python, flood, 5000);
+  const client = new LanguageWorkerClient(python, flood, 5000);
   try {
     await assert.rejects(
       client.analyze([{ uri: 'x', text: 'x'.repeat(512 * 1024 + 1) }]),
       /limit/,
+    );
+    await assert.rejects(
+      client.run('x'.repeat(512 * 1024 + 1)),
+      /execution limit/,
     );
     await assert.rejects(client.analyze([]), /output limit/);
   } finally {

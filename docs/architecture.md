@@ -43,18 +43,19 @@ across workers for startup performance, without storing mathematical state.
 primary user-facing host. The extension in `extensions/vscode/` currently owns
 TextMate highlighting and native completion, hover, signature, definition,
 symbol and diagnostic providers. A bounded Python worker in `lemma_tooling/`
-uses the reference parser and does not evaluate source. Python locations remain
-code points; the editor maps them explicitly to UTF-16. Analysis children use
-fixed isolated launchers, argument arrays, input/output/deadline budgets and
-Workspace Trust. The VSIX includes generated copies of maintained Python sources.
+separates parse-only `analyze` requests from explicit `run` requests that use
+`lemma_math.Session`. Python locations remain code points; the editor maps them
+explicitly to UTF-16. The worker uses a fixed isolated launcher, argument arrays,
+input/output/deadline budgets and Workspace Trust. The VSIX includes generated
+copies of maintained Python sources.
 
-The planned interaction pairs the standard `.lemma` source editor with a Lemma
-session panel for executed values, definitions and source locations. Editing
-analysis and executed session state are separate views; neither should imply
-that later expressions have run. Direct execution, session lifetime and the
-panel's local math renderer remain to be designed and tested. When implemented,
-execution should use `lemma_math.Session` and leave evaluation outside the
-language-analysis path.
+The interaction pairs the standard `.lemma` source editor with a Lemma session
+panel for executed values, definitions and source locations. Editing analysis is
+parse-only; a separate explicit Run action evaluates the current buffer in a
+fresh `lemma_math.Session`. The owned worker applies source/output limits and a
+deadline, and the panel marks results stale when the source changes. The view
+renders LaTeX locally with a plain-text fallback. Automatic re-execution,
+persistent sessions and inline plot images remain future work.
 
 Jupyter kernel support has been retired. Historical decisions and notebook
 examples are explicitly marked as unsupported; they are not part of the current

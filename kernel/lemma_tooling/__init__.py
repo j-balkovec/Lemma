@@ -1,1 +1,1 @@
-"""Host-owned source analysis and help, separate from mathematical evaluation."""
+"""Host-owned editor analysis, explicit execution and shared help."""

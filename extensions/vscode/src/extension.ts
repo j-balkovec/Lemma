@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { AnalysisClient } from './analysisClient';
+import { basename, join } from 'node:path';
+import { InspectorViewProvider } from './inspector';
+import { LanguageWorkerClient } from './workerClient';
 import {
   callContexts,
   helpEntries,
@@ -13,6 +15,8 @@ import {
   wordAt,
   type Analysis,
   type CatalogEntry,
+  type ExecutionLine,
+  type ExecutionSnapshot,
   type SourceDocument,
   type SourceSymbol,
 } from './model';
@@ -31,20 +35,49 @@ class LanguageHost implements vscode.Disposable {
     vscode.StatusBarAlignment.Right,
     50,
   );
-  private readonly clients = new Map<string, AnalysisClient>();
+  private readonly clients = new Map<string, LanguageWorkerClient>();
   private readonly cache = new Map<string, Promise<Analysis>>();
   private readonly timers = new Map<string, NodeJS.Timeout>();
   private readonly reported = new Set<string>();
   private readonly subscriptions: vscode.Disposable[] = [];
   private readonly root: string;
+  private readonly inspector: InspectorViewProvider;
+  private lastActiveLemmaDocument: vscode.TextDocument | undefined;
+  private activeRun: { uri: string; revision: string } | undefined;
+  private lastRun:
+    | {
+        uri: string;
+        revision: string;
+        status: 'ready' | 'error';
+        message: string;
+        lines: ExecutionLine[];
+      }
+    | undefined;
 
-  constructor(root: string) {
-    this.root = root;
+  constructor(context: vscode.ExtensionContext) {
+    this.root = context.extensionPath;
+    const activeDocument = vscode.window.activeTextEditor?.document;
+    if (activeDocument?.languageId === 'lemma')
+      this.lastActiveLemmaDocument = activeDocument;
+    this.inspector = new InspectorViewProvider(
+      context.extensionUri,
+      () => void this.runActiveDocument(),
+      (line) => this.revealLine(line),
+    );
     this.status.text = '$(symbol-operator) Lemma';
     this.status.command = 'lemma.configurePython';
     this.status.tooltip =
-      'Lemma: source-order IntelliSense and parse-only diagnostics';
-    this.subscriptions.push(this.diagnostics, this.output, this.status);
+      'Lemma: source-order IntelliSense and explicit program execution';
+    this.subscriptions.push(
+      this.diagnostics,
+      this.output,
+      this.status,
+      this.inspector,
+      vscode.window.registerWebviewViewProvider(
+        InspectorViewProvider.viewId,
+        this.inspector,
+      ),
+    );
     const selector: vscode.DocumentSelector = { language: 'lemma' };
     this.subscriptions.push(
       vscode.languages.registerCompletionItemProvider(
@@ -81,6 +114,7 @@ class LanguageHost implements vscode.Disposable {
       vscode.workspace.onDidChangeTextDocument((event) => {
         if (event.document.languageId === 'lemma') {
           this.cache.clear();
+          this.updateInspector();
           this.scheduleAll();
         }
       }),
@@ -96,7 +130,21 @@ class LanguageHost implements vscode.Disposable {
         if (event.affectsConfiguration('lemma')) this.restart();
       }),
       vscode.workspace.onDidGrantWorkspaceTrust(() => this.restart()),
-      vscode.window.onDidChangeActiveTextEditor(() => this.updateStatus()),
+      vscode.window.onDidChangeActiveTextEditor((editor) => {
+        if (editor)
+          this.lastActiveLemmaDocument =
+            editor.document.languageId === 'lemma'
+              ? editor.document
+              : undefined;
+        this.updateStatus();
+        this.updateInspector();
+      }),
+      vscode.commands.registerCommand('lemma.runFile', () =>
+        this.runActiveDocument(),
+      ),
+      vscode.commands.registerCommand('lemma.focusInspector', () =>
+        this.focusInspector(),
+      ),
       vscode.commands.registerCommand('lemma.configurePython', () =>
         this.configurePython(),
       ),
@@ -106,6 +154,7 @@ class LanguageHost implements vscode.Disposable {
     );
     this.scheduleAll();
     this.updateStatus();
+    this.updateInspector();
   }
 
   private updateStatus(): void {
@@ -113,6 +162,187 @@ class LanguageHost implements vscode.Disposable {
       this.status.show();
     else this.status.hide();
   }
+
+  private updateInspector(): void {
+    const document = this.activeLemmaDocument();
+    if (!document) {
+      this.inspector.update({
+        document: '',
+        status: 'idle',
+        message: 'Open a Lemma file and run it to inspect its values.',
+        lines: [],
+      });
+      return;
+    }
+
+    const uri = document.uri.toString();
+    const label = basename(document.uri.fsPath) || 'Untitled Lemma';
+    const revision = this.revision(document.getText());
+    if (this.activeRun?.uri === uri) {
+      this.inspector.update({
+        document: label,
+        status: 'running',
+        message:
+          revision === this.activeRun.revision
+            ? 'Evaluating the current buffer from the top…'
+            : 'The source changed during this run; results will be marked stale.',
+        lines: this.lastRun?.uri === uri ? this.lastRun.lines : [],
+      });
+      return;
+    }
+
+    if (this.lastRun?.uri === uri) {
+      const stale = revision !== this.lastRun.revision;
+      this.inspector.update({
+        document: label,
+        status: stale ? 'stale' : this.lastRun.status,
+        message: stale
+          ? 'Source changed since the latest run. Run again to refresh these values.'
+          : this.lastRun.message,
+        lines: this.lastRun.lines,
+      });
+      return;
+    }
+
+    this.inspector.update({
+      document: label,
+      status: 'idle',
+      message: vscode.workspace.isTrusted
+        ? 'Ready to run. Use Run File to inspect this buffer.'
+        : 'Trust this workspace to run Lemma programs.',
+      lines: [],
+    });
+  }
+
+  private revision(source: string): string {
+    return createHash('sha256').update(source).digest('hex');
+  }
+
+  private async focusInspector(): Promise<boolean> {
+    try {
+      await vscode.commands.executeCommand(
+        `${InspectorViewProvider.viewId}.focus`,
+      );
+      return this.inspector.isVisible;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Inspector view is unavailable.';
+      this.output.appendLine(`Could not focus Lemma Inspector: ${message}`);
+      void vscode.window.showWarningMessage(
+        'Could not open Lemma Inspector. Open it from the Explorer view list.',
+      );
+      return false;
+    }
+  }
+
+  private activeLemmaDocument(): vscode.TextDocument | undefined {
+    const active = vscode.window.activeTextEditor?.document;
+    if (active) return active.languageId === 'lemma' ? active : undefined;
+    return this.lastActiveLemmaDocument?.isClosed
+      ? undefined
+      : this.lastActiveLemmaDocument;
+  }
+
+  private async runActiveDocument(): Promise<ExecutionSnapshot | undefined> {
+    const document = this.activeLemmaDocument();
+    if (!document) {
+      const message = 'Open a .lemma file before running Lemma.';
+      this.inspector.update({
+        document: '',
+        status: 'error',
+        message,
+        lines: [],
+      });
+      void vscode.window.showWarningMessage(message);
+      return undefined;
+    }
+    if (!vscode.workspace.isTrusted) {
+      const message = 'Trust this workspace before running Lemma programs.';
+      this.inspector.update({
+        document: basename(document.uri.fsPath) || 'Untitled Lemma',
+        status: 'error',
+        message,
+        lines: [],
+      });
+      void vscode.window.showWarningMessage(message);
+      return undefined;
+    }
+    if (this.activeRun) {
+      void vscode.window.showWarningMessage(
+        'A Lemma program is already running. Wait for it to finish before starting another.',
+      );
+      return undefined;
+    }
+
+    const uri = document.uri.toString();
+    const source = document.getText();
+    const revision = this.revision(source);
+    const label = basename(document.uri.fsPath) || 'Untitled Lemma';
+    this.activeRun = { uri, revision };
+    this.updateInspector();
+    await this.focusInspector();
+    try {
+      const timeout = vscode.workspace
+        .getConfiguration('lemma', document.uri)
+        .get<number>('executionTimeout', 15000);
+      const result = await this.worker(this.python(document.uri), timeout).run(
+        source,
+      );
+      const errors = result.lines.filter(
+        (line) => line.kind === 'error',
+      ).length;
+      this.lastRun = {
+        uri,
+        revision,
+        status: 'ready',
+        message: `Run complete: ${result.lines.length} result(s), ${errors} error(s).`,
+        lines: result.lines,
+      };
+      return result;
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Program execution failed.';
+      this.lastRun = {
+        uri,
+        revision,
+        status: 'error',
+        message: `Run failed: ${message}`,
+        lines: [],
+      };
+      this.output.appendLine(`Run failed for ${label}: ${message}`);
+      void vscode.window.showErrorMessage(`Lemma run failed: ${message}`);
+      return undefined;
+    } finally {
+      this.activeRun = undefined;
+      this.updateInspector();
+    }
+  }
+
+  private async revealLine(line: number): Promise<void> {
+    const document = this.activeLemmaDocument();
+    if (!document || line > document.lineCount) return;
+    try {
+      const editor = await vscode.window.showTextDocument(document);
+      const position = new vscode.Position(line - 1, 0);
+      editor.revealRange(
+        new vscode.Range(position, position),
+        vscode.TextEditorRevealType.InCenterIfOutsideViewport,
+      );
+      editor.selection = new vscode.Selection(position, position);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Cannot open the Lemma source.';
+      this.output.appendLine(`Could not reveal Lemma source line: ${message}`);
+      void vscode.window.showErrorMessage(
+        `Could not open the Lemma source line: ${message}`,
+      );
+    }
+  }
+
   private snapshot(document: vscode.TextDocument): Snapshot {
     const sources = [document];
     return {
@@ -167,23 +397,7 @@ class LanguageHost implements vscode.Disposable {
       const timeout = vscode.workspace
         .getConfiguration('lemma', document.uri)
         .get<number>('analysisTimeout', 5000);
-      const clientKey = JSON.stringify([python, timeout]);
-      let client = this.clients.get(clientKey);
-      if (!client) {
-        if (this.clients.size >= 4) {
-          const oldest = this.clients.keys().next().value;
-          if (oldest) {
-            this.clients.get(oldest)?.dispose();
-            this.clients.delete(oldest);
-          }
-        }
-        client = new AnalysisClient(
-          python,
-          join(this.root, 'python/lemma_tooling/launch.py'),
-          timeout,
-        );
-        this.clients.set(clientKey, client);
-      }
+      const client = this.worker(python, timeout);
       result = client.analyze(snapshot.documents).catch((error: unknown) => {
         const message =
           error instanceof Error ? error.message : 'Source analysis failed.';
@@ -201,6 +415,26 @@ class LanguageHost implements vscode.Disposable {
       this.cache.set(snapshot.key, result);
     }
     return result;
+  }
+
+  private worker(python: string, timeout: number): LanguageWorkerClient {
+    const key = JSON.stringify([python, timeout]);
+    let client = this.clients.get(key);
+    if (client) return client;
+    if (this.clients.size >= 4) {
+      const oldest = this.clients.keys().next().value;
+      if (oldest) {
+        this.clients.get(oldest)?.dispose();
+        this.clients.delete(oldest);
+      }
+    }
+    client = new LanguageWorkerClient(
+      python,
+      join(this.root, 'python/lemma_tooling/launch.py'),
+      timeout,
+    );
+    this.clients.set(key, client);
+    return client;
   }
 
   private scheduleAll(): void {
@@ -455,7 +689,9 @@ class LanguageHost implements vscode.Disposable {
     this.clients.clear();
     this.cache.clear();
     this.reported.clear();
+    this.lastRun = undefined;
     this.scheduleAll();
+    this.updateInspector();
   }
 
   private async configurePython(): Promise<void> {
@@ -491,5 +727,5 @@ class LanguageHost implements vscode.Disposable {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-  context.subscriptions.push(new LanguageHost(context.extensionPath));
+  context.subscriptions.push(new LanguageHost(context));
 }

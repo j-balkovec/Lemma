@@ -99,8 +99,29 @@ export async function run(): Promise<void> {
       ? theta.range
       : (theta.targetSelectionRange ?? theta.targetRange);
   assert.equal(thetaRange.end.character - thetaRange.start.character, 1);
+  const runnable = await vscode.workspace.openTextDocument({
+    language: 'lemma',
+    content: 'a=3\nf(x)=a*x\nf(2)',
+  });
+  await vscode.window.showTextDocument(runnable);
+  const execution = await vscode.commands.executeCommand<{
+    lines: { line: number; kind: string; text?: string }[];
+  }>('lemma.runFile');
+  assert.deepEqual(
+    execution?.lines.map((item) => [item.line, item.kind]),
+    [
+      [1, 'value'],
+      [2, 'value'],
+      [3, 'value'],
+    ],
+  );
+  assert.equal(execution?.lines[2]?.text, '6');
+  const inspectorFocused = await vscode.commands.executeCommand<boolean>(
+    'lemma.focusInspector',
+  );
+  assert.equal(inspectorFocused, true);
   console.log(
-    'VS Code integration: completion, signature, hover, definitions, symbols, Unicode diagnostics and partial locals passed.',
+    'VS Code integration: language features, Unicode diagnostics, active-buffer execution and inspector focus passed.',
   );
   await vscode.commands.executeCommand('workbench.action.closeAllEditors');
 }

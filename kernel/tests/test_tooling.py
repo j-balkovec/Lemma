@@ -45,6 +45,49 @@ def test_analysis_is_parse_only_and_recovers_after_bad_lines(
     assert result["diagnostics"][0]["line"] == 3
 
 
+def test_execution_returns_values_and_continues_after_line_errors() -> None:
+    result = dispatch(
+        {
+            "protocol": 1,
+            "id": 7,
+            "method": "run",
+            "source": "a=3\nf(x)=a*x\nf(2)\nx^\nb=7",
+        }
+    )
+    assert result["id"] == 7
+    lines = result["lines"]
+    assert [item["line"] for item in lines] == [1, 2, 3, 4, 5]
+    assert lines[0]["name"] == "a"
+    assert lines[0]["text"] == "a = 3"
+    assert lines[0]["latex"] == "a = 3"
+    assert lines[1]["name"] == "f"
+    assert lines[2]["text"] == "6"
+    assert lines[3]["kind"] == "error"
+    assert lines[3]["error"]["line"] == 4
+    assert lines[4]["name"] == "b"
+
+
+def test_execution_enforces_source_and_line_limits() -> None:
+    oversized = dispatch(
+        {
+            "protocol": 1,
+            "id": 8,
+            "method": "run",
+            "source": "x" * (MAX_SOURCE_BYTES + 1),
+        }
+    )
+    too_many_lines = dispatch(
+        {
+            "protocol": 1,
+            "id": 9,
+            "method": "run",
+            "source": "\n" * 10000,
+        }
+    )
+    assert "limit" in oversized["error"]
+    assert "line limit" in too_many_lines["error"]
+
+
 def test_reserved_definition_checks_and_source_document_identity() -> None:
     result = analyze(
         [
@@ -76,7 +119,9 @@ def test_alias_source_widths_and_partial_parameters_use_original_spans() -> None
         {"protocol": 2},
         {"protocol": 1, "method": "eval", "id": 1},
         {"protocol": 1, "method": "analyze", "id": True, "documents": []},
+        {"protocol": 1, "method": "analyze", "id": 0, "documents": []},
         {"protocol": 1, "method": "analyze", "id": 1, "documents": [{"uri": "x"}]},
+        {"protocol": 1, "method": "run", "id": 1, "source": None},
     ],
 )
 def test_worker_rejects_malformed_and_executable_requests(payload: object) -> None:
@@ -120,10 +165,22 @@ def test_isolated_worker_handles_multiple_snapshots_without_cwd_imports(
         {
             "protocol": 1,
             "id": i,
-            "method": "analyze",
-            "documents": [{"uri": "file:///test.lemma", "text": source}],
+            "method": method,
+            **payload,
         }
-        for i, source in enumerate(("a=3", "f(x)=x^2\nx^"), 1)
+        for i, method, payload in (
+            (
+                1,
+                "analyze",
+                {"documents": [{"uri": "file:///test.lemma", "text": "a=3"}]},
+            ),
+            (2, "run", {"source": "a=3\nf(x)=a*x\nf(2)"}),
+            (
+                3,
+                "analyze",
+                {"documents": [{"uri": "file:///test.lemma", "text": "f(x)=x^2\nx^"}]},
+            ),
+        )
     ]
     process = subprocess.run(
         [sys.executable, "-I", str(launcher)],
@@ -135,7 +192,8 @@ def test_isolated_worker_handles_multiple_snapshots_without_cwd_imports(
         check=True,
     )
     responses = [json.loads(line) for line in process.stdout.splitlines()]
-    assert [item["id"] for item in responses] == [1, 2]
+    assert [item["id"] for item in responses] == [1, 2, 3]
     assert responses[0]["symbols"][0]["name"] == "a"
-    assert responses[1]["diagnostics"][0]["line"] == 2
+    assert responses[1]["lines"][2]["text"] == "6"
+    assert responses[2]["diagnostics"][0]["line"] == 2
     assert not process.stderr

@@ -1,4 +1,4 @@
-"""A bounded newline-JSON source-analysis worker for editor hosts."""
+"""A bounded newline-JSON worker for editor analysis and explicit execution."""
 
 import json
 import sys
@@ -11,29 +11,53 @@ MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
 
 def dispatch(request: object) -> dict[str, Any]:
-    """Validate a protocol request without invoking arbitrary methods or source."""
-    if (
-        not isinstance(request, dict)
-        or request.get("protocol") != 1
-        or request.get("method") != "analyze"
-    ):
-        return {"protocol": 1, "id": None, "error": "Unsupported analysis request."}
+    """Validate a protocol request before parsing or evaluating source."""
+    if not isinstance(request, dict) or request.get("protocol") != 1:
+        return {"protocol": 1, "id": None, "error": "Unsupported worker request."}
+    method = request.get("method")
     identifier = request.get("id")
-    documents = request.get("documents")
     if (
         not isinstance(identifier, int)
         or isinstance(identifier, bool)
-        or not isinstance(documents, list)
-        or any(
-            not isinstance(item, dict)
-            or not isinstance(item.get("uri"), str)
-            or not isinstance(item.get("text"), str)
-            for item in documents
-        )
+        or identifier < 1
     ):
         return {
             "protocol": 1,
-            "id": identifier if isinstance(identifier, int) else None,
+            "id": None,
+            "error": "Invalid worker request identifier.",
+        }
+    if method == "run":
+        source = request.get("source")
+        if not isinstance(source, str):
+            return {"protocol": 1, "id": identifier, "error": "Invalid program."}
+        try:
+            from .execution import execute
+
+            return {"protocol": 1, "id": identifier, **execute(source)}
+        except (ValueError, UnicodeError) as error:
+            return {"protocol": 1, "id": identifier, "error": str(error)}
+        except Exception:
+            return {
+                "protocol": 1,
+                "id": identifier,
+                "error": "Program execution failed.",
+            }
+    if method != "analyze":
+        return {
+            "protocol": 1,
+            "id": identifier,
+            "error": "Unsupported worker method.",
+        }
+    documents = request.get("documents")
+    if not isinstance(documents, list) or any(
+        not isinstance(item, dict)
+        or not isinstance(item.get("uri"), str)
+        or not isinstance(item.get("text"), str)
+        for item in documents
+    ):
+        return {
+            "protocol": 1,
+            "id": identifier,
             "error": "Invalid source snapshot.",
         }
     try:
@@ -54,7 +78,7 @@ def main() -> None:
             response = {
                 "protocol": 1,
                 "id": None,
-                "error": "Analysis request exceeds the size limit.",
+                "error": "Python worker request exceeds the size limit.",
             }
         else:
             try:
@@ -67,7 +91,7 @@ def main() -> None:
                 {
                     "protocol": 1,
                     "id": response.get("id"),
-                    "error": "Analysis response exceeds the size limit.",
+                    "error": "Python worker response exceeds the size limit.",
                 }
             )
         sys.stdout.write(output + "\n")

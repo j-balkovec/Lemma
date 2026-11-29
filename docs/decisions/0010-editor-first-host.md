@@ -22,9 +22,9 @@ checking.
   The panel should show executed definitions, their source locations and values,
   with mathematical rendering where supported and readable text as a fallback.
   Source-order suggestions and executed session state must remain distinguishable.
-- The existing extension currently provides editing, navigation, help and
-  parse-only diagnostics. Direct execution, session inspection and the two-pane
-  workflow are follow-up implementation work, not capabilities claimed today.
+- The extension provides editing, navigation, help and parse-only diagnostics.
+  [ADR 0011](0011-vscode-session-inspector.md) records the first explicit-run
+  and session-inspector implementation without changing language semantics.
 - Any execution host must reuse `lemma_math.Session`, run only on explicit user
   action, and preserve the core's no-I/O/no-arbitrary-Python contract. Workspace
   Trust and bounded worker processes remain host responsibilities.
@@ -47,8 +47,7 @@ The extension becomes the center of the product while the language remains
 independent of VS Code. Jupyter dependencies and protocols no longer determine
 the runtime or distribution surface. The two-pane session model is a direction,
 not a completed UI contract: session lifetime, rerun/reset behavior, inspector
-layout and the local math renderer need a small end-to-end prototype before
-being frozen.
+layout and broader reactivity remain open beyond the first implementation.
 
 Lean is an inspiration for clarity and structured feedback only. Lemma does not
 check proofs or provide Lean's soundness guarantees.

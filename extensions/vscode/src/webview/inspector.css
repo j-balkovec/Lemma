@@ -1,0 +1,112 @@
+body {
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  margin: 0;
+  padding: 10px;
+}
+
+header {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+header strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 5px 9px;
+}
+
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.status {
+  color: var(--vscode-descriptionForeground);
+  line-height: 1.4;
+  margin: 10px 0;
+}
+
+.status.stale,
+.status.error,
+.error-message {
+  color: var(--vscode-errorForeground);
+}
+
+.result {
+  border-top: 1px solid var(--vscode-panel-border);
+  padding: 10px 0;
+}
+
+.source {
+  align-items: flex-start;
+  background: transparent;
+  color: var(--vscode-descriptionForeground);
+  display: flex;
+  font: inherit;
+  gap: 8px;
+  padding: 2px 0;
+  text-align: left;
+  width: 100%;
+}
+
+.source:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.source code,
+pre {
+  color: var(--vscode-editor-foreground);
+  font-family: var(--vscode-editor-font-family);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.line-number {
+  flex: 0 0 2em;
+  text-align: right;
+}
+
+.binding-name {
+  display: block;
+  margin: 7px 0 2px 2.5em;
+}
+
+.value {
+  margin: 4px 0 0 2.5em;
+  overflow-x: auto;
+  padding: 5px 0;
+}
+
+.value .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.error-message,
+.suggestion {
+  margin: 5px 0 0 2.5em;
+}
+
+.suggestion {
+  color: var(--vscode-descriptionForeground);
+}
+
+pre {
+  margin-left: 2.5em;
+}

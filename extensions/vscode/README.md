@@ -1,9 +1,8 @@
 # Lemma Math for VS Code
 
 The Lemma Math extension is the primary user-facing host for Lemma. It provides
-language support for plain-text `.lemma` programs. The current extension handles
-editing and parse-only analysis; direct execution and a variables/session view
-are planned.
+language support, an explicit Run command and a session inspector for plain-text
+`.lemma` programs. Editing analysis remains parse-only.
 
 ## Install locally
 
@@ -27,7 +26,7 @@ Interpreter** and select Python with SymPy installed. The VSIX contains a
 generated copy of the maintained Python sources, so another workspace does not
 need a Lemma checkout.
 
-## Editing
+## Editing and running
 
 - Syntax highlighting for definitions, derivatives, mathematical forms,
   structured operators, conditions, assumptions and comments.
@@ -36,27 +35,32 @@ need a Lemma checkout.
 - Live reference-parser diagnostics with source locations and suggestions.
 - Local function parameters remain available while a function body is incomplete.
 
-Source analysis never evaluates calculations. Shape, domain and other runtime
-errors require execution, which the current extension does not yet provide.
-Analysis requires Workspace Trust; highlighting and built-in help remain
-available without it.
+Source analysis never evaluates calculations. **Lemma: Run File** evaluates the
+active buffer from the top in a fresh session and shows values and runtime
+errors in the **Lemma Inspector** view in Explorer. It includes unsaved edits;
+no build or compile step is needed when editing a Lemma program. Results become
+stale when the source changes, and running again recomputes the document.
 
-`lemma.pythonPath`, `lemma.analysisDelay` and `lemma.analysisTimeout` are
-available in Settings. **Lemma: Restart Language Service** restarts the
-parse-only worker after an environment change. Setup failures appear in the
+The inspector shows each executed source line, named definitions and their
+values, expression results, and errors with suggestions. Mathematical values
+are rendered with KaTeX bundled in the VSIX; plain text remains available.
+Plots currently appear as summaries rather than inline images.
+
+Execution and Python analysis require Workspace Trust. The worker enforces
+source and output limits, and `lemma.executionTimeout` controls its deadline.
+Highlighting and built-in help remain available without Workspace Trust.
+
+`lemma.pythonPath`, `lemma.analysisDelay`, `lemma.analysisTimeout` and
+`lemma.executionTimeout` are available in Settings. **Lemma: Focus Inspector**
+opens the side view. **Lemma: Restart Language Service** restarts the Python
+worker after an environment change. Setup and worker failures appear in the
 **Lemma Math** Output channel.
 
-## Planned interaction
-
-The target workflow pairs the standard source editor with a Lemma session panel.
-The panel should show executed variables and functions, their definitions and
-source locations, and their mathematical values. It must distinguish source
-definitions from values that have actually been executed.
-
-The session lifecycle, execution/reset behavior and local mathematical renderer
-remain open design questions. The implementation should reuse the Python/SymPy
-core and keep a plain-text presentation available. `plot(...)` will remain a
-language value; the host can render it as an image and offer export.
+Each Run File action starts from a fresh `lemma_math.Session`, evaluates lines
+in order and continues after a line error. The inspector only shows the latest
+run; it does not preserve a REPL session or execute automatically while typing.
+The core remains independent of VS Code. `plot(...)` remains a language value;
+inline plot rendering and export controls are future work.
 
 ## Development
 
@@ -75,9 +79,10 @@ particular executable; macOS detects the installed app, otherwise the test
 runner downloads a separate copy. `LEMMA_TEST_PYTHON` can select an interpreter
 for subprocess tests.
 
-The build copies the core and parse-only tooling into ignored payload
-directories. Runtime npm dependencies are unnecessary. Public licensing and
-Marketplace distribution remain separate owner decisions.
+The build copies the core and Python worker into ignored payload directories
+and bundles KaTeX and its fonts locally for offline rendering. Node and npm are
+not needed to install or use the VSIX. Public licensing and Marketplace
+distribution remain separate owner decisions.
 
 ## Notebook support
 

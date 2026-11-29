@@ -39,6 +39,33 @@ export interface Analysis {
   symbols: SourceSymbol[];
   diagnostics: SourceDiagnostic[];
 }
+export interface ExecutionError {
+  message: string;
+  suggestion: string;
+  line: number;
+  column: number;
+  end_line?: number | null;
+  end_column?: number | null;
+}
+export type ExecutionLine =
+  | {
+      line: number;
+      source: string;
+      kind: 'value';
+      name: string | null;
+      text: string;
+      latex: string;
+    }
+  | { line: number; source: string; kind: 'text'; text: string }
+  | {
+      line: number;
+      source: string;
+      kind: 'error';
+      error: ExecutionError;
+    };
+export interface ExecutionSnapshot {
+  lines: ExecutionLine[];
+}
 
 /** Convert the core's original one-based code-point column to a UTF-16 offset. */
 export function utf16Column(line: string, column: number): number {
@@ -273,4 +300,79 @@ export function decodeAnalysis(value: unknown, identifier: number): Analysis {
     symbols: value['symbols'] as SourceSymbol[],
     diagnostics: value['diagnostics'] as SourceDiagnostic[],
   };
+}
+
+export function decodeExecution(
+  value: unknown,
+  identifier: number,
+): ExecutionSnapshot {
+  if (!record(value) || value['protocol'] !== 1 || value['id'] !== identifier)
+    throw new Error('Invalid language-service response.');
+  if (typeof value['error'] === 'string') throw new Error(value['error']);
+  if (!Array.isArray(value['lines']) || value['lines'].length > 10000)
+    throw new Error('Invalid execution snapshot.');
+
+  const lines: ExecutionLine[] = [];
+  for (const item of value['lines']) {
+    if (
+      !record(item) ||
+      !positive(item['line']) ||
+      item['line'] > 10000 ||
+      typeof item['source'] !== 'string'
+    )
+      throw new Error('Invalid execution line.');
+    if (item['kind'] === 'value') {
+      if (
+        (item['name'] !== null && typeof item['name'] !== 'string') ||
+        typeof item['text'] !== 'string' ||
+        typeof item['latex'] !== 'string'
+      )
+        throw new Error('Invalid value presentation.');
+      lines.push({
+        line: item['line'],
+        source: item['source'],
+        kind: 'value',
+        name: item['name'],
+        text: item['text'],
+        latex: item['latex'],
+      });
+    } else if (item['kind'] === 'text') {
+      if (typeof item['text'] !== 'string')
+        throw new Error('Invalid text result.');
+      lines.push({
+        line: item['line'],
+        source: item['source'],
+        kind: 'text',
+        text: item['text'],
+      });
+    } else if (item['kind'] === 'error') {
+      const error = item['error'];
+      if (
+        !record(error) ||
+        typeof error['message'] !== 'string' ||
+        typeof error['suggestion'] !== 'string' ||
+        !positive(error['line']) ||
+        !positive(error['column']) ||
+        (error['end_line'] != null && !positive(error['end_line'])) ||
+        (error['end_column'] != null && !positive(error['end_column']))
+      )
+        throw new Error('Invalid execution diagnostic.');
+      lines.push({
+        line: item['line'],
+        source: item['source'],
+        kind: 'error',
+        error: {
+          message: error['message'],
+          suggestion: error['suggestion'],
+          line: error['line'],
+          column: error['column'],
+          ...(error['end_line'] == null ? {} : { end_line: error['end_line'] }),
+          ...(error['end_column'] == null
+            ? {}
+            : { end_column: error['end_column'] }),
+        },
+      });
+    } else throw new Error('Invalid execution result kind.');
+  }
+  return { lines };
 }

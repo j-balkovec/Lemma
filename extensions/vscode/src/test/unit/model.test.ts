@@ -4,6 +4,7 @@ import {
   callContexts,
   catalog,
   decodeAnalysis,
+  decodeExecution,
   helpEntries,
   inComment,
   isDeclarationContext,
@@ -117,6 +118,49 @@ test('wire payloads are validated before becoming editor ranges', () => {
   assert.throws(
     () => decodeAnalysis({ protocol: 1, id: 2, error: 'Source limit' }, 2),
     /Source limit/,
+  );
+  assert.deepEqual(
+    decodeExecution(
+      {
+        protocol: 1,
+        id: 2,
+        lines: [
+          {
+            line: 1,
+            source: 'a=3',
+            kind: 'value',
+            name: 'a',
+            text: 'a = 3',
+            latex: 'a = 3',
+          },
+        ],
+      },
+      2,
+    ),
+    {
+      lines: [
+        {
+          line: 1,
+          source: 'a=3',
+          kind: 'value',
+          name: 'a',
+          text: 'a = 3',
+          latex: 'a = 3',
+        },
+      ],
+    },
+  );
+  assert.throws(
+    () =>
+      decodeExecution(
+        {
+          protocol: 1,
+          id: 2,
+          lines: [{ line: 0, source: 'a=3', kind: 'text', text: '' }],
+        },
+        2,
+      ),
+    /execution line/,
   );
   assert.equal(new Set(catalog.map((item) => item.name)).size, catalog.length);
 });

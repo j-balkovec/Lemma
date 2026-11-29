@@ -1,7 +1,7 @@
 {
   "name": "lemma-math",
   "displayName": "Lemma Math",
-  "description": "Language support and diagnostics for Lemma mathematical programs.",
+  "description": "Language support, execution and an inspector for Lemma programs.",
   "version": "0.2.0",
   "publisher": "lemma-math",
   "private": true,
@@ -20,13 +20,16 @@
   "main": "./dist/extension.js",
   "activationEvents": [
     "onLanguage:lemma",
+    "onCommand:lemma.runFile",
+    "onCommand:lemma.focusInspector",
     "onCommand:lemma.configurePython",
-    "onCommand:lemma.restartLanguageService"
+    "onCommand:lemma.restartLanguageService",
+    "onView:lemma.inspector"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "Highlighting and builtin help work; Python analysis requires Workspace Trust.",
+      "description": "Highlighting and builtin help work; Python analysis and execution require Workspace Trust.",
       "restrictedConfigurations": [
         "lemma.pythonPath"
       ]
@@ -56,7 +59,24 @@
         "path": "./syntaxes/lemma.tmLanguage.json"
       }
     ],
+    "views": {
+      "explorer": [
+        {
+          "id": "lemma.inspector",
+          "name": "Lemma Inspector",
+          "type": "webview"
+        }
+      ]
+    },
     "commands": [
+      {
+        "command": "lemma.runFile",
+        "title": "Lemma: Run File"
+      },
+      {
+        "command": "lemma.focusInspector",
+        "title": "Lemma: Focus Inspector"
+      },
       {
         "command": "lemma.configurePython",
         "title": "Lemma: Configure Python Interpreter"
@@ -66,6 +86,22 @@
         "title": "Lemma: Restart Language Service"
       }
     ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "lemma.runFile",
+          "when": "resourceLangId == lemma",
+          "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "lemma.runFile",
+          "when": "view == lemma.inspector",
+          "group": "navigation"
+        }
+      ]
+    },
     "configuration": {
       "title": "Lemma Math",
       "properties": {
@@ -88,6 +124,13 @@
           "minimum": 500,
           "maximum": 30000,
           "description": "Maximum milliseconds for a source-analysis request, including worker startup."
+        },
+        "lemma.executionTimeout": {
+          "type": "number",
+          "default": 15000,
+          "minimum": 500,
+          "maximum": 60000,
+          "description": "Maximum milliseconds for an explicit Lemma run."
         }
       }
     }
@@ -107,6 +150,9 @@
     "@vscode/vsce": {
       "minimatch": "11.0.1"
     }
+  },
+  "dependencies": {
+    "katex": "0.19.1"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

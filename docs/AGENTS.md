@@ -4,7 +4,10 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and planned interactive execution. [ADR 0010](decisions/0010-editor-first-host.md) owns the current host direction; Jupyter support is shelved.
+Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and explicit
+execution with a session inspector. [ADR 0010](decisions/0010-editor-first-host.md)
+and [ADR 0011](decisions/0011-vscode-session-inspector.md) own the host
+direction; Jupyter support is shelved.
 
 ## Repo layout (update when it changes)
 
@@ -13,7 +16,7 @@ AGENTS.md            repository-wide entry point linking to this manual
 kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
   lemma_host/        optional static plot renderer, isolated worker and export CLI
-  lemma_tooling/     shared help catalog and bounded parse-only analysis worker
+  lemma_tooling/     help catalog and bounded worker for parse-only analysis and explicit runs
   benchmarks/        reproducible construction/sampling/rendering/CLI measurements
   specs/             all language specs (v0 through v0.6) and language-level decisions
   examples/          executable example programs, run by the tests

@@ -1,9 +1,9 @@
 # Lemma in VS Code
 
 The VS Code extension is Lemma's primary user-facing host. It edits plain-text
-`.lemma` programs and provides language help and diagnostics. Direct execution
-and a session/variables panel are planned; they are not available in the current
-extension. Jupyter integration has been shelved.
+`.lemma` programs, provides language help and diagnostics, and can explicitly
+run the active buffer in a session inspector. Jupyter integration has been
+shelved.
 
 ## Install locally
 
@@ -27,7 +27,7 @@ discovers `kernel/.venv` or `.venv` beneath the workspace. If needed, use
 The packaged extension includes a generated copy of the maintained Python
 sources, so another workspace does not need a Lemma checkout.
 
-## Editing support
+## Edit and run
 
 - Syntax highlighting for Lemma notation, forms, structured operators,
   conditions, assumptions and comments.
@@ -36,29 +36,35 @@ sources, so another workspace does not need a Lemma checkout.
 - Live parser diagnostics with source locations and suggestions.
 - Function parameters remain available while a function body is incomplete.
 
-Analysis uses the reference parser and does not evaluate calculations. Shape,
-domain and other runtime errors require execution; the extension does not yet
-provide an execution command or variable inspector. Python analysis requires
-Workspace Trust. Static highlighting and built-in help remain available without
-it.
+Analysis uses the reference parser and never evaluates calculations. Use
+**Lemma: Run File** or the editor's Run button to evaluate the active buffer,
+including unsaved edits. Each run starts from a fresh session, evaluates lines
+top-to-bottom, and records values and errors in the inspector. It is an
+interpreter run, not a build or compile cycle. Results are marked stale when
+you edit the source; run again to refresh them.
 
-`lemma.pythonPath`, `lemma.analysisDelay` and `lemma.analysisTimeout` are
-available in Settings. **Lemma: Restart Language Service** restarts the
-parse-only worker after an environment change. Setup failures appear in the
-**Lemma Math** Output channel.
+Open **Lemma Inspector** in the Explorer sidebar, or use **Lemma: Focus
+Inspector**. It shows each executed line, its definition and value, expression
+results, and located errors with suggestions. Math is rendered locally with
+KaTeX and has a plain-text fallback. Plot values currently display their
+textual summary rather than an inline image.
 
-## Product direction
+Execution and Python analysis require Workspace Trust. Static highlighting and
+built-in help remain available without it. The bounded worker limits source to
+512 KiB and 10,000 lines, caps responses at 2 MiB, and uses the configurable
+`lemma.executionTimeout` deadline (15 seconds by default).
 
-The intended workflow keeps `.lemma` text in the standard editor and adds a
-session panel beside it. That panel should make executed variables and functions,
-their definitions and source locations, and their mathematical values easy to
-inspect. It must distinguish what the current source defines from what has
-actually executed. The session lifecycle, direct execution flow and local
-mathematical renderer are still to be designed and validated together.
+`lemma.pythonPath`, `lemma.analysisDelay`, `lemma.analysisTimeout` and
+`lemma.executionTimeout` are available in Settings. **Lemma: Restart Language
+Service** restarts the Python worker after an environment change. Setup and
+worker failures appear in the **Lemma Math** Output channel.
 
-`plot(...)` already returns a mathematical plot value in the language. A future
-VS Code host can render it as an image and offer export without adding file or
-UI side effects to the language.
+## Current limits
+
+The inspector shows only the latest run of the current document. Each run
+recomputes from a fresh session; there is no persistent REPL state, automatic
+execution while typing, cross-file execution or inline plot image yet. The
+language core and Python API remain usable independently of VS Code.
 
 ## Development
 
@@ -74,13 +80,13 @@ npm run package
 
 `test:vscode` uses an isolated profile. Set `VSCODE_EXECUTABLE_PATH` to use a
 particular VS Code executable; macOS detects the installed app, otherwise the
-test runner downloads a separate copy. `LEMMA_TEST_PYTHON` can select the
+test runner downloads a separate copy. `LEMMA_TEST_PYTHON` can select an
 interpreter used by subprocess tests.
 
-The build copies the core and parse-only tooling into ignored payload
-directories. The extension has no runtime npm dependencies. The local VSIX is
-private development packaging; Marketplace publication and public licensing
-remain separate owner decisions.
+The build copies the core and Python tooling into ignored payload directories
+and bundles KaTeX and its fonts for offline rendering. The local VSIX is private
+development packaging; Marketplace publication and public licensing remain
+separate owner decisions.
 
 ## Notebooks
 

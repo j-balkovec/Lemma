@@ -29,14 +29,14 @@ run recorded 797 passing tests and six documented L2 failures; formatting flagge
 two existing files and strict typing flagged one existing test error. These are
 baseline observations, not new validation results or completed fixes in this task.
 
-| Capability | Working scope | Gap that matters |
-| --- | --- | --- |
-| Symbolic scalar math | Exact numbers, pi/e/i/inf, calculus, scalar solve, transformations | Explicit domains, conditions, sets, assumptions, broader special functions |
-| Functions and capture | Eager immutable functions, aliases, derivative functions and structured templates | Local bindings/modules, richer argument/result kinds and namespaces |
-| Linear algebra | Matrices/vectors, contractions, complex leaves, conservative exact `linsolve` | General systems, least squares, eigenvalues, SVD, sparse/numerical diagnostics |
-| Data reductions | Lists, map, mean/total, lengths and shapes | Missing data, variance conventions, distributions, sampling and inference |
-| Presentation | Text/LaTeX, source spans and suggestions | Plot values, rich host output, export and discoverable help |
-| Numerical execution | `N`/`approx` at 15 significant digits | Precision/tolerances, numerical solvers, resource control and provenance |
+| Capability            | Working scope                                                                     | Gap that matters                                                               |
+| --------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Symbolic scalar math  | Exact numbers, pi/e/i/inf, calculus, scalar solve, transformations                | Explicit domains, conditions, sets, assumptions, broader special functions     |
+| Functions and capture | Eager immutable functions, aliases, derivative functions and structured templates | Local bindings/modules, richer argument/result kinds and namespaces            |
+| Linear algebra        | Matrices/vectors, contractions, complex leaves, conservative exact `linsolve`     | General systems, least squares, eigenvalues, SVD, sparse/numerical diagnostics |
+| Data reductions       | Lists, map, mean/total, lengths and shapes                                        | Missing data, variance conventions, distributions, sampling and inference      |
+| Presentation          | Text/LaTeX, source spans and suggestions                                          | Plot values, rich host output, export and discoverable help                    |
+| Numerical execution   | `N`/`approx` at 15 significant digits                                             | Precision/tolerances, numerical solvers, resource control and provenance       |
 
 Evidence: [v0.3](../../kernel/specs/v0.3.md),
 [values](../../kernel/lemma_math/values.py),
@@ -46,17 +46,17 @@ Evidence: [v0.3](../../kernel/specs/v0.3.md),
 
 ## Capability map inspired by Wolfram
 
-| Area | Lemma target | Delivery |
-| --- | --- | --- |
-| Function/data visualization | Real curves first; data plots, parametric/polar, fields, contours and surfaces later | S1, then S3–S6 |
-| Assumptions and domains | Scoped real/complex/positive/integer assumptions; conditional simplification and explicit unknowns | S2 |
-| Equations and inequalities | General systems, exact solution sets/conditions; distinct numerical root results | S2–S3 |
-| Numerical precision | Preserve exact defaults; explicit working precision and accuracy metadata | S2–S3 |
-| Linear algebra | Exact and numerical decompositions, eigenmodes, least squares and explicit Hermitian products | S3 |
-| Physical computation | Quantity values, conversions, versioned constants, ODEs and selected physics packages | S4, S6 |
-| Probability/statistics | Distributions as values, exact/numeric probability, reproducible samples and fitting | S5 |
-| Programming/workflows | Relations, piecewise, local bindings, reusable modules, options and help | S2; editor host foundation delivered, session panel planned |
-| Advanced mathematics | Transforms, vector calculus, tensor/coordinate semantics, selected PDE workflows | S6 research gates |
+| Area                        | Lemma target                                                                                       | Delivery                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Function/data visualization | Real curves first; data plots, parametric/polar, fields, contours and surfaces later               | S1, then S3–S6                                        |
+| Assumptions and domains     | Scoped real/complex/positive/integer assumptions; conditional simplification and explicit unknowns | S2                                                    |
+| Equations and inequalities  | General systems, exact solution sets/conditions; distinct numerical root results                   | S2–S3                                                 |
+| Numerical precision         | Preserve exact defaults; explicit working precision and accuracy metadata                          | S2–S3                                                 |
+| Linear algebra              | Exact and numerical decompositions, eigenmodes, least squares and explicit Hermitian products      | S3                                                    |
+| Physical computation        | Quantity values, conversions, versioned constants, ODEs and selected physics packages              | S4, S6                                                |
+| Probability/statistics      | Distributions as values, exact/numeric probability, reproducible samples and fitting               | S5                                                    |
+| Programming/workflows       | Relations, piecewise, local bindings, reusable modules, options and help                           | S2; explicit editor execution and inspector delivered |
+| Advanced mathematics        | Transforms, vector calculus, tensor/coordinate semantics, selected PDE workflows                   | S6 research gates                                     |
 
 Comparison sources: Wolfram's
 [function visualization](https://reference.wolfram.com/language/guide/FunctionVisualization.html),
@@ -260,15 +260,15 @@ pointwise equality. Ship documented problem families, not merely backend calls.
 
 ## Decision backlog and accepted foundations
 
-| Decision | Recommended direction | Evidence required |
-| --- | --- | --- |
-| Plot/API/host | Accepted ADRs 0004/0005; implemented pure core and optional Matplotlib host | Delivered S1 records and current plotting tests |
-| Reserved names/grammar | Versioned plot binder, then unified options/namespaces | Parser goldens and old-name migration cases |
-| Domains/general solutions | Scoped facts/conditional scalars accepted in ADR 0007; general solution sets remain proposed | v0.6 fixtures; conditional solver/domain/result contract still required |
-| Numerical backend | Established SymPy/SciPy adapters where suitable | Problem coverage, accuracy, interruption and pinned license audit |
-| Quantities/constants | Own semantic contract; evaluate SymPy units/Pint/data adapters | Dimension/affine/exactness/edition fixtures |
-| Statistics/RNG | Exact summaries first; explicit probability/RNG metadata | Oracles, reproducibility and rollback |
-| Host/package | Extension-first editor and session-inspection workflow | Clean install, offline use, help, session lifecycle and cancellation contract |
+| Decision                  | Recommended direction                                                                        | Evidence required                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Plot/API/host             | Accepted ADRs 0004/0005; implemented pure core and optional Matplotlib host                  | Delivered S1 records and current plotting tests                               |
+| Reserved names/grammar    | Versioned plot binder, then unified options/namespaces                                       | Parser goldens and old-name migration cases                                   |
+| Domains/general solutions | Scoped facts/conditional scalars accepted in ADR 0007; general solution sets remain proposed | v0.6 fixtures; conditional solver/domain/result contract still required       |
+| Numerical backend         | Established SymPy/SciPy adapters where suitable                                              | Problem coverage, accuracy, interruption and pinned license audit             |
+| Quantities/constants      | Own semantic contract; evaluate SymPy units/Pint/data adapters                               | Dimension/affine/exactness/edition fixtures                                   |
+| Statistics/RNG            | Exact summaries first; explicit probability/RNG metadata                                     | Oracles, reproducibility and rollback                                         |
+| Host/package              | Extension-first editor and session-inspection workflow                                       | Clean install, offline use, help, session lifecycle and cancellation contract |
 
 Accepted plot/scoped-domain decisions above are implemented. Remaining entries
 are proposals. SymPy stays the core dependency and Matplotlib the optional host;

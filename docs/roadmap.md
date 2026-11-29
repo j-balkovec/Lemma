@@ -21,25 +21,26 @@ acceptance criteria, risks and the decision backlog. Research:
 [statistics and data](research/statistics-and-data.md).
 
 The owner prioritized the editor experience before further solver breadth. The
-local VS Code extension currently provides `.lemma` editing, IntelliSense,
-navigation, help and parse-only diagnostics. Direct execution and a session
-panel for variables, definitions and rendered values are the next host work.
-See the [VS Code guide](guides/vscode.md) and
-[editor-first host decision](decisions/0010-editor-first-host.md). Language
-semantics remain v0.6. The previously implemented Jupyter host has been retired;
-its code is not maintained or supported.
+local VS Code extension provides `.lemma` editing, IntelliSense, navigation,
+help, parse-only diagnostics, explicit execution and a session inspector for
+definitions and values. The first run always starts from a fresh session;
+automatic re-execution and inline plot images remain future work. See the
+[VS Code guide](guides/vscode.md), [editor-first host decision](decisions/0010-editor-first-host.md)
+and [session inspector decision](decisions/0011-vscode-session-inspector.md).
+Language semantics remain v0.6. The previously implemented Jupyter host has
+been retired; its code is not maintained or supported.
 
 ## Already built
 
-| Milestone | Current state |
-| --- | --- |
-| L0: v0 language | Definitions, exact algebra, calculus, scalar solve, transformations and located errors |
-| L1: v0.2 foundation | Typed values, eager capture, reusable derivative functions, composable calculus and simultaneous substitution |
-| L2: v0.3 structured math | Lists, vectors, matrices, indexing, broadcasting, bilinear products and restricted exact linear solving; the six known regressions were fixed in S0 |
-| S1: v0.4 plots | Captured scalar curves, finite real sampling with gaps/warnings, optional PNG/SVG host and process deadlines |
-| First S2 slice: v0.5 conditions | Explicit predicates, unknown truth, logic, guarded scalar piecewise functions, conditional plots and versioned calculus/domain limits |
-| Second S2 packet: v0.6 assumptions | Scoped real/sign/integer facts, conditional scalars, requirement-preserving arithmetic/calls/substitution and domain-filtered plots |
-| Editor host v0.2 | Local VSIX, `.lemma` highlighting, completion/hover/signatures/navigation and reference-parser diagnostics; execution and session inspector remain planned |
+| Milestone                          | Current state                                                                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L0: v0 language                    | Definitions, exact algebra, calculus, scalar solve, transformations and located errors                                                              |
+| L1: v0.2 foundation                | Typed values, eager capture, reusable derivative functions, composable calculus and simultaneous substitution                                       |
+| L2: v0.3 structured math           | Lists, vectors, matrices, indexing, broadcasting, bilinear products and restricted exact linear solving; the six known regressions were fixed in S0 |
+| S1: v0.4 plots                     | Captured scalar curves, finite real sampling with gaps/warnings, optional PNG/SVG host and process deadlines                                        |
+| First S2 slice: v0.5 conditions    | Explicit predicates, unknown truth, logic, guarded scalar piecewise functions, conditional plots and versioned calculus/domain limits               |
+| Second S2 packet: v0.6 assumptions | Scoped real/sign/integer facts, conditional scalars, requirement-preserving arithmetic/calls/substitution and domain-filtered plots                 |
+| Editor host                        | Local VSIX, language intelligence, explicit active-buffer execution, Explorer inspector, offline math rendering and located runtime errors          |
 
 Matrices and `linsolve` are not future work from scratch. Today `linsolve(A,b)`
 requires a square, provably invertible matrix and matching vector/matrix RHS.
@@ -49,15 +50,15 @@ statistics package. See [v0.3](../kernel/specs/v0.3.md).
 
 ## Recommended delivery order
 
-| Stage | User-visible outcome | Depends on | Exit gate |
-| --- | --- | --- | --- |
-| S0: close L2 | A trustworthy baseline | Existing core | Fix the six known regressions; clean pytest, formatter, lint and strict typing; preserve all working examples |
-| S1: plot first | `plot(x^2)` and `plot(f(x))` reach an actual visible/exported plot | S0; plotting spec and public-value/host decision | Deterministic 2D data, correct domains/gaps, eager capture, headless renderer and a minimal host work end to end |
-| S2: scientific foundations | Reusable calculations with explicit conditions | S0; can overlap S1 after boundaries are frozen | Scoped assumptions, relations/piecewise, sets/conditional results, strings/options/namespaces and local/module semantics have conformance fixtures |
-| S3: numerical computation | Root finding, integration, ODEs, decompositions and fitting primitives | S2; use S1 for visualization | Exact/numeric boundary, precision, tolerances, residuals, solver statuses and cancellation demonstrated on analytical references |
-| S4: quantities and physics | Constants with units; dimensional checks; mechanics workflows | S2; numerical physics uses S3 | Versioned constants, exact/measured metadata, unit-safe oscillator/projectile/mode examples and plots |
-| S5: statistics and data | Summaries, distributions, sampling and inference with plots | S2; numerical parts use S3 and S1 | Defined axes/missing-data/variance conventions, reproducible RNG, validated probability and fit results |
-| S6: advanced scientific packages | Selected transforms, fields, PDEs, tensors and research workflows | Relevant earlier stages | One bounded problem family per package; residual, convergence and domain evidence, not a universal solver claim |
+| Stage                            | User-visible outcome                                                   | Depends on                                       | Exit gate                                                                                                                                          |
+| -------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S0: close L2                     | A trustworthy baseline                                                 | Existing core                                    | Fix the six known regressions; clean pytest, formatter, lint and strict typing; preserve all working examples                                      |
+| S1: plot first                   | `plot(x^2)` and `plot(f(x))` reach an actual visible/exported plot     | S0; plotting spec and public-value/host decision | Deterministic 2D data, correct domains/gaps, eager capture, headless renderer and a minimal host work end to end                                   |
+| S2: scientific foundations       | Reusable calculations with explicit conditions                         | S0; can overlap S1 after boundaries are frozen   | Scoped assumptions, relations/piecewise, sets/conditional results, strings/options/namespaces and local/module semantics have conformance fixtures |
+| S3: numerical computation        | Root finding, integration, ODEs, decompositions and fitting primitives | S2; use S1 for visualization                     | Exact/numeric boundary, precision, tolerances, residuals, solver statuses and cancellation demonstrated on analytical references                   |
+| S4: quantities and physics       | Constants with units; dimensional checks; mechanics workflows          | S2; numerical physics uses S3                    | Versioned constants, exact/measured metadata, unit-safe oscillator/projectile/mode examples and plots                                              |
+| S5: statistics and data          | Summaries, distributions, sampling and inference with plots            | S2; numerical parts use S3 and S1                | Defined axes/missing-data/variance conventions, reproducible RNG, validated probability and fit results                                            |
+| S6: advanced scientific packages | Selected transforms, fields, PDEs, tensors and research workflows      | Relevant earlier stages                          | One bounded problem family per package; residual, convergence and domain evidence, not a universal solver claim                                    |
 
 S1 shipped without waiting for all of S2, a complete editor host or PDE support.
 Descriptive statistics can start
@@ -67,13 +68,13 @@ programming, now covered by S2; stage labels do not silently rename that milesto
 
 ## Current priority and next S2 packet
 
-Prioritize a vertical editor workflow: explicit source execution, a visible session
-of variables and definitions, useful results and host-rendered plots. Validate
-session lifetime, reset/re-execution behavior and rendering together before
-committing their contracts. Full LSP interoperability, debugger support, richer
-plot interaction and automatic dependency/recomputation tracking remain future
-work. The host milestone is independent of S2; it does not declare the remaining
-scientific foundations complete.
+The first vertical editor workflow now provides explicit source execution and a
+visible session of definitions, values, results and errors. Continue by validating
+session reset/re-execution behavior and adding host-rendered plot images. Full LSP
+interoperability, debugger support, richer plot interaction and automatic
+dependency/recomputation tracking remain future work. The host milestone is
+independent of S2; it does not declare the remaining scientific foundations
+complete.
 
 Specify conditional solution/result sets: finite, empty, infinite and unresolved
 answers with explicit domains. These must preserve the requirements introduced by

@@ -1,6 +1,6 @@
 # Engineering standards
 
-How code gets written in Lemma. [AGENTS.md](AGENTS.md) covers *process* (what to work on, when to ask). This file covers *quality* (what good code looks like here). When they conflict, AGENTS.md wins and you flag the conflict.
+How code gets written in Lemma. [AGENTS.md](AGENTS.md) covers _process_ (what to work on, when to ask). This file covers _quality_ (what good code looks like here). When they conflict, AGENTS.md wins and you flag the conflict.
 
 Work like a staff engineer on a codebase you will maintain for years: understand before changing, keep the design legible, prefer boring code, and leave every file at least as clear as you found it (within the scope of the task).
 
@@ -48,8 +48,9 @@ session          bindings for one program, public API
 - TypeScript is strict; keep runtime dependencies minimal and generated Python
   payloads out of source control. Build copies the maintained core and host files.
 - Run Prettier, strict compilation, Node/TextMate tests and actual extension-host
-  tests. Hosts may do I/O; the core remains pure. Editor analysis never evaluates
-  a user's program, and Python launch requires Workspace Trust.
+  tests. Hosts may do I/O; the core remains pure. Parse-only editor analysis never
+  evaluates a user's program; program execution requires an explicit action and
+  Workspace Trust.
 - Use argument arrays and isolated fixed launchers. Kill only owned children;
   enforce analysis deadlines/input/output budgets and reject malformed replies.
 - Python coordinates count original Unicode code points; VS Code ranges use
@@ -67,7 +68,7 @@ session          bindings for one program, public API
 
 ## 5. Comments and docs
 
-- Comments explain *why*, not *what*. If you need a comment to explain what, rename or restructure first.
+- Comments explain _why_, not _what_. If you need a comment to explain what, rename or restructure first.
 - Docstrings on every module, public type and public function.
 - No commented-out code. Git remembers.
 - `TODO(L3): ...` or `TODO(#12): ...` only, always tied to a milestone or issue.

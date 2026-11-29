@@ -1,10 +1,10 @@
 # System requirements
 
-| Requirement | Version | Used for |
-|---|---|---|
-| Python | 3.11+ (developed on 3.12) | The language core |
-| [uv](https://docs.astral.sh/uv/) | any recent | Environments, the lockfile, running tests |
-| SymPy | 1.14+, below 2 | The algebra backend, the only core runtime dependency |
+| Requirement                      | Version                   | Used for                                              |
+| -------------------------------- | ------------------------- | ----------------------------------------------------- |
+| Python                           | 3.11+ (developed on 3.12) | The language core                                     |
+| [uv](https://docs.astral.sh/uv/) | any recent                | Environments, the lockfile, running tests             |
+| SymPy                            | 1.14+, below 2            | The algebra backend, the only core runtime dependency |
 
 Development tools, installed by `uv sync`: pytest, ruff, mypy.
 
@@ -17,14 +17,15 @@ and the [plotting guide](guides/plotting.md) for commands, cache and platform li
 ## VS Code extension
 
 - VS Code **1.146+** and the local Lemma Math VSIX provide `.lemma` editing.
-  A selected Python environment with SymPy supplies reference-parser analysis.
-- Direct execution and a session/variables panel are planned; the current
-  extension provides source editing and parse-only analysis.
+  A selected Python environment with SymPy supplies reference-parser analysis
+  and explicit program execution through the session inspector.
 - Node **22+** and npm are needed to build/test the VSIX from source, not to
-  install or use it. The extension has no runtime npm dependencies.
+  install or use it. The VSIX bundles KaTeX and its fonts for offline math
+  rendering; users do not need Node or internet access at runtime.
 
-See the [VS Code guide](guides/vscode.md) and
-[ADR 0010](decisions/0010-editor-first-host.md) for scope and direction.
+See the [VS Code guide](guides/vscode.md), [ADR 0010](decisions/0010-editor-first-host.md)
+and [ADR 0011](decisions/0011-vscode-session-inspector.md) for scope and
+direction.
 
 Python and SymPy are the chosen runtime architecture
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Packaging and future hosts use

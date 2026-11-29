@@ -2,7 +2,7 @@
 
 ## One line
 
-A small, precise language for writing math the way you would on a whiteboard, where math is something you *compute*, not just typeset.
+A small, precise language for writing math the way you would on a whiteboard, where math is something you _compute_, not just typeset.
 
 ## Who it is for
 
@@ -34,6 +34,9 @@ to use.
 The primary workflow is a plain-text `.lemma` program beside a session panel
 that makes executed variables, their definitions and their mathematical values
 easy to inspect. This is an editor extension, not a new standalone editor.
+The first inspector workflow runs the current buffer explicitly in a fresh
+session and marks its values stale after edits; automatic execution while typing
+is not part of the current contract.
 
 The ambition remains one readable scientific workflow: derive a model, state
 assumptions and units, solve or approximate it, plot it, compare observations
