@@ -20,3 +20,45 @@ The `.lemma` file is the only source of truth. Execution follows source order in
 - Later, cache per-line snapshots and re-evaluate from the first edited line k. Add streaming and per-line deadlines alongside caching, cancel work when a new revision arrives, and discard responses for older revisions.
 
 Inline end-of-line result hints remain an open question.
+
+## Per-line cache and streaming design
+
+Status: proposed; the current worker does not yet implement this section.
+
+- Keep the execution cache inside an owned, reusable execution worker, separate
+  from parse-only workers. Associate each request with a document identity and
+  revision. Reuse that worker after a successful run; cancellation, timeout,
+  configuration changes and disposal terminate it and discard its cache.
+- Cache each physical line, including blanks and comments, by its exact source
+  and preceding snapshot identity. Each entry retains its line result, if any,
+  and an immutable snapshot of bindings after the line. Reuse only the longest
+  matching prefix for the same document; a changed line and every later line
+  execute in source order. Successful definitions and function captures must
+  match a fresh `Session`; failed lines retain the previous environment and
+  subsequent lines continue. Identical source at a different line number must
+  never reuse a diagnostic with the wrong coordinates.
+- The tooling adapter owns snapshot capture and restoration; the mathematical
+  core remains free of I/O and editor state. Binding objects and SymPy values
+  must be immutable before sharing; restoring a snapshot creates a fresh
+  environment mapping, not an alias to one mutated by a later run. The current
+  Session exposes no public snapshot API, so any tooling access to its private
+  environment must be isolated and covered by conformance tests.
+- Bound both document count and retained memory, using least-recently-used
+  document eviction and conservative accounting of retained object graphs.
+  Oversized or unaccountable snapshots must be skipped or evicted rather than
+  exceeding the configured budget. Eviction affects performance only, never
+  results. Include bounds, hits, misses and eviction behavior in tests.
+- Stream ordered, bounded line-result messages carrying the request and revision
+  identifiers, including reused prefix results, followed by a completion
+  message. Validate message shape, ordering, and cumulative output limits in
+  the host; discard events from cancelled or superseded revisions. The panel
+  retains previous data while updating, replaces completed lines as progress
+  arrives, and marks only unfinished lines not run after the whole-run timeout.
+  Source coordinates and runtime diagnostics remain tied to their revision.
+- Compare cached and fresh results across seeded edit sequences on examples,
+  including inserted/deleted lines, errors, shadowing and function captures.
+  Benchmark repeated edits below an expensive line using the same worker, and
+  measure cancellations and cache loss under a described reproducible editing
+  workload; report the workload and denominator rather than claiming telemetry
+  about real users. Only switch the automatic-run default after evidence of a
+  meaningful end-to-end benefit, as specified by ADR 0013.
