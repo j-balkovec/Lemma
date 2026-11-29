@@ -7,7 +7,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and explicit
 execution with a session inspector. [ADR 0010](decisions/0010-editor-first-host.md)
 and [ADR 0011](decisions/0011-vscode-session-inspector.md) own the host
-direction; Jupyter support is shelved.
+direction.
 
 ## Repo layout (update when it changes)
 
@@ -32,7 +32,7 @@ docs/                vision, roadmap, architecture, engineering standards, this 
   benchmarks/        readable performance/compatibility reports and methodology
     data/            preserved raw JSON evidence
   examples/          generated example plot images
-spikes/              isolated prototypes and archived notebook examples
+spikes/              isolated historical prototypes
 branding/            saved logo artwork and design notes
 ```
 
@@ -112,3 +112,4 @@ Append a line here every time an agent makes a mistake worth preventing.
 - Hygienic diagnostic normalization must preserve real identifiers such as `_x`. Use impossible private spellings and normalize both Dummy and display-normalized Symbol spellings, including nested scopes; never replace a valid identifier globally in an error string.
 - Editor ranges use original AST spans, including pasted aliases such as `θ`; canonical identifier length is not source width. Convert code-point positions to UTF-16 explicitly.
 - A blocked kernel cannot reliably flush a readiness message through its own event loop. Interruption tests synchronize through an explicit test-only readiness marker before signaling the owned process.
+- Preserve merge commits when updating a branch: use a plain merge or `git pull --rebase=merges`, and inspect conflict markers after resolving rebases.

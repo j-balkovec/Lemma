@@ -16,10 +16,6 @@ function copyPackage(name) {
     }
   }
 }
-fs.rmSync(path.join(root, 'python/lemma_jupyter'), {
-  recursive: true,
-  force: true,
-});
 fs.rmSync(path.join(root, 'dist/generated/host.json'), { force: true });
 fs.rmSync(path.join(root, 'dist/analysisClient.js'), { force: true });
 for (const name of ['lemma_math', 'lemma_host', 'lemma_tooling'])

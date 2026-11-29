@@ -1,12 +1,12 @@
-# %% Definitions captured eagerly
+# Definitions captured eagerly
 a=3
 f(x)=x^2+a*x
 
-# %% Run this cell after the first
+# Evaluate definitions before these expressions
 f(2)
 f'(x)
 
-# %% Exact algebra and guarded domains
+# Exact algebra and guarded domains
 A=matrix([[3,1],[1,2]])
 linsolve(A,vector([9,8]))
 assuming(sqrt(x^2),real(x))

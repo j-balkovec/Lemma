@@ -11,8 +11,7 @@ Make Lemma useful for a complete scientific task: derive a model, state its doma
 and units, solve or approximate it, inspect a plot, compare data and reproduce the
 result. Keep Python/SymPy as the maintained core. S1 delivered plot values and
 PNG/SVG export through the host boundary. The current product priority is the
-editor-first workflow in [ADR 0010](../decisions/0010-editor-first-host.md),
-not a second notebook host.
+editor-first workflow in [ADR 0010](../decisions/0010-editor-first-host.md).
 
 Wolfram's [documentation center](https://reference.wolfram.com/language/) is the
 capability map: symbolic/numeric computation, visualization, probability, physical
@@ -293,10 +292,9 @@ S0/S1's packet is delivered: regression fixes, accepted ADRs, v0.4 semantics,
 pure sampling, actual exports, reviewed host isolation and measured performance.
 S2's relations/Boolean/piecewise packet is delivered in v0.5 and explicit scoped
 assumptions/conditional scalars in v0.6. The owner then prioritized editing and
-an extension-first interaction: the prior [VS Code/Jupyter implementation](vscode-notebooks.md)
-is historical, and Jupyter support has been retired under
-[ADR 0010](../decisions/0010-editor-first-host.md). The VS Code execution and
-session-inspection workflow remains to be implemented. The next mathematical packet remains conditional
+an extension-first interaction. Explicit VS Code execution and session inspection
+are implemented under [ADR 0011](../decisions/0011-vscode-session-inspector.md);
+the [info panel](info-panel.md) is planned. The next mathematical packet remains conditional
 solution/result sets with finite/empty/infinite/unresolved outcomes and retained requirements.
 Precision, strings/options and modules remain separate contracts. Reassess
 priorities using real usage; dates follow evidence.

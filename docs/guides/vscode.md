@@ -2,8 +2,7 @@
 
 The VS Code extension is Lemma's primary user-facing host. It edits plain-text
 `.lemma` programs, provides language help and diagnostics, and can explicitly
-run the active buffer in a session inspector. Jupyter integration has been
-shelved.
+run the active buffer in a session inspector.
 
 ## Install locally
 
@@ -88,17 +87,6 @@ and bundles KaTeX and its fonts for offline rendering. The local VSIX is private
 development packaging; Marketplace publication and public licensing remain
 separate owner decisions.
 
-<<<<<<< HEAD
-## Notebooks
-
-Lemma no longer ships or supports a Jupyter kernel. The previous implementation
-and edited notebook examples are retained as historical material under
-[`spikes/jupyter-notebooks`](../../spikes/jupyter-notebooks/README.md); they are
-not part of current setup, testing or compatibility guarantees.
-||||||| parent of 6816649 (Make running Lemma files discoverable)
-The planned [info panel](../plans/info-panel.md) will follow the cursor and show
-the scope at that line.
-=======
 The planned [info panel](../plans/info-panel.md) will follow the cursor and show
 the scope at that line.
 
@@ -111,4 +99,3 @@ workspace and click the **play button** at the top right of the editor, or press
 opens Lemma Inspector automatically with the results. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.
->>>>>>> 6816649 (Make running Lemma files discoverable)

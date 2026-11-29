@@ -47,11 +47,9 @@ The [VS Code extension](../extensions/vscode/README.md) adds `.lemma` highlighti
 completion, hover, signatures, definitions and parse-only live diagnostics.
 `lemma_tooling/` owns its bounded JSON analysis worker and shared help catalog.
 It parses with the maintained parser and never evaluates while typing. The
-extension is the primary host direction; direct execution and a session panel
-are planned, not current features. See the [VS Code guide](../docs/guides/vscode.md)
-and [ADR 0010](../docs/decisions/0010-editor-first-host.md). Jupyter integration
-has been shelved; historical examples are under
-[`spikes/jupyter-notebooks`](../spikes/jupyter-notebooks/README.md).
+extension is the primary host and provides explicit execution and a session
+inspector. See the [VS Code guide](../docs/guides/vscode.md) and
+[ADR 0010](../docs/decisions/0010-editor-first-host.md).
 
 Hosts own I/O; `lemma_math/` has no dependency on them.
 

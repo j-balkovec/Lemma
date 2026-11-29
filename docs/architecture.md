@@ -57,9 +57,8 @@ deadline, and the panel marks results stale when the source changes. The view
 renders LaTeX locally with a plain-text fallback. Automatic re-execution,
 persistent sessions and inline plot images remain future work.
 
-Jupyter kernel support has been retired. Historical decisions and notebook
-examples are explicitly marked as unsupported; they are not part of the current
-runtime or test suite.
+The planned cursor-following panel derives scope by folding per-line deltas;
+see the [info panel plan](plans/info-panel.md). This protocol is not implemented yet.
 
 ## Boundaries
 

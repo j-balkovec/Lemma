@@ -5,8 +5,7 @@ plotting are delivered; v0.5 adds the first S2 slice of conditions and piecewise
 functions; v0.6 adds scoped assumptions and retained conditional scalar results.
 The VS Code extension is Lemma's primary host. Its explicit run command and
 session inspector are specified in [ADR 0011](decisions/0011-vscode-session-inspector.md).
-Jupyter support is shelved under [ADR 0010](decisions/0010-editor-first-host.md);
-remaining S2 work and S3–S6 are planned extensions.
+The cursor-following info panel and remaining S2 work and S3–S6 are planned extensions.
 
 ## Start here
 
@@ -27,7 +26,7 @@ remaining S2 work and S3–S6 are planned extensions.
 - [Vision](vision.md): product goals, performance budgets and non-goals.
 - [Architecture](architecture.md): core/host boundaries and evaluation pipeline.
 - [Editor-first host decision](decisions/0010-editor-first-host.md): primary
-  host direction and shelved notebook scope.
+  host direction.
 - [VS Code session inspector](decisions/0011-vscode-session-inspector.md):
   explicit execution, worker limits, panel behavior and offline math rendering.
 - [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
@@ -43,17 +42,8 @@ remaining S2 work and S3–S6 are planned extensions.
   compatibility limits and verification.
 - [Scoped assumptions implementation record](plans/s2-assumptions.md): v0.6
   requirements, validation and consequences for future solver/results design.
-<<<<<<< HEAD
-- [Historical VS Code and Jupyter implementation](plans/vscode-notebooks.md):
-  prior host implementation and validation record; Jupyter support is retired.
-- [Historical notebook presentation record](plans/notebook-presentation.md):
-  prior output presentation work; no longer maintained.
-||||||| parent of 33843f7 (Review VS Code extension usability)
-- [Info panel plan](plans/info-panel.md): proposed cursor-following results and scope.
-=======
 - [Info panel plan](plans/info-panel.md): proposed cursor-following results and scope.
 - [Extension UX review](plans/extension-ux-review.md): prioritized observed issues and scenarios.
->>>>>>> 33843f7 (Review VS Code extension usability)
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
 

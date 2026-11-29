@@ -27,8 +27,7 @@ definitions and values. The first run always starts from a fresh session;
 automatic re-execution and inline plot images remain future work. See the
 [VS Code guide](guides/vscode.md), [editor-first host decision](decisions/0010-editor-first-host.md)
 and [session inspector decision](decisions/0011-vscode-session-inspector.md).
-Language semantics remain v0.6. The previously implemented Jupyter host has
-been retired; its code is not maintained or supported.
+Language semantics remain v0.6.
 
 ## Already built
 
@@ -68,13 +67,20 @@ programming, now covered by S2; stage labels do not silently rename that milesto
 
 ## Current priority and next S2 packet
 
-The first vertical editor workflow now provides explicit source execution and a
-visible session of definitions, values, results and errors. Continue by validating
-session reset/re-execution behavior and adding host-rendered plot images. Full LSP
-interoperability, debugger support, richer plot interaction and automatic
-dependency/recomputation tracking remain future work. The host milestone is
-independent of S2; it does not declare the remaining scientific foundations
-complete.
+The next milestone is the planned [cursor-following info panel](plans/info-panel.md).
+The [extension UX review](plans/extension-ux-review.md) prioritizes setup,
+results, errors and performance improvements:
+
+
+1. Extend the execution protocol to return per-line results and binding deltas.
+2. Follow the cursor and fold deltas from line 1 through the cursor line to show scope.
+3. Render results with bundled local KaTeX and plot images. KaTeX already serves the current inspector; plot images are planned.
+4. Add per-line snapshots so edits at line k re-evaluate from k, with deadlines and cancellation for new revisions.
+
+Open questions: whether automatic re-evaluation on edit should replace explicit
+run (which remains required by ADR 0010), and whether to add inline end-of-line
+result hints. Full LSP interoperability, debugger support and richer plot
+interaction remain future work. This milestone is independent of S2.
 
 Specify conditional solution/result sets: finite, empty, infinite and unresolved
 answers with explicit domains. These must preserve the requirements introduced by
@@ -120,8 +126,7 @@ and [ADR 0005](decisions/0005-matplotlib-plot-host.md). The core's no-I/O contra
 - Add data import/export at the host boundary, reusable scientific examples and
   reproducible environment/backend metadata as the relevant stages arrive.
 - The first editor diagnostics/completion are delivered on the public API.
-  Notebook integration is shelved. Build the VS Code host on the public API;
-  building a standalone graphical editor remains a non-goal.
+  Build the VS Code host on the public API; a standalone graphical editor remains a non-goal.
 - Expand plots to scatter/histograms, parametric/polar, contours/surfaces and
   vector fields as the underlying value/data models mature.
 

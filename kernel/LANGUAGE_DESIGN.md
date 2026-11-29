@@ -50,8 +50,7 @@ are currently internal to evaluation; a richer semantic layer should grow increm
 
 Language work is organised in its own milestones and versions. The Python library
 remains independently usable, while the VS Code extension is the primary
-user-facing host. Plotting and editor protocols stay outside `lemma_math/`;
-Jupyter support is shelved.
+user-facing host. Plotting and editor protocols stay outside `lemma_math/`.
 Additional notation increases lexical ambiguity and source-mapping work.
 One expression model makes composition predictable, but evaluation timing and
 bound-variable capture must be settled before exposing new function behavior.

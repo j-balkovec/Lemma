@@ -84,15 +84,6 @@ and bundles KaTeX and its fonts locally for offline rendering. Node and npm are
 not needed to install or use the VSIX. Public licensing and Marketplace
 distribution remain separate owner decisions.
 
-<<<<<<< HEAD
-## Notebook support
-
-Lemma no longer ships or supports a Jupyter kernel. Historical examples are
-preserved under [`spikes/jupyter-notebooks`](../../spikes/jupyter-notebooks/README.md);
-they are not maintained or tested.
-||||||| parent of 6816649 (Make running Lemma files discoverable)
-The [info panel plan](../../docs/plans/info-panel.md) describes the next host milestone.
-=======
 The [info panel plan](../../docs/plans/info-panel.md) describes the next host milestone.
 
 ## Quick run
@@ -104,4 +95,3 @@ workspace and click the **play button** at the top right of the editor, or press
 opens Lemma Inspector automatically with the results. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.
->>>>>>> 6816649 (Make running Lemma files discoverable)

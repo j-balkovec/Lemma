@@ -43,7 +43,3 @@ sampling warnings, and [conditions guide](../../docs/guides/conditions.md) for
 the v0.5 first S2 slice and its limits.
 The [assumptions guide](../../docs/guides/assumptions.md) covers v0.6's explicit
 requirements and their propagation through calculations and plots.
-
-Historical notebook examples are archived under
-[`spikes/jupyter-notebooks`](../../spikes/jupyter-notebooks/README.md) and are
-not part of the maintained examples or test suite.

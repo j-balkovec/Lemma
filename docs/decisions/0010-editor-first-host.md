@@ -4,8 +4,7 @@ Status: Accepted by owner direction, 2026-11-29.
 
 ## Context
 
-Lemma's current host work added both `.lemma` editing and a standard Jupyter
-kernel. The owner now wants a focused, portable workflow centered on the editor:
+Lemma's host direction is a focused, portable workflow centered on the editor:
 write a program in one pane and inspect its variables, definitions and results
 in another. Maintaining a second execution frontend adds dependencies and
 workflow complexity before the editor experience is complete.
@@ -31,10 +30,6 @@ checking.
 - `plot(...)` remains a pure Lemma expression that returns plot data. A host may
   render that value inline or offer an image export; plotting does not gain
   language-level file or UI side effects.
-- Jupyter kernel integration is shelved. No maintained Jupyter runtime, setup
-  flow, dependency extra or supported notebook workflow remains. The previous
-  implementation is retained in Git history; edited example notebooks are kept
-  only as explicitly unsupported historical material under `spikes/`.
 - The core continues to expose plain-text and LaTeX presentations. A future
   editor renderer may use LaTeX, but rendering must not be required to inspect
   or use a value.
@@ -44,8 +39,7 @@ checking.
 ## Consequences and open questions
 
 The extension becomes the center of the product while the language remains
-independent of VS Code. Jupyter dependencies and protocols no longer determine
-the runtime or distribution surface. The two-pane session model is a direction,
+independent of VS Code. The two-pane session model is a direction,
 not a completed UI contract: session lifetime, rerun/reset behavior, inspector
 layout and broader reactivity remain open beyond the first implementation.
 
@@ -53,5 +47,4 @@ Lean is an inspiration for clarity and structured feedback only. Lemma does not
 check proofs or provide Lean's soundness guarantees.
 
 This decision supersedes [ADR 0008](0008-vscode-and-jupyter-hosts.md) and
-[ADR 0009](0009-notebook-presentation.md) as the current host direction. Those
-records remain for implementation history.
+[ADR 0009](0009-notebook-presentation.md); those records retain implementation history.

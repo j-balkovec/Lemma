@@ -1,6 +1,8 @@
 # 0008: Native VS Code editing and a standard Jupyter kernel
 
-Status: Superseded by [ADR 0010](0010-editor-first-host.md) on 2026-11-29.
+Status: Superseded by 0010.
+
+[ADR 0010](0010-editor-first-host.md) records the current host direction.
 
 Historical decision and implementation record. Jupyter support is no longer
 maintained; consult ADR 0010 for the current host direction.

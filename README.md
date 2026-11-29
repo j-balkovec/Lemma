@@ -28,8 +28,7 @@ extension is the primary user-facing host.
 
 The extension provides editing support and parse-only diagnostics, plus an
 explicit Run command and an Explorer-side inspector for definitions, values,
-results and errors. Jupyter integration is shelved; the language core and Python
-API remain available independently.
+results and errors. The language core and Python API remain available independently.
 
 ## Example
 
@@ -148,7 +147,7 @@ See the [editor-first host decision](docs/decisions/0010-editor-first-host.md),
 kernel/       Python language core, plot host, specifications and tests
 extensions/   VS Code language extension
 docs/         architecture, decisions, guides, research and roadmap
-spikes/       historical prototypes and archived notebook examples
+spikes/       historical prototypes
 branding/     logo artwork and design notes
 ```
 
