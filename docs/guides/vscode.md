@@ -56,6 +56,8 @@ worker returns no partial results. The Explorer inspector remains available.
 
 The Lemma status-bar item shows the run state and runs the file when clicked,
 including when the editor title bar is hidden.
+Runtime errors also appear as `lemma-run` editor diagnostics, separate from
+parse diagnostics. They are cleared on edits and replaced by the next run.
 
 Execution and Python analysis require Workspace Trust. Static highlighting and
 built-in help remain available without it. The bounded worker limits source to

@@ -190,6 +190,38 @@ export async function run(): Promise<void> {
     lines: { kind: string }[];
   }>('lemma.runFile');
   assert.equal(errorResult?.lines[0]?.kind, 'error');
+  await eventually(() =>
+    vscode.languages
+      .getDiagnostics(erroneous.uri)
+      .some((item) => item.source === 'Lemma'),
+  );
+  assert.equal(
+    vscode.languages
+      .getDiagnostics(erroneous.uri)
+      .filter((item) => item.source === 'lemma-run').length,
+    0,
+  );
+  const runtimeDocument = await vscode.workspace.openTextDocument({
+    language: 'lemma',
+    content: '1/0',
+  });
+  const runtimeEditor = await vscode.window.showTextDocument(runtimeDocument);
+  await vscode.commands.executeCommand('lemma.runFile');
+  await eventually(() =>
+    vscode.languages
+      .getDiagnostics(runtimeDocument.uri)
+      .some((item) => item.source === 'lemma-run'),
+  );
+  await runtimeEditor.edit((edit) =>
+    edit.replace(new vscode.Range(0, 0, 0, 3), '1/1'),
+  );
+  await vscode.commands.executeCommand('lemma.runFile');
+  assert.equal(
+    vscode.languages
+      .getDiagnostics(runtimeDocument.uri)
+      .filter((item) => item.source === 'lemma-run').length,
+    0,
+  );
   await vscode.window.showTextDocument(runnable);
   const configuration = vscode.workspace.getConfiguration('lemma');
   const previousPython =

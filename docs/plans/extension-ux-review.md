@@ -6,7 +6,7 @@ Status: review and proposals, not implemented features. The extension-host exerc
 
 1. **Guide interpreter repair** (S): the workspace had `lemma.pythonPath` pointing at `pyvenv.cfg`; running could not start Python. The new error action helps, but validate selections and explain the executable path, Python version and SymPy check before saving. Info-panel plan: no.
 2. **Follow the cursor and show scope** (L; delivered in the editor-group Infoview): show the current line and in-scope definitions with links.
-3. **Locate runtime errors in the editor** (M): an invalid expression returns an error row, but a long program requires searching the inspector for the relevant source. Add run-specific editor diagnostics and navigation, clearing or marking them stale after edits. Info-panel plan: partly, error display.
+3. **Locate runtime errors in the editor** (M; delivered): run-specific diagnostics appear in the editor and clear on edits or a new run. Parser errors at the same span are not duplicated.
 4. **Interrupt and explain long runs** (M/L): the whole run has a deadline and a second run is rejected while busy; an expensive expression gives no line-level progress or cancel control. Add cancellation and per-line progress/deadlines. Info-panel plan: yes, per-line deadlines and cancellation.
 
 ## First-run and setup

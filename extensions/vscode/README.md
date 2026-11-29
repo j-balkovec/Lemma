@@ -51,6 +51,7 @@ all results. Use **Lemma: Open Infoview** to reopen it. Hover an operation tag
 to see its source; select it or a defining-line link to navigate. A timed-out
 whole-file run displays “Run timed out” and marks its lines not run.
 The Lemma status-bar item shows the run state and runs the file when clicked.
+Runtime errors also appear as separate `lemma-run` editor diagnostics.
 
 Execution and Python analysis require Workspace Trust. The worker enforces
 source and output limits, and `lemma.executionTimeout` controls its deadline.

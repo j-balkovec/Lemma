@@ -31,6 +31,8 @@ interface Snapshot {
 class LanguageHost implements vscode.Disposable {
   private readonly diagnostics =
     vscode.languages.createDiagnosticCollection('lemma');
+  private readonly runDiagnostics =
+    vscode.languages.createDiagnosticCollection('lemma-run');
   private readonly output = vscode.window.createOutputChannel('Lemma Math');
   private readonly status = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Right,
@@ -81,6 +83,7 @@ class LanguageHost implements vscode.Disposable {
       'Lemma: source-order IntelliSense and explicit program execution';
     this.subscriptions.push(
       this.diagnostics,
+      this.runDiagnostics,
       this.output,
       this.status,
       this.inspector,
@@ -126,6 +129,8 @@ class LanguageHost implements vscode.Disposable {
       vscode.workspace.onDidChangeTextDocument((event) => {
         if (event.document.languageId === 'lemma') {
           this.cache.clear();
+          if (event.contentChanges.length)
+            this.runDiagnostics.delete(event.document.uri);
           if (
             event.contentChanges.length &&
             this.autoRunMode(event.document) === 'onType'
@@ -149,6 +154,7 @@ class LanguageHost implements vscode.Disposable {
         if (timer) clearTimeout(timer);
         this.timers.delete(key);
         this.diagnostics.delete(document.uri);
+        this.runDiagnostics.delete(document.uri);
         if (this.pendingRun?.uri === key) this.clearPendingRun();
         if (this.activeRun?.uri === key) this.cancelRun();
         this.cache.clear();
@@ -352,6 +358,7 @@ class LanguageHost implements vscode.Disposable {
     if (!vscode.workspace.isTrusted) return;
     this.clearPendingRun();
     this.cancelRun();
+    this.runDiagnostics.delete(document.uri);
     const delay = vscode.workspace
       .getConfiguration('lemma', document.uri)
       .get<number>('autoRunDelay', 400);
@@ -410,6 +417,7 @@ class LanguageHost implements vscode.Disposable {
     this.cancelRun();
 
     const uri = document.uri.toString();
+    this.runDiagnostics.delete(document.uri);
     const source = document.getText();
     const revision = this.revision(source);
     const version = document.version;
@@ -435,6 +443,51 @@ class LanguageHost implements vscode.Disposable {
         !vscode.workspace.isTrusted
       )
         return undefined;
+      const analysis = await this.analyze(document, this.snapshot(document));
+      if (
+        this.activeRun !== run ||
+        document.isClosed ||
+        document.version !== version ||
+        !vscode.workspace.isTrusted
+      )
+        return undefined;
+      const parseRanges = analysis.diagnostics
+        .filter((item) => item.uri === uri)
+        .map((item) => {
+          const start = this.position(document, item.line, item.column);
+          const end = this.position(
+            document,
+            item.end_line ?? item.line,
+            item.end_column ?? item.column + 1,
+          );
+          return new vscode.Range(start, end.isBefore(start) ? start : end);
+        });
+      const diagnostics = result.lines.flatMap((line) => {
+        if (line.kind !== 'error') return [];
+        const start = this.position(
+          document,
+          line.error.line,
+          line.error.column,
+        );
+        const end = this.position(
+          document,
+          line.error.end_line ?? line.error.line,
+          line.error.end_column ?? line.error.column + 1,
+        );
+        const range = new vscode.Range(
+          start,
+          end.isBefore(start) ? start : end,
+        );
+        if (parseRanges.some((existing) => existing.isEqual(range))) return [];
+        const diagnostic = new vscode.Diagnostic(
+          range,
+          `${line.error.message}\n${line.error.suggestion}`,
+          vscode.DiagnosticSeverity.Error,
+        );
+        diagnostic.source = 'lemma-run';
+        return [diagnostic];
+      });
+      this.runDiagnostics.set(document.uri, diagnostics);
       const errors = result.lines.filter(
         (line) => line.kind === 'error',
       ).length;
