@@ -1,6 +1,6 @@
 # 0004: Plot values, bounded sampling and host rendering
 
-Status: **Accepted**, 2026-11-28. Decided by the implementation agent under owner
+Status: **Superseded by [ADR 0012](0012-exact-calculation-only.md)**. Decided by the implementation agent under owner
 delegation for S0/S1. The proposal originated 2026-11-27; implemented semantics
 are specified in [v0.4](../../kernel/specs/v0.4.md).
 
@@ -13,7 +13,7 @@ values, text/LaTeX snapshots and errors. Before v0.4 it had no plot value.
 hold mathematical and function values. Adding a figure to rendering alone would
 miss these public contracts.
 
-The [research](../research/plotting.md) compares established renderers and numerical
+The historical research compared established renderers and numerical
 sampling limits. This proposal keeps the [current architecture](../architecture.md)
 and [Python/SymPy decision](0003-python-sympy-core.md).
 
@@ -121,4 +121,4 @@ Direct substitution may be too slow for dense/interactively resampled plots; the
 spike must measure it. A plain summary preserves old display APIs but cannot make
 them rich renderers. A separate host adds packaging work, yet preserves the core's
 testable no-I/O boundary. Dependency approval is recorded in ADR 0005;
-performance claims are limited to [local measured scopes](../benchmarks/s1-integration.md).
+performance claims are limited to [local measured data](../benchmarks/data/s1-integration.json).

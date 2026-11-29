@@ -1,7 +1,7 @@
 # Lemma Math
 
 A pure Python implementation of [v0.2](specs/v0.2.md) and
-[v0.3 structured math](specs/v0.3.md), [v0.4 plots](specs/v0.4.md), and
+[v0.3 structured math](specs/v0.3.md),
 [v0.5 conditions](specs/v0.5.md) and [v0.6 scoped assumptions](specs/v0.6.md), with typed
 mathematical values and composable operations over SymPy. S0 closed the six
 known v0.3 regressions; see the [implementation record](../docs/plans/s0-s1-implementation.md). The
@@ -36,10 +36,7 @@ Python 3.11+ is required. SymPy is the only direct runtime dependency; pytest,
 ruff, and mypy are development tools. The lockfile pins resolved dependencies.
 The project deliberately uses `package = false` and pytest's `pythonpath` instead
 of an editable installation: hidden `.pth` files on macOS Desktop can break imports.
-SymPy is the untyped algebra boundary. The optional Matplotlib host imports may
-be absent in core-only environments; installed renderer APIs and all project
-source remain strictly checked. Plotting dependencies are installed with
-`uv sync --extra plotting`; the pure core still needs only SymPy.
+SymPy is the untyped algebra boundary; project source remains strictly checked.
 
 ## VS Code host
 
@@ -57,10 +54,9 @@ Hosts own I/O; `lemma_math/` has no dependency on them.
 
 `Session.evaluate(source, line=1)` returns a typed mathematical result. Its
 `ValueResult.value` is a `ScalarValue`, `ListValue`, `VectorValue`, `MatrixValue`,
-`FunctionValue`, `SolutionValue`, `PlotValue`, `BooleanValue`, or `ConditionalValue`;
+`FunctionValue`, `SolutionValue`, `BooleanValue`, or `ConditionalValue`;
 `ValueResult.presentation` holds the derived text/LaTeX output. Blank/comment lines
-return `TextResult`; invalid input returns `ErrorResult`. Optional `document_id`
-and `revision` keywords on evaluate preserve plot source identity. Backend fields on values
+return `TextResult`; invalid input returns `ErrorResult`. Backend fields on values
 are private and are not a supported client API.
 
 ```python
@@ -203,32 +199,17 @@ performance case warms the process, then times 100 fresh-session scenarios with
 SymPy's memo cache cleared before every sample; warm p95 must stay below 200 ms.
 This does not establish a latency bound for arbitrary integrals, limits, or solves.
 
-The core is synchronous. The separate optional plot host implements process
-isolation/deadlines; direct core calls remain synchronous. SymPy can
+The core is synchronous. SymPy can
 return conditional or unevaluated symbolic expressions; their LaTeX is not
 guaranteed to render cleanly in every LaTeX renderer.
 
-## Plotting and next stages
-
-`plot(x^2)`, `plot(f(x))` and explicit finite ranges are implemented. Install only
-the optional renderer and export with:
-
-```sh
-uv sync --extra plotting
-uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg
-```
-
-The [plotting guide](../docs/guides/plotting.md) covers multiple curves, eager
-capture, domains, warnings and deadlines. `sample_plot` produces immutable
-`PlotData` without renderer imports or I/O; existing display APIs return summaries.
-Structured-function metadata is conservative before argument shapes are known;
-evaluated scalar curves determine plot inference exactly.
+## Conditions and next stages
 
 The first S2 slice is implemented in v0.5: comparisons, Boolean logic, unresolved
 predicates and scalar `piecewise(value,condition,...,fallback)`. BooleanValue is
 distinct from numeric values and exposes `truth: bool | None` and free-symbol
 names. See the [conditions guide](../docs/guides/conditions.md) for eager capture,
-short circuiting, predicate functions and conditional plots.
+short circuiting and predicate functions.
 
 Piecewise calculus is explicitly deferred, including backend-generated conditional
 inputs. Simultaneous substitution does not replay source branch order, and
@@ -236,10 +217,9 @@ simplification can erase domain obligations. These versioned limits are specifie
 in v0.5. v0.6 adds `assuming(expr,real(x),positive(y),...)` and ConditionalValue:
 explicit requirements survive scalar arithmetic, logic, calls, transforms and
 simultaneous substitution, including constant payloads. DomainAssumption exposes
-its property/text/free names; backend subjects remain private. Plots retain and
-check requirements before sampling. See the [assumptions guide](../docs/guides/assumptions.md).
+its property/text/free names; backend subjects remain private. See the [assumptions guide](../docs/guides/assumptions.md).
 
-Conditional collections, calculus, equations and discrete plotting remain explicit
+Conditional collections, calculus and equations remain explicit
 errors until specified. Ordinary unwrapped values retain their prior behavior;
 this packet does not infer every historical algebraic domain hole. Remaining
 [planned stages](../docs/plans/scientific-language.md) include conditional solution

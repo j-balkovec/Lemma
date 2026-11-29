@@ -220,19 +220,6 @@
     "kind": "function"
   },
   {
-    "name": "plot",
-    "signature": "plot(expr, x?, lower?, upper?)",
-    "parameters": [
-      "expr",
-      "x",
-      "lower",
-      "upper"
-    ],
-    "description": "Use plot(expr), or an explicit variable and finite increasing range; the optional host renders it.",
-    "snippet": "plot(${1:expr}, ${2:x}, ${3:-10}, ${4:10})",
-    "kind": "function"
-  },
-  {
     "name": "piecewise",
     "signature": "piecewise(value, condition, ..., fallback)",
     "parameters": [

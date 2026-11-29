@@ -1,6 +1,6 @@
 # Language specifications
 
-The maintained release is **v0.6**. Read versions cumulatively: each extension
+The maintained release is **v0.7**. Read versions cumulatively: each extension
 states its compatibility changes and otherwise preserves earlier rules.
 
 | Version | Scope |
@@ -10,7 +10,8 @@ states its compatibility changes and otherwise preserves earlier rules.
 | [v0.3](v0.3.md) | Lists, vectors, matrices, indexing, broadcasting, linear algebra and exact diagnostics |
 | [v0.4](v0.4.md) | Plot capture, inference, bounded sampling, domains and source identity |
 | [v0.5](v0.5.md) | Explicit predicates, logic and scalar piecewise functions; versioned reserved names and conditional-calculus restriction |
-| [v0.6](v0.6.md) | Scoped finite-real/sign/integer assumptions, retained conditional scalars, simultaneous requirement substitution and restricted plot domains |
+| [v0.6](v0.6.md) | Scoped finite-real/sign/integer assumptions and retained conditional scalars |
+| [v0.7](v0.7.md) | Exact calculation; removes visualization and frees `plot` as an ordinary name |
 
 Language-level decisions:
 
@@ -18,7 +19,7 @@ Language-level decisions:
 - [Structured values and shape-aware evaluation](decisions/0002-structured-values.md).
 
 [Repository ADRs](../../docs/decisions/) cover the Python/SymPy architecture and
-optional host. [Executable examples](../examples/README.md) demonstrate supported
+editor host. [Executable examples](../examples/README.md) demonstrate supported
 programs. The [roadmap](../../docs/roadmap.md) distinguishes delivered S2 conditions
 and explicit assumptions from remaining solution sets, precision/options, modules
 and other foundations.

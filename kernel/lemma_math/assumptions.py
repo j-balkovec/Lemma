@@ -16,7 +16,6 @@ from .values import (
     DomainAssumption,
     FunctionValue,
     OperandValue,
-    PlotValue,
     ScalarValue,
 )
 
@@ -175,7 +174,7 @@ def scoped(
     value: BindingValue, symbols: Mapping[sp.Symbol, sp.Symbol], node: Expr
 ) -> BindingValue:
     """Refine copied values without rewriting functions or bound CAS variables."""
-    if not symbols or isinstance(value, (FunctionValue, PlotValue)):
+    if not symbols or isinstance(value, FunctionValue):
         return value
     return map_operand(
         value, lambda expression: expression.subs(symbols, simultaneous=True), node

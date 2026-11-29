@@ -1,6 +1,6 @@
 # Lemma Math as an independent language
 
-**Status:** S0 closes v0.3 regressions; S1 plots are v0.4; S2 conditions/piecewise are v0.5 and scoped assumptions/conditional scalars are v0.6. Remaining S2/S3–S6 are proposed.
+**Status:** S0 closes v0.3 regressions; S2 conditions/piecewise are v0.5 and scoped assumptions/conditional scalars are v0.6. Remaining S2/S3–S6 are proposed.
 **Date:** Updated 2026-11-28
 **Decider:** Jakob
 
@@ -50,7 +50,7 @@ are currently internal to evaluation; a richer semantic layer should grow increm
 
 Language work is organised in its own milestones and versions. The Python library
 remains independently usable, while the VS Code extension is the primary
-user-facing host. Plotting and editor protocols stay outside `lemma_math/`.
+user-facing host. Editor protocols stay outside `lemma_math/`.
 Additional notation increases lexical ambiguity and source-mapping work.
 One expression model makes composition predictable, but evaluation timing and
 bound-variable capture must be settled before exposing new function behavior.
@@ -66,17 +66,8 @@ restricted exact linear solves. S0 fixes the six known regressions and strict ch
 
 The [roadmap](../docs/roadmap.md) and
 [scientific-language plan](../docs/plans/scientific-language.md) now own delivery
-order: close the correctness baseline, make plots visible through a minimal host,
-then build scientific foundations, numerics, quantities/constants, statistics and
-selected advanced packages. Existing L3 symbolic-programming work maps to S2 in
-that plan; plotting need not wait for all of it.
-
-`plot(x^2)` / `plot(f(x))` are supported in [v0.4](specs/v0.4.md).
-[ADR 0004](../docs/decisions/0004-plot-values-and-host-rendering.md)
-keeps values/sampling separate from optional Matplotlib host display/export.
-The [guide](../docs/guides/plotting.md) documents the working commands. Each later
-solver/statistics/physics family needs independent analytical or numerical oracles,
-specified domains, precision/status metadata and bounded execution.
+order: build scientific foundations, numerics, quantities/constants and statistics.
+Each family needs independent mathematical oracles and explicit limits.
 
 ## Language-foundation implementation
 
@@ -87,14 +78,14 @@ The semantic-value API is additive; no caller changes are required.
 Tests cover scope hygiene, symbolic/numeric agreement, independent finite differences,
 diagnostics, v0 regression cases, and the original prototype spike S3 performance budget.
 Structured math is specified in [v0.3](specs/v0.3.md), with its known regressions
-closed in S0. [v0.4](specs/v0.4.md) adds plot values and sampling. Further
+closed in S0. Further
 scientific extensions remain proposals and do not alter the existing contracts.
 
 [v0.5](specs/v0.5.md) now implements the first S2 slice: explicit predicates,
 three-valued truth inspection, Boolean logic and guarded scalar piecewise
 functions. Its versioned limits defer piecewise calculus and implicit inference of
 all algebraic domains. [v0.6](specs/v0.6.md) now retains explicit scoped requirements
-through scalar composition, calls, substitution and plotting. The
+through scalar composition, calls and substitution. The
 [conditions](../docs/guides/conditions.md) and [assumptions](../docs/guides/assumptions.md)
 guides describe supported workflows. The owner has prioritized a VS Code
 execution and session-inspection workflow under

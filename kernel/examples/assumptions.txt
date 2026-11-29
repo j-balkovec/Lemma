@@ -9,4 +9,3 @@ safe_identity-safe_identity
 at(safe_identity-safe_identity,x=2)
 integer_root=assuming(sqrt(n^2),integer(n))
 at(integer_root,n=-4)
-plot(positive_root(x),x,-2,2)

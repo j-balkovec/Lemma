@@ -98,7 +98,6 @@ def test_scalar_composition_cannot_drop_requirements(expression: str) -> None:
         "assuming(x,unknown(x))",
         "assuming'(x,real(x))",
         "assuming(vector([x]),positive(x))",
-        "assuming(plot(x),positive(x))",
     ],
 )
 def test_invalid_assumptions_are_located_values(source: str) -> None:

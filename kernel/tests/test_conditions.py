@@ -86,8 +86,6 @@ def test_three_valued_truth_table(left: str, right: str, operator: str) -> None:
         "[true]",
         "vector([true])",
         "[1][true]",
-        "plot(true,x,0,1)",
-        "plot(x,x,false,1)",
         "not 1",
         "1 and true",
         "piecewise(1,2,0)",

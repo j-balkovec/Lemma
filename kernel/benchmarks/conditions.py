@@ -32,7 +32,6 @@ def main() -> None:
         "positive(t)=t>0\ninvert(p)=not p\ninvert(positive(3))",
         "safe(x)=piecewise(1/x,x!=0,0)\nsafe(0)",
         "clip(x)=piecewise(-1,x < -1,1,x > 1,x)\nclip(1/2)",
-        "clip(x)=piecewise(-1,x < -1,1,x > 1,x)\nplot(clip(x),x,-3,3)",
     )
     if args.suite == "assumptions":
         programs = (
@@ -40,7 +39,6 @@ def main() -> None:
             "assuming(sqrt(x^2),positive(x))",
             "a=assuming(x/x,positive(x))\nat(a-a,x=2)",
             "f(t)=assuming(sqrt(t^2),positive(t))\nf(3)",
-            "plot(assuming(sqrt(x^2),positive(x)),x,-2,2)",
         )
     cases = []
     for program in programs:
@@ -72,7 +70,7 @@ def main() -> None:
         "samples": args.samples,
         "suite": args.suite,
         "harness_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        "scope": "Warm process; clear SymPy cache before each new Session; includes all scenario lines, parsing/capture/evaluation/rendered summaries. Excludes sampling, image rendering, host startup and I/O.",
+        "scope": "Warm process; clear SymPy cache before each new Session; includes all scenario lines, parsing/capture/evaluation/rendered summaries. Excludes host startup and I/O.",
         "source_sha256": {
             str(path.relative_to(kernel)): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted((kernel / "lemma_math").glob("*.py"))

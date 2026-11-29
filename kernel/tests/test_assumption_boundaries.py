@@ -1,7 +1,5 @@
-"""Independent scoping, identity, host-context and conditional plot oracles."""
+"""Independent scoping, identity, host-context and conditional oracles."""
 
-import math
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -11,12 +9,9 @@ from lemma_math import (
     ConditionalValue,
     ErrorResult,
     MathResult,
-    PlotData,
-    PlotValue,
     ScalarValue,
     Session,
     ValueResult,
-    sample_plot,
 )
 
 
@@ -27,20 +22,11 @@ def answer(session: Session, source: str) -> str:
     return result.text
 
 
-def test_assumption_example_executes_and_retains_its_plot_domain() -> None:
+def test_assumption_example_executes() -> None:
     source = (Path(__file__).parents[1] / "examples/assumptions.txt").read_text()
     session = Session()
-    plots = []
     for line, text in enumerate(source.splitlines(), 1):
-        result = session.evaluate(text, line)
-        assert not isinstance(result, ErrorResult), result
-        if isinstance(result, ValueResult) and isinstance(result.value, PlotValue):
-            plots.append(result.value)
-    assert len(plots) == 1
-    assert plots[0].assumptions[0].text == "positive(x)"
-    data = sample_plot(plots[0])
-    assert isinstance(data, PlotData)
-    assert any(series.segments for series in data.series)
+        assert not isinstance(session.evaluate(text, line), ErrorResult)
 
 
 def test_ambient_sympy_context_cannot_strengthen_local_assumptions() -> None:
@@ -81,7 +67,7 @@ def test_nested_scopes_refine_compatibly_and_keep_requirements(
     assert isinstance(session.evaluate(f"at({expression},x=i)"), ErrorResult)
 
 
-def test_calculus_substitution_and_plot_binders_shadow_scope_symbols() -> None:
+def test_calculus_substitution_binders_shadow_scope_symbols() -> None:
     session = Session()
     assert (
         answer(session, "assuming(integrate(sqrt(x^2),x,-1,1),positive(x))")
@@ -169,62 +155,13 @@ def test_approximate_integer_is_not_silently_certified() -> None:
 
 
 @pytest.mark.parametrize(
-    "property,condition",
-    [
-        ("positive", lambda point: point > 0),
-        ("negative", lambda point: point < 0),
-        ("real", lambda point: math.isfinite(point)),
-    ],
-)
-def test_plot_points_respect_explicit_domains(
-    property: str, condition: Callable[[float], bool]
-) -> None:
-    result = Session().evaluate(f"plot(assuming(sqrt(x^2),{property}(x)),x,-2,2)")
-    assert isinstance(result, ValueResult), result
-    assert isinstance(result.value, PlotValue)
-    assert result.value.assumptions
-    data = sample_plot(result.value)
-    assert isinstance(data, PlotData), data
-    assert data.coverage == "unknown"
-    points = [
-        point
-        for series in data.series
-        for segment in series.segments
-        for point in segment
-    ]
-    assert points
-    assert all(
-        condition(x) and math.isclose(y, abs(x), abs_tol=1e-12) for x, y in points
-    )
-    assert any("assumptions" in warning for warning in data.warnings)
-
-
-def test_guard_names_can_supply_the_only_plot_variable() -> None:
-    result = Session().evaluate("plot(assuming(x/x,positive(x)))")
-    assert isinstance(result, ValueResult)
-    assert isinstance(result.value, PlotValue)
-    assert result.value.variable == "x"
-    data = sample_plot(result.value)
-    assert isinstance(data, PlotData)
-    assert all(
-        x > 0 and y == 1
-        for series in data.series
-        for segment in series.segments
-        for x, y in segment
-    )
-
-
-@pytest.mark.parametrize(
     "source",
     [
-        "plot(assuming(x,integer(x)),x,-2,2)",
-        "plot(x,x,assuming(-2,positive(y)),2)",
-        "plot(assuming(x,positive(y)),x,-2,2)",
         "assuming(x)",
         "assuming(x,real(x),negative(x),positive(x))",
     ],
 )
-def test_unsupported_domains_and_unresolved_plot_parameters_error(source: str) -> None:
+def test_invalid_assumption_domains_error(source: str) -> None:
     assert isinstance(Session().evaluate(source), ErrorResult)
 
 

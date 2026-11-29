@@ -13,10 +13,9 @@ programs remain valid and are not globally reassociated in VS Code.
 | [multi_input_neuron.txt](multi_input_neuron.txt) | Vector inputs and an independently checked gradient update |
 | [batch_loss.txt](batch_loss.txt) | Matrix/vector prediction, reductions and a batch update |
 | [linear_system.txt](linear_system.txt) | Exact solves, matrix right-hand sides and residuals |
-| [plotting.txt](plotting.txt) | Direct/function/multiple scalar curves and optional SVG/PNG export |
-| [conditions.txt](conditions.txt) | Predicates, guarded reciprocal, clipping, exact boundaries and a piecewise plot |
-| [assumptions.txt](assumptions.txt) | Scoped domains, guarded constant results, numeric discharge and a restricted-domain plot |
-| [editor-tour.lemma](editor-tour.lemma) | VS Code editing, definitions, calculus, conditions and plots |
+| [conditions.txt](conditions.txt) | Predicates, guarded reciprocal, clipping, and exact boundaries |
+| [assumptions.txt](assumptions.txt) | Scoped domains, guarded constant results, and numeric discharge |
+| [editor-tour.lemma](editor-tour.lemma) | VS Code editing, definitions, calculus, and conditions |
 
 Run the reference checks from the kernel directory:
 
@@ -31,15 +30,8 @@ loss; this is not a guarantee for arbitrary objectives or learning rates.
 
 Physics examples use positive mass values; the Gaussian likelihood examples use
 positive scale values. These are input choices, not new implicit domain assumptions.
-Lists, vectors, matrices and batches are supported by v0.3. Plotting is v0.4:
+Lists, vectors, matrices and batches are supported by v0.3.
 
-```sh
-uv sync --extra plotting
-uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg
-```
-
-See the [plotting guide](../../docs/guides/plotting.md) for capture, domains and
-sampling warnings, and [conditions guide](../../docs/guides/conditions.md) for
-the v0.5 first S2 slice and its limits.
+See the [conditions guide](../../docs/guides/conditions.md) for the v0.5 conditions slice.
 The [assumptions guide](../../docs/guides/assumptions.md) covers v0.6's explicit
-requirements and their propagation through calculations and plots.
+requirements and their propagation through calculations.

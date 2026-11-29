@@ -16,7 +16,6 @@ from .ast import (
     Operation,
     OperationExpr,
     PiecewiseExpr,
-    PlotExpr,
     Position,
     Span,
     Summation,
@@ -63,8 +62,6 @@ def lower_call(call: Call) -> Expr:
         return AssumingExpr(
             call.arguments[0], tuple(declarations), call.position, call.span
         )
-    if call.name == "plot":
-        return _plot(call)
     if call.name == "piecewise":
         if call.primes or len(call.arguments) < 3 or len(call.arguments) % 2 == 0:
             fail(
@@ -117,41 +114,6 @@ def lower_call(call: Call) -> Expr:
         case _:
             operation = Transform(cast(TransformOperator, call.name), arguments[0])
     return OperationExpr(operation, call.position, call.span)
-
-
-def _plot(call: Call) -> PlotExpr:
-    span = Span(
-        call.position,
-        Position(call.position.line, call.position.column + len(call.name)),
-    )
-    if call.primes:
-        fail(
-            "A plot cannot be differentiated with primes.",
-            call.position,
-            "Differentiate the expression first, such as plot(diff(f(x),x),x,-5,5).",
-            span=span,
-        )
-    if len(call.arguments) not in (1, 4):
-        fail(
-            "Incorrect number of arguments for plot.",
-            call.position,
-            "Use plot(expr) or plot(expr, variable, lower, upper).",
-            span=span,
-        )
-    variable = None
-    bounds = None
-    if len(call.arguments) == 4:
-        argument = call.arguments[1]
-        if not isinstance(argument, Name):
-            fail(
-                "A plotting variable must be a bare name.",
-                argument.position,
-                "Use plot(expr, x, lower, upper) with a variable name.",
-                span=argument.span,
-            )
-        variable = argument
-        bounds = Bounds(call.arguments[2], call.arguments[3])
-    return PlotExpr(call.arguments[0], variable, bounds, call.position, call.span)
 
 
 def _check_arity(call: Call) -> None:

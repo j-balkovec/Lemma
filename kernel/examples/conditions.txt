@@ -13,4 +13,3 @@ clip(1/2)
 inside(x)=x>=-1 and x<=1
 inside(0)
 inside(2)
-plot(clip(x),x,-3,3)

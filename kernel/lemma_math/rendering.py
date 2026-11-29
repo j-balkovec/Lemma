@@ -12,7 +12,6 @@ from .values import (
     FunctionValue,
     ListValue,
     MatrixValue,
-    PlotValue,
     ScalarValue,
     SolutionValue,
     Value,
@@ -43,24 +42,6 @@ def render_value(
                 text = "true" if truth else "false"
                 return _container(text, rf"\mathrm{{{text}}}", name)
             return _container(str(sp.sstr(expression)), str(sp.latex(expression)), name)
-        case PlotValue():
-            lower, upper = value.domain
-            count = value.curve_count
-            noun = "curve" if count == 1 else "curves"
-            summary = _container(
-                f"plot({count} {noun}, {value.variable} in [{lower}, {upper}])",
-                rf"\operatorname{{plot}}\left({_name(value.variable)} \in "
-                rf"\left[{sp.latex(value._lower._expression)}, "
-                rf"{sp.latex(value._upper._expression)}\right]\right)",
-                name,
-            )
-            if value.assumptions:
-                requirements = ", ".join(fact.text for fact in value.assumptions)
-                return MathResult(
-                    f"{summary.text} where {requirements}",
-                    summary.latex + r"\quad\text{restricted domain}",
-                )
-            return summary
         case ListValue(items):
             rendered = tuple(render_value(item, position) for item in items)
             return _container(

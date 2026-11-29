@@ -10,7 +10,7 @@ import sympy as sp
 from sympy.core.relational import Relational
 from sympy.logic.boolalg import BooleanFunction
 
-from .ast import AssumptionProperty, Expr, Span
+from .ast import AssumptionProperty, Expr
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,58 +236,7 @@ class SolutionValue:
     kind: Literal["solutions"] = field(default="solutions", init=False)
 
 
-@dataclass(frozen=True, slots=True)
-class PlotValue:
-    """Captured scalar curves and exact bounds, independent of any renderer."""
-
-    variable: str
-    _curves: tuple[ScalarValue, ...]
-    _lower: ScalarValue
-    _upper: ScalarValue
-    span: Span
-    curve_spans: tuple[Span, ...]
-    source: str
-    document_id: str | None = None
-    revision: str | None = None
-    assumptions: tuple[DomainAssumption, ...] = ()
-    kind: Literal["plot"] = field(default="plot", init=False)
-
-    def __post_init__(self) -> None:
-        if (
-            not isinstance(self._curves, tuple)
-            or not self._curves
-            or any(not isinstance(curve, ScalarValue) for curve in self._curves)
-            or not isinstance(self.curve_spans, tuple)
-            or any(not isinstance(span, Span) for span in self.curve_spans)
-            or not isinstance(self.assumptions, tuple)
-            or any(not isinstance(fact, DomainAssumption) for fact in self.assumptions)
-        ):
-            raise ValueError("Plot curves and source spans must be immutable tuples.")
-
-    @property
-    def curve_count(self) -> int:
-        """Number of captured scalar curves."""
-        return len(self._curves)
-
-    @property
-    def domain(self) -> tuple[str, str]:
-        """Exact display spellings of the finite real domain endpoints."""
-        return sp.sstr(self._lower._expression), sp.sstr(self._upper._expression)
-
-    @property
-    def free_symbols(self) -> frozenset[str]:
-        """Captured plots have no free parameters; the plot variable is local."""
-        return frozenset()
-
-
 Value: TypeAlias = (
-    MathValue
-    | BooleanValue
-    | ConditionalValue
-    | FunctionValue
-    | SolutionValue
-    | PlotValue
+    MathValue | BooleanValue | ConditionalValue | FunctionValue | SolutionValue
 )
-BindingValue: TypeAlias = (
-    MathValue | BooleanValue | ConditionalValue | FunctionValue | PlotValue
-)
+BindingValue: TypeAlias = MathValue | BooleanValue | ConditionalValue | FunctionValue

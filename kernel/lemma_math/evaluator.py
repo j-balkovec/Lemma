@@ -25,7 +25,6 @@ from .ast import (
     Number,
     OperationExpr,
     PiecewiseExpr,
-    PlotExpr,
     Position,
     Span,
     Substitute,
@@ -59,7 +58,6 @@ from .values import (
     ListValue,
     MathValue,
     OperandValue,
-    PlotValue,
     ScalarValue,
 )
 
@@ -71,7 +69,7 @@ def validate_variable(name: Name) -> None:
     if (
         constant(name.name) is not None
         or name.name in KEYWORDS | STRUCTURED_NAMES
-        or name.name in {"N", "plot"}
+        or name.name == "N"
     ):
         fail(
             f"{name.name!r} is reserved.",
@@ -249,22 +247,12 @@ class Evaluator:
                 result = evaluate_operation(operation, self)
             case Substitute():
                 result = self._substitute(node)
-            case PlotExpr():
-                from .plot_capture import capture_plot
-
-                result = capture_plot(
-                    node,
-                    self,
-                    source=self._source,
-                    document_id=self._document_id,
-                    revision=self._revision,
-                )
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
         if isinstance(result, ConditionalValue):
             if isinstance(result.value, ScalarValue):
                 _validate_math(result.value, node.position, node.span)
-        elif not isinstance(result, (FunctionValue, PlotValue, BooleanValue)):
+        elif not isinstance(result, (FunctionValue, BooleanValue)):
             _validate_math(
                 result,
                 node.position,
@@ -286,14 +274,7 @@ class Evaluator:
             fail(
                 "A Boolean value cannot be used as a mathematical operand.",
                 node.position,
-                "Use predicates as conditions; use scalar expressions for arithmetic, collections and plots.",
-                span=node.span,
-            )
-        if isinstance(value, PlotValue):
-            fail(
-                "A plot cannot be used as a mathematical operand.",
-                node.position,
-                "Use the plot as a top-level result or alias; compute with its original expression instead.",
+                "Use predicates as conditions; use scalar expressions for arithmetic and collections.",
                 span=node.span,
             )
         if isinstance(value, FunctionValue):
@@ -320,7 +301,7 @@ class Evaluator:
     def argument(self, node: Expr) -> OperandValue:
         """Permit explicit predicates in template arguments while preserving math guards."""
         value = self.value(node)
-        if isinstance(value, (FunctionValue, PlotValue)):
+        if isinstance(value, FunctionValue):
             return self.math_value(node)
         return value
 
@@ -332,7 +313,7 @@ class Evaluator:
             fail(
                 "A Boolean value cannot be used as a mathematical operand.",
                 node.position,
-                "Use predicates as conditions; use scalar expressions for arithmetic, collections and plots.",
+                "Use predicates as conditions; use scalar expressions for arithmetic and collections.",
                 span=node.span,
             )
         return value, facts
@@ -390,7 +371,7 @@ class Evaluator:
                 fail(
                     "Assumption scopes require a scalar or Boolean result.",
                     node.position,
-                    "Put the scope on individual scalar expressions, not a collection, function or plot.",
+                    "Put the scope on individual scalar expressions, not a collection or function.",
                     span=node.span,
                 )
             value = map_operand(
@@ -455,13 +436,6 @@ class Evaluator:
                 "Piecewise needs branches and a fallback.",
                 node.position,
                 "Use piecewise(value, condition, fallback).",
-                span=node.span,
-            )
-        if node.name == "plot":
-            fail(
-                "Plotting needs an argument.",
-                node.position,
-                "Use plot(expr), or plot(expr,x,lower,upper).",
                 span=node.span,
             )
         if node.name == "N":

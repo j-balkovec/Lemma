@@ -1,6 +1,5 @@
 """Independent scientific branch oracles and captured-value substitution limits."""
 
-import math
 from pathlib import Path
 
 import pytest
@@ -9,12 +8,8 @@ from lemma_math import (
     BooleanValue,
     ErrorResult,
     MathResult,
-    PlotData,
-    PlotValue,
-    SamplingPolicy,
     Session,
     ValueResult,
-    sample_plot,
 )
 
 
@@ -47,61 +42,6 @@ def test_accelerate_then_coast_has_exact_boundary_values(time: int) -> None:
     answer(session, "a=9")
     expected = 0 if time < 0 else 3 * min(time, 2)
     assert answer(session, f"velocity({time})") == str(expected)
-
-
-@pytest.mark.parametrize(
-    "source,boundaries",
-    [
-        ("plot(piecewise(-1,x<0,1),x,-1,1)", (0.0,)),
-        ("plot(piecewise(-1,x<1/7,1),x,-1,1)", (1 / 7,)),
-        ("plot(piecewise(1,x^2<1,0),x,-2,2)", (-1.0, 1.0)),
-        ("plot(piecewise(1/x,x<0,0),x,-1,1)", (0.0,)),
-    ],
-)
-def test_conditional_sampling_splits_known_boundaries(
-    source: str,
-    boundaries: tuple[float, ...],
-) -> None:
-    result = Session().evaluate(source)
-    assert isinstance(result, ValueResult), result
-    assert isinstance(result.value, PlotValue)
-    data = sample_plot(result.value)
-    assert isinstance(data, PlotData), data
-    assert data.coverage == "unknown"
-    assert data.series[0].segments
-    for boundary in boundaries:
-        assert any(
-            math.isclose(gap.lower, boundary, abs_tol=1e-14) for gap in data.gaps
-        )
-        for segment in data.series[0].segments:
-            assert not segment[0][0] < boundary < segment[-1][0]
-
-
-def test_sampled_clip_values_match_independent_python_arithmetic() -> None:
-    session = Session()
-    answer(session, "clip(x)=piecewise(-1,x < -1,1,x > 1,x)")
-    result = session.evaluate("plot(clip(x),x,-3,3)")
-    assert isinstance(result, ValueResult)
-    assert isinstance(result.value, PlotValue)
-    first = sample_plot(result.value)
-    assert isinstance(first, PlotData)
-    assert first == sample_plot(result.value)
-    for segment in first.series[0].segments:
-        for x, y in segment:
-            assert y == pytest.approx(max(-1.0, min(x, 1.0)), abs=1e-12)
-
-
-def test_conditional_sampling_obeys_aggregate_budget() -> None:
-    result = Session().evaluate("plot(piecewise(sin(1/x),x!=0,0),x,-1,1)")
-    assert isinstance(result, ValueResult)
-    assert isinstance(result.value, PlotValue)
-    data = sample_plot(result.value, SamplingPolicy(max_evaluations=97, max_points=33))
-    assert isinstance(data, PlotData)
-    assert data.evaluations <= 97
-    assert (
-        sum(len(segment) for series in data.series for segment in series.segments) <= 33
-    )
-    assert data.coverage == "unknown"
 
 
 def test_captured_substitution_does_not_replay_source_branch_order() -> None:

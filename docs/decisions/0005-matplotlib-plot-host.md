@@ -1,6 +1,6 @@
 # 0005: Optional Matplotlib host and isolated plot export
 
-Status: **Accepted**, 2026-11-28. Decided by the implementation agent under
+Status: **Superseded by [ADR 0012](0012-exact-calculation-only.md)**. Decided by the implementation agent under
 owner delegation for the S0/S1 implementation.
 
 ## Context
@@ -46,7 +46,7 @@ XDG cache on Linux). `LEMMA_PLOT_CACHE` overrides the location. This is host-own
 filesystem state, never mathematical Session/source/sample state. The first
 font discovery remains slower; repeated exports start fresh workers using the
 cache. Local measurements and the retained pre-cache baseline are in the
-[performance report](../benchmarks/s1-integration.md).
+[performance data](../benchmarks/data/s1-integration.json).
 
 Limits are 1 MiB UTF-8 source, 16 plot results, 32768 rendered points per result,
 8 MiB per image, 16 MiB total image bytes and 24 MiB worker JSON. The deadline
