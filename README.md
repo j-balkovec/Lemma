@@ -4,7 +4,7 @@
 
 # Lemma
 
-**A small language for writing math the way you would on a whiteboard,<br>and getting exact answers back.**
+**A small language for writing math**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](docs/system_requirements.md)
 [![SymPy](https://img.shields.io/badge/backend-SymPy-3B5526?logo=sympy&logoColor=white)](docs/decisions/0001-lemma-math-on-sympy.md)
