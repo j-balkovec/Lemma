@@ -59,6 +59,20 @@ worker failures appear in the **Lemma Math** Output channel.
 
 ## Current limits
 
+The worker derives operation labels from the outermost parsed operation. A
+definition whose value is an operation includes its target in the label.
+
+| Source form | Label |
+| --- | --- |
+| Value definition / function definition | DEFINITION / FUNCTION |
+| Prime, `diff`, `d/dx` | DERIVATIVE |
+| `integrate`, `lim`, `limit`, `sum` | INTEGRAL, LIMIT, SUM |
+| `solve`, `linsolve` | SOLVE, LINEAR SOLVE |
+| `simplify`, `expand`, `factor` | SIMPLIFY, EXPAND, FACTOR |
+| `approx`, `N` | APPROXIMATE |
+| `at`, `assuming` | SUBSTITUTE, ASSUMING |
+| Other expressions | EVALUATE |
+
 The inspector shows only the latest run of the current document. Each run
 recomputes from a fresh session; there is no persistent REPL state, automatic
 execution while typing or cross-file execution yet. The

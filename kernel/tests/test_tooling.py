@@ -10,9 +10,11 @@ import pytest
 from lemma_math import Session
 from lemma_math.forms import FORMS
 from lemma_math.lexer import KEYWORDS
+from lemma_math.parser import parse_line
 from lemma_math.vocabulary import STRUCTURED_NAMES
 from lemma_tooling.analysis import MAX_SOURCE_BYTES, analyze
 from lemma_tooling.catalog import load_catalog
+from lemma_tooling.execution import execute, operation_label
 from lemma_tooling.server import dispatch
 
 
@@ -65,6 +67,47 @@ def test_execution_returns_values_and_continues_after_line_errors() -> None:
     assert lines[3]["kind"] == "error"
     assert lines[3]["error"]["line"] == 4
     assert lines[4]["name"] == "b"
+
+
+@pytest.mark.parametrize(
+    ("source", "label"),
+    [
+        ("a=3", "DEFINITION"),
+        ("f(x)=x^2", "FUNCTION"),
+        ("f'(x)", "DERIVATIVE"),
+        ("g=f'", "DERIVATIVE → g"),
+        ("diff(x^2,x)", "DERIVATIVE"),
+        ("d/dx x^2", "DERIVATIVE"),
+        ("integrate(x,x)", "INTEGRAL"),
+        ("integrate x dx from 0 to 1", "INTEGRAL"),
+        ("lim x->0 x", "LIMIT"),
+        ("limit(x,x,0)", "LIMIT"),
+        ("sum(k,k,1,3)", "SUM"),
+        ("solve x=0 for x", "SOLVE"),
+        ("linsolve(A,b)", "LINEAR SOLVE"),
+        ("simplify(x)", "SIMPLIFY"),
+        ("expand(x)", "EXPAND"),
+        ("factor(x)", "FACTOR"),
+        ("approx(x)", "APPROXIMATE"),
+        ("N(x)", "APPROXIMATE"),
+        ("at(x,x=2)", "SUBSTITUTE"),
+        ("assuming(x,real(x))", "ASSUMING"),
+        ("1+diff(x,x)", "EVALUATE"),
+    ],
+)
+def test_operation_labels_follow_outermost_ast(source: str, label: str) -> None:
+    assert operation_label(parse_line(source, 1)) == label
+
+
+def test_run_binding_deltas_and_revision() -> None:
+    result = execute("a=1\na=2\nf(x)=a*x\na=1/0")
+    assert len(result["revision"]) == 64
+    lines = result["lines"]
+    assert [item["binding"]["line"] for item in lines[:3]] == [1, 2, 3]
+    assert lines[0]["binding"]["text"] == "1"
+    assert lines[1]["binding"]["text"] == "2"
+    assert lines[2]["binding"]["kind"] == "function"
+    assert lines[3]["binding"] is None
 
 
 def test_execution_enforces_source_and_line_limits() -> None:

@@ -1,14 +1,88 @@
 """Explicit, source-bounded execution snapshots for editor hosts."""
 
 from dataclasses import asdict
+from hashlib import sha256
 from typing import Any
 
 from lemma_math import ErrorResult, Session, TextResult, ValueResult
-from lemma_math.ast import FunctionDefinition, ValueDefinition
+from lemma_math.ast import (
+    AssumingExpr,
+    Call,
+    Derivative,
+    Evaluate,
+    FunctionDefinition,
+    FunctionReference,
+    Group,
+    Integral,
+    Limit,
+    OperationExpr,
+    Solve,
+    Statement,
+    Substitute,
+    Summation,
+    Transform,
+    ValueDefinition,
+)
 from lemma_math.errors import InputError
 from lemma_math.parser import parse_line
+from lemma_math.rendering import render_value
+from lemma_math.values import FunctionValue
 
 from .analysis import MAX_LINES, MAX_SOURCE_BYTES
+
+
+def operation_label(statement: Statement | None) -> str:
+    """Classify the outermost parsed operation for an editor presentation."""
+    target = None
+    node: object
+    if isinstance(statement, FunctionDefinition):
+        target, node = statement.target.name, statement.body
+    elif isinstance(statement, ValueDefinition):
+        target, node = statement.target.name, statement.expression
+    elif isinstance(statement, Evaluate):
+        node = statement.expression
+    else:
+        node = statement
+    while isinstance(node, (Group, OperationExpr)):
+        node = node.operand if isinstance(node, Group) else node.operation
+    label = None
+    if isinstance(node, (FunctionReference, Call)) and node.primes:
+        label = "DERIVATIVE"
+    elif isinstance(node, Call):
+        label = {"linsolve": "LINEAR SOLVE", "N": "APPROXIMATE"}.get(node.name)
+    elif isinstance(node, Transform):
+        label = {
+            "simplify": "SIMPLIFY",
+            "expand": "EXPAND",
+            "factor": "FACTOR",
+            "approx": "APPROXIMATE",
+        }[node.operation]
+    else:
+        label = next(
+            (
+                value
+                for kind, value in (
+                    (Derivative, "DERIVATIVE"),
+                    (Integral, "INTEGRAL"),
+                    (Limit, "LIMIT"),
+                    (Summation, "SUM"),
+                    (Solve, "SOLVE"),
+                    (Substitute, "SUBSTITUTE"),
+                    (AssumingExpr, "ASSUMING"),
+                )
+                if isinstance(node, kind)
+            ),
+            None,
+        )
+    if label and target:
+        return f"{label} → {target}"
+    return label or (
+        "FUNCTION"
+        if isinstance(statement, FunctionDefinition)
+        else "DEFINITION"
+        if target
+        else "EVALUATE"
+    )
 
 
 def execute(source: str) -> dict[str, Any]:
@@ -39,6 +113,8 @@ def execute(source: str) -> dict[str, Any]:
         if isinstance(statement, (FunctionDefinition, ValueDefinition)):
             name = statement.target.name
 
+        label = operation_label(statement)
+
         result = session.evaluate(text, line)
         if isinstance(result, ErrorResult):
             results.append(
@@ -46,15 +122,33 @@ def execute(source: str) -> dict[str, Any]:
                     "line": line,
                     "source": text,
                     "kind": "error",
+                    "label": label,
+                    "binding": None,
                     "error": asdict(result.error),
                 }
             )
         elif isinstance(result, ValueResult):
+            binding = None
+            if name is not None and isinstance(
+                statement, (FunctionDefinition, ValueDefinition)
+            ):
+                presentation = render_value(result.value, statement.target.position)
+                binding = {
+                    "name": name,
+                    "kind": "function"
+                    if isinstance(result.value, FunctionValue)
+                    else "value",
+                    "text": presentation.text,
+                    "latex": presentation.latex,
+                    "line": line,
+                }
             results.append(
                 {
                     "line": line,
                     "source": text,
                     "kind": "value",
+                    "label": label,
+                    "binding": binding,
                     "name": name,
                     "text": result.presentation.text,
                     "latex": result.presentation.latex,
@@ -66,7 +160,9 @@ def execute(source: str) -> dict[str, Any]:
                     "line": line,
                     "source": text,
                     "kind": "text",
+                    "label": label,
+                    "binding": None,
                     "text": result.text,
                 }
             )
-    return {"lines": results}
+    return {"revision": sha256(source_bytes).hexdigest(), "lines": results}
