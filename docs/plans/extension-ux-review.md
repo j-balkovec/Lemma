@@ -16,6 +16,8 @@ Status: review and proposals, not implemented features. The extension-host exerc
 
 ## Running and feedback
 
+- **Run access with a hidden editor title bar**: addressed by the clickable run-state item in the status bar.
+
 - **Long execution is opaque** (M/L; covered in part): show the executing line, elapsed time and a cancel action. Automatic reruns now cancel the previous whole-file run; line-level progress remains future work.
 - **Stale results need context** (S; partly covered): editing marks the entire previous snapshot stale, but a user comparing an edit with prior output has no indication of which lines changed. Consider highlighting the first changed line while preserving a clear stale label.
 

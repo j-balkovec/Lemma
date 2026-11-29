@@ -54,6 +54,9 @@ results. Hover an operation label to see its source; select it or a defining
 line to navigate. A timed-out run reports that lines were not run because the
 worker returns no partial results. The Explorer inspector remains available.
 
+The Lemma status-bar item shows the run state and runs the file when clicked,
+including when the editor title bar is hidden.
+
 Execution and Python analysis require Workspace Trust. Static highlighting and
 built-in help remain available without it. The bounded worker limits source to
 512 KiB and 10,000 lines, caps responses at 2 MiB, and uses the configurable

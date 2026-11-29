@@ -76,7 +76,7 @@ class LanguageHost implements vscode.Disposable {
     if (vscode.window.activeTextEditor?.document.languageId === 'lemma')
       this.lastLemmaEditor = vscode.window.activeTextEditor;
     this.status.text = '$(symbol-operator) Lemma';
-    this.status.command = 'lemma.configurePython';
+    this.status.command = 'lemma.runFile';
     this.status.tooltip =
       'Lemma: source-order IntelliSense and explicit program execution';
     this.subscriptions.push(
@@ -197,12 +197,33 @@ class LanguageHost implements vscode.Disposable {
   }
 
   private updateStatus(): void {
-    if (vscode.window.activeTextEditor?.document.languageId === 'lemma')
-      this.status.show();
-    else this.status.hide();
+    const document = vscode.window.activeTextEditor?.document;
+    if (document?.languageId !== 'lemma') {
+      this.status.hide();
+      return;
+    }
+    const uri = document.uri.toString();
+    if (this.activeRun?.uri === uri || this.pendingRun?.uri === uri)
+      this.status.text = '$(sync~spin) Lemma: running';
+    else if (
+      this.lastRun?.uri === uri &&
+      this.lastRun.message === 'Run timed out'
+    )
+      this.status.text = '$(warning) Lemma: timed out';
+    else if (this.lastRun?.uri === uri && this.lastRun.status === 'ready') {
+      const errors = this.lastRun.lines.filter(
+        (line) => line.kind === 'error',
+      ).length;
+      this.status.text = errors
+        ? `$(error) Lemma: ${errors} errors`
+        : '$(check) Lemma: ok';
+    } else this.status.text = '$(play) Lemma: run';
+    this.status.tooltip = 'Run the current Lemma file';
+    this.status.show();
   }
 
   private updateInspector(): void {
+    this.updateStatus();
     const document = this.activeLemmaDocument();
     if (!document) {
       this.updateViews({
