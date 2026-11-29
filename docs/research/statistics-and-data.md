@@ -9,8 +9,7 @@ This note supports the [roadmap](../roadmap.md); it does not change the
 ## Recommendation
 
 Build a small, coherent statistics layer: exact summaries, explicit probability
-models, reproducible sampling, then fitted models with diagnostics. Connect every
-stage to plots. A list of statistical functions alone will not make Lemma useful
+models, reproducible sampling, then fitted models with diagnostics. A list of statistical functions alone will not make Lemma useful
 for experiments: observations, uncertainty and model limitations need a contract.
 
 Wolfram connects distributions, probability, expectation, simulation and fitting
@@ -35,7 +34,6 @@ See its [probability and statistics guide][wolfram].
 | Stage | Statistics contribution | Exit evidence |
 | --- | --- | --- |
 | S0: correctness | Preserve current reductions and fix the documented L2 regressions | Existing conformance green |
-| S1: plots and host | Shared plot-value/data and renderer boundary for function curves; data views follow in S5 | Stable plot data and renderer tests |
 | S2: foundations | Explicit options, assumptions, conditions and scoped bindings | Syntax, capture and diagnostics specified |
 | S3: numerics | Numeric adapters, stable tails, QR/SVD fitting and solver statuses | Independent numeric oracles |
 | S4: quantities/physics | Measured values, units and uncertainty distinctions | Dimensionally valid experiment fixtures |
@@ -134,7 +132,7 @@ Before adoption, write an ADR covering pinned releases, licenses/transitives,
 platform wheels, package size, import time and precision. SymPy remains the exact
 backend. Do not add pandas, statsmodels or an MCMC engine before a demonstrated need.
 
-## Fitting, uncertainty and plots
+## Fitting and uncertainty
 
 Start with linear least squares, then weighted/nonlinear least squares and simple
 maximum likelihood. Reuse S3 numeric solvers rather than redefining `linsolve`.
@@ -154,11 +152,6 @@ Bootstrap/permutation methods follow explicit resampling and RNG contracts. MCMC
 needs convergence/effective-sample diagnostics; time-series fitting needs ordered
 time semantics and chronological evaluation. Keep both in S6, beyond the first release.
 
-Histograms, scatter, empirical CDF, density curves and residual plots should all
-produce the same proposed `PlotData` boundary as function plots. Specify histogram
-edges, last-edge inclusion, count/probability/density normalization and weights.
-A density histogram's area, not the sum of bar heights, is 1. Curves and observations
-must share units and axes; plotting never silently resamples a random expression.
 The host reads CSV/other formats and supplies immutable data through a specified
 typed API; the core performs no file/network I/O and never executes Python source.
 
@@ -187,7 +180,7 @@ These are future tests, not claims that implementation or experiments ran today.
 5. **Physics experiment.** For `t=i/10`, `i=0..20`, set `g=exp(-t/5)cos(2t)` and
    observations `y=3g/2+(-1)^i/200`. Fit amplitude with decay/frequency fixed;
    compare to independent high-precision `sum(g*y)/sum(g^2)` within `1e-10`.
-   Plot data/model/residuals; nonlinear decay/frequency fitting is a later extension
+   Nonlinear decay/frequency fitting is a later extension
    with identifiability, initialization and bound tests, not exact noisy recovery.
 
 ## Sources

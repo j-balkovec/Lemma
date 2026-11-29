@@ -22,11 +22,11 @@ test('code-point diagnostics become correct UTF-16 columns', () => {
   assert.equal(utf16Column('θ💥 x', 5), 5);
   assert.equal(wordAt('θ + x', 0)?.word, 'theta');
   assert.equal(inComment('x # f', 2), true);
-  assert.equal(wordAt('# plot', 4), undefined);
+  assert.equal(wordAt('# sin', 4), undefined);
 });
 
 test('call context respects brackets, primes, whitespace and comments', () => {
-  assert.equal(callContexts('plot(f(x),x,-1,').at(-1)?.parameter, 3);
+  assert.equal(callContexts('f(g(x),x,-1,').at(-1)?.parameter, 3);
   assert.equal(callContexts('matrix([[1,2],[').at(-1)?.parameter, 0);
   assert.equal(callContexts("f'(x,").at(-1)?.displayName, "f'");
   assert.deepEqual(callContexts('f (x'), []);

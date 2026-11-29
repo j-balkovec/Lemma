@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`dist/lemma-math-0.3.0.vsix`. This creates a local package; it does not publish to
+`dist/lemma-math-0.4.0.vsix`. This creates a local package; it does not publish to
 the Marketplace.
 
 Open `kernel/examples/editor-tour.lemma`. The extension discovers `kernel/.venv`
@@ -44,7 +44,6 @@ stale when the source changes, and running again recomputes the document.
 The inspector shows each executed source line, named definitions and their
 values, expression results, and errors with suggestions. Mathematical values
 are rendered with KaTeX bundled in the VSIX; plain text remains available.
-Plots currently appear as summaries rather than inline images.
 
 Execution and Python analysis require Workspace Trust. The worker enforces
 source and output limits, and `lemma.executionTimeout` controls its deadline.
@@ -59,8 +58,7 @@ worker after an environment change. Setup and worker failures appear in the
 Each Run File action starts from a fresh `lemma_math.Session`, evaluates lines
 in order and continues after a line error. The inspector only shows the latest
 run; it does not preserve a REPL session or execute automatically while typing.
-The core remains independent of VS Code. `plot(...)` remains a language value;
-inline plot rendering and export controls are future work.
+The core remains independent of VS Code.
 
 ## Development
 
@@ -89,7 +87,7 @@ The [info panel plan](../../docs/plans/info-panel.md) describes the next host mi
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.3.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.4.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
 **Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
 opens Lemma Inspector automatically with the results. If Python or SymPy is

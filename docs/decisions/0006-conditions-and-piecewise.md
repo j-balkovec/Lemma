@@ -38,8 +38,7 @@ Defer calculus/summation on remaining symbolic Piecewise expressions until
 boundary semantics are specified. In particular, a ReLU branch derivative at zero
 is not a classical derivative. Version this restriction explicitly, including
 backend-generated Piecewise inputs. Keep transforms, numeric calls, substitution
-and plotting supported. Split known switch points before joining plot segments;
-finite sampling still makes no continuity certificate.
+supported.
 
 ## Alternatives and consequences
 

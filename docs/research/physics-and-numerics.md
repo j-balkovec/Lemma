@@ -1,7 +1,7 @@
 # Physics, quantities and numerical computing
 
 Research date: **2026-11-27**. Status: **proposed roadmap, no implementation**.
-Snapshot note: S0's six regressions and S1 plotting were completed 2026-11-28;
+Snapshot note: S0's six regressions were completed 2026-11-28;
 the [current roadmap](../roadmap.md) owns status. Physics/numerical extensions
 below remain research proposals.
 This supports the stages in the [roadmap](../roadmap.md); future names below are
@@ -11,7 +11,7 @@ design sketches, not accepted grammar or available functions.
 
 Build reliable scientific workflows around the existing Python/SymPy core:
 symbolic model → explicit assumptions → verified solution → numerical evaluation
-→ plot. Reuse established algorithms. “Hard physics” needs trustworthy domains,
+→ validated results. Reuse established algorithms. “Hard physics” needs trustworthy domains,
 units, precision and diagnostics as much as a long list of functions.
 Wolfram's [equation solving](https://reference.wolfram.com/language/guide/EquationSolving.html),
 [linear algebra](https://reference.wolfram.com/language/guide/MatricesAndLinearAlgebra.html)
@@ -114,7 +114,7 @@ Begin with direct substitution/`evalf` over captured expressions, profile it, th
 consider a restricted interpreter dispatching approved expression nodes to numeric
 functions without `eval`, `exec`, string parsing or generated source. This is an
 evaluation adapter, not a new CAS. Unknown nodes produce a located error.
-Benchmark complete plot/ODE workloads before choosing the faster adapter; changing
+Benchmark complete ODE workloads before choosing the faster adapter; changing
 the no-source-execution boundary would need a separate architectural decision.
 
 ## S3: extend linear algebra deliberately
@@ -144,7 +144,7 @@ they do not authorize dotted access or new reserved names today.
 
 Start with multiplicative SI units and explicit conversion, then specify:
 
-- Dimension checks for addition, equations, solver residuals and plot axes.
+- Dimension checks for addition, equations, and solver residuals.
 - Dimensionless transcendental arguments, radians/degrees and angular frequency.
 - Unit behavior under derivatives/integrals and numerical nondimensionalization.
 - Absolute temperature versus temperature difference; offset conversions must not
@@ -204,7 +204,7 @@ Do not validate an adapter solely by comparing it to the same backend call.
 Each release also needs failure fixtures, near-singular systems, complex branches,
 pole-crossing roots, nonsmooth ODE right-hand sides and precision-loss cases.
 Gate old language conformance independently from new numerical tolerances. Pin
-sampling/interpolation settings so plot screenshots do not become the sole oracle.
+interpolation settings and use independent numerical oracles.
 The existing warm p95 budget applies to established typical expressions; expensive
 solves need their own published workloads, budgets, progress and host cancellation.
 No universal latency or mathematical-completeness guarantee is proposed.

@@ -41,7 +41,6 @@ test('the actual TextMate/Oniguruma grammar recognizes Lemma notation', async ()
     ['1e-3', '1e-3', 'constant.numeric'],
     ['x.*y', '.*', 'keyword.operator.math'],
     ['true and false', 'and', 'keyword.operator.logical'],
-    ['plot(sin(x))', 'plot', 'keyword.control'],
     ['assuming(x,positive(x))', 'assuming', 'keyword.control'],
     ['# f(x)=3', '# f(x)=3', 'comment.line'],
     ['π+θ', 'π', 'constant.language.math'],

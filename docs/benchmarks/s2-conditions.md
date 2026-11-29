@@ -43,6 +43,6 @@ uv run --extra plotting python -m benchmarks.compatibility --reference /absolute
 ```
 
 The new [conditions example](../../kernel/examples/conditions.txt) also exported
-genuine [SVG](../examples/conditions.svg) and [PNG](../examples/conditions-preview.png)
+SVG and PNG
 through the existing isolated host. The preview was visually inspected. Finite
 sampling and unknown-coverage warnings remain visible; no plot is a continuity proof.

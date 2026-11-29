@@ -27,8 +27,7 @@ original symbols on exit. Never use global assumption contexts, `ask` or `refine
 Existing numeric structures remain unchanged behind explicit conditional boundaries.
 
 Lift scalar arithmetic, logic, scalar built-ins/functions, transforms and `at`.
-Plot capture stores guards and sampling checks them before numeric evaluation.
-Reject integer-constrained continuous curves. Reject unsupported conditional
+Reject unsupported conditional
 calculus, equations and structured operations; later packets must specify their
 domains and results before those guards can be removed safely.
 
@@ -48,8 +47,8 @@ domain inference or general theorem proving.
 
 New public-value consumers must handle ConditionalValue. Conditional solver sets,
 scientific precision/status metadata and quantities must compose with its guards.
-Piecewise boundary calculus, conditional equations/structured algebra, discrete
-plotting and general relational assumptions remain separate contracts. ADR 0006's
+Piecewise boundary calculus, conditional equations/structured algebra and general
+relational assumptions remain separate contracts. ADR 0006's
 limits still apply to ordinary unwrapped v0.5 values; v0.6 addresses explicit scopes.
 
 Sources: [SymPy symbol assumptions](https://docs.sympy.org/latest/guides/assumptions.html),

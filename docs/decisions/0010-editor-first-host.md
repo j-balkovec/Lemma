@@ -27,9 +27,7 @@ checking.
 - Any execution host must reuse `lemma_math.Session`, run only on explicit user
   action, and preserve the core's no-I/O/no-arbitrary-Python contract. Workspace
   Trust and bounded worker processes remain host responsibilities.
-- `plot(...)` remains a pure Lemma expression that returns plot data. A host may
-  render that value inline or offer an image export; plotting does not gain
-  language-level file or UI side effects.
+- [ADR 0012](0012-exact-calculation-only.md) supersedes the former visualization scope.
 - The core continues to expose plain-text and LaTeX presentations. A future
   editor renderer may use LaTeX, but rendering must not be required to inspect
   or use a value.

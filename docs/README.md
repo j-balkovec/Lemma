@@ -1,7 +1,7 @@
 # Documentation
 
-Lemma's maintained implementation is Python/SymPy. S0 correctness fixes and S1
-plotting are delivered; v0.5 adds the first S2 slice of conditions and piecewise
+Lemma's maintained implementation is Python/SymPy. S0 correctness fixes are
+delivered; v0.5 adds the first S2 slice of conditions and piecewise
 functions; v0.6 adds scoped assumptions and retained conditional scalar results.
 The VS Code extension is Lemma's primary host. Its explicit run command and
 session inspector are specified in [ADR 0011](decisions/0011-vscode-session-inspector.md).
@@ -13,7 +13,6 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
 | -------------------------------------- | ------------------------------------------------------------------------------- |
 | Run the language from Python           | [Kernel README and public API](../kernel/README.md)                             |
 | Edit Lemma programs in VS Code         | [VS Code guide](guides/vscode.md)                                               |
-| Export a graph                         | [Plotting guide](guides/plotting.md)                                            |
 | Use conditions and piecewise functions | [Conditions guide](guides/conditions.md)                                        |
 | Simplify under explicit domains        | [Scoped assumptions guide](guides/assumptions.md)                               |
 | Try complete programs                  | [Executable examples](../kernel/examples/README.md)                             |
@@ -51,8 +50,6 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
 
 - [Research index](research/README.md): sourced proposals and historical v0.3 notes.
 - [Benchmark evidence](benchmarks/README.md): readable reports and preserved raw data.
-- [Generated plot examples](examples/): images used by the plotting guide;
-  executable source programs live in the kernel examples.
 - [Historical spikes](../spikes/README.md) and [branding](../branding/README.md).
 
 Specifications own implemented behavior. Guides explain how to use it; research

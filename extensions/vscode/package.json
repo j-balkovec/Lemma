@@ -2,7 +2,7 @@
   "name": "lemma-math",
   "displayName": "Lemma Math",
   "description": "Language support, execution and an inspector for Lemma programs.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "lemma-math",
   "private": true,
   "license": "UNLICENSED",
@@ -152,7 +152,7 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/unit/*.test.js",
     "test:vscode": "npm run build && node scripts/test-vscode.cjs",
-    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.3.0.vsix",
+    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.4.0.vsix",
     "vscode:prepublish": "npm run build"
   },
   "overrides": {

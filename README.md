@@ -8,14 +8,14 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](docs/system_requirements.md)
 [![SymPy](https://img.shields.io/badge/backend-SymPy-3B5526?logo=sympy&logoColor=white)](docs/decisions/0001-lemma-math-on-sympy.md)
-[![Language v0.6](https://img.shields.io/badge/language-v0.6-C8B08A)](kernel/specs/v0.6.md)
+[![Language v0.7](https://img.shields.io/badge/language-v0.7-C8B08A)](kernel/specs/v0.7.md)
 [![uv](https://img.shields.io/badge/managed%20with-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 <br>
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-C8B08A)](docs/roadmap.md)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
 [![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
 
-[VS Code](docs/guides/vscode.md) · [Language specification](kernel/specs/README.md) · [Examples](kernel/examples/README.md) · [Plotting](docs/guides/plotting.md) · [Roadmap](docs/roadmap.md)
+[VS Code](docs/guides/vscode.md) · [Language specification](kernel/specs/README.md) · [Examples](kernel/examples/README.md) · [Roadmap](docs/roadmap.md)
 
 </div>
 
@@ -45,7 +45,7 @@ g(pi)
 ```
 
 The language supports exact arithmetic, reusable functions, calculus,
-structured values, plots, conditions and scoped assumptions. For example:
+structured values, conditions and scoped assumptions. For example:
 
 | Expression                   | Result          |
 | ---------------------------- | --------------- |
@@ -66,8 +66,6 @@ plain text remains available independently.
   simplification and exact arithmetic.
 - **Structured math:** lists, vectors, matrices, indexing, elementwise
   operations and restricted exact linear solving.
-- **Plot values:** `plot(x^2)`, captured functions, explicit ranges and multiple
-  curves. The optional Matplotlib host exports PNG or SVG.
 - **Conditions:** comparisons, Boolean logic, unresolved predicates and guarded
   scalar piecewise functions.
 - **Scoped assumptions:** explicit real/sign/integer domains retained through
@@ -104,14 +102,6 @@ result = session.evaluate("g(2)")
 print(result.presentation.text)  # 12
 ```
 
-To export a plot, install the optional renderer:
-
-```sh
-cd kernel
-uv sync --extra plotting
-uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg
-```
-
 ## VS Code
 
 Build and install the local extension:
@@ -124,7 +114,7 @@ npm ci
 npm run package
 ```
 
-Install `extensions/vscode/dist/lemma-math-0.3.0.vsix` using **Extensions:
+Install `extensions/vscode/dist/lemma-math-0.4.0.vsix` using **Extensions:
 Install from VSIX…**. See the [VS Code guide](docs/guides/vscode.md) for
 available editing and run/inspector features.
 
@@ -133,8 +123,7 @@ available editing and run/inspector features.
 Lemma keeps its language semantics in a Python/SymPy core and treats the editor
 as its primary interaction surface. Run File explicitly recomputes the current
 buffer in a fresh session; the local inspector shows source definitions and
-their executed values. Automatic re-execution and inline plot images remain
-future work.
+their executed values. Automatic re-execution remains future work.
 
 Lemma is not a proof assistant and does not provide Lean-style proof checking.
 See the [editor-first host decision](docs/decisions/0010-editor-first-host.md),
@@ -144,7 +133,7 @@ See the [editor-first host decision](docs/decisions/0010-editor-first-host.md),
 ## Repository
 
 ```text
-kernel/       Python language core, plot host, specifications and tests
+kernel/       Python language core, specifications and tests
 extensions/   VS Code language extension
 docs/         architecture, decisions, guides, research and roadmap
 spikes/       historical prototypes

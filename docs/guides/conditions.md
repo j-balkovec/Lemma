@@ -36,35 +36,20 @@ absval(x)=piecewise(-x,x<0,x)
 clip(x)=piecewise(-1,x < -1,1,x > 1,x)
 clip(3)                   # 1
 clip(1/2)                 # 1/2
-plot(clip(x),x,-3,3)
 ```
 
 Arguments alternate value and condition; the last argument is a required fallback.
 The first true branch wins. Unknown branches stay symbolic, so their expressions
 must be valid; `piecewise(1/0,x>0,0)` errors. Up to 64 branch pairs are supported.
 Branch values are scalars. Predicate values can be bound or passed to template
-functions such as `invert(p)=not p`, but cannot enter numeric collections/plots.
+functions such as `invert(p)=not p`, but cannot enter numeric collections.
 
 Functions capture current bindings and callees. Later redefinitions do not change
 an existing function or alias. Concrete function calls evaluate conditions before
 their selected values. Undefined callees are still rejected when a template is
 defined, even in a currently inactive branch.
 
-Export the [complete example](../../kernel/examples/conditions.txt) from `kernel/`:
-
-```sh
-uv sync --python 3.12 --extra plotting
-uv run --extra plotting python -m lemma_host examples/conditions.txt --output conditions.svg
-```
-
-The sampler splits discovered polynomial switch points and branch poles, reports
-unknown coverage and keeps existing budgets. Isolated values exactly at a switch
-need not appear in the graph; evaluate the function there. See the
-[plotting guide](plotting.md) for host deadlines, exports and general limitations.
-
-![Clipped function exported through the existing host](../examples/conditions-preview.png)
-
-The [SVG export](../examples/conditions.svg) preserves the vector graph.
+See the [complete example](../../kernel/examples/conditions.txt).
 
 ## Inspect truth from Python
 

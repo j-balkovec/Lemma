@@ -21,7 +21,7 @@
     },
     {
       "name": "keyword.control.lemma",
-      "match": "\\b(?:integrate|solve|lim|sum|simplify|expand|factor|approx|diff|limit|at|plot|piecewise|assuming|for|from|to)\\b"
+      "match": "\\b(?:integrate|solve|lim|sum|simplify|expand|factor|approx|diff|limit|at|piecewise|assuming|for|from|to)\\b"
     },
     {
       "name": "support.function.lemma",

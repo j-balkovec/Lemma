@@ -95,7 +95,7 @@ plotting extras. It did not remove dependencies from the full test environment.
 The skipped tests require actual Matplotlib rendering and passed in the full run.
 
 Performance, raw sample sizes and methodology are in
-[the integration report](../benchmarks/s1-integration.md). Representative p95:
+[the integration data](../benchmarks/data/s1-integration.json). Representative p95:
 default x^2 construction 0.18 ms, sampling 31.42 ms, warm PNG/SVG rendering
 22.09/15.38 ms, and fresh CLI with initialized font cache 525.07 ms.
 An empty font cache makes the first command about 8.29 s. Tangent and high-frequency

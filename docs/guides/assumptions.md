@@ -61,32 +61,6 @@ The integral's local x ranges over its specified bounds; the outer positive fact
 does not rewrite that bound integrand. This is separate from future conditional
 calculus and integration over restricted domains.
 
-## Plot a conditional curve
-
-```text
-plot(root(x),x,-2,2)
-plot(assuming(x/x,positive(x)))
-```
-
-Only samples satisfying every requirement are included. The positive half-domain
-remains explicit in the summary and warnings. Guard dependencies participate in
-variable inference even if the scalar payload is constant. Integer-domain line
-plots are rejected until discrete plotting has its own specification.
-
-Export the [example program](../../kernel/examples/assumptions.txt) from `kernel/`:
-
-```sh
-uv sync --python 3.12 --extra plotting
-uv run --extra plotting python -m lemma_host examples/assumptions.txt --output assumptions.svg
-```
-
-Sampling is finite and retains unknown coverage; it does not certify continuity.
-See the [plotting guide](plotting.md) for host behavior and deadlines.
-
-![Positive-domain square-root curve exported through the host](../examples/assumptions-preview.png)
-
-The [SVG export](../examples/assumptions.svg) preserves the vector graph.
-
 ## Python inspection
 
 ```python
@@ -109,7 +83,7 @@ same outer display/error result types.
 Conditional collections, indexing, structured operations, calculus, sums and
 equations return explicit errors. Establish all requirements with concrete
 substitution first, or use ordinary unconditional inputs. A scope also cannot
-wrap a function, collection, solution or entire plot; scope the scalar curve.
+wrap a function, collection or solution.
 
 This retains explicit `assuming` facts. It does not reconstruct every historical
 domain hole from unwrapped algebra, infer all contradictory inequalities, or change

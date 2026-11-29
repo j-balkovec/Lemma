@@ -8,7 +8,6 @@ These notes preserve the sources and trade-offs behind language proposals. The
 
 | Note | Scope and status |
 | --- | --- |
-| [Plotting](plotting.md) | Research behind delivered S1; current behavior is in v0.4 and the plotting guide |
 | [Physics and numerics](physics-and-numerics.md) | S2–S4/S6 candidates, backend options, units/constants and mathematical oracles |
 | [Statistics and data](statistics-and-data.md) | S5 candidates, sample conventions, distributions, RNG and inference |
 

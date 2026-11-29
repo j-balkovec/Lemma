@@ -26,16 +26,9 @@ source line
   -> values.py       immutable values, including explicit conditional scalars/predicates
   -> rendering.py    presentation snapshots: plain text and LaTeX
   -> results.py      what callers get back: value, text or error results
-  -> plot_capture.py exact scalar curves and local plot binding -> PlotValue
-     plotting.py     bounded pure sampling -> PlotData (segments/gaps/warnings)
 ```
 
 `session.py` ties it together. A `Session` owns the bindings for one program and evaluates lines in order; that is the only place state lives.
-
-The separate `lemma_host` package renders immutable plot data through optional
-Matplotlib. A bounded JSON worker covers evaluation/sampling/rendering under a
-deadline; the parent owns export and exact child cleanup. Host font caches persist
-across workers for startup performance, without storing mathematical state.
 
 ## Editor-first host
 
@@ -55,7 +48,7 @@ parse-only; a separate explicit Run action evaluates the current buffer in a
 fresh `lemma_math.Session`. The owned worker applies source/output limits and a
 deadline, and the panel marks results stale when the source changes. The view
 renders LaTeX locally with a plain-text fallback. Automatic re-execution,
-persistent sessions and inline plot images remain future work.
+and persistent sessions remain future work.
 
 The planned cursor-following panel derives scope by folding per-line deltas;
 see the [info panel plan](plans/info-panel.md). This protocol is not implemented yet.
@@ -80,10 +73,10 @@ see the [info panel plan](plans/info-panel.md). This protocol is not implemented
   lose domain obligations through simplification. Piecewise calculus is deferred.
 - [v0.6 scopes](../kernel/specs/v0.6.md) preserve explicit DomainAssumption values
   in a flat ConditionalValue. Scalar arithmetic, calls, transforms and simultaneous
-  substitution combine requirements; plot sampling checks them before evaluation.
+  substitution combine requirements.
   Fresh intrinsic symbols refine copied free expressions and are restored on scope
   exit; bound variables retain lexical shadowing. No global assumption context is
-  used. Conditional collections, equations/calculus and integer line plots reject.
+  used. Conditional collections and equations/calculus reject.
 
 ## Testing
 
@@ -99,17 +92,12 @@ Profile representative programs before choosing an optimization. Consider a nati
 
 ## Scientific extension status
 
-Plots are implemented under [v0.4](../kernel/specs/v0.4.md); predicates and scalar
-piecewise functions under [v0.5](../kernel/specs/v0.5.md) and
+Predicates and scalar
+piecewise functions are implemented under [v0.5](../kernel/specs/v0.5.md) and
 [ADR 0006](decisions/0006-conditions-and-piecewise.md). Scoped explicit facts and
 conditional scalar values are [v0.6](../kernel/specs/v0.6.md) under
 [ADR 0007](decisions/0007-scoped-assumptions.md). Quantities, conditional
 solutions, numerical trajectories and distributions in the [delivery plan](plans/scientific-language.md)
 remain future work requiring specifications and public-boundary ADRs.
 
-For plotting, [ADR 0004](decisions/0004-plot-values-and-host-rendering.md)
-separates captured mathematical values, bounded sampling, renderer-independent
-data and host-owned display/export. Plotting windows, files, browsers and optional
-rendering libraries belong to the host. The no-I/O/no-source-execution core
-contract above is unchanged. Future numerical solvers similarly need explicit
-precision/status/provenance and host cancellation rather than hidden global state.
+Later numerical work requires precision/status/provenance and host cancellation rather than hidden global state.

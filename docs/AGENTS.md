@@ -4,7 +4,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). Plots are v0.4; S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and explicit
+Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and explicit
 execution with a session inspector. [ADR 0010](decisions/0010-editor-first-host.md)
 and [ADR 0011](decisions/0011-vscode-session-inspector.md) own the host
 direction.
@@ -15,10 +15,9 @@ direction.
 AGENTS.md            repository-wide entry point linking to this manual
 kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
-  lemma_host/        optional static plot renderer, isolated worker and export CLI
   lemma_tooling/     help catalog and bounded worker for parse-only analysis and explicit runs
-  benchmarks/        reproducible construction/sampling/rendering/CLI measurements
-  specs/             all language specs (v0 through v0.6) and language-level decisions
+  benchmarks/        reproducible calculation measurements
+  specs/             all language specs (v0 through v0.7) and language-level decisions
   examples/          executable example programs, run by the tests
   tests/             the conformance suite
 extensions/vscode/   native language providers, TextMate grammar, tests and VSIX build
@@ -26,12 +25,11 @@ docs/                vision, roadmap, architecture, engineering standards, this 
   README.md          documentation navigation hub
   decisions/         repository-level decisions (ADRs)
   plans/             proposed scientific-language delivery plan and acceptance gates
-  research/          sourced plotting, physics/numerics and statistics research
+  research/          sourced physics/numerics and statistics research
     structured-math/ historical v0.3 research and backend probes
-  guides/            user workflows, including implemented v0.4 plotting
+  guides/            user workflows
   benchmarks/        readable performance/compatibility reports and methodology
     data/            preserved raw JSON evidence
-  examples/          generated example plot images
 spikes/              isolated historical prototypes
 branding/            saved logo artwork and design notes
 ```
@@ -47,17 +45,8 @@ Run Python commands from `kernel/`. The editor commands below run from
 - Lint: `uv run ruff check .`
 - Types: `uv run mypy --strict .`
 - Examples only: `uv run pytest -q tests/test_workflows.py tests/test_structured_programs.py`
-- Plot dependencies: `uv sync --python 3.12 --extra plotting`
-- Full suite including rendering: `uv run --extra plotting pytest`
-- Plot export: `uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg`
-- Plot example: `uv run --extra plotting python -m lemma_host examples/plotting.txt --output curves.svg`
-- Plot benchmarks: `uv run --extra plotting python -m benchmarks.plotting --output ../docs/benchmarks/data/plotting-local.json` (use a new filename for new evidence)
 - Conditions benchmarks: `uv run python -m benchmarks.conditions --output ../docs/benchmarks/data/conditions-local.json`
 - Assumptions benchmarks: `uv run python -m benchmarks.conditions --suite assumptions --output ../docs/benchmarks/data/assumptions-local.json`
-- Full host/core suite: `uv run --extra plotting pytest`
-- Full format check: `uv run --extra plotting ruff format --check .`
-- Full lint: `uv run --extra plotting ruff check .`
-- Full types: `uv run --extra plotting mypy --strict .`
 
 From `extensions/vscode/`:
 
@@ -66,7 +55,7 @@ From `extensions/vscode/`:
 - Type check: `npm run build` (generates the payload/catalog), then `npm run check`
 - Unit, real parser-worker and TextMate tests: `npm test`
 - Real VS Code extension-host tests: `npm run test:vscode`
-- Local VSIX: `npm run package`; output is `dist/lemma-math-0.3.0.vsix`
+- Local VSIX: `npm run package`; output is `dist/lemma-math-0.4.0.vsix`
 - Dependency audit: `npm audit`
 
 Never publish the extension to Marketplace or push Git without an owner request.
@@ -78,14 +67,14 @@ otherwise the test runner downloads a separate copy.
 ## Who owns what
 
 - **Language agent (Codex):** the Lemma Math language and its implementation in `kernel/`, including every versioned spec in `kernel/specs/`.
-- **Tooling agent (Claude by default; Codex for owner-directed editor work):** docs, packaging, CI, plot/editor hosts and future tooling. Tooling does not change language behaviour; needed semantic changes go through the language specification.
+- **Tooling agent (Claude by default; Codex for owner-directed editor work):** docs, packaging, CI, editor hosts and future tooling. Tooling does not change language behaviour; needed semantic changes go through the language specification.
 - **Project owner:** decides direction, accepts ADRs, and approves language changes.
 
 ## How to work
 
 1. **One task, one change.** Implement exactly what the task or spec asks. No drive-by refactors, no "while I was here" edits.
 2. **Incremental.** Smallest working step first. Get it running end to end before generalizing.
-3. **Minimal dependencies.** Do not add a Python dependency without stating why. SymPy is the core runtime dependency; optional host rendering uses Matplotlib under [ADR 0005](decisions/0005-matplotlib-plot-host.md). Development tools need no runtime decision. Anything else needs an ADR.
+3. **Minimal dependencies.** Do not add a Python dependency without stating why. SymPy is the core runtime dependency. Development tools need no runtime decision. Anything else needs an ADR.
 4. **Preserve behaviour.** Working programs keep working. Deliberate semantic changes get a new language version and a spec update.
 5. **Specs are the contract.** Write the spec with examples first, then tests for its acceptance criteria, then code. Report which criteria pass.
 6. **Respect the budgets** in [vision.md](vision.md). If a change risks them, say so.
@@ -99,7 +88,7 @@ otherwise the test runner downloads a separate copy.
 - Errors are values with a position and a suggestion, never crashes or stack traces.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
-- S0/S1 and S2's conditions/explicit-assumptions packets are delivered. [v0.4](../kernel/specs/v0.4.md) and ADRs 0004/0005 own plotting; [v0.5](../kernel/specs/v0.5.md)/ADR 0006 own conditions; [v0.6](../kernel/specs/v0.6.md)/[ADR 0007](decisions/0007-scoped-assumptions.md) own explicit scopes and ConditionalValue. Retain requirements through every supported operation; reject unsupported consumers. Remaining solution sets, precision/options/modules, conditional calculus/collections and later stages are proposals.
+- S0 and S2's conditions/explicit-assumptions packets are delivered; S1 is historical. [v0.7](../kernel/specs/v0.7.md) removes visualization; [v0.5](../kernel/specs/v0.5.md)/ADR 0006 own conditions; [v0.6](../kernel/specs/v0.6.md)/[ADR 0007](decisions/0007-scoped-assumptions.md) own explicit scopes and ConditionalValue. Retain requirements through every supported operation; reject unsupported consumers. Remaining solution sets, precision/options/modules, conditional calculus/collections and later stages are proposals.
 
 ## Lessons learned
 

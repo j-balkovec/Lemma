@@ -31,7 +31,7 @@ export async function run(): Promise<void> {
       document.uri,
       position,
     );
-  assert.ok(completions?.items.some((item) => item.label === 'plot'));
+  assert.ok(completions?.items.some((item) => item.label === 'sin'));
   assert.ok(completions?.items.some((item) => item.label === 'f'));
   const help = await vscode.commands.executeCommand<vscode.SignatureHelp>(
     'vscode.executeSignatureHelpProvider',
@@ -121,7 +121,6 @@ export async function run(): Promise<void> {
   for (const example of [
     'editor-tour.lemma',
     'linear_system.txt',
-    'plotting.txt',
     'assumptions.txt',
   ]) {
     const source = readFileSync(

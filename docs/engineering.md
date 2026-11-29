@@ -38,9 +38,7 @@ session          bindings for one program, public API
 - Data: `@dataclass(frozen=True, slots=True)` for AST nodes, values and results. Prefer immutable data and pure functions.
 - `lemma_math/` never reads globals; state lives on the `Session`.
 - No bare `except:` or `except Exception:` without converting to a typed error value. User mistakes and backend failures become `ErrorResult`s, never crashes.
-- No new runtime dependency without an ADR. SymPy is the core dependency;
-  Matplotlib is confined to the optional plot host under [ADR 0005](decisions/0005-matplotlib-plot-host.md),
-  while the VS Code host direction is recorded in
+- No new runtime dependency without an ADR. SymPy is the core dependency; the VS Code host direction is recorded in
   [ADR 0010](decisions/0010-editor-first-host.md).
 
 ## 3a. Editor tooling

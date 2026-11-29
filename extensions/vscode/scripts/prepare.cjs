@@ -18,8 +18,11 @@ function copyPackage(name) {
 }
 fs.rmSync(path.join(root, 'dist/generated/host.json'), { force: true });
 fs.rmSync(path.join(root, 'dist/analysisClient.js'), { force: true });
-for (const name of ['lemma_math', 'lemma_host', 'lemma_tooling'])
-  copyPackage(name);
+fs.rmSync(path.join(root, 'python'), {
+  recursive: true,
+  force: true,
+});
+for (const name of ['lemma_math', 'lemma_tooling']) copyPackage(name);
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.copyFileSync(
   path.join(kernel, 'lemma_tooling/catalog.json'),

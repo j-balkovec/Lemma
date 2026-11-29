@@ -1,6 +1,6 @@
 # Historical prototypes
 
-The maintained language and plot host live in [kernel/](../kernel/README.md).
+The maintained language lives in [kernel/](../kernel/README.md).
 Spikes are isolated reference experiments and are not imported by production code.
 
 | Prototype | Purpose |

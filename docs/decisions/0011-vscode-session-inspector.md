@@ -29,9 +29,7 @@ compiling the extension between edits.
 - **Render math locally.** Bundle KaTeX 0.19.1 inside the VSIX; do not load a
   renderer or fonts from the network. Render with KaTeX's trust disabled and
   retain the core's plain-text value as an accessible and failure fallback.
-- **Keep plots host-neutral for now.** The inspector shows the language's
-  textual plot summary; inline plot images and export controls are separate
-  follow-up work.
+- [ADR 0012](0012-exact-calculation-only.md) removes the former visualization scope.
 
 ## Consequences
 
@@ -41,5 +39,5 @@ programs. A Run action evaluates the current whole document in memory and shows
 the latest execution snapshot; it does not persist session state between runs.
 
 This first panel does not add project/multi-file execution, a persistent REPL,
-automatic re-execution, or inline plot images. The language and Python API
+or automatic re-execution. The language and Python API
 remain independent of VS Code.
