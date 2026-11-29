@@ -58,11 +58,10 @@ class Session:
         Definitions capture current values and commit after successful rendering.
         Positions use one-based original code points; tabs count as one character.
         User input and backend failures return error values, never exceptions.
+        Legacy document_id and revision arguments are accepted but ignored.
         """
         try:
-            return self._evaluate(
-                parse_line(source, line), source, document_id, revision
-            )
+            return self._evaluate(parse_line(source, line), source)
         except InputError as error:
             return ErrorResult(error.error)
         except Exception:
@@ -91,15 +90,8 @@ class Session:
         self,
         statement: Statement,
         source: str,
-        document_id: str | None,
-        revision: str | None,
     ) -> EvaluationResult:
-        evaluator = Evaluator(
-            self._environment,
-            source=source,
-            document_id=document_id,
-            revision=revision,
-        )
+        evaluator = Evaluator(self._environment)
         match statement:
             case Empty():
                 return TextResult("")

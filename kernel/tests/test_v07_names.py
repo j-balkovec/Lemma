@@ -21,3 +21,11 @@ def test_plot_can_be_defined_as_a_function_or_parameter() -> None:
     result = session.evaluate("f(3)")
     assert isinstance(result, ValueResult)
     assert result.presentation.text == "4"
+
+
+def test_undefined_plot_uses_ordinary_function_diagnostic() -> None:
+    from lemma_math import ErrorResult
+
+    result = Session().evaluate("plot(x)", document_id="example", revision="1")
+    assert isinstance(result, ErrorResult)
+    assert result.error.message == "'plot' is not a defined function."

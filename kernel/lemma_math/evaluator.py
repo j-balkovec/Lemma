@@ -118,16 +118,10 @@ class Evaluator:
         environment: Environment,
         symbols: Mapping[str, sp.Symbol] | None = None,
         *,
-        source: str = "",
-        document_id: str | None = None,
-        revision: str | None = None,
         scope: Mapping[sp.Symbol, sp.Symbol] | None = None,
     ) -> None:
         self._environment = environment
         self._symbols = dict(symbols or {})
-        self._source = source
-        self._document_id = document_id
-        self._revision = revision
         self._scope = dict(scope or {})
 
     def symbol_for(self, name: str) -> sp.Symbol:
@@ -143,9 +137,6 @@ class Evaluator:
         return Evaluator(
             environment,
             self._symbols,
-            source=self._source,
-            document_id=self._document_id,
-            revision=self._revision,
             scope={
                 symbol: temporary
                 for symbol, temporary in self._scope.items()
@@ -360,9 +351,6 @@ class Evaluator:
         local = Evaluator(
             self._environment,
             self._symbols,
-            source=self._source,
-            document_id=self._document_id,
-            revision=self._revision,
             scope=combined,
         )
         try:
