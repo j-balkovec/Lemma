@@ -9,12 +9,12 @@ fixes, v0.5 conditions and v0.6 scoped assumptions remain supported.
 ## Current editor priority
 
 The extension supports editing, parse-only diagnostics, explicit execution and a
-session inspector. The planned [cursor-following info panel](plans/info-panel.md)
-and [UX review](plans/extension-ux-review.md) guide the next work:
+session inspector and a [cursor-following info panel](plans/info-panel.md).
+The [UX review](plans/extension-ux-review.md) guides the next work:
 
-1. Return ordered per-line results and binding deltas.
-2. Follow the cursor and fold deltas into scope through that line.
-3. Render results with locally bundled KaTeX and a plain-text fallback.
+1. Return ordered per-line results and binding deltas (delivered).
+2. Follow the cursor and fold deltas into scope through that line (delivered).
+3. Render results with locally bundled KaTeX and a plain-text fallback (delivered).
 4. Add per-line snapshots and cancellation for new revisions.
 
 Automatic re-evaluation versus explicit run and inline result hints remain open

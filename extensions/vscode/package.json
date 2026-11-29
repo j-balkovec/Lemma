@@ -2,7 +2,7 @@
   "name": "lemma-math",
   "displayName": "Lemma Math",
   "description": "Language support, execution and an inspector for Lemma programs.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "lemma-math",
   "private": true,
   "license": "UNLICENSED",
@@ -24,7 +24,8 @@
     "onCommand:lemma.focusInspector",
     "onCommand:lemma.configurePython",
     "onCommand:lemma.restartLanguageService",
-    "onView:lemma.inspector"
+    "onView:lemma.inspector",
+    "onCommand:lemma.openInfoview"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -85,6 +86,10 @@
       {
         "command": "lemma.restartLanguageService",
         "title": "Lemma: Restart Language Service"
+      },
+      {
+        "command": "lemma.openInfoview",
+        "title": "Lemma: Open Infoview"
       }
     ],
     "menus": {
@@ -152,7 +157,7 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/unit/*.test.js",
     "test:vscode": "npm run build && node scripts/test-vscode.cjs",
-    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.4.0.vsix",
+    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.5.0.vsix",
     "vscode:prepublish": "npm run build"
   },
   "overrides": {

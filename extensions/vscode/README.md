@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`dist/lemma-math-0.4.0.vsix`. This creates a local package; it does not publish to
+`dist/lemma-math-0.5.0.vsix`. This creates a local package; it does not publish to
 the Marketplace.
 
 Open `kernel/examples/editor-tour.lemma`. The extension discovers `kernel/.venv`
@@ -44,6 +44,12 @@ stale when the source changes, and running again recomputes the document.
 The inspector shows each executed source line, named definitions and their
 values, expression results, and errors with suggestions. Mathematical values
 are rendered with KaTeX bundled in the VSIX; plain text remains available.
+
+The Infoview opens beside the active Lemma editor and follows its cursor without
+running the program again. It shows the line result, definitions in scope, and
+all results. Use **Lemma: Open Infoview** to reopen it. Hover an operation tag
+to see its source; select it or a defining-line link to navigate. A timed-out
+whole-file run displays “Run timed out” and marks its lines not run.
 
 Execution and Python analysis require Workspace Trust. The worker enforces
 source and output limits, and `lemma.executionTimeout` controls its deadline.
@@ -87,9 +93,9 @@ The [info panel plan](../../docs/plans/info-panel.md) describes the next host mi
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.4.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.5.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
 **Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
-opens Lemma Inspector automatically with the results. If Python or SymPy is
+shows the results in the Infoview. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.

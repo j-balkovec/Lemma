@@ -164,3 +164,33 @@ test('wire payloads are validated before becoming editor ranges', () => {
   );
   assert.equal(new Set(catalog.map((item) => item.name)).size, catalog.length);
 });
+
+test('execution decoder retains labels and binding deltas', () => {
+  const binding = { name: 'a', kind: 'value', text: '3', latex: '3', line: 1 };
+  const line = {
+    line: 1,
+    source: 'a=3',
+    kind: 'value',
+    name: 'a',
+    text: 'a = 3',
+    latex: 'a = 3',
+    label: 'DEFINITION',
+    binding,
+  };
+  assert.deepEqual(
+    decodeExecution({ protocol: 1, id: 1, lines: [line] }, 1).lines[0],
+    line,
+  );
+  assert.throws(
+    () =>
+      decodeExecution(
+        {
+          protocol: 1,
+          id: 1,
+          lines: [{ ...line, binding: { ...binding, line: 2 } }],
+        },
+        1,
+      ),
+    /binding/,
+  );
+});

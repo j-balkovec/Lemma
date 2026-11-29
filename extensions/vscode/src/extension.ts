@@ -2,7 +2,8 @@ import * as vscode from 'vscode';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { InspectorViewProvider } from './inspector';
+import { InspectorViewProvider, type InspectorState } from './inspector';
+import { Infoview } from './infoview';
 import { LanguageWorkerClient } from './workerClient';
 import {
   callContexts,
@@ -42,6 +43,8 @@ class LanguageHost implements vscode.Disposable {
   private readonly subscriptions: vscode.Disposable[] = [];
   private readonly root: string;
   private readonly inspector: InspectorViewProvider;
+  private readonly infoview: Infoview;
+  private lastLemmaEditor: vscode.TextEditor | undefined;
   private lastActiveLemmaDocument: vscode.TextDocument | undefined;
   private activeRun: { uri: string; revision: string } | undefined;
   private lastRun:
@@ -64,6 +67,12 @@ class LanguageHost implements vscode.Disposable {
       () => void this.runActiveDocument(),
       (line) => this.revealLine(line),
     );
+    this.infoview = new Infoview(
+      context.extensionUri,
+      (line) => void this.revealInfoviewLine(line),
+    );
+    if (vscode.window.activeTextEditor?.document.languageId === 'lemma')
+      this.lastLemmaEditor = vscode.window.activeTextEditor;
     this.status.text = '$(symbol-operator) Lemma';
     this.status.command = 'lemma.configurePython';
     this.status.tooltip =
@@ -73,6 +82,7 @@ class LanguageHost implements vscode.Disposable {
       this.output,
       this.status,
       this.inspector,
+      this.infoview,
       vscode.window.registerWebviewViewProvider(
         InspectorViewProvider.viewId,
         this.inspector,
@@ -130,13 +140,24 @@ class LanguageHost implements vscode.Disposable {
         if (event.affectsConfiguration('lemma')) this.restart();
       }),
       vscode.workspace.onDidGrantWorkspaceTrust(() => this.restart()),
+      vscode.window.onDidChangeTextEditorSelection((event) => {
+        if (event.textEditor === this.lastLemmaEditor) this.updateInspector();
+      }),
       vscode.window.onDidChangeActiveTextEditor((editor) => {
+        if (editor?.document.languageId === 'lemma') {
+          this.lastLemmaEditor = editor;
+          this.infoview.open();
+        }
         if (editor)
           this.lastActiveLemmaDocument =
             editor.document.languageId === 'lemma'
               ? editor.document
               : undefined;
         this.updateStatus();
+        this.updateInspector();
+      }),
+      vscode.commands.registerCommand('lemma.openInfoview', () => {
+        this.infoview.open(true);
         this.updateInspector();
       }),
       vscode.commands.registerCommand('lemma.runFile', () =>
@@ -153,6 +174,7 @@ class LanguageHost implements vscode.Disposable {
       ),
     );
     this.scheduleAll();
+    if (this.lastLemmaEditor) this.infoview.open();
     this.updateStatus();
     this.updateInspector();
   }
@@ -166,7 +188,7 @@ class LanguageHost implements vscode.Disposable {
   private updateInspector(): void {
     const document = this.activeLemmaDocument();
     if (!document) {
-      this.inspector.update({
+      this.updateViews({
         document: '',
         status: 'idle',
         message: 'Open a Lemma file and run it to inspect its values.',
@@ -179,7 +201,7 @@ class LanguageHost implements vscode.Disposable {
     const label = basename(document.uri.fsPath) || 'Untitled Lemma';
     const revision = this.revision(document.getText());
     if (this.activeRun?.uri === uri) {
-      this.inspector.update({
+      this.updateViews({
         document: label,
         status: 'running',
         message:
@@ -193,7 +215,7 @@ class LanguageHost implements vscode.Disposable {
 
     if (this.lastRun?.uri === uri) {
       const stale = revision !== this.lastRun.revision;
-      this.inspector.update({
+      this.updateViews({
         document: label,
         status: stale ? 'stale' : this.lastRun.status,
         message: stale
@@ -204,7 +226,7 @@ class LanguageHost implements vscode.Disposable {
       return;
     }
 
-    this.inspector.update({
+    this.updateViews({
       document: label,
       status: 'idle',
       message: vscode.workspace.isTrusted
@@ -214,12 +236,41 @@ class LanguageHost implements vscode.Disposable {
     });
   }
 
+  private updateViews(state: InspectorState): void {
+    this.inspector.update(state);
+    const editor = this.lastLemmaEditor;
+    if (!editor || editor.document.isClosed || !state.document) return;
+    if (
+      this.activeLemmaDocument()?.uri.toString() !==
+      editor.document.uri.toString()
+    )
+      return;
+    this.infoview.update(state, editor.selection.active.line + 1);
+  }
+
+  private async revealInfoviewLine(line: number): Promise<void> {
+    const editor = this.lastLemmaEditor;
+    if (!editor || editor.document.isClosed || line > editor.document.lineCount)
+      return;
+    const shown = await vscode.window.showTextDocument(
+      editor.document,
+      editor.viewColumn,
+    );
+    const position = new vscode.Position(line - 1, 0);
+    shown.selection = new vscode.Selection(position, position);
+    shown.revealRange(
+      new vscode.Range(position, position),
+      vscode.TextEditorRevealType.InCenterIfOutsideViewport,
+    );
+  }
+
   private revision(source: string): string {
     return createHash('sha256').update(source).digest('hex');
   }
 
   private async focusInspector(): Promise<boolean> {
     try {
+      await vscode.commands.executeCommand('workbench.view.explorer');
       await vscode.commands.executeCommand(
         `${InspectorViewProvider.viewId}.focus`,
       );
@@ -249,7 +300,7 @@ class LanguageHost implements vscode.Disposable {
     const document = this.activeLemmaDocument();
     if (!document) {
       const message = 'Open a .lemma file before running Lemma.';
-      this.inspector.update({
+      this.updateViews({
         document: '',
         status: 'error',
         message,
@@ -260,7 +311,7 @@ class LanguageHost implements vscode.Disposable {
     }
     if (!vscode.workspace.isTrusted) {
       const message = 'Trust this workspace before running Lemma programs.';
-      this.inspector.update({
+      this.updateViews({
         document: basename(document.uri.fsPath) || 'Untitled Lemma',
         status: 'error',
         message,
@@ -313,8 +364,18 @@ class LanguageHost implements vscode.Disposable {
         uri,
         revision,
         status: 'error',
-        message: `Run failed: ${message}`,
-        lines: [],
+        message: message.includes('deadline expired')
+          ? 'Run timed out'
+          : `Run failed: ${message}`,
+        lines: message.includes('deadline expired')
+          ? source.split('\n').map((text, index) => ({
+              line: index + 1,
+              source: text,
+              kind: 'text' as const,
+              label: 'NOT RUN',
+              text: 'not run',
+            }))
+          : [],
       };
       this.output.appendLine(`Run failed for ${label}: ${message}`);
       void vscode.window

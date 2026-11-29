@@ -106,8 +106,38 @@ export async function run(): Promise<void> {
     content: 'a=3\nf(x)=a*x\nf(2)',
   });
   await vscode.window.showTextDocument(runnable);
+  await eventually(() =>
+    vscode.window.tabGroups.all.some((group) =>
+      group.tabs.some(
+        (tab) =>
+          tab.input instanceof vscode.TabInputWebview &&
+          tab.input.viewType.endsWith('lemma.infoview'),
+      ),
+    ),
+  );
+  const panels = () =>
+    vscode.window.tabGroups.all
+      .flatMap((group) => group.tabs)
+      .filter(
+        (tab) =>
+          tab.input instanceof vscode.TabInputWebview &&
+          tab.input.viewType.endsWith('lemma.infoview'),
+      );
+  assert.equal(panels().length, 1);
+  assert.notEqual(
+    panels()[0]?.group.viewColumn,
+    vscode.window.activeTextEditor?.viewColumn,
+  );
+  await vscode.commands.executeCommand('lemma.openInfoview');
+  assert.equal(panels().length, 1);
   const execution = await vscode.commands.executeCommand<{
-    lines: { line: number; kind: string; text?: string }[];
+    lines: {
+      line: number;
+      kind: string;
+      text?: string;
+      label?: string;
+      binding?: { name: string };
+    }[];
   }>('lemma.runFile');
   assert.deepEqual(
     execution?.lines.map((item) => [item.line, item.kind]),
@@ -118,6 +148,8 @@ export async function run(): Promise<void> {
     ],
   );
   assert.equal(execution?.lines[2]?.text, '6');
+  assert.equal(execution?.lines[0]?.label, 'DEFINITION');
+  assert.equal(execution?.lines[0]?.binding?.name, 'a');
   for (const example of [
     'editor-tour.lemma',
     'linear_system.txt',

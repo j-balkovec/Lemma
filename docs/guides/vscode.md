@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`extensions/vscode/dist/lemma-math-0.4.0.vsix`. Reload the window if asked.
+`extensions/vscode/dist/lemma-math-0.5.0.vsix`. Reload the window if asked.
 This builds and installs locally; it does not publish to the Marketplace.
 
 Open [editor-tour.lemma](../../kernel/examples/editor-tour.lemma). The extension
@@ -46,6 +46,13 @@ Open **Lemma Inspector** in the Explorer sidebar, or use **Lemma: Focus
 Inspector**. It shows each executed line, its definition and value, expression
 results, and located errors with suggestions. Math is rendered locally with
 KaTeX and has a plain-text fallback.
+
+The **Lemma Infoview** opens beside a Lemma editor automatically. Use **Lemma:
+Open Infoview** to reopen it. It follows the active Lemma editor's cursor,
+showing the current result, bindings in scope and a collapsible list of all
+results. Hover an operation label to see its source; select it or a defining
+line to navigate. A timed-out run reports that lines were not run because the
+worker returns no partial results. The Explorer inspector remains available.
 
 Execution and Python analysis require Workspace Trust. Static highlighting and
 built-in help remain available without it. The bounded worker limits source to
@@ -106,7 +113,7 @@ the scope at that line.
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.4.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.5.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
 **Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
 opens Lemma Inspector automatically with the results. If Python or SymPy is

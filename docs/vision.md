@@ -10,7 +10,7 @@ Lemma is a mathematical language used in VS Code. The `.lemma` file is the progr
 
 Today the extension offers editing, parse-only diagnostics and explicit execution of the active buffer. Its inspector shows results, definitions and errors from the latest run, marking them stale after edits. It renders math locally with a plain-text fallback.
 
-The planned experience is inspired by Lean's infoview: a source editor beside a cursor-following info panel. At line N, the panel shows that line's result as rendered LaTeX with a plain-text fallback, and bindings in scope after N, including each name, value and linked defining line. Shadowed bindings are marked; definitions after N are absent. The kernel will return per-line results and binding deltas, and the extension will fold deltas from line 1 through N. The panel will use locally bundled KaTeX.
+The Lean-inspired Infoview sits beside the source editor and follows its cursor. At line N, it shows that line's result as rendered LaTeX with a plain-text fallback, and bindings in scope after N, including each name, value and linked defining line. Shadowed bindings are dimmed; later definitions are absent. The extension folds the worker's binding deltas from line 1 through N and renders using locally bundled KaTeX. The Explorer inspector remains available.
 
 Later, per-line snapshot caching should allow an edit at line k to re-evaluate from k, with per-line deadlines and cancellation when a new revision arrives. Execution remains an explicit user action under [ADR 0010](decisions/0010-editor-first-host.md); automatic re-evaluation is an open question, not the current contract. See the [roadmap](roadmap.md) and [info panel plan](plans/info-panel.md).
 

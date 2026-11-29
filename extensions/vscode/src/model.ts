@@ -47,7 +47,17 @@ export interface ExecutionError {
   end_line?: number | null;
   end_column?: number | null;
 }
-export type ExecutionLine =
+export interface BindingDelta {
+  name: string;
+  kind: 'function' | 'value';
+  text: string;
+  latex: string;
+  line: number;
+}
+export type ExecutionLine = {
+  label?: string;
+  binding?: BindingDelta | null;
+} & (
   | {
       line: number;
       source: string;
@@ -62,7 +72,8 @@ export type ExecutionLine =
       source: string;
       kind: 'error';
       error: ExecutionError;
-    };
+    }
+);
 export interface ExecutionSnapshot {
   lines: ExecutionLine[];
 }
@@ -321,6 +332,20 @@ export function decodeExecution(
       typeof item['source'] !== 'string'
     )
       throw new Error('Invalid execution line.');
+    if (item['label'] != null && typeof item['label'] !== 'string')
+      throw new Error('Invalid operation label.');
+    const binding = item['binding'];
+    if (
+      binding != null &&
+      (!record(binding) ||
+        typeof binding['name'] !== 'string' ||
+        !['value', 'function'].includes(String(binding['kind'])) ||
+        typeof binding['text'] !== 'string' ||
+        typeof binding['latex'] !== 'string' ||
+        !positive(binding['line']) ||
+        binding['line'] !== item['line'])
+    )
+      throw new Error('Invalid binding delta.');
     if (item['kind'] === 'value') {
       if (
         (item['name'] !== null && typeof item['name'] !== 'string') ||
@@ -373,6 +398,9 @@ export function decodeExecution(
         },
       });
     } else throw new Error('Invalid execution result kind.');
+    const result = lines[lines.length - 1]!;
+    if (typeof item['label'] === 'string') result.label = item['label'];
+    if (binding != null) result.binding = binding as unknown as BindingDelta;
   }
   return { lines };
 }
