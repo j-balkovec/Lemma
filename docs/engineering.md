@@ -47,8 +47,8 @@ session          bindings for one program, public API
   payloads out of source control. Build copies the maintained core and host files.
 - Run Prettier, strict compilation, Node/TextMate tests and actual extension-host
   tests. Hosts may do I/O; the core remains pure. Parse-only editor analysis never
-  evaluates a user's program; program execution requires an explicit action and
-  Workspace Trust.
+  evaluates a user's program; automatic and manual execution require Workspace
+  Trust under [ADR 0013](decisions/0013-automatic-editor-runs.md).
 - Use argument arrays and isolated fixed launchers. Kill only owned children;
   enforce analysis deadlines/input/output budgets and reject malformed replies.
 - Python coordinates count original Unicode code points; VS Code ranges use

@@ -46,7 +46,9 @@ class LanguageHost implements vscode.Disposable {
   private readonly infoview: Infoview;
   private lastLemmaEditor: vscode.TextEditor | undefined;
   private lastActiveLemmaDocument: vscode.TextDocument | undefined;
-  private activeRun: { uri: string; revision: string } | undefined;
+  private activeRun:
+    { uri: string; revision: string; client: LanguageWorkerClient } | undefined;
+  private pendingRun: { uri: string; timer: NodeJS.Timeout } | undefined;
   private lastRun:
     | {
         uri: string;
@@ -124,9 +126,22 @@ class LanguageHost implements vscode.Disposable {
       vscode.workspace.onDidChangeTextDocument((event) => {
         if (event.document.languageId === 'lemma') {
           this.cache.clear();
+          if (
+            event.contentChanges.length &&
+            this.autoRunMode(event.document) === 'onType'
+          )
+            this.scheduleRun(event.document);
           this.updateInspector();
           this.scheduleAll();
         }
+      }),
+      vscode.workspace.onDidSaveTextDocument((document) => {
+        if (
+          document.languageId === 'lemma' &&
+          this.autoRunMode(document) === 'onSave' &&
+          vscode.workspace.isTrusted
+        )
+          void this.runDocument(document, false);
       }),
       vscode.workspace.onDidCloseTextDocument((document) => {
         const key = document.uri.toString();
@@ -134,6 +149,8 @@ class LanguageHost implements vscode.Disposable {
         if (timer) clearTimeout(timer);
         this.timers.delete(key);
         this.diagnostics.delete(document.uri);
+        if (this.pendingRun?.uri === key) this.clearPendingRun();
+        if (this.activeRun?.uri === key) this.cancelRun();
         this.cache.clear();
       }),
       vscode.workspace.onDidChangeConfiguration((event) => {
@@ -200,14 +217,11 @@ class LanguageHost implements vscode.Disposable {
     const uri = document.uri.toString();
     const label = basename(document.uri.fsPath) || 'Untitled Lemma';
     const revision = this.revision(document.getText());
-    if (this.activeRun?.uri === uri) {
+    if (this.activeRun?.uri === uri || this.pendingRun?.uri === uri) {
       this.updateViews({
         document: label,
         status: 'running',
-        message:
-          revision === this.activeRun.revision
-            ? 'Evaluating the current buffer from the top…'
-            : 'The source changed during this run; results will be marked stale.',
+        message: 'Updating… Previous results may be stale.',
         lines: this.lastRun?.uri === uri ? this.lastRun.lines : [],
       });
       return;
@@ -296,6 +310,44 @@ class LanguageHost implements vscode.Disposable {
       : this.lastActiveLemmaDocument;
   }
 
+  private autoRunMode(document: vscode.TextDocument): string {
+    return vscode.workspace
+      .getConfiguration('lemma', document.uri)
+      .get<string>('autoRun', 'onSave');
+  }
+
+  private clearPendingRun(): void {
+    if (this.pendingRun) clearTimeout(this.pendingRun.timer);
+    this.pendingRun = undefined;
+  }
+
+  private cancelRun(): void {
+    const run = this.activeRun;
+    this.activeRun = undefined;
+    run?.client.dispose();
+  }
+
+  private scheduleRun(document: vscode.TextDocument): void {
+    if (!vscode.workspace.isTrusted) return;
+    this.clearPendingRun();
+    this.cancelRun();
+    const delay = vscode.workspace
+      .getConfiguration('lemma', document.uri)
+      .get<number>('autoRunDelay', 400);
+    this.pendingRun = {
+      uri: document.uri.toString(),
+      timer: setTimeout(() => {
+        this.pendingRun = undefined;
+        if (
+          !document.isClosed &&
+          vscode.workspace.isTrusted &&
+          this.autoRunMode(document) === 'onType'
+        )
+          void this.runDocument(document, false);
+      }, delay),
+    };
+  }
+
   private async runActiveDocument(): Promise<ExecutionSnapshot | undefined> {
     const document = this.activeLemmaDocument();
     if (!document) {
@@ -309,6 +361,13 @@ class LanguageHost implements vscode.Disposable {
       void vscode.window.showWarningMessage(message);
       return undefined;
     }
+    return this.runDocument(document, true);
+  }
+
+  private async runDocument(
+    document: vscode.TextDocument,
+    manual: boolean,
+  ): Promise<ExecutionSnapshot | undefined> {
     if (!vscode.workspace.isTrusted) {
       const message = 'Trust this workspace before running Lemma programs.';
       this.updateViews({
@@ -317,35 +376,44 @@ class LanguageHost implements vscode.Disposable {
         message,
         lines: [],
       });
-      void vscode.window
-        .showWarningMessage(message, 'Manage Workspace Trust')
-        .then((choice) => {
-          if (choice)
-            void vscode.commands.executeCommand('workbench.trust.manage');
-        });
+      if (manual)
+        void vscode.window
+          .showWarningMessage(message, 'Manage Workspace Trust')
+          .then((choice) => {
+            if (choice)
+              void vscode.commands.executeCommand('workbench.trust.manage');
+          });
       return undefined;
     }
-    if (this.activeRun) {
-      void vscode.window.showWarningMessage(
-        'A Lemma program is already running. Wait for it to finish before starting another.',
-      );
-      return undefined;
-    }
+    this.clearPendingRun();
+    this.cancelRun();
 
     const uri = document.uri.toString();
     const source = document.getText();
     const revision = this.revision(source);
+    const version = document.version;
     const label = basename(document.uri.fsPath) || 'Untitled Lemma';
-    this.activeRun = { uri, revision };
+    const timeout = vscode.workspace
+      .getConfiguration('lemma', document.uri)
+      .get<number>('executionTimeout', 15000);
+    const client = new LanguageWorkerClient(
+      this.python(document.uri),
+      join(this.root, 'python/lemma_tooling/launch.py'),
+      timeout,
+    );
+    const run = { uri, revision, client };
+    this.activeRun = run;
     this.updateInspector();
-    await this.focusInspector();
+    if (manual) await this.focusInspector();
     try {
-      const timeout = vscode.workspace
-        .getConfiguration('lemma', document.uri)
-        .get<number>('executionTimeout', 15000);
-      const result = await this.worker(this.python(document.uri), timeout).run(
-        source,
-      );
+      const result = await client.run(source);
+      if (
+        this.activeRun !== run ||
+        document.isClosed ||
+        document.version !== version ||
+        !vscode.workspace.isTrusted
+      )
+        return undefined;
       const errors = result.lines.filter(
         (line) => line.kind === 'error',
       ).length;
@@ -358,6 +426,13 @@ class LanguageHost implements vscode.Disposable {
       };
       return result;
     } catch (error) {
+      if (
+        this.activeRun !== run ||
+        document.isClosed ||
+        document.version !== version ||
+        !vscode.workspace.isTrusted
+      )
+        return undefined;
       const message =
         error instanceof Error ? error.message : 'Program execution failed.';
       this.lastRun = {
@@ -378,20 +453,24 @@ class LanguageHost implements vscode.Disposable {
           : [],
       };
       this.output.appendLine(`Run failed for ${label}: ${message}`);
-      void vscode.window
-        .showErrorMessage(
-          `Lemma run failed: ${message}`,
-          'Configure Python',
-          'Show Output',
-        )
-        .then((choice) => {
-          if (choice === 'Configure Python') void this.configurePython();
-          if (choice === 'Show Output') this.output.show();
-        });
+      if (manual)
+        void vscode.window
+          .showErrorMessage(
+            `Lemma run failed: ${message}`,
+            'Configure Python',
+            'Show Output',
+          )
+          .then((choice) => {
+            if (choice === 'Configure Python') void this.configurePython();
+            if (choice === 'Show Output') this.output.show();
+          });
       return undefined;
     } finally {
-      this.activeRun = undefined;
-      this.updateInspector();
+      client.dispose();
+      if (this.activeRun === run) {
+        this.activeRun = undefined;
+        this.updateInspector();
+      }
     }
   }
 
@@ -760,6 +839,8 @@ class LanguageHost implements vscode.Disposable {
   }
 
   private restart(): void {
+    this.clearPendingRun();
+    this.cancelRun();
     for (const client of this.clients.values()) client.dispose();
     this.clients.clear();
     this.cache.clear();
@@ -795,6 +876,8 @@ class LanguageHost implements vscode.Disposable {
   }
 
   dispose(): void {
+    this.clearPendingRun();
+    this.cancelRun();
     for (const timer of this.timers.values()) clearTimeout(timer);
     for (const client of this.clients.values()) client.dispose();
     for (const subscription of this.subscriptions) subscription.dispose();

@@ -2,6 +2,8 @@
 
 Status: Accepted by owner direction, 2026-11-29.
 
+The explicit-action-only execution policy below is superseded by [ADR 0013](0013-automatic-editor-runs.md).
+
 ## Context
 
 The editor-first direction in [ADR 0010](0010-editor-first-host.md) needs a

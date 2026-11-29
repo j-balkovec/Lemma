@@ -1,6 +1,6 @@
 # Cursor-following info panel
 
-Status: **Partially delivered**. The editor-group Infoview and Explorer inspector run the active buffer explicitly; see [ADR 0011](../decisions/0011-vscode-session-inspector.md).
+Status: **Partially delivered**. The editor-group Infoview and Explorer inspector run the active buffer manually or automatically in trusted workspaces; see [ADR 0013](../decisions/0013-automatic-editor-runs.md).
 
 Phase 2a adds one reusable editor-group panel beside the active Lemma editor,
 keeping the Explorer inspector. Cursor movement reads the latest run without
@@ -9,7 +9,7 @@ The panel shows the cursor result, source-order binding deltas and all results.
 A whole-run timeout reports “Run timed out” and marks its lines not run; it does
 not imply that the worker returned partial results. Pinning and pause are deferred.
 
-The `.lemma` file is the only source of truth. Execution follows source order in a fresh session. Under [ADR 0010](../decisions/0010-editor-first-host.md), execution remains an explicit user action; automatic re-evaluation on edit is an open question.
+The `.lemma` file is the only source of truth. Execution follows source order in a fresh session. Under [ADR 0013](../decisions/0013-automatic-editor-runs.md), the default is to rerun on save, with debounced on-type execution optional.
 
 ## Proposed protocol and view
 
@@ -19,4 +19,4 @@ The `.lemma` file is the only source of truth. Execution follows source order in
 - Show located errors and suggestions at their line. Show timeouts clearly and distinguish unavailable subsequent results from successful ones; never present stale results as current. Exact continuation behavior after an error requires design against the existing execution contract.
 - Later, cache per-line snapshots and re-evaluate from the first edited line k. Add streaming and per-line deadlines alongside caching, cancel work when a new revision arrives, and discard responses for older revisions.
 
-Open questions include automatic re-evaluation versus explicit run, and inline end-of-line result hints. Neither changes the current explicit-run rule.
+Inline end-of-line result hints remain an open question.

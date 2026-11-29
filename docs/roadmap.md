@@ -8,7 +8,7 @@ fixes, v0.5 conditions and v0.6 scoped assumptions remain supported.
 
 ## Current editor priority
 
-The extension supports editing, parse-only diagnostics, explicit execution and a
+The extension supports editing, parse-only diagnostics, automatic and manual execution and a
 session inspector and a [cursor-following info panel](plans/info-panel.md).
 The [UX review](plans/extension-ux-review.md) guides the next work:
 
@@ -17,9 +17,7 @@ The [UX review](plans/extension-ux-review.md) guides the next work:
 3. Render results with locally bundled KaTeX and a plain-text fallback (delivered).
 4. Add per-line snapshots and cancellation for new revisions.
 
-Automatic re-evaluation versus explicit run and inline result hints remain open
-questions. [ADR 0010](decisions/0010-editor-first-host.md) currently requires
-explicit execution.
+[ADR 0013](decisions/0013-automatic-editor-runs.md) defaults to rerunning on save; on-type execution is available. Inline result hints remain open.
 
 ## Calculation milestones
 

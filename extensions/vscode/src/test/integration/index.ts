@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import * as vscode from 'vscode';
-import { readFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { resolve } from 'node:path';
 
 async function eventually(
@@ -209,6 +218,93 @@ export async function run(): Promise<void> {
     'lemma.focusInspector',
   );
   assert.equal(inspectorFocused, true);
+  const directory = mkdtempSync(join(tmpdir(), 'lemma-runs-'));
+  const log = join(directory, 'runs');
+  const fake = join(directory, 'python');
+  const python =
+    process.env['LEMMA_TEST_PYTHON'] ??
+    resolve(extension.extensionPath, '../../kernel/.venv/bin/python');
+  writeFileSync(
+    fake,
+    `#!${python}\nimport json,sys,time\nfor raw in sys.stdin:\n request=json.loads(raw)\n if request['method']=='run':\n  with open(${JSON.stringify(log)},'a') as f: f.write(request['source']+'\\n')\n  if 'slow' in request['source']: time.sleep(20)\n  reply={'lines':[]}\n else: reply={'symbols':[],'diagnostics':[]}\n print(json.dumps({'protocol':1,'id':request['id'],**reply}),flush=True)\n`,
+  );
+  chmodSync(fake, 0o755);
+  const priorMode = configuration.inspect<string>('autoRun')?.workspaceValue;
+  const priorDelay =
+    configuration.inspect<number>('autoRunDelay')?.workspaceValue;
+  try {
+    await configuration.update(
+      'pythonPath',
+      fake,
+      vscode.ConfigurationTarget.Workspace,
+    );
+    await configuration.update(
+      'autoRun',
+      'onType',
+      vscode.ConfigurationTarget.Workspace,
+    );
+    await configuration.update(
+      'autoRunDelay',
+      200,
+      vscode.ConfigurationTarget.Workspace,
+    );
+    const target = await vscode.workspace.openTextDocument({
+      language: 'lemma',
+      content: 'a=1',
+    });
+    const editor = await vscode.window.showTextDocument(target);
+    await editor.edit((edit) => edit.insert(new vscode.Position(0, 3), ' '));
+    await editor.edit((edit) => edit.insert(new vscode.Position(0, 4), ' '));
+    await eventually(
+      () =>
+        existsSync(log) &&
+        readFileSync(log, 'utf8').split('\n').filter(Boolean).length === 1,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    assert.equal(
+      readFileSync(log, 'utf8').split('\n').filter(Boolean).length,
+      1,
+    );
+    await configuration.update(
+      'autoRun',
+      'off',
+      vscode.ConfigurationTarget.Workspace,
+    );
+    await editor.edit((edit) =>
+      edit.replace(
+        new vscode.Range(0, 0, 0, target.lineAt(0).text.length),
+        'slow',
+      ),
+    );
+    const oldRun = vscode.commands.executeCommand('lemma.runFile');
+    await eventually(() => readFileSync(log, 'utf8').includes('slow'));
+    await editor.edit((edit) =>
+      edit.replace(
+        new vscode.Range(0, 0, 0, target.lineAt(0).text.length),
+        'newer',
+      ),
+    );
+    const newer = await vscode.commands.executeCommand('lemma.runFile');
+    assert.equal(await oldRun, undefined);
+    assert.ok(newer);
+  } finally {
+    await configuration.update(
+      'autoRun',
+      priorMode,
+      vscode.ConfigurationTarget.Workspace,
+    );
+    await configuration.update(
+      'autoRunDelay',
+      priorDelay,
+      vscode.ConfigurationTarget.Workspace,
+    );
+    await configuration.update(
+      'pythonPath',
+      previousPython,
+      vscode.ConfigurationTarget.Workspace,
+    );
+    rmSync(directory, { recursive: true, force: true });
+  }
   console.log(
     'VS Code integration: language features, Unicode diagnostics, active-buffer execution and inspector focus passed.',
   );

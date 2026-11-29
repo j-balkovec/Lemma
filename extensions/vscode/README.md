@@ -63,7 +63,7 @@ worker after an environment change. Setup and worker failures appear in the
 
 Each Run File action starts from a fresh `lemma_math.Session`, evaluates lines
 in order and continues after a line error. The inspector only shows the latest
-run; it does not preserve a REPL session or execute automatically while typing.
+run; it does not preserve a REPL session.
 The core remains independent of VS Code.
 
 ## Development
@@ -99,3 +99,10 @@ workspace and click the **play button** at the top right of the editor, or press
 shows the results in the Infoview. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.
+
+## Automatic runs
+
+In trusted workspaces `lemma.autoRun` defaults to `onSave`. Set it to `off`
+or `onType`; `lemma.autoRunDelay` controls the on-type debounce (400 ms by
+default). Run File remains available in all modes. A newer run cancels the
+previous worker and the Infoview keeps its previous results while updating.

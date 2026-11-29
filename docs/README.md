@@ -28,6 +28,7 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
   host direction.
 - [VS Code session inspector](decisions/0011-vscode-session-inspector.md):
   explicit execution, worker limits, panel behavior and offline math rendering.
+- [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
 - [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
 - [System requirements](system_requirements.md): host and editor requirements;
   consult the roadmap and guide for delivered scope.

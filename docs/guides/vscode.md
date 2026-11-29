@@ -81,8 +81,7 @@ definition whose value is an operation includes its target in the label.
 | Other expressions | EVALUATE |
 
 The inspector shows only the latest run of the current document. Each run
-recomputes from a fresh session; there is no persistent REPL state, automatic
-execution while typing or cross-file execution yet. The
+recomputes from a fresh session; there is no persistent REPL state or cross-file execution yet. The
 language core and Python API remain usable independently of VS Code.
 
 ## Development
@@ -119,3 +118,10 @@ workspace and click the **play button** at the top right of the editor, or press
 opens Lemma Inspector automatically with the results. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.
+
+## Automatic runs
+
+In trusted workspaces `lemma.autoRun` defaults to `onSave`. Set it to `off`
+or `onType`; `lemma.autoRunDelay` controls the on-type debounce (400 ms by
+default). Run File remains available in all modes. A newer run cancels the
+previous worker and the Infoview keeps its previous results while updating.

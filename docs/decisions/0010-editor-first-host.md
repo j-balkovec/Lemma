@@ -2,6 +2,8 @@
 
 Status: Accepted by owner direction, 2026-11-29.
 
+The explicit-action-only clause below is superseded by [ADR 0013](0013-automatic-editor-runs.md).
+
 ## Context
 
 Lemma's host direction is a focused, portable workflow centered on the editor:

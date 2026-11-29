@@ -137,6 +137,23 @@
           "minimum": 500,
           "maximum": 60000,
           "description": "Maximum milliseconds for an explicit Lemma run."
+        },
+        "lemma.autoRun": {
+          "type": "string",
+          "enum": [
+            "off",
+            "onSave",
+            "onType"
+          ],
+          "default": "onSave",
+          "description": "When to rerun a trusted Lemma file automatically."
+        },
+        "lemma.autoRunDelay": {
+          "type": "number",
+          "default": 400,
+          "minimum": 50,
+          "maximum": 5000,
+          "description": "Delay in milliseconds before rerunning after typing."
         }
       }
     },
