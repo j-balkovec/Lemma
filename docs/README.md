@@ -43,10 +43,17 @@ remaining S2 work and S3–S6 are planned extensions.
   compatibility limits and verification.
 - [Scoped assumptions implementation record](plans/s2-assumptions.md): v0.6
   requirements, validation and consequences for future solver/results design.
+<<<<<<< HEAD
 - [Historical VS Code and Jupyter implementation](plans/vscode-notebooks.md):
   prior host implementation and validation record; Jupyter support is retired.
 - [Historical notebook presentation record](plans/notebook-presentation.md):
   prior output presentation work; no longer maintained.
+||||||| parent of 33843f7 (Review VS Code extension usability)
+- [Info panel plan](plans/info-panel.md): proposed cursor-following results and scope.
+=======
+- [Info panel plan](plans/info-panel.md): proposed cursor-following results and scope.
+- [Extension UX review](plans/extension-ux-review.md): prioritized observed issues and scenarios.
+>>>>>>> 33843f7 (Review VS Code extension usability)
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
 
