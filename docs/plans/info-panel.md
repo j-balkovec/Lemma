@@ -23,7 +23,9 @@ Inline end-of-line result hints remain an open question.
 
 ## Per-line cache and streaming design
 
-Status: proposed; the current worker does not yet implement this section.
+Status: the bounded cache and an opt-in worker streaming protocol are implemented;
+the VS Code host does not yet use either, and the end-to-end behavior remains
+undelivered.
 
 - Keep the execution cache inside an owned, reusable execution worker, separate
   from parse-only workers. Associate each request with a document identity and

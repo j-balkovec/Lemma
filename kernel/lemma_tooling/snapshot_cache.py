@@ -5,6 +5,7 @@ from __future__ import annotations
 import pickle
 import sys
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Any
@@ -43,7 +44,12 @@ class SnapshotCache:
         self._documents: OrderedDict[str, tuple[_LineSnapshot, ...]] = OrderedDict()
         self.retained_bytes = 0
 
-    def run(self, document: str, source: str) -> dict[str, Any]:
+    def run(
+        self,
+        document: str,
+        source: str,
+        progress: Callable[[int, dict[str, Any] | None], None] | None = None,
+    ) -> dict[str, Any]:
         """Return a fresh-equivalent execution, reusing the unchanged source prefix."""
         try:
             encoded = source.encode("utf-8")
@@ -78,6 +84,8 @@ class SnapshotCache:
                 result = pickle.loads(item.result)
                 if result is not None:
                     results.append(result)
+                if progress is not None:
+                    progress(index + 1, result)
                 continue
             if matched:
                 matched = False
@@ -86,6 +94,8 @@ class SnapshotCache:
             result = execute_line(session, index + 1, text)
             if result is not None:
                 results.append(result)
+            if progress is not None:
+                progress(index + 1, result)
             if not cacheable:
                 continue
             try:

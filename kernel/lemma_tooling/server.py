@@ -2,15 +2,21 @@
 
 import json
 import sys
+from collections.abc import Callable
 from typing import Any
 
 from .analysis import MAX_SOURCE_BYTES, analyze
+from .snapshot_cache import SnapshotCache
 
 MAX_REQUEST_BYTES = MAX_SOURCE_BYTES * 8
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
 
-def dispatch(request: object) -> dict[str, Any]:
+def dispatch(
+    request: object,
+    cache: SnapshotCache | None = None,
+    progress: Callable[[int, dict[str, Any] | None], None] | None = None,
+) -> dict[str, Any]:
     """Validate a protocol request before parsing or evaluating source."""
     if not isinstance(request, dict) or request.get("protocol") != 1:
         return {"protocol": 1, "id": None, "error": "Unsupported worker request."}
@@ -31,9 +37,35 @@ def dispatch(request: object) -> dict[str, Any]:
         if not isinstance(source, str):
             return {"protocol": 1, "id": identifier, "error": "Invalid program."}
         try:
-            from .execution import execute
+            document = request.get("document")
+            if document is not None and (
+                not isinstance(document, str) or not document or len(document) > 2048
+            ):
+                return {
+                    "protocol": 1,
+                    "id": identifier,
+                    "error": "Invalid document identity.",
+                }
+            if progress is not None and (cache is None or document is None):
+                return {
+                    "protocol": 1,
+                    "id": identifier,
+                    "error": "Streaming requires a document identity.",
+                }
+            if cache is not None and document is not None:
+                result = cache.run(document, source, progress)
+            else:
+                from .execution import execute
 
-            return {"protocol": 1, "id": identifier, **execute(source)}
+                result = execute(source)
+            if progress is not None:
+                return {
+                    "protocol": 1,
+                    "id": identifier,
+                    "complete": True,
+                    "revision": result["revision"],
+                }
+            return {"protocol": 1, "id": identifier, **result}
         except (ValueError, UnicodeError) as error:
             return {"protocol": 1, "id": identifier, "error": str(error)}
         except Exception:
@@ -70,6 +102,7 @@ def dispatch(request: object) -> dict[str, Any]:
 
 def main() -> None:
     """Read bounded requests and flush one bounded response for each request."""
+    cache = SnapshotCache()
     while True:
         raw = sys.stdin.buffer.readline(MAX_REQUEST_BYTES + 1)
         if not raw:
@@ -82,7 +115,41 @@ def main() -> None:
             }
         else:
             try:
-                response = dispatch(json.loads(raw))
+                request = json.loads(raw)
+                streamed = 0
+
+                def emit(
+                    line: int,
+                    result: dict[str, Any] | None,
+                    request_id: object = request.get("id")
+                    if isinstance(request, dict)
+                    else None,
+                ) -> None:
+                    nonlocal streamed
+                    output = json.dumps(
+                        {
+                            "protocol": 1,
+                            "id": request_id,
+                            "event": "line",
+                            "line": line,
+                            "result": result,
+                        },
+                        ensure_ascii=True,
+                    )
+                    streamed += len(output.encode("utf-8")) + 1
+                    if streamed > MAX_RESPONSE_BYTES:
+                        raise ValueError(
+                            "Python worker response exceeds the size limit."
+                        )
+                    sys.stdout.write(output + "\n")
+                    sys.stdout.flush()
+
+                streaming = (
+                    isinstance(request, dict)
+                    and request.get("method") == "run"
+                    and request.get("stream") is True
+                )
+                response = dispatch(request, cache, emit if streaming else None)
             except (ValueError, UnicodeError):
                 response = {"protocol": 1, "id": None, "error": "Invalid JSON request."}
         output = json.dumps(response, ensure_ascii=True)

@@ -287,3 +287,33 @@ def test_isolated_worker_handles_multiple_snapshots_without_cwd_imports(
     assert responses[1]["lines"][2]["text"] == "6"
     assert responses[2]["diagnostics"][0]["line"] == 2
     assert not process.stderr
+
+
+def test_worker_streams_ordered_lines_for_multiple_cached_runs(tmp_path: Path) -> None:
+    launcher = Path(__file__).parents[1] / "lemma_tooling/launch.py"
+    requests = [
+        {
+            "protocol": 1,
+            "id": i,
+            "method": "run",
+            "document": "file:///a",
+            "stream": True,
+            "source": source,
+        }
+        for i, source in ((1, "a=1\na+1"), (2, "a=1\na+2"))
+    ]
+    process = subprocess.run(
+        [sys.executable, "-I", str(launcher)],
+        input="\n".join(json.dumps(item) for item in requests) + "\n",
+        text=True,
+        capture_output=True,
+        cwd=tmp_path,
+        timeout=10,
+        check=True,
+    )
+    messages = [json.loads(line) for line in process.stdout.splitlines()]
+    for identifier in (1, 2):
+        events = [item for item in messages if item["id"] == identifier]
+        assert [event["line"] for event in events[:-1]] == [1, 2]
+        assert events[-1]["complete"] is True
+        assert events[1]["result"]["text"] == str(identifier + 1)
