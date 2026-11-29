@@ -5,7 +5,7 @@ data analysis compose in one program. Python and SymPy remain the core
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Wolfram supplies the breadth and
 coherence benchmark; Lemma keeps its own syntax and specified semantics.
 
-Updated **2026-11-28: S0/S1, two S2 packets and the editor/notebook pivot are implemented**. The six L2
+Updated **2026-11-29: S0/S1 and two S2 packets are delivered; the editor-first host direction is accepted**. The six L2
 regressions are fixed; real 2D plots export through an optional Matplotlib host.
 v0.5 adds comparisons, booleans and scalar piecewise functions; v0.6 adds scoped
 finite-real/sign/integer assumptions and conditional scalar results. Remaining S2 and
@@ -20,17 +20,14 @@ acceptance criteria, risks and the decision backlog. Research:
 [plotting](research/plotting.md), [physics and numerics](research/physics-and-numerics.md),
 [statistics and data](research/statistics-and-data.md).
 
-The owner prioritized interactive use before more solver breadth. The local
-VS Code extension and standard Jupyter kernel now provide `.lemma` editing,
-IntelliSense, syntax diagnostics and explicit cell execution with rich math/plots.
-See the [guide](guides/vscode-notebooks.md), [host decision](decisions/0008-vscode-and-jupyter-hosts.md)
-and [implementation record](plans/vscode-notebooks.md). Language semantics remain v0.6.
-Host v0.1.1 corrects plot MIME selection so images display in VS Code and adds
-the [damped-oscillator notebook](../kernel/examples/notebooks/damped-oscillator.ipynb)
-as an advanced exact-math, linear-system and plotting workflow.
-Host v0.2.0 adds explicit HTML/MathML/text presentation, per-cell display/font
-controls, versioned kernel labels, saved-output repair and an actual visible
-notebook renderer test under [ADR 0009](decisions/0009-notebook-presentation.md).
+The owner prioritized the editor experience before further solver breadth. The
+local VS Code extension currently provides `.lemma` editing, IntelliSense,
+navigation, help and parse-only diagnostics. Direct execution and a session
+panel for variables, definitions and rendered values are the next host work.
+See the [VS Code guide](guides/vscode.md) and
+[editor-first host decision](decisions/0010-editor-first-host.md). Language
+semantics remain v0.6. The previously implemented Jupyter host has been retired;
+its code is not maintained or supported.
 
 ## Already built
 
@@ -42,7 +39,7 @@ notebook renderer test under [ADR 0009](decisions/0009-notebook-presentation.md)
 | S1: v0.4 plots | Captured scalar curves, finite real sampling with gaps/warnings, optional PNG/SVG host and process deadlines |
 | First S2 slice: v0.5 conditions | Explicit predicates, unknown truth, logic, guarded scalar piecewise functions, conditional plots and versioned calculus/domain limits |
 | Second S2 packet: v0.6 assumptions | Scoped real/sign/integer facts, conditional scalars, requirement-preserving arithmetic/calls/substitution and domain-filtered plots |
-| Editor/notebook host v0.1 | Local VSIX, `.lemma` highlighting, completion/hover/signatures/navigation, reference-parser diagnostics and standard persistent Jupyter kernel with text/LaTeX/PNG, interruption and restart |
+| Editor host v0.2 | Local VSIX, `.lemma` highlighting, completion/hover/signatures/navigation and reference-parser diagnostics; execution and session inspector remain planned |
 
 Matrices and `linsolve` are not future work from scratch. Today `linsolve(A,b)`
 requires a square, provably invertible matrix and matching vector/matrix RHS.
@@ -62,7 +59,7 @@ statistics package. See [v0.3](../kernel/specs/v0.3.md).
 | S5: statistics and data | Summaries, distributions, sampling and inference with plots | S2; numerical parts use S3 and S1 | Defined axes/missing-data/variance conventions, reproducible RNG, validated probability and fit results |
 | S6: advanced scientific packages | Selected transforms, fields, PDEs, tensors and research workflows | Relevant earlier stages | One bounded problem family per package; residual, convergence and domain evidence, not a universal solver claim |
 
-S1 shipped without waiting for all of S2, a full notebook or PDE support.
+S1 shipped without waiting for all of S2, a complete editor host or PDE support.
 Descriptive statistics can start
 after S2; units/constants and statistics can proceed in parallel once their shared
 value contracts are stable. Existing `TODO(L3)` references still mean symbolic
@@ -70,11 +67,12 @@ programming, now covered by S2; stage labels do not silently rename that milesto
 
 ## Current priority and next S2 packet
 
-Use the delivered editor/notebook workflow on real derivations first. The next
-usability pass should address observed friction, then add release packaging and
-cross-platform evidence. Full LSP interoperability, debugger support, richer plot
-interaction and automatic dependency/recomputation tracking remain future work.
-The host milestone is independent of S2; it does not declare the remaining
+Prioritize a vertical editor workflow: explicit source execution, a visible session
+of variables and definitions, useful results and host-rendered plots. Validate
+session lifetime, reset/re-execution behavior and rendering together before
+committing their contracts. Full LSP interoperability, debugger support, richer
+plot interaction and automatic dependency/recomputation tracking remain future
+work. The host milestone is independent of S2; it does not declare the remaining
 scientific foundations complete.
 
 Specify conditional solution/result sets: finite, empty, infinite and unresolved
@@ -120,9 +118,9 @@ and [ADR 0005](decisions/0005-matplotlib-plot-host.md). The core's no-I/O contra
   notes, a documented source-file format and host output contracts.
 - Add data import/export at the host boundary, reusable scientific examples and
   reproducible environment/backend metadata as the relevant stages arrive.
-- The first editor diagnostics/completion and standard notebook integration are
-  delivered on the public API; extend them from real usage. Building a graphical
-  editor remains a non-goal.
+- The first editor diagnostics/completion are delivered on the public API.
+  Notebook integration is shelved. Build the VS Code host on the public API;
+  building a standalone graphical editor remains a non-goal.
 - Expand plots to scatter/histograms, parametric/polar, contours/surfaces and
   vector fields as the underlying value/data models mature.
 

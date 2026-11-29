@@ -45,13 +45,16 @@ def test_analysis_is_parse_only_and_recovers_after_bad_lines(
     assert result["diagnostics"][0]["line"] == 3
 
 
-def test_reserved_definition_checks_and_notebook_document_identity() -> None:
+def test_reserved_definition_checks_and_source_document_identity() -> None:
     result = analyze(
-        [{"uri": "cell:1", "text": "f(x)=x^2"}, {"uri": "cell:2", "text": "g=f\npi=3"}]
+        [
+            {"uri": "file:///one.lemma", "text": "f(x)=x^2"},
+            {"uri": "file:///two.lemma", "text": "g=f\npi=3"},
+        ]
     )
-    assert result["symbols"][1]["uri"] == "cell:2"
+    assert result["symbols"][1]["uri"] == "file:///two.lemma"
     assert result["symbols"][1]["parameters"] == ["x"]
-    assert result["diagnostics"][0]["uri"] == "cell:2"
+    assert result["diagnostics"][0]["uri"] == "file:///two.lemma"
     assert result["diagnostics"][0]["message"] == "'pi' is reserved."
 
 

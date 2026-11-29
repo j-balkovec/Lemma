@@ -38,38 +38,22 @@ The project deliberately uses `package = false` and pytest's `pythonpath` instea
 of an editable installation: hidden `.pth` files on macOS Desktop can break imports.
 SymPy is the untyped algebra boundary. The optional Matplotlib host imports may
 be absent in core-only environments; installed renderer APIs and all project
-source remain strictly checked. Optional notebook dependencies are installed with
-`uv sync --extra plotting --extra notebook`; the pure core still needs only SymPy.
+source remain strictly checked. Plotting dependencies are installed with
+`uv sync --extra plotting`; the pure core still needs only SymPy.
 
-## VS Code and notebook hosts
+## VS Code host
 
 The [VS Code extension](../extensions/vscode/README.md) adds `.lemma` highlighting,
 completion, hover, signatures, definitions and parse-only live diagnostics.
 `lemma_tooling/` owns its bounded JSON analysis worker and shared help catalog.
-It parses with the maintained parser and never evaluates while typing.
+It parses with the maintained parser and never evaluates while typing. The
+extension is the primary host direction; direct execution and a session panel
+are planned, not current features. See the [VS Code guide](../docs/guides/vscode.md)
+and [ADR 0010](../docs/decisions/0010-editor-first-host.md). Jupyter integration
+has been shelved; historical examples are under
+[`spikes/jupyter-notebooks`](../spikes/jupyter-notebooks/README.md).
 
-`lemma_jupyter/` is an optional standard Jupyter adapter. Each kernel owns one
-Session; explicit cell execution publishes text/LaTeX and optional PNG plots.
-Host 0.2.0 adds left-aligned HTML/MathML and text disclosure controls, plus
-`#% display auto/text/math` and `#% font-size 12..32` host comments. Function
-definitions default to text; plots remain graphical in text mode. Kernel picker
-labels identify the host version. [ADR 0009](../docs/decisions/0009-notebook-presentation.md)
-records the optional converter and safe fallback; core presentations are unchanged.
-A cell stops at its first error, preserving earlier successful definitions.
-Restart clears state; edited cells do not automatically replay later cells.
-This host policy differs deliberately from `Session.run`, which continues after
-errors. The mathematical results themselves are unchanged.
-
-```sh
-uv sync --python 3.12 --extra plotting --extra notebook
-uv run --extra plotting --extra notebook python -m lemma_jupyter.install --user
-```
-
-Open [getting-started.ipynb](examples/notebooks/getting-started.ipynb) in a Jupyter
-frontend and select **Lemma Math**. See the [guide](../docs/guides/vscode-notebooks.md)
-and [ADR 0008](../docs/decisions/0008-vscode-and-jupyter-hosts.md) for trust,
-source-versus-executed completion and installation details. Hosts own all I/O;
-`lemma_math/` has no dependency on them.
+Hosts own I/O; `lemma_math/` has no dependency on them.
 
 ## Public API
 

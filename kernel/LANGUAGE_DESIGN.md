@@ -29,7 +29,7 @@ The [v0.2 specification](specs/v0.2.md) documents extensions and reserved-name c
 6. Preserve working v0 programs; version deliberate semantic changes explicitly.
 7. Keep the repository layout during this phase. Package independence comes first;
    repository extraction and broader platform packaging need decisions. New editor
-   source uses `.lemma` under [ADR 0008](../docs/decisions/0008-vscode-and-jupyter-hosts.md).
+   source uses `.lemma` under [ADR 0010](../docs/decisions/0010-editor-first-host.md).
 
 ## Options considered
 
@@ -48,9 +48,10 @@ are currently internal to evaluation; a richer semantic layer should grow increm
 
 ## Trade-offs and consequences
 
-Language work is organised in its own milestones and versions. Standalone
-library use precedes hosts. Optional plotting, VS Code and standard Jupyter hosts
-now consume the pure library; their protocols and I/O stay outside `lemma_math/`.
+Language work is organised in its own milestones and versions. The Python library
+remains independently usable, while the VS Code extension is the primary
+user-facing host. Plotting and editor protocols stay outside `lemma_math/`;
+Jupyter support is shelved.
 Additional notation increases lexical ambiguity and source-mapping work.
 One expression model makes composition predictable, but evaluation timing and
 bound-variable capture must be settled before exposing new function behavior.
@@ -96,9 +97,9 @@ functions. Its versioned limits defer piecewise calculus and implicit inference 
 all algebraic domains. [v0.6](specs/v0.6.md) now retains explicit scoped requirements
 through scalar composition, calls, substitution and plotting. The
 [conditions](../docs/guides/conditions.md) and [assumptions](../docs/guides/assumptions.md)
-guides describe supported workflows. The owner prioritized usable editing and
-cell execution next; that host milestone is delivered under
-[ADR 0008](../docs/decisions/0008-vscode-and-jupyter-hosts.md). Conditional
+guides describe supported workflows. The owner has prioritized a VS Code
+execution and session-inspection workflow under
+[ADR 0010](../docs/decisions/0010-editor-first-host.md). Conditional
 solution/result contracts remain the next mathematical foundation;
 conditional calculus and structured algebra still need specifications.
 

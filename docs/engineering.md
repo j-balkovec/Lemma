@@ -40,10 +40,8 @@ session          bindings for one program, public API
 - No bare `except:` or `except Exception:` without converting to a typed error value. User mistakes and backend failures become `ErrorResult`s, never crashes.
 - No new runtime dependency without an ADR. SymPy is the core dependency;
   Matplotlib is confined to the optional plot host under [ADR 0005](decisions/0005-matplotlib-plot-host.md),
-  and ipykernel/nbformat to optional notebook tooling under
-  [ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md).
-  Optional native MathML display adds latex2mathml under
-  [ADR 0009](decisions/0009-notebook-presentation.md).
+  while the VS Code host direction is recorded in
+  [ADR 0010](decisions/0010-editor-first-host.md).
 
 ## 3a. Editor tooling
 
@@ -55,7 +53,7 @@ session          bindings for one program, public API
 - Use argument arrays and isolated fixed launchers. Kill only owned children;
   enforce analysis deadlines/input/output budgets and reject malformed replies.
 - Python coordinates count original Unicode code points; VS Code ranges use
-  UTF-16. Notebook source-order intelligence is distinct from executed state.
+  UTF-16. Keep source-order analysis distinct from executed session state.
 
 ## 4. Testing
 

@@ -4,7 +4,7 @@
 
 # Lemma
 
-**A small language for writing math the way you would on a whiteboard,<br>and getting exact answers back.**
+**A text-based mathematical language for exact, readable computation.**
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](docs/system_requirements.md)
 [![SymPy](https://img.shields.io/badge/backend-SymPy-3B5526?logo=sympy&logoColor=white)](docs/decisions/0001-lemma-math-on-sympy.md)
@@ -15,17 +15,23 @@
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
 [![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
 
-[Tour](#a-quick-look) · [VS Code & notebooks](docs/guides/vscode-notebooks.md) · [Plotting](docs/guides/plotting.md) · [Assumptions](docs/guides/assumptions.md) · [Spec](kernel/specs/README.md) · [Design](kernel/LANGUAGE_DESIGN.md) · [Roadmap](docs/roadmap.md)
+[VS Code](docs/guides/vscode.md) · [Language specification](kernel/specs/README.md) · [Examples](kernel/examples/README.md) · [Plotting](docs/guides/plotting.md) · [Roadmap](docs/roadmap.md)
 
 </div>
 
 ---
 
-I wanted to type `f'(x)` instead of `diff(f(x), x)`, keep definitions around, and get exact answers I can trust. Lemma is that: a plain-text math language with a whiteboard feel, evaluated by SymPy underneath.
+Lemma is an experimental mathematical language built around familiar notation.
+Programs are plain text; the Python/SymPy implementation provides exact
+symbolic computation, typed values and located diagnostics. The VS Code
+extension is the primary user-facing host.
 
-It is early. Use the language from Python, edit `.lemma` files with the local VS Code extension, or execute one cell at a time in standard Jupyter notebooks. An optional Matplotlib host displays notebook plots and exports PNG/SVG.
+The extension currently provides editing support, navigation, help and
+parse-only diagnostics. Direct execution and a panel for inspecting variables,
+definitions and results are the next host milestone. Jupyter integration is
+shelved; the language core and Python API remain available independently.
 
-## A quick look
+## Example
 
 ```text
 f(x) = x^2 sin(x)
@@ -39,37 +45,44 @@ g = f'
 g(pi)
 ```
 
-Each line is evaluated in order, and every result comes back as plain text and as LaTeX:
+The language supports exact arithmetic, reusable functions, calculus,
+structured values, plots, conditions and scoped assumptions. For example:
 
-| Input | Result |
+| Expression | Result |
 |---|---|
-| `f'(x)` | $x^{2} \cos{\left(x \right)} + 2 x \sin{\left(x \right)}$ |
-| `integrate x^2 dx` | $\frac{x^{3}}{3}$ |
-| `solve x^2 - 4 = 0 for x` | $x = -2, \quad x = 2$ |
-| `lim x->0 sin(x)/x` | $1$ |
-| `linsolve(A, vector([9,8]))` | $\left[2, 3\right]$ |
-| `g(pi)` | $-\pi^{2}$ |
+| `integrate x^2 dx` | `x^3/3` |
+| `solve x^2 - 4 = 0 for x` | `x = -2, x = 2` |
+| `lim x->0 sin(x)/x` | `1` |
+| `linsolve(A, vector([9,8]))` | `[2, 3]` |
 
-Mistakes come back as values with a position and a hint, never a stack trace. Typing `x^` gives *Expected an expression* at column 3, with *Add the missing operand, for example x^2.*
+Results expose plain-text and LaTeX presentations through the Python API.
+Errors include source locations and suggestions. Rendering is a host concern;
+plain text remains available independently.
 
-## What works today
+## Current capabilities
 
-- **Definitions** of values and functions, captured when they are defined; later lines can shadow earlier ones.
-- **Calculus:** derivatives (`f'`, `d/dx`, `diff`), indefinite and definite integrals, limits, sums.
-- **Algebra:** `solve`, `simplify`, `expand`, `factor`, exact arithmetic, numeric values with `N(...)` or `approx`.
-- **Functions as values:** `g = f'` is a function you can call, pass around and substitute into with `at(expr, x=...)`.
-- **Structured math (v0.3):** lists, one-based indexing, vectors, matrices, dot products, elementwise operators (`.*`, `./`, `.^`), `linsolve`, with shape errors that point at the operand that is wrong.
-- **Whiteboard syntax:** implicit multiplication (`2x`, `x sin(x)`), `name(...)` as a call and `name (...)` as a product, ambiguous input rejected with a suggestion.
-- **Plots (v0.4):** `plot(x^2)`, `plot(f(x))`, explicit ranges and multiple scalar curves; optional Matplotlib exports PNG/SVG with domain and sampling warnings.
-- **Conditions (v0.5):** exact comparisons, `true`/`false`, `not`/`and`/`or`, unresolved predicates and guarded scalar piecewise functions, with an explicit fallback.
-- **Scoped assumptions (v0.6):** finite-real, positive, negative and integer domains; conditional scalar results retain requirements through simplification, calls, substitution and domain-restricted plots.
-- **VS Code and notebooks:** syntax highlighting, IntelliSense, reference-parser diagnostics and a persistent Lemma Jupyter kernel with rich math/plot results.
+- **Definitions and functions:** eager capture, reusable derivatives and
+  predictable source-order evaluation.
+- **Calculus and algebra:** derivatives, integrals, limits, sums, solving,
+  simplification and exact arithmetic.
+- **Structured math:** lists, vectors, matrices, indexing, elementwise
+  operations and restricted exact linear solving.
+- **Plot values:** `plot(x^2)`, captured functions, explicit ranges and multiple
+  curves. The optional Matplotlib host exports PNG or SVG.
+- **Conditions:** comparisons, Boolean logic, unresolved predicates and guarded
+  scalar piecewise functions.
+- **Scoped assumptions:** explicit real/sign/integer domains retained through
+  supported operations.
+- **VS Code editing:** highlighting, completion, hover, signatures, navigation,
+  document symbols and parser diagnostics.
 
-The full rules live in the [versioned language specifications](kernel/specs/README.md). The [examples](kernel/examples/README.md) cover neurons, physics, statistics, linear systems and plots. The test suite runs them through the public API.
+The [versioned specifications](kernel/specs/README.md) define supported
+behavior. [Executable examples](kernel/examples/README.md) and tests exercise
+the public `Session` API.
 
-## Running it
+## Run the language
 
-You need Python 3.11+ and [uv](https://docs.astral.sh/uv/). Everything lives in `kernel/`:
+Python 3.11+ and [uv](https://docs.astral.sh/uv/) are required.
 
 ```sh
 cd kernel
@@ -77,7 +90,7 @@ uv sync
 uv run pytest
 ```
 
-From Python:
+Use the language from Python:
 
 ```python
 from lemma_math import Session
@@ -85,86 +98,60 @@ from lemma_math import Session
 session = Session()
 session.evaluate("f(x) = x^3")
 session.evaluate("g = f'")
-print(session.evaluate("g(2)").presentation.text)   # 12
+result = session.evaluate("g(2)")
+print(result.presentation.text)  # 12
 ```
 
-`Session.run(source)` evaluates a whole program top to bottom and keeps going after errors. The public API is described in the [kernel README](kernel/README.md#public-api).
-
-For a graph, from `kernel/`:
+To export a plot, install the optional renderer:
 
 ```sh
+cd kernel
 uv sync --extra plotting
 uv run --extra plotting python -m lemma_host --expr 'plot(x^2)' --output square.svg
 ```
 
-See the [plotting guide](docs/guides/plotting.md) for functions, multiple curves,
-explicit ranges, warnings and generated examples.
+## VS Code
 
-## VS Code and notebooks
-
-Prepare the optional notebook/plot dependencies:
+Build and install the local extension:
 
 ```sh
 cd kernel
-uv sync --python 3.12 --extra plotting --extra notebook
+uv sync --python 3.12
+cd ../extensions/vscode
+npm ci
+npm run package
 ```
 
-Install the locally built VSIX using **Extensions: Install from VSIX…**, then open
-[the editor tour](kernel/examples/editor-tour.lemma). For cells, install Microsoft's
-Jupyter extension, run **Lemma: Install or Refresh Notebook Kernel**, open
-[the example notebook](kernel/examples/notebooks/getting-started.ipynb), and select
-**Lemma Math** as its kernel. **Shift+Enter** executes a cell and preserves its
-definitions for the next one. The [setup guide](docs/guides/vscode-notebooks.md)
-covers packaging, interpreter selection, notebook state and current limits.
+Install `extensions/vscode/dist/lemma-math-0.2.0.vsix` using **Extensions:
+Install from VSIX…**. See the [VS Code guide](docs/guides/vscode.md) for
+available editing features and the planned editor/session-panel workflow.
 
-## Where it's going
+## Direction
 
-Python with SymPy is the long-term core architecture: Lemma owns language semantics, while SymPy supplies exact algebra and rendering. Keeping that boundary preserves the existing results and presentation; the tests remain the conformance suite. Rewriting the front end alone would still require Python and SymPy, so it would not deliver a self-contained native binary. [ADR 0003](docs/decisions/0003-python-sympy-core.md) records this decision.
+Lemma keeps its language semantics in a Python/SymPy core and treats the editor
+as its primary interaction surface. The next host milestone is an explicit
+execution flow with a session panel showing executed variables, their
+definitions and mathematical values beside the source. Session lifetime,
+reset/re-execution behavior and rendering are open design questions to validate
+with a working prototype.
 
-S0's structured-math regressions and S1's real 2D plotting are delivered. The first
-S2 slice adds [conditions and piecewise functions](docs/guides/conditions.md):
-
-```text
-safe(x)=piecewise(1/x,x!=0,0)
-safe(0)
-clip(x)=piecewise(-1,x < -1,1,x > 1,x)
-plot(clip(x),x,-3,3)
-```
-
-Piecewise calculus is deferred until its boundary semantics are specified. The
-[roadmap](docs/roadmap.md) records the delivered editor/notebook pivot and the
-remaining conditional solution sets and scientific foundations, followed by
-numerics, quantities/constants and statistics.
-
-Scoped assumptions are now delivered in [v0.6](docs/guides/assumptions.md):
-
-```text
-a=assuming(x/x,positive(x))
-a-a                         # 0 where positive(x)
-at(a,x=2)                   # 1
-plot(assuming(sqrt(x^2),positive(x)),x,-2,2)
-```
-
-The [scientific-language plan](docs/plans/scientific-language.md) distinguishes delivered S0/S1 and S2's conditions/assumptions packets from future work. Research covers [plotting](docs/research/plotting.md), [physics and numerics](docs/research/physics-and-numerics.md), and [statistics](docs/research/statistics-and-data.md). Performance changes require measured end-to-end gains under ADR 0003.
+Lemma is not a proof assistant and does not provide Lean-style proof checking.
+See the [editor-first host decision](docs/decisions/0010-editor-first-host.md),
+[vision](docs/vision.md) and [roadmap](docs/roadmap.md) for the current scope.
 
 ## Repository
 
-```
-AGENTS.md      agent entry point; links to the canonical operating manual
-kernel/        maintained core, optional plot host, specs, examples, tests, benchmarks
-extensions/    VS Code language extension and local VSIX build
-docs/          guides, design, roadmap, research, reports and generated plot images
-spikes/        isolated historical prototypes, kept for reference
-branding/      saved logo artwork and design notes
+```text
+kernel/       Python language core, plot host, specifications and tests
+extensions/   VS Code language extension
+docs/         architecture, decisions, guides, research and roadmap
+spikes/       historical prototypes and archived notebook examples
+branding/     logo artwork and design notes
 ```
 
-The [documentation index](docs/README.md) is the navigation hub. Start with
-[vision](docs/vision.md) for the why, [architecture](docs/architecture.md) for how
-it fits together, and [language direction](kernel/LANGUAGE_DESIGN.md) for the
-long-term design. Contributors and agents start with [AGENTS.md](AGENTS.md).
-
----
+Start with the [documentation index](docs/README.md). Contributors and agents
+should read [AGENTS.md](AGENTS.md) before making changes.
 
 <div align="center">
-<sub>The logo is a Computer Modern <b>L</b> on graph paper, with the end-of-proof square <b>□</b>.</sub>
+<sub>The logo is a Computer Modern <b>L</b> on graph paper, with an end-of-proof square.</sub>
 </div>

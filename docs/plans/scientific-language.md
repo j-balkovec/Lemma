@@ -9,10 +9,10 @@ semantics; research examples beyond that contract remain candidates. See the
 
 Make Lemma useful for a complete scientific task: derive a model, state its domain
 and units, solve or approximate it, inspect a plot, compare data and reproduce the
-result. Keep Python/SymPy as the maintained core. The first new release should
-make `plot(x^2)` and `plot(f(x))` visible through a small host, after closing the
-current regression baseline. Do not postpone plotting behind a general notebook
-or a large symbolic-programming redesign.
+result. Keep Python/SymPy as the maintained core. S1 delivered plot values and
+PNG/SVG export through the host boundary. The current product priority is the
+editor-first workflow in [ADR 0010](../decisions/0010-editor-first-host.md),
+not a second notebook host.
 
 Wolfram's [documentation center](https://reference.wolfram.com/language/) is the
 capability map: symbolic/numeric computation, visualization, probability, physical
@@ -55,7 +55,7 @@ Evidence: [v0.3](../../kernel/specs/v0.3.md),
 | Linear algebra | Exact and numerical decompositions, eigenmodes, least squares and explicit Hermitian products | S3 |
 | Physical computation | Quantity values, conversions, versioned constants, ODEs and selected physics packages | S4, S6 |
 | Probability/statistics | Distributions as values, exact/numeric probability, reproducible samples and fitting | S5 |
-| Programming/workflows | Relations, piecewise, local bindings, reusable modules, options and help | S2; minimal host in S1 |
+| Programming/workflows | Relations, piecewise, local bindings, reusable modules, options and help | S2; editor host foundation delivered, session panel planned |
 | Advanced mathematics | Transforms, vector calculus, tensor/coordinate semantics, selected PDE workflows | S6 research gates |
 
 Comparison sources: Wolfram's
@@ -268,7 +268,7 @@ pointwise equality. Ship documented problem families, not merely backend calls.
 | Numerical backend | Established SymPy/SciPy adapters where suitable | Problem coverage, accuracy, interruption and pinned license audit |
 | Quantities/constants | Own semantic contract; evaluate SymPy units/Pint/data adapters | Dimension/affine/exactness/edition fixtures |
 | Statistics/RNG | Exact summaries first; explicit probability/RNG metadata | Oracles, reproducibility and rollback |
-| Host/package | Minimal plot host, then scripts/REPL/editor consumers | Clean install, offline use, help and cancellation contract |
+| Host/package | Extension-first editor and session-inspection workflow | Clean install, offline use, help, session lifecycle and cancellation contract |
 
 Accepted plot/scoped-domain decisions above are implemented. Remaining entries
 are proposals. SymPy stays the core dependency and Matplotlib the optional host;
@@ -293,9 +293,10 @@ S0/S1's packet is delivered: regression fixes, accepted ADRs, v0.4 semantics,
 pure sampling, actual exports, reviewed host isolation and measured performance.
 S2's relations/Boolean/piecewise packet is delivered in v0.5 and explicit scoped
 assumptions/conditional scalars in v0.6. The owner then prioritized editing and
-cell execution: the [VS Code/Jupyter milestone](vscode-notebooks.md) is delivered
-without changing mathematical semantics. Validate real workflows with those
-hosts before expanding them. The next mathematical packet remains conditional
+an extension-first interaction: the prior [VS Code/Jupyter implementation](vscode-notebooks.md)
+is historical, and Jupyter support has been retired under
+[ADR 0010](../decisions/0010-editor-first-host.md). The VS Code execution and
+session-inspection workflow remains to be implemented. The next mathematical packet remains conditional
 solution/result sets with finite/empty/infinite/unresolved outcomes and retained requirements.
 Precision, strings/options and modules remain separate contracts. Reassess
 priorities using real usage; dates follow evidence.

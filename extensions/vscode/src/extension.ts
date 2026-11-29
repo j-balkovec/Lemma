@@ -1,17 +1,12 @@
 import * as vscode from 'vscode';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { AnalysisClient } from './analysisClient';
-import hostInfo from './generated/host.json';
 import {
   callContexts,
   helpEntries,
   inComment,
   isDeclarationContext,
-  legacyPlotOutput,
-  notebookCells,
   signatureRanges,
   utf16Column,
   visibleSymbols,
@@ -40,7 +35,6 @@ class LanguageHost implements vscode.Disposable {
   private readonly cache = new Map<string, Promise<Analysis>>();
   private readonly timers = new Map<string, NodeJS.Timeout>();
   private readonly reported = new Set<string>();
-  private readonly warnedNotebooks = new Set<string>();
   private readonly subscriptions: vscode.Disposable[] = [];
   private readonly root: string;
 
@@ -102,12 +96,6 @@ class LanguageHost implements vscode.Disposable {
         if (event.affectsConfiguration('lemma')) this.restart();
       }),
       vscode.workspace.onDidGrantWorkspaceTrust(() => this.restart()),
-      vscode.workspace.onDidOpenNotebookDocument((document) =>
-        this.checkNotebook(document),
-      ),
-      vscode.workspace.onDidChangeNotebookDocument((event) =>
-        this.checkNotebook(event.notebook),
-      ),
       vscode.window.onDidChangeActiveTextEditor(() => this.updateStatus()),
       vscode.commands.registerCommand('lemma.configurePython', () =>
         this.configurePython(),
@@ -115,57 +103,9 @@ class LanguageHost implements vscode.Disposable {
       vscode.commands.registerCommand('lemma.restartLanguageService', () =>
         this.restart(),
       ),
-      vscode.commands.registerCommand('lemma.installKernel', () =>
-        this.installKernel(),
-      ),
-      vscode.commands.registerCommand('lemma.newNotebook', () =>
-        this.openNotebook(''),
-      ),
-      vscode.commands.registerCommand('lemma.openAsNotebook', () =>
-        this.openNotebook(
-          vscode.window.activeTextEditor?.document.getText() ?? '',
-        ),
-      ),
     );
     this.scheduleAll();
     this.updateStatus();
-    for (const notebook of vscode.workspace.notebookDocuments)
-      this.checkNotebook(notebook);
-  }
-
-  private checkNotebook(notebook: vscode.NotebookDocument): void {
-    const key = notebook.uri.toString();
-    if (
-      this.warnedNotebooks.has(key) ||
-      !notebook
-        .getCells()
-        .some(
-          (cell) =>
-            cell.document.languageId === 'lemma' &&
-            cell.outputs.some((output) =>
-              legacyPlotOutput(output.items.map((item) => item.mime)),
-            ),
-        )
-    )
-      return;
-    this.warnedNotebooks.add(key);
-    void vscode.window
-      .showWarningMessage(
-        `These plot outputs came from an older Lemma kernel. Select ${hostInfo.displayName}, then rerun the cells. Installing an update does not replace a running kernel.`,
-        'Select current kernel',
-      )
-      .then(async (selection) => {
-        if (
-          selection &&
-          vscode.window.activeNotebookEditor?.notebook === notebook
-        )
-          await vscode.commands.executeCommand('notebook.selectKernel');
-      })
-      .then(undefined, () =>
-        this.output.appendLine(
-          'Open the notebook kernel picker and select the current Lemma Math host.',
-        ),
-      );
   }
 
   private updateStatus(): void {
@@ -174,26 +114,7 @@ class LanguageHost implements vscode.Disposable {
     else this.status.hide();
   }
   private snapshot(document: vscode.TextDocument): Snapshot {
-    let sources = [document];
-    for (const notebook of vscode.workspace.notebookDocuments) {
-      const index = notebook
-        .getCells()
-        .findIndex(
-          (cell) => cell.document.uri.toString() === document.uri.toString(),
-        );
-      if (index >= 0) {
-        sources = notebook
-          .getCells()
-          .slice(0, index + 1)
-          .filter(
-            (cell) =>
-              cell.kind === vscode.NotebookCellKind.Code &&
-              cell.document.languageId === 'lemma',
-          )
-          .map((cell) => cell.document);
-        break;
-      }
-    }
+    const sources = [document];
     return {
       documents: sources.map((item) => ({
         uri: item.uri.toString(),
@@ -545,8 +466,7 @@ class LanguageHost implements vscode.Disposable {
       return;
     }
     const selection = await vscode.window.showOpenDialog({
-      title:
-        'Select the Python interpreter containing SymPy and optional notebook dependencies',
+      title: 'Select the Python interpreter containing SymPy',
       canSelectMany: false,
       canSelectFiles: true,
       canSelectFolders: false,
@@ -561,79 +481,6 @@ class LanguageHost implements vscode.Disposable {
             ? vscode.ConfigurationTarget.Workspace
             : vscode.ConfigurationTarget.Global,
         );
-  }
-
-  private async installKernel(): Promise<void> {
-    if (!vscode.workspace.isTrusted) {
-      void vscode.window.showWarningMessage(
-        'Trust this workspace before installing its notebook kernel.',
-      );
-      return;
-    }
-    try {
-      const { stdout, stderr } = await promisify(execFile)(
-        this.python(vscode.window.activeTextEditor?.document.uri),
-        ['-I', join(this.root, 'python/lemma_jupyter/install.py'), '--user'],
-        { timeout: 15000, maxBuffer: 1024 * 1024, windowsHide: true },
-      );
-      this.output.appendLine(stdout + stderr);
-      const selection = await vscode.window.showInformationMessage(
-        `${hostInfo.displayName} registered. Select this version in the notebook kernel picker; existing kernels keep their loaded code until switched or restarted.`,
-        'Select kernel',
-      );
-      if (selection && vscode.window.activeNotebookEditor)
-        await vscode.commands.executeCommand('notebook.selectKernel');
-    } catch (error) {
-      this.output.appendLine(
-        error instanceof Error
-          ? error.message
-          : 'Notebook kernel setup failed.',
-      );
-      void vscode.window.showErrorMessage(
-        'Notebook setup failed. Select a Python environment with ipykernel, SymPy and optional Matplotlib; see the Lemma Math Output channel and setup guide.',
-      );
-    }
-  }
-
-  private async openNotebook(source: string): Promise<void> {
-    try {
-      const data = new vscode.NotebookData(
-        notebookCells(source).map(
-          (code) =>
-            new vscode.NotebookCellData(
-              vscode.NotebookCellKind.Code,
-              code,
-              'lemma',
-            ),
-        ),
-      );
-      data.metadata = {
-        nbformat: 4,
-        nbformat_minor: 5,
-        metadata: {
-          kernelspec: {
-            name: 'lemma',
-            display_name: hostInfo.displayName,
-            language: 'lemma',
-          },
-          language_info: {
-            name: 'lemma',
-            version: '0.6.0',
-            file_extension: '.lemma',
-            mimetype: 'text/x-lemma',
-          },
-        },
-      };
-      const document = await vscode.workspace.openNotebookDocument(
-        'jupyter-notebook',
-        data,
-      );
-      await vscode.window.showNotebookDocument(document);
-    } catch {
-      void vscode.window.showErrorMessage(
-        'The Jupyter notebook frontend could not open the document. Check that the Microsoft Jupyter extension is enabled.',
-      );
-    }
   }
 
   dispose(): void {

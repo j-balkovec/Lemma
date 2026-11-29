@@ -1,4 +1,8 @@
-# Notebook presentation repair
+# Notebook presentation implementation record
+
+> Historical record only. Notebook presentation support has been retired.
+> [ADR 0010](../decisions/0010-editor-first-host.md) records the current
+> extension-first direction.
 
 Owner-authorized follow-up, 2026-11-28. The requested surface is output beneath
 notebook cells. No new language semantics or plotting arguments are needed.

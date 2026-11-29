@@ -16,29 +16,16 @@ function copyPackage(name) {
     }
   }
 }
-for (const name of [
-  'lemma_math',
-  'lemma_host',
-  'lemma_tooling',
-  'lemma_jupyter',
-])
+fs.rmSync(path.join(root, 'python/lemma_jupyter'), {
+  recursive: true,
+  force: true,
+});
+fs.rmSync(path.join(root, 'dist/generated/host.json'), { force: true });
+for (const name of ['lemma_math', 'lemma_host', 'lemma_tooling'])
   copyPackage(name);
 fs.mkdirSync(path.join(root, 'src/generated'), { recursive: true });
 fs.copyFileSync(
   path.join(kernel, 'lemma_tooling/catalog.json'),
   path.join(root, 'src/generated/catalog.json'),
 );
-const versionSource = fs.readFileSync(
-  path.join(kernel, 'lemma_jupyter/version.py'),
-  'utf8',
-);
-const version = /HOST_VERSION = "([^"]+)"/.exec(versionSource)?.[1];
-const manifest = JSON.parse(
-  fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
-);
-if (!version || version !== manifest.version)
-  throw new Error('Extension and notebook host versions must match.');
-fs.writeFileSync(
-  path.join(root, 'src/generated/host.json'),
-  JSON.stringify({ version, displayName: `Lemma Math (notebook ${version})` }),
-);
+fs.rmSync(path.join(root, 'src/generated/host.json'), { force: true });

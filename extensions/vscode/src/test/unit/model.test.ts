@@ -7,8 +7,6 @@ import {
   helpEntries,
   inComment,
   isDeclarationContext,
-  legacyPlotOutput,
-  notebookCells,
   signatureRanges,
   utf16Column,
   visibleSymbols,
@@ -16,18 +14,6 @@ import {
   type Analysis,
   type SourceSymbol,
 } from '../../model';
-
-test('legacy plot output is detected without flagging current rich output', () => {
-  assert.equal(
-    legacyPlotOutput(['text/latex', 'image/png', 'text/plain']),
-    true,
-  );
-  assert.equal(
-    legacyPlotOutput(['text/html', 'image/png', 'text/plain']),
-    false,
-  );
-  assert.equal(legacyPlotOutput(['text/latex', 'text/plain']), false);
-});
 
 test('code-point diagnostics become correct UTF-16 columns', () => {
   assert.equal(utf16Column('θ💥 x', 2), 1);
@@ -76,10 +62,10 @@ test('visibility preserves source order, shadowing and local incomplete paramete
   });
   const analysis: Analysis = {
     symbols: [
-      symbol('a', 'cell:1', 1),
-      symbol('future', 'cell:2', 3),
+      symbol('a', 'file:///one.lemma', 1),
+      symbol('future', 'file:///two.lemma', 3),
       {
-        ...symbol('f', 'cell:2', 1),
+        ...symbol('f', 'file:///two.lemma', 1),
         kind: 'function',
         parameters: ['x'],
         parameterSpans: [{ name: 'x', column: 3, endColumn: 4 }],
@@ -89,12 +75,16 @@ test('visibility preserves source order, shadowing and local incomplete paramete
     diagnostics: [],
   };
   const documents = [
-    { uri: 'cell:1', text: 'a=3' },
-    { uri: 'cell:2', text: 'f(x)=x+\n\nfuture=3' },
+    { uri: 'file:///one.lemma', text: 'a=3' },
+    { uri: 'file:///two.lemma', text: 'f(x)=x+\n\nfuture=3' },
   ];
-  const names = visibleSymbols(analysis, documents, 'cell:2', 0, 8).map(
-    (item) => item.name,
-  );
+  const names = visibleSymbols(
+    analysis,
+    documents,
+    'file:///two.lemma',
+    0,
+    8,
+  ).map((item) => item.name);
   assert.deepEqual(names, ['a', 'x']);
   assert.equal(
     helpEntries([], false).some((item) => item.name === 'positive'),
@@ -104,15 +94,6 @@ test('visibility preserves source order, shadowing and local incomplete paramete
     helpEntries([], true).find((item) => item.name === 'positive')?.kind,
     'declaration',
   );
-});
-
-test('script cells split without executing or inventing markdown syntax', () => {
-  assert.deepEqual(notebookCells('# %% first\r\na=3\r\n# %% second\r\na+1'), [
-    'a=3',
-    'a+1',
-  ]);
-  assert.deepEqual(notebookCells(''), ['']);
-  assert.deepEqual(notebookCells('a=3'), ['a=3']);
 });
 
 test('wire payloads are validated before becoming editor ranges', () => {

@@ -1,4 +1,4 @@
-"""Shared, data-driven help for editor and notebook hosts."""
+"""Shared, data-driven help for Lemma editor tooling."""
 
 import json
 from dataclasses import dataclass

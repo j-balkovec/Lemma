@@ -3,16 +3,16 @@
 Lemma's maintained implementation is Python/SymPy. S0 correctness fixes and S1
 plotting are delivered; v0.5 adds the first S2 slice of conditions and piecewise
 functions; v0.6 adds scoped assumptions and retained conditional scalar results.
-The local VS Code extension and standard Jupyter kernel are delivered under
-[ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md). Remaining S2 work and S3–S6
-are planned extensions.
+The VS Code extension is the primary host direction. Jupyter support is shelved
+under [ADR 0010](decisions/0010-editor-first-host.md); remaining S2 work and
+S3–S6 are planned extensions.
 
 ## Start here
 
 | Task | Read |
 | --- | --- |
 | Run the language from Python | [Kernel README and public API](../kernel/README.md) |
-| Edit in VS Code or execute notebook cells | [Editor and notebook guide](guides/vscode-notebooks.md) |
+| Edit Lemma programs in VS Code | [VS Code guide](guides/vscode.md) |
 | Export a graph | [Plotting guide](guides/plotting.md) |
 | Use conditions and piecewise functions | [Conditions guide](guides/conditions.md) |
 | Simplify under explicit domains | [Scoped assumptions guide](guides/assumptions.md) |
@@ -25,6 +25,8 @@ are planned extensions.
 
 - [Vision](vision.md): product goals, performance budgets and non-goals.
 - [Architecture](architecture.md): core/host boundaries and evaluation pipeline.
+- [Editor-first host decision](decisions/0010-editor-first-host.md): primary
+  host direction, proposed session panel and shelved notebook scope.
 - [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
 - [System requirements](system_requirements.md): host and editor requirements;
   consult the roadmap and guide for delivered scope.
@@ -38,10 +40,10 @@ are planned extensions.
   compatibility limits and verification.
 - [Scoped assumptions implementation record](plans/s2-assumptions.md): v0.6
   requirements, validation and consequences for future solver/results design.
-- [Editor/notebook implementation record](plans/vscode-notebooks.md): delivered
-  host scope, packaging, validation and remaining usability work.
-- [Notebook presentation repair](plans/notebook-presentation.md): inline images,
-  HTML/MathML/text controls, saved-output migration and visible frontend evidence.
+- [Historical VS Code and Jupyter implementation](plans/vscode-notebooks.md):
+  prior host implementation and validation record; Jupyter support is retired.
+- [Historical notebook presentation record](plans/notebook-presentation.md):
+  prior output presentation work; no longer maintained.
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
 

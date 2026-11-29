@@ -142,7 +142,7 @@ export function isDeclarationContext(beforeCursor: string): boolean {
   );
 }
 
-/** Source-order visibility deliberately differs from a notebook's executed state. */
+/** Return definitions visible earlier in the current source document. */
 export function visibleSymbols(
   analysis: Analysis,
   documents: SourceDocument[],
@@ -219,28 +219,6 @@ export function helpEntries(
     for (const entry of catalog.filter((item) => item.kind === 'declaration'))
       entries.set(entry.name, entry);
   return [...entries.values()];
-}
-
-export function notebookCells(source: string): string[] {
-  const cells: string[] = [];
-  let lines: string[] = [];
-  for (const line of source.replaceAll('\r\n', '\n').split('\n')) {
-    if (/^\s*#\s*%%(?:\s|$)/.test(line)) {
-      if (lines.some((item) => item.trim())) cells.push(lines.join('\n'));
-      lines = [];
-    } else lines.push(line);
-  }
-  if (lines.some((item) => item.trim())) cells.push(lines.join('\n'));
-  return cells.length ? cells : [''];
-}
-
-/** Legacy kernels offer a LaTeX plot summary that outranks their PNG. */
-export function legacyPlotOutput(mimes: readonly string[]): boolean {
-  return (
-    mimes.includes('image/png') &&
-    mimes.includes('text/latex') &&
-    !mimes.includes('text/html')
-  );
 }
 
 function record(value: unknown): value is Record<string, unknown> {

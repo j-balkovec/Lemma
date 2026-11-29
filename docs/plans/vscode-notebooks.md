@@ -1,4 +1,8 @@
-# VS Code editing and notebook pivot
+# VS Code editing and notebook implementation record
+
+> Historical record only. The Jupyter integration described here has been
+> removed and is not supported. [ADR 0010](../decisions/0010-editor-first-host.md)
+> records the current extension-first direction.
 
 Started 2026-11-28 under owner authorization to prioritize a usable VS Code
 experience, then cell-at-a-time notebooks. Scientific language semantics remain

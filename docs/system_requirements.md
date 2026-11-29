@@ -14,21 +14,17 @@ The pure language/sampler remains usable with SymPy alone. See
 [ADR 0005](decisions/0005-matplotlib-plot-host.md) for dependency/license evidence
 and the [plotting guide](guides/plotting.md) for commands, cache and platform limits.
 
-## Optional editor and notebooks
+## VS Code extension
 
 - VS Code **1.146+** and the local Lemma Math VSIX provide `.lemma` editing.
   A selected Python environment with SymPy supplies reference-parser analysis.
-- `uv sync --extra plotting --extra notebook` installs ipykernel **7.4+, below 8**
-  and nbformat **5.10+, below 6**, plus latex2mathml **3.81+, below 4** for native
-  MathML presentation and Matplotlib for graph output. A Jupyter
-  frontend is needed for execution; in VS Code use Microsoft's Jupyter extension.
+- Direct execution and a session/variables panel are planned; the current
+  extension provides source editing and parse-only analysis.
 - Node **22+** and npm are needed to build/test the VSIX from source, not to
   install or use it. The extension has no runtime npm dependencies.
 
-See [setup and state semantics](guides/vscode-notebooks.md) and
-[ADR 0008](decisions/0008-vscode-and-jupyter-hosts.md) and
-[ADR 0009](decisions/0009-notebook-presentation.md). Display needs no external
-TeX installation, browser scripts or CDN. Unsupported conversions show text.
+See the [VS Code guide](guides/vscode.md) and
+[ADR 0010](decisions/0010-editor-first-host.md) for scope and direction.
 
 Python and SymPy are the chosen runtime architecture
 ([ADR 0003](decisions/0003-python-sympy-core.md)). Packaging and future hosts use

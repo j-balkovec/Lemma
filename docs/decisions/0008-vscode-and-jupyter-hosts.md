@@ -1,6 +1,9 @@
 # 0008: Native VS Code editing and a standard Jupyter kernel
 
-Status: Accepted by the language/tooling lead under owner delegation, 2026-11-28.
+Status: Superseded by [ADR 0010](0010-editor-first-host.md) on 2026-11-29.
+
+Historical decision and implementation record. Jupyter support is no longer
+maintained; consult ADR 0010 for the current host direction.
 
 ## Context and decision
 

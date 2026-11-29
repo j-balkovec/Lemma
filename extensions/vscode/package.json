@@ -1,7 +1,7 @@
 {
   "name": "lemma-math",
   "displayName": "Lemma Math",
-  "description": "Lemma syntax highlighting, IntelliSense, diagnostics and Jupyter notebook setup.",
+  "description": "Language support and diagnostics for Lemma mathematical programs.",
   "version": "0.2.0",
   "publisher": "lemma-math",
   "private": true,
@@ -10,8 +10,7 @@
     "vscode": "^1.146.0"
   },
   "categories": [
-    "Programming Languages",
-    "Notebooks"
+    "Programming Languages"
   ],
   "repository": {
     "type": "git",
@@ -21,16 +20,13 @@
   "main": "./dist/extension.js",
   "activationEvents": [
     "onLanguage:lemma",
-    "onCommand:lemma.newNotebook",
-    "onCommand:lemma.openAsNotebook",
-    "onCommand:lemma.installKernel",
     "onCommand:lemma.configurePython",
     "onCommand:lemma.restartLanguageService"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "Highlighting and builtin help work; Python analysis and notebook setup require Workspace Trust.",
+      "description": "Highlighting and builtin help work; Python analysis requires Workspace Trust.",
       "restrictedConfigurations": [
         "lemma.pythonPath"
       ]
@@ -62,18 +58,6 @@
     ],
     "commands": [
       {
-        "command": "lemma.newNotebook",
-        "title": "Lemma: New Notebook"
-      },
-      {
-        "command": "lemma.openAsNotebook",
-        "title": "Lemma: Open File as Notebook"
-      },
-      {
-        "command": "lemma.installKernel",
-        "title": "Lemma: Install or Refresh Notebook Kernel"
-      },
-      {
         "command": "lemma.configurePython",
         "title": "Lemma: Configure Python Interpreter"
       },
@@ -82,15 +66,6 @@
         "title": "Lemma: Restart Language Service"
       }
     ],
-    "menus": {
-      "editor/title": [
-        {
-          "command": "lemma.openAsNotebook",
-          "when": "resourceLangId == lemma",
-          "group": "navigation"
-        }
-      ]
-    },
     "configuration": {
       "title": "Lemma Math",
       "properties": {
@@ -125,7 +100,6 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/unit/*.test.js",
     "test:vscode": "npm run build && node scripts/test-vscode.cjs",
-    "test:rendering": "npm run build && node scripts/test-rendering.cjs",
     "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.2.0.vsix",
     "vscode:prepublish": "npm run build"
   },
@@ -139,7 +113,6 @@
     "@types/vscode": "1.146.0",
     "@vscode/test-electron": "3.1.0",
     "@vscode/vsce": "4.1.1",
-    "playwright-core": "1.65.1",
     "prettier": "3.10.1",
     "typescript": "7.0.2",
     "vscode-oniguruma": "2.0.1",
