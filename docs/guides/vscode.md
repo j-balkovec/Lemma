@@ -20,7 +20,7 @@ In VS Code, run **Extensions: Install from VSIX…** and select
 `extensions/vscode/dist/lemma-math-0.7.0.vsix`. Reload the window if asked.
 This builds and installs locally; it does not publish to the Marketplace.
 
-Open [editor-tour.lemma](../../kernel/examples/editor-tour.lemma). The extension
+Open [main.lemma](../../kernel/examples/main.lemma). The extension
 discovers `kernel/.venv` or `.venv` beneath the workspace. If needed, use
 **Lemma: Configure Python Interpreter** to select Python with SymPy installed.
 The packaged extension includes a generated copy of the maintained Python

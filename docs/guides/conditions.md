@@ -49,7 +49,7 @@ an existing function or alias. Concrete function calls evaluate conditions befor
 their selected values. Undefined callees are still rejected when a template is
 defined, even in a currently inactive branch.
 
-See the [complete example](../../kernel/examples/conditions.txt).
+See the [complete example](../../kernel/tests/fixtures/programs/conditions.txt).
 
 ## Inspect truth from Python
 

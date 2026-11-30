@@ -4,6 +4,13 @@ SymPy symbolic transforms and solve, with Lemma-owned form and scope checks. Inv
 
 Each `lemma` block is independent; the comment after `=>` is the exact text result.
 
+`solve` is a statement, not a composable `solve(...)` function. It solves one
+scalar equation over the default complex domain; an explicit `for x` selects
+the target. `at` evaluates replacement expressions in the outer environment,
+then applies them simultaneously. Already captured definitions do not become
+deferred; binding targets do not mutate session state. Transforms preserve
+explicit retained assumption requirements.
+
 ## `N`
 
 <!-- catalog: N -->

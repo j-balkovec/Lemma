@@ -189,7 +189,7 @@ remain Proposed; accepting them requires the author's decision.
 
 ## Validation and limits
 
-The [executable examples](examples/README.md) cover a neuron loss/update, physics,
+The [executable examples](tests/fixtures/programs/) cover a neuron loss/update, physics,
 and statistical likelihoods. Neuron gradients are checked against independent
 finite differences for squared-error and binary-cross-entropy objectives.
 

@@ -15,7 +15,7 @@
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
 [![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
 
-[VS Code](docs/guides/vscode.md) · [Language specification](kernel/specs/README.md) · [Examples](kernel/examples/README.md) · [Roadmap](docs/roadmap.md)
+[VS Code](docs/guides/vscode.md) · [Language specification](kernel/specs/README.md) · [Examples](kernel/examples/main.lemma) · [Roadmap](docs/roadmap.md)
 
 </div>
 
@@ -77,7 +77,7 @@ plain text remains available independently.
   Results are marked stale when the source changes.
 
 The [versioned specifications](kernel/specs/README.md) define supported
-behavior. [Executable examples](kernel/examples/README.md) and tests exercise
+behavior. [Executable examples](kernel/examples/main.lemma) and tests exercise
 the public `Session` API.
 
 ## Run the language

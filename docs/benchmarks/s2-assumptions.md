@@ -51,7 +51,7 @@ guard retention/discharge, budget errors, diagnostic names and plot filtering.
 Independent review found two private-name diagnostic defects; both are fixed with
 exact regressions and the reviewer confirmed no remaining blockers.
 
-The [example](../../kernel/examples/assumptions.txt) exported genuine
+The [example](../../kernel/tests/fixtures/programs/assumptions.txt) exported genuine
 SVG and PNG
 through the isolated host. Visual inspection confirmed a curve restricted to
 positive x. Finite-sampling/unknown-domain warnings remain explicit. Full commands

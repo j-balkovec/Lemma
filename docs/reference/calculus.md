@@ -6,6 +6,14 @@ Each `lemma` block is independent; the comment after `=>` is the exact text resu
 
 Calculus on unresolved piecewise or conditional inputs is restricted; symbolic variables are not implicitly real.
 
+`f'(x)` and repeated primes differentiate a defined one-parameter function;
+primes on a multivariable function are ambiguous. Use `diff(expr,x)` for a
+partial derivative and nest calls for higher orders. Whiteboard statements
+include `d/dx expr`, `integrate expr dx`, `lim x->point expr`, and
+`sum expr, k=lower..upper`; composable forms require touching parentheses.
+One-sided limit syntax and higher-order `d^2/dx^2` syntax are not supported.
+Calculus maps over supported scalar leaves of collections, preserving shape.
+
 ## `diff`
 
 <!-- catalog: diff -->

@@ -22,7 +22,7 @@ See its [probability and statistics guide][wolfram].
 - Lists, vectors, matrices, explicit one-based indexing and `map` already exist.
 - `total` and `mean` accept vectors/matrices and reduce **all scalar entries**;
   they do not accept lists. Empty-vector total is 0; its mean is a located error.
-- [statistics.txt](../../kernel/examples/statistics.txt) demonstrates Gaussian
+- [statistics.txt](../../kernel/tests/fixtures/programs/statistics.txt) demonstrates Gaussian
   likelihood derivatives, curvature and normalization using scalar calculus.
 - [workflow tests](../../kernel/tests/test_workflows.py) independently check those
   results. They do not establish a distribution package, sampling or inference.

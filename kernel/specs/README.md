@@ -19,7 +19,7 @@ Language-level decisions:
 - [Structured values and shape-aware evaluation](decisions/0002-structured-values.md).
 
 [Repository ADRs](../../docs/decisions/) cover the Python/SymPy architecture and
-editor host. [Executable examples](../examples/README.md) demonstrate supported
+editor host. [Executable examples](../tests/fixtures/programs/) demonstrate supported
 programs. The [roadmap](../../docs/roadmap.md) distinguishes delivered S2 conditions
 and explicit assumptions from remaining solution sets, precision/options, modules
 and other foundations.

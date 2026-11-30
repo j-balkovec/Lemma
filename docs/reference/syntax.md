@@ -26,6 +26,11 @@ as multiplication. Bare unbound names become symbolic scalars; calling an
 undefined function is an error. Function values can be aliased and unary user
 functions differentiated with primes.
 
+A multi-letter name is one identifier: `xy` is not automatically `x*y`. If an
+undefined joined name can be split into two already-defined names, Lemma reports
+an ambiguity and asks for an explicit product. Calls, definitions and local
+parameters may shadow earlier names according to source order.
+
 Implicit multiplication is allowed in forms such as `2x` and `(x+1)(x-1)`;
 adjacent numbers and ambiguous implicit multiplication after division are
 rejected. Use explicit parentheses for clarity. Lists require explicit

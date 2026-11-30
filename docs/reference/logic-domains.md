@@ -4,6 +4,17 @@ Lemma controls evaluation and retained requirements; SymPy supplies predicates, 
 
 Each `lemma` block is independent; the comment after `=>` is the exact text result.
 
+`==` and `!=` support complex equality; ordering comparisons require real
+operands when their non-realness is known. Unknown predicates remain symbolic.
+Logic uses true, false and unresolved values with left-to-right short circuit:
+false `and` and true `or` skip the right side. Numbers are not implicitly
+Booleans. `piecewise` selects in source order and evaluates only branches that
+may be active; its final fallback is mandatory. `assuming` introduces local
+facts and preserves unresolved requirements in the result, including through
+supported arithmetic and transformations. It does not change global bindings
+or silently make all symbols real. Conditional collections, conditional
+calculus and conditional solving are not supported in this release.
+
 ## `piecewise`
 
 <!-- catalog: piecewise -->

@@ -28,6 +28,13 @@ def test_reference_covers_the_catalog_once_without_unknown_entries() -> None:
     ]
     assert len(markers) == len(set(markers)), "duplicate catalog reference entries"
     assert set(markers) == set(catalog)
+    headings = [
+        name
+        for path in REFERENCE.glob("*.md")
+        for name in re.findall(r"^## `([^`]+)`\s*$", path.read_text(), re.MULTILINE)
+    ]
+    assert len(headings) == len(set(headings))
+    assert set(headings) == set(catalog)
     sections = [
         section
         for path in REFERENCE.glob("*.md")

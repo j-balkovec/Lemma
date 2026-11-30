@@ -42,7 +42,7 @@ Check out that reference revision separately, then run from `kernel/`:
 uv run --extra plotting python -m benchmarks.compatibility --reference /absolute/path/to/v04/kernel --cases ../docs/benchmarks/data/s1-legacy-compatibility.json --output compatibility.json
 ```
 
-The new [conditions example](../../kernel/examples/conditions.txt) also exported
+The new [conditions example](../../kernel/tests/fixtures/programs/conditions.txt) also exported
 SVG and PNG
 through the existing isolated host. The preview was visually inspected. Finite
 sampling and unknown-coverage warnings remain visible; no plot is a continuity proof.
