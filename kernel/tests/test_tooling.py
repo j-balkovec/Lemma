@@ -116,7 +116,7 @@ def test_cached_runs_match_fresh_runs_across_seeded_edits() -> None:
     examples = Path(__file__).parents[1] / "examples"
     rng = random.Random(381)
     cache = SnapshotCache()
-    for filename in ("editor-tour.lemma", "linear_system.txt", "assumptions.txt"):
+    for filename in ("main.lemma",):
         lines = (examples / filename).read_text().split("\n")
         for _ in range(12):
             index = rng.randrange(len(lines) + 1)

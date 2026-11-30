@@ -48,6 +48,24 @@ test('real isolated worker returns reference-parser symbols and diagnostics', as
       assert.equal(execution.lines[0].name, 'a');
       assert.equal(execution.lines[0].text, 'a = 3');
     }
+    const progress: number[] = [];
+    const streamed = await client.runStreaming(
+      'a=3\n\na+1',
+      'file:///test',
+      (line) => progress.push(line),
+    );
+    assert.deepEqual(progress, [1, 2, 3]);
+    assert.equal(streamed.lines[1]?.kind, 'value');
+    if (streamed.lines[1]?.kind === 'value')
+      assert.equal(streamed.lines[1].text, '4');
+    const changed = await client.runStreaming(
+      'a=3\n\na+2',
+      'file:///test',
+      () => {},
+    );
+    assert.equal(changed.lines[1]?.kind, 'value');
+    if (changed.lines[1]?.kind === 'value')
+      assert.equal(changed.lines[1].text, '5');
   } finally {
     client.dispose();
   }

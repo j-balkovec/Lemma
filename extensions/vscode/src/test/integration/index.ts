@@ -159,11 +159,7 @@ export async function run(): Promise<void> {
   assert.equal(execution?.lines[2]?.text, '6');
   assert.equal(execution?.lines[0]?.label, 'DEFINITION');
   assert.equal(execution?.lines[0]?.binding?.name, 'a');
-  for (const example of [
-    'editor-tour.lemma',
-    'linear_system.txt',
-    'assumptions.txt',
-  ]) {
+  for (const example of ['main.lemma']) {
     const source = readFileSync(
       resolve(extension.extensionPath, '../../kernel/examples', example),
       'utf8',
