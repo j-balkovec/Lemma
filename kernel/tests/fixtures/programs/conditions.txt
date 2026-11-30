@@ -1,0 +1,15 @@
+# Explicit predicates and guarded scalar calculations
+positive(x)=x>0
+positive(3)
+positive(-1)
+safe(x)=piecewise(1/x,x!=0,0)
+safe(0)
+safe(2)
+absval(x)=piecewise(-x,x<0,x)
+absval(-3)
+clip(x)=piecewise(-1,x < -1,1,x > 1,x)
+clip(3)
+clip(1/2)
+inside(x)=x>=-1 and x<=1
+inside(0)
+inside(2)

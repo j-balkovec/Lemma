@@ -7,7 +7,7 @@ import pytest
 
 from lemma_math import ErrorResult, MathResult, ScalarValue, Session, ValueResult
 
-EXAMPLES = Path(__file__).parents[1] / "examples"
+EXAMPLES = Path(__file__).parent / "fixtures/programs"
 
 
 def _load(name: str) -> Session:

@@ -114,10 +114,15 @@ def test_run_binding_deltas_and_revision() -> None:
 
 def test_cached_runs_match_fresh_runs_across_seeded_edits() -> None:
     examples = Path(__file__).parents[1] / "examples"
+    fixtures = Path(__file__).parent / "fixtures/programs"
     rng = random.Random(381)
     cache = SnapshotCache()
-    for filename in ("main.lemma",):
-        lines = (examples / filename).read_text().split("\n")
+    for path in (
+        examples / "main.lemma",
+        fixtures / "linear_system.txt",
+        fixtures / "assumptions.txt",
+    ):
+        lines = path.read_text().split("\n")
         for _ in range(12):
             index = rng.randrange(len(lines) + 1)
             action = rng.choice(("insert", "replace", "delete"))
@@ -128,7 +133,7 @@ def test_cached_runs_match_fresh_runs_across_seeded_edits() -> None:
             elif index < len(lines):
                 lines.pop(index)
             source = "\n".join(lines)
-            assert cache.run(filename, source) == execute(source)
+            assert cache.run(path.name, source) == execute(source)
 
 
 def test_cache_reuses_prefix_and_respects_bounds(

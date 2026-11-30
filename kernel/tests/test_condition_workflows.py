@@ -24,7 +24,7 @@ def test_piecewise_example_runs_without_output(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     session = Session()
-    source = (Path(__file__).parents[1] / "examples/conditions.txt").read_text()
+    source = (Path(__file__).parent / "fixtures/programs/conditions.txt").read_text()
     assert all(not isinstance(result, ErrorResult) for result in session.run(source))
     assert answer(session, "safe(0)") == "0"
     assert answer(session, "safe(2)") == "1/2"

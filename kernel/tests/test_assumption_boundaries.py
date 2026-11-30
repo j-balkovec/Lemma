@@ -23,7 +23,7 @@ def answer(session: Session, source: str) -> str:
 
 
 def test_assumption_example_executes() -> None:
-    source = (Path(__file__).parents[1] / "examples/assumptions.txt").read_text()
+    source = (Path(__file__).parent / "fixtures/programs/assumptions.txt").read_text()
     session = Session()
     for line, text in enumerate(source.splitlines(), 1):
         assert not isinstance(session.evaluate(text, line), ErrorResult)

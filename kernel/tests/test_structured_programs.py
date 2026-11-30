@@ -8,7 +8,7 @@ import pytest
 from lemma_math import ErrorResult, ScalarValue, Session, Value, ValueResult
 from lemma_math.values import MatrixValue, VectorValue
 
-EXAMPLES = Path(__file__).parents[1] / "examples"
+EXAMPLES = Path(__file__).parent / "fixtures/programs"
 
 
 def _load(name: str) -> Session:
