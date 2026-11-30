@@ -1,0 +1,218 @@
+# Diagnostics
+
+Errors are returned with a one-based line and column, a message, and a suggested repair. Where a range is available, the end is exclusive; structured errors may include related operand or function-body spans. Definitions that fail do not commit, and execution continues on later lines. Braces below stand for runtime values in messages; consult the returned suggestion for the exact case.
+
+For example, an undefined name used as a call needs a function definition;
+an incorrect argument count needs the signature shown in the relevant reference
+section; invalid shapes need compatible dimensions or explicit orientation;
+and an assumption violation requires different values or a different scope.
+The editor's parse-only worker can additionally report `This line is too deeply
+nested.`: split that line into smaller expressions. Worker startup, request
+limits and timeouts are host errors described in the [VS Code guide](../guides/vscode.md), not language diagnostics.
+
+## Assumptions
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Assumption violated: {fact.text}.` | [normalize](../../kernel/lemma_math/assumptions.py#L39) | Use values satisfying every retained assumption, or choose a different scope. |
+| `Contradictory assumptions.` | [normalize](../../kernel/lemma_math/assumptions.py#L50) | A value cannot be both strictly positive and strictly negative. |
+| `Too many retained assumptions; the limit is 128.` | [normalize](../../kernel/lemma_math/assumptions.py#L58) | Split the calculation into smaller scopes or establish some requirements with exact values. |
+| `Conditional collections are not supported yet.` | [guarded](../../kernel/lemma_math/assumptions.py#L87) | Use conditional scalar results, or substitute values that establish their requirements first. |
+| `Contradictory assumptions.` | [scope_symbols](../../kernel/lemma_math/assumptions.py#L165) | Use compatible real, sign and integer facts. |
+
+## Conditions
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Calculus of piecewise expressions is not supported yet.` | [require_unconditional](../../kernel/lemma_math/conditions.py#L79) | Evaluate a branch at a concrete input, or work with a smooth branch; boundary-aware calculus needs a separate specification. |
+| `Ordered comparisons require real operands.` | [order_error](../../kernel/lemma_math/conditions.py#L88) | Use real-valued operands, or == and != for complex equality. |
+
+## Diagnostics
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Index must be a concrete exact integer; got {value}.` | [index_type_error](../../kernel/lemma_math/diagnostics.py#L117) | Use an integer index, such as 1; approximate and symbolic indices are not accepted. |
+| `Index {index} is out of bounds for axis {axis} of length {length}.` | [index_range_error](../../kernel/lemma_math/diagnostics.py#L133) | Use an integer in the reported one-based range; an empty axis has no valid indices. |
+| `Expected {rank} indices for shape {shape}; got {count}.` | [index_arity_error](../../kernel/lemma_math/diagnostics.py#L149) | Use one index for rank one or row and column for rank two. |
+| `Matrix row {row} has length {actual}; expected {expected}.` | [ragged_matrix_error](../../kernel/lemma_math/diagnostics.py#L159) | Give every matrix row the same number of entries. |
+| `Invalid arguments for {name}.` | [invalid_arguments](../../kernel/lemma_math/diagnostics.py#L169) | Use {signature}. |
+| `Structured result has {count} entries; the limit is 100000.` | [allocation_error](../../kernel/lemma_math/diagnostics.py#L180) | Use smaller shapes; this exact-math engine bounds structured allocations. |
+| `Operation {operation} does not accept a list.` | [list_arithmetic_error](../../kernel/lemma_math/diagnostics.py#L191) | Convert scalar lists with vector(...) or rectangular rows with matrix(...). |
+
+## Evaluator
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `{name.name!r} is reserved.` | [validate_variable](../../kernel/lemma_math/evaluator.py#L74) | Choose a different name; constant redefinition is not specified yet. |
+| `A derivative function requires a defined function.` | [_value](../../kernel/lemma_math/evaluator.py#L194) | Define {name}(x) first, then use {name}' or {name}'(x). |
+| `This operation does not support conditional values yet.` | [math_value](../../kernel/lemma_math/evaluator.py#L258) | Substitute values satisfying all requirements first, or use a supported scalar operation. |
+| `A Boolean value cannot be used as a mathematical operand.` | [math_value](../../kernel/lemma_math/evaluator.py#L265) | Use predicates as conditions; use scalar expressions for arithmetic and collections. |
+| `A function cannot be used as a scalar.` | [math_value](../../kernel/lemma_math/evaluator.py#L273) | Call {name}(x), or store the function with g = {name}. |
+| `A Boolean condition is required.` | [predicate](../../kernel/lemma_math/evaluator.py#L284) | Use true, false, or a comparison such as x>0. |
+| `A Boolean value cannot be used as a mathematical operand.` | [_math_operand](../../kernel/lemma_math/evaluator.py#L304) | Use predicates as conditions; use scalar expressions for arithmetic and collections. |
+| `A scalar expression is required.` | [_scalar_operand](../../kernel/lemma_math/evaluator.py#L317) | Use a scalar value; this argument cannot be a collection. |
+| `A Boolean condition is required.` | [_boolean_operand](../../kernel/lemma_math/evaluator.py#L330) | Use true, false, or a comparison such as x>0. |
+| `Assumption scopes require a scalar or Boolean result.` | [_assuming](../../kernel/lemma_math/evaluator.py#L359) | Put the scope on individual scalar expressions, not a collection or function. |
+| `A scalar expression is required.` | [expression](../../kernel/lemma_math/evaluator.py#L413) | Use a scalar value; this argument cannot be a collection. |
+| `Piecewise needs branches and a fallback.` | [_name](../../kernel/lemma_math/evaluator.py#L423) | Use piecewise(value, condition, fallback). |
+| `Numeric approximation needs an argument.` | [_name](../../kernel/lemma_math/evaluator.py#L430) | Use N(expr), such as N(pi). |
+| `A joined name is ambiguous with existing definitions.` | [_name](../../kernel/lemma_math/evaluator.py#L446) | Write {left} {right} for multiplication, or define {node.name} explicitly. |
+| `Primes on structured built-ins are not supported.` | [_call](../../kernel/lemma_math/evaluator.py#L455) | Define f(t) with a scalar parameter, then use f'(t). |
+| `Numeric approximation cannot be differentiated with primes.` | [_call](../../kernel/lemma_math/evaluator.py#L469) | Use N(expr) for approximation, or differentiate the exact expression first. |
+| `Incorrect number of approximation arguments.` | [_call](../../kernel/lemma_math/evaluator.py#L475) | Call N with 1 argument, such as N(pi). |
+| `{node.name!r} is not a defined function.` | [_call](../../kernel/lemma_math/evaluator.py#L503) | For multiplication write {node.name} {node.argument_source} or {node.name}*{node.argument_source}; otherwise define the function first. |
+| `Incorrect number of function arguments.` | [_apply_function](../../kernel/lemma_math/evaluator.py#L531) | Call {node.name} with {len(function.parameters)} argument(s). |
+| `A Boolean function cannot be differentiated.` | [_apply_template](../../kernel/lemma_math/evaluator.py#L585) | Differentiate a scalar-valued function instead. |
+| `Calculus of conditional values is not supported yet.` | [_apply_template](../../kernel/lemma_math/evaluator.py#L593) | Establish the requirements first, or differentiate an unconditional smooth expression. |
+| `Primes on a multi-variable function are ambiguous.` | [_differentiate](../../kernel/lemma_math/evaluator.py#L694) | Use d/dx f(x,y) for a partial derivative. |
+| `The expression is undefined.` | [_validate_math](../../kernel/lemma_math/evaluator.py#L737) | Check the function domain and remove undefined arithmetic. |
+
+## Forms
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Invalid assuming form.` | [lower_call](../../kernel/lemma_math/forms.py#L36) | Use assuming(expr, real(x), positive(y), ...) with 1 to 32 declarations and no primes. |
+| `Invalid assumption declaration.` | [lower_call](../../kernel/lemma_math/forms.py#L51) | Use real(x), positive(x), negative(x), or integer(x) with one bare name. |
+| `Invalid piecewise form.` | [lower_call](../../kernel/lemma_math/forms.py#L67) | Use piecewise(value, condition, ..., fallback) without primes. |
+| `A piecewise expression has too many branches; the limit is 64.` | [lower_call](../../kernel/lemma_math/forms.py#L77) | Split the calculation into smaller named functions. |
+| `A mathematical form cannot be differentiated with primes.` | [lower_call](../../kernel/lemma_math/forms.py#L92) | Use diff(expr,x) around the completed expression. |
+| `Incorrect number of arguments for {call.name}.` | [_check_arity](../../kernel/lemma_math/forms.py#L139) | Use {call.name} with {counts} {'argument' if expected == (1,) else 'arguments'}.{hint} |
+| `A calculus variable must be a bare name.` | [_variable](../../kernel/lemma_math/forms.py#L149) | Use a variable name such as x, rather than a value or expression. |
+
+## Lexer
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Invalid source line.` | [tokenize](../../kernel/lemma_math/lexer.py#L85) | Use a one-based line number, starting at 1. |
+| `Expected a single input line.` | [tokenize](../../kernel/lemma_math/lexer.py#L92) | Pass one line to eval_line; use Session.run for a complete document. |
+| `Unexpected character {source[offset]!r}.` | [_token](../../kernel/lemma_math/lexer.py#L143) | Use supported ASCII syntax or one of the documented pasted aliases. |
+
+## Operations
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Invalid summation bound.` | [evaluate_operation](../../kernel/lemma_math/operations.py#L49) | Use an integer, a symbolic integer bound, or inf. |
+| `Reversed summation bounds are not specified.` | [evaluate_operation](../../kernel/lemma_math/operations.py#L55) | Use increasing bounds; reversed-sum conventions need a spec decision. |
+| `The limit point depends on the approach variable.` | [evaluate_operation](../../kernel/lemma_math/operations.py#L66) | Use a bound independent of the approach variable, such as 0 or a. |
+| `The limit does not converge.` | [_limit](../../kernel/lemma_math/operations.py#L111) | This expression does not converge; check the function or choose another approach point. |
+| `A two-sided limit could not be established.` | [_limit](../../kernel/lemma_math/operations.py#L120) | The left and right limits disagree or cannot be matched; one-sided syntax needs a spec decision. |
+
+## Parser
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Invalid function parameters.` | [_definition](../../kernel/lemma_math/parser.py#L109) | Use a function head such as f(x,y) with distinct parameter names. |
+| `Repeated function parameter.` | [_definition](../../kernel/lemma_math/parser.py#L115) | Give every parameter a distinct name, such as f(x,y). |
+| `Invalid left side of definition.` | [_definition](../../kernel/lemma_math/parser.py#L126) | Use a = expr or f(x) = expr; for equations use solve lhs = rhs for x. |
+| `Missing integration differential.` | [_integral](../../kernel/lemma_math/parser.py#L144) | Write an expression followed by dx or d variable. |
+| `Invalid derivative variable.` | [_derivative](../../kernel/lemma_math/parser.py#L202) | Use a variable: d/dx expr, or d/d velocity expr for a multi-letter name. |
+| `Derivative order syntax is not specified.` | [_reject_derivative_order](../../kernel/lemma_math/parser.py#L214) | Use d/dx expr for now; higher-order and mixed derivative syntax needs a spec decision. |
+| `Ambiguous limit bound.` | [_limit](../../kernel/lemma_math/parser.py#L244) | Put compound bounds in parentheses: lim x->(a+1) expr; one-sided syntax is not specified. |
+| `The limit bound and body run together.` | [_limit](../../kernel/lemma_math/parser.py#L250) | Separate the bound and body with a space: lim x->0 sin(x). |
+| `Ambiguous differential name.` | [_differential_start](../../kernel/lemma_math/parser.py#L287) | Write d {last.text} for that name, or d {last.text[1:]} with a space. |
+
+## Pratt
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Expected {text!r}.` | [_expect](../../kernel/lemma_math/pratt.py#L63) | Supply the expected token; follow the specific suggestion returned by the parser. |
+| `Unexpected input after expression.` | [_finish](../../kernel/lemma_math/pratt.py#L68) | Write one statement per line; check parentheses and operators. |
+| `Expected a variable name.` | [_name](../../kernel/lemma_math/pratt.py#L100) | Supply the bare variable name requested by the calling form. |
+| `Chained comparisons are not supported.` | [_expression](../../kernel/lemma_math/pratt.py#L117) | Combine comparisons with and, such as 0<x and x<1. |
+| `Adjacent numbers are ambiguous.` | [_expression](../../kernel/lemma_math/pratt.py#L159) | Check the decimal spelling, or separate numeric factors with an explicit *. |
+| `Ambiguous multiplication after division.` | [_expression](../../kernel/lemma_math/pratt.py#L169) | Use parentheses or an explicit *: (1/2)*x or 1/(2*x). |
+| `List literals are not implicit multiplication operands.` | [_expression](../../kernel/lemma_math/pratt.py#L176) | Use an explicit operator and convert scalar lists with vector(...) or matrix(...). |
+| `Expected an expression.` | [_prefix](../../kernel/lemma_math/pratt.py#L207) | Add the missing operand, for example x^2. |
+| `A command cannot be used as an expression.` | [_prefix](../../kernel/lemma_math/pratt.py#L237) | Write each command on its own line, or use forms such as diff(expr,x) and N(expr). |
+| `Nested derivative syntax is not specified.` | [_prefix](../../kernel/lemma_math/pratt.py#L243) | Use one d/dx command; higher-order and mixed derivatives need a spec decision. |
+| `Expected an expression.` | [_prefix](../../kernel/lemma_math/pratt.py#L249) | Add an operand; unary + is unsupported, so write x^2 rather than x^+2. |
+| `Substitution cannot be differentiated with primes.` | [_name_or_call](../../kernel/lemma_math/pratt.py#L264) | Use diff(at(expr,x=value),x) around the completed expression. |
+| `Index ranges are not supported in v0.3.` | [_reject_index_ranges](../../kernel/lemma_math/pratt.py#L337) | Use individual 1-based indices, row(A,i), or column(A,j). |
+| `Repeated substitution target.` | [_substitution](../../kernel/lemma_math/pratt.py#L361) | Use distinct target names; replacements are simultaneous. |
+
+## Rendering
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `The result is undefined.` | [_validate](../../kernel/lemma_math/rendering.py#L135) | Check the function domain and remove undefined arithmetic. |
+
+## Session
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `The equation is an identity.` | [_solve](../../kernel/lemma_math/session.py#L169) | An identity holds for every value; write an equation that constrains the variable. |
+| `The solve variable is ambiguous.` | [_solve](../../kernel/lemma_math/session.py#L177) | Add for x to choose a variable: solve lhs = rhs for x. |
+
+## Structured
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `A matrix must have at least one row and one column.` | [_empty_matrix](../../kernel/lemma_math/structured.py#L161) | Use a nonempty rectangular list of scalar rows. |
+| `Cannot take the mean of an empty vector.` | [_reduce](../../kernel/lemma_math/structured.py#L200) | Provide at least one entry. |
+
+## Structured Arithmetic
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `The expression is undefined.` | [checked_scalar](../../kernel/lemma_math/structured_arithmetic.py#L40) | Check the function domain and remove undefined arithmetic. |
+| `Division by zero.` | [scalar_binary](../../kernel/lemma_math/structured_arithmetic.py#L58) | Use a nonzero denominator; division by zero is undefined. |
+
+## Structured Indexing
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `Cannot index a scalar.` | [select_index](../../kernel/lemma_math/structured_indexing.py#L49) | Index a list, vector, or matrix. |
+
+## Templates
+
+The emitting function is a concise cause/context; the linked source contains its precise trigger and any operand constraints.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `{node.name!r} is not a defined function.` | [make_template](../../kernel/lemma_math/templates.py#L120) | Define {node.name} first, or use explicit multiplication. |
+
+## Shape and solve variants
+
+The following messages are selected by the shape and linear-solve diagnostic helpers. Shapes and dimensions in braces are substituted at runtime.
+
+| Message | Cause | Repair |
+| --- | --- | --- |
+| `Cannot broadcast shapes {left} and {right}: ranks {left_rank} and {right_rank} differ.` | Dotted operands have different ranks. | Use `asrow` or `ascolumn`; broadcasting never inserts an axis. |
+| `Cannot broadcast shapes {left} and {right}: axis {axis} has lengths {left_length} and {right_length}.` | Corresponding axes cannot broadcast. | Make each pair equal or one. |
+| `Cannot take dot product of vectors of lengths {left_length} and {right_length}.` | Vector lengths differ. | Use equal-length vectors. |
+| `Operator {operation} requires equal shapes or a scalar; got {left} and {right}.` | Ordinary `+` or `-` has mismatched shapes. | Use the corresponding dotted operator for singleton expansion. |
+| `Operator * is ambiguous for two vectors.` | `*` joins two vectors. | Use `dot` or `.*` explicitly. |
+| `Cannot multiply shapes {left} and {right}: inner dimensions {left_inner} and {right_inner} differ.` | Matrix contraction dimensions differ. | Match inner dimensions or use `.*` for entrywise multiplication. |
+| `Cannot establish a unique solution: matrix invertibility depends on symbols.` | Invertibility is undecidable. | Substitute values or provide a provably invertible matrix. |
+| `Linear system has no unique solution.` | The coefficient matrix is singular. | Provide an invertible square matrix. |
+| `This expression could not be evaluated.` | The backend raised an unexpected exception caught at the session boundary. | Check the expression and arguments, or try a simpler expression. |
+
+A function-template error may be re-anchored to the call while retaining the original message and suggestion as related context. Detailed shape variants are defined in [diagnostics.py](../../kernel/lemma_math/diagnostics.py).

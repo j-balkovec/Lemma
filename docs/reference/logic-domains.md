@@ -1,0 +1,181 @@
+# Logic Domains
+
+Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning. Invalid conditions, declarations, incompatible assumptions, or unsupported consumers produce located errors; see [diagnostics](errors.md).
+
+Each `lemma` block is independent; the comment after `=>` is the exact text result.
+
+## `piecewise`
+
+<!-- catalog: piecewise -->
+
+**Signature:** `piecewise(value, condition, ..., fallback)`. **Category:** function.
+
+Ordered scalar branches with an explicit fallback; known inactive branches are skipped. Odd argument count, at least three; at most 64 branch pairs; conditions are checked in order and inactive branches skipped.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `Invalid piecewise form.` or `A Boolean condition is required.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+piecewise(2,x>0,0) # => Piecewise((2, x > 0), (0, True))
+```
+
+## `assuming`
+
+<!-- catalog: assuming -->
+
+**Signature:** `assuming(expr, real(x), ...)`. **Category:** function.
+
+Scope finite-real/sign/integer facts and retain unresolved requirements. One expression and 1–32 contextual declarations; retained unknown facts are limited to 128.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+assuming(sqrt(x^2),positive(x)) # => x where positive(x)
+```
+
+## `true`
+
+<!-- catalog: true -->
+
+**Signature:** `true`. **Category:** constant.
+
+Boolean true, distinct from numeric 1. Boolean value, distinct from numeric 1.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `A Boolean value cannot be used as a mathematical operand.`; see [diagnostics](errors.md).
+
+```lemma
+true # => true
+```
+
+## `false`
+
+<!-- catalog: false -->
+
+**Signature:** `false`. **Category:** constant.
+
+Boolean false, distinct from numeric 0. Boolean value, distinct from numeric 0.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `A Boolean value cannot be used as a mathematical operand.`; see [diagnostics](errors.md).
+
+```lemma
+false # => false
+```
+
+## `not`
+
+<!-- catalog: not -->
+
+**Signature:** `not condition`. **Category:** keyword.
+
+Boolean negation; unresolved predicates remain explicit. Boolean operand only; unknown predicates stay symbolic.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `A Boolean condition is required.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+not true # => false
+```
+
+## `and`
+
+<!-- catalog: and -->
+
+**Signature:** `a and b`. **Category:** keyword.
+
+Short-circuit conjunction with three-valued logic. Boolean operands; left-to-right short circuit on false.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `A Boolean condition is required.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+true and false # => false
+```
+
+## `or`
+
+<!-- catalog: or -->
+
+**Signature:** `a or b`. **Category:** keyword.
+
+Short-circuit disjunction with three-valued logic. Boolean operands; left-to-right short circuit on true.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `A Boolean condition is required.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+true or false # => true
+```
+
+## `real`
+
+<!-- catalog: real -->
+
+**Signature:** `real(x)`. **Category:** declaration.
+
+Contextual real declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: finite real, with one bare name.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+assuming(sqrt(x^2),real(x)) # => Abs(x) where real(x)
+```
+
+## `positive`
+
+<!-- catalog: positive -->
+
+**Signature:** `positive(x)`. **Category:** declaration.
+
+Contextual positive declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: strictly positive finite real, with one bare name.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+assuming(sqrt(x^2),positive(x)) # => x where positive(x)
+```
+
+## `negative`
+
+<!-- catalog: negative -->
+
+**Signature:** `negative(x)`. **Category:** declaration.
+
+Contextual negative declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: strictly negative finite real, with one bare name.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+assuming(sqrt(x^2),negative(x)) # => -x where negative(x)
+```
+
+## `integer`
+
+<!-- catalog: integer -->
+
+**Signature:** `integer(x)`. **Category:** declaration.
+
+Contextual integer declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: exact integer, with one bare name.
+
+**Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
+
+**Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+assuming(sqrt(x^2),integer(x)) # => Abs(x) where integer(x)
+```
