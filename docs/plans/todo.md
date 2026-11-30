@@ -4,23 +4,21 @@ Status: working list, updated 2026-11-29. Not a commitment; the
 [roadmap](../roadmap.md) owns milestones. Order within each section is
 the recommended order.
 
-## In progress
+<a id="next-language-docs-then-syntax"></a>
 
-- **Per-line snapshot caching.** Re-run only from the first edited line;
-  stream per-line results; timeouts mark only unfinished lines "not run".
-  Uncommitted work exists (`kernel/lemma_tooling/snapshot_cache.py`).
-  When it lands with a real speedup, switch `lemma.autoRun` default to
-  `onType` as ADR 0013 anticipates.
+## Language: v0.8
 
-## Next: language docs, then syntax
+The v0.7 [reference](../reference/index.md), [redesign proposal](syntax-redesign-proposal.md)
+and owner decisions are recorded. The [v0.8 specification](../specs/v0.8.md),
+[ADR 0014](../decisions/0014-v08-syntax.md) and [migration guide](../guides/migrating-to-v0.8.md)
+are specified; implementation remains separate work.
 
-Documentation first, so syntax changes are made against an accurate picture
-of the current language. See the [syntax redesign brief](syntax-redesign-brief.md).
-
-1. Complete language reference (every form, built-in, operator, reserved
-   word and error), with every example executed by tests.
-2. Syntax redesign proposal answering the brief's open questions.
-3. Owner decision, then a versioned spec (v0.8) and implementation.
+1. Implement naming, alias diagnostics, override resolution, options, block
+   piecewise and a diff-first migration command against the spec.
+2. Implement and test the new exact operations and solution approximation in a
+   separately reviewable pass.
+3. Update the language reference only when v0.8 ships; remove the deprecated
+   aliases in v0.9.
 
 ## Editor and Infoview
 

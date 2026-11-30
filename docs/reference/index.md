@@ -1,6 +1,8 @@
 # Lemma v0.7 language reference
 
-This reference describes the maintained implementation, not planned syntax.
+This reference describes the maintained v0.7 implementation, not the planned
+[v0.8 specification](../specs/v0.8.md); it will remain the v0.7 reference until
+v0.8 ships.
 The plain-text program executes one line at a time, in order, in a session. Each
 `lemma` code block is an independent example: a `# =>` comment pins the exact
 plain-text result of the preceding expression. Error messages include a location

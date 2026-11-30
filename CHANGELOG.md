@@ -5,6 +5,10 @@ Git history has the full detail; this file is the readable summary.
 
 - 0.7.1: Fix LaTeX rendering of piecewise function definitions in the Infoview.
 
+## 2026-11-30: v0.8 specified
+
+- Recorded the [v0.8 specification](docs/specs/v0.8.md), [syntax decision](docs/decisions/0014-v08-syntax.md), and [migration guide](docs/guides/migrating-to-v0.8.md); implementation remains pending.
+
 ## 2026-11-29: Editor-first pivot
 
 ### Direction

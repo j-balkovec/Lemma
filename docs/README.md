@@ -30,6 +30,8 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
 - [VS Code session inspector](decisions/0011-vscode-session-inspector.md):
   explicit execution, worker limits, panel behavior and offline math rendering.
 - [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
+- [v0.8 specification](specs/v0.8.md) and [migration guide](guides/migrating-to-v0.8.md): accepted target, not yet implemented.
+- [v0.8 syntax decision](decisions/0014-v08-syntax.md): naming, options and piecewise forms.
 - [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
 - [System requirements](system_requirements.md): host and editor requirements;
   consult the roadmap and guide for delivered scope.
