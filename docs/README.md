@@ -17,6 +17,7 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
 | Simplify under explicit domains        | [Scoped assumptions guide](guides/assumptions.md)                               |
 | Try a complete program                 | [Example program](../kernel/examples/main.lemma)                               |
 | Find exact language rules              | [Versioned specifications](../kernel/specs/README.md)                           |
+| Look up implemented language behavior  | [Language reference](reference/index.md)                                        |
 | See what is built and what is next     | [Roadmap](roadmap.md)                                                           |
 | Work on the repository                 | [Agent operating manual](AGENTS.md) and [engineering standards](engineering.md) |
 
@@ -46,6 +47,7 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
 - [Extension UX review](plans/extension-ux-review.md): prioritized observed issues and scenarios.
 - [Backlog](plans/todo.md): the owner's working list of next steps.
 - [Syntax redesign brief](plans/syntax-redesign-brief.md): the owner's open design questions.
+- [Syntax redesign proposal](plans/syntax-redesign-proposal.md): options, migration estimates and recommendations.
 - [Changelog](../CHANGELOG.md): the owner's project history.
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
