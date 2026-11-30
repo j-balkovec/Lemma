@@ -2,7 +2,32 @@
 
 import sympy as sp
 
-from .ast import Position
+from .ast import (
+    AssumingExpr,
+    Binary,
+    BooleanLiteral,
+    Call,
+    Comparison,
+    Derivative,
+    Expr,
+    FunctionReference,
+    Group,
+    Index,
+    Integral,
+    Limit,
+    ListLiteral,
+    Logical,
+    LogicalNot,
+    Name,
+    Negative,
+    Number,
+    OperationExpr,
+    PiecewiseExpr,
+    Position,
+    Substitute,
+    Summation,
+    Transform,
+)
 from .errors import fail
 from .results import MathResult
 from .values import (
@@ -90,10 +115,16 @@ def render_value(
                 for variable in body.derivatives:
                     source = f"diff({source},{variable})"
                 text = f"({arguments}) -> {source}"
-                latex = rf"\operatorname{{function}}\left({latex_arguments}\right)"
+                try:
+                    rendered_body = _template_expression(body.expression)
+                    for variable in body.derivatives:
+                        rendered_body = rf"\operatorname{{diff}}\left({rendered_body}, {_name(variable)}\right)"
+                except (RecursionError, TypeError, ValueError):
+                    rendered_body = _literal_source(source)
+                latex = rf"\left({latex_arguments}\right) \mapsto {rendered_body}"
                 if name is not None:
                     text = f"{name}({arguments}) = {source}"
-                    latex = rf"{_name(name)}{{\left({latex_arguments} \right)}}\quad\text{{defined function}}"
+                    latex = rf"{_function_name(name)}\left({latex_arguments}\right) = {rendered_body}"
                 return MathResult(text, latex)
             _validate(body, position)
             if name is not None:
@@ -128,6 +159,182 @@ def _container(text: str, latex: str, name: str | None) -> MathResult:
 
 def _name(name: str) -> str:
     return str(sp.latex(sp.Symbol(name)))
+
+
+def _function_name(name: str) -> str:
+    if len(name) == 1:
+        return _name(name)
+    return r"\operatorname{" + name.replace("_", r"\_") + "}"
+
+
+def _literal_source(source: str) -> str:
+    escaped = "".join(
+        {
+            "\\": r"\textbackslash{}",
+            "{": r"\{",
+            "}": r"\}",
+            "_": r"\_",
+            "#": r"\#",
+            "%": r"\%",
+            "&": r"\&",
+            "$": r"\$",
+            "^": r"\^{}",
+            "~": r"\~{}",
+        }.get(char, char)
+        for char in source
+    )
+    return r"\texttt{" + escaped + "}"
+
+
+def _template_expression(node: Expr) -> str:
+    """Typeset stored syntax without evaluating deferred function bodies."""
+    match node:
+        case Number(text, _):
+            mantissa, separator, exponent = text.lower().partition("e")
+            return (
+                rf"{mantissa} \times 10^{{{exponent.lstrip(chr(43))}}}"
+                if separator
+                else text
+            )
+        case Name(name, _):
+            return _name(name)
+        case BooleanLiteral(value, _):
+            return r"\mathrm{true}" if value else r"\mathrm{false}"
+        case Group(operand, _):
+            return rf"\left({_template_expression(operand)}\right)"
+        case Negative(operand, _):
+            return "-" + _template_child(operand)
+        case Binary(operator, left, right, _):
+            a, b = _template_child(left), _template_child(right)
+            if operator == "/":
+                return rf"\frac{{{_template_expression(left)}}}{{{_template_expression(right)}}}"
+            if operator == "^":
+                return rf"{a}^{{{_template_expression(right)}}}"
+            symbol = {
+                "*": r"\cdot",
+                "@": r"\mathbin{@}",
+                ".+": r"\mathbin{.+}",
+                ".-": r"\mathbin{.-}",
+                ".*": r"\mathbin{.*}",
+                "./": r"\mathbin{./}",
+                ".^": r"\mathbin{.^}",
+            }.get(operator, operator)
+            return f"{a} {symbol} {b}"
+        case Comparison(operator, left, right, _):
+            symbol = {"==": "=", "!=": r"\ne", "<=": r"\le", ">=": r"\ge"}.get(
+                operator, operator
+            )
+            return (
+                f"{_template_expression(left)} {symbol} {_template_expression(right)}"
+            )
+        case Logical(operator, left, right, _):
+            symbol = r"\land" if operator == "and" else r"\lor"
+            return (
+                f"{_template_expression(left)} {symbol} {_template_expression(right)}"
+            )
+        case LogicalNot(operand, _):
+            return r"\neg " + _template_child(operand)
+        case PiecewiseExpr(branches, fallback, _):
+            rows = [
+                f"{_template_expression(value)} & {_template_expression(condition)}"
+                for value, condition in branches
+            ]
+            rows.append(_template_expression(fallback) + r" & \text{otherwise}")
+            return r"\begin{cases} " + r" \\ ".join(rows) + r" \end{cases}"
+        case Call(name, call_arguments, primes, _, _):
+            suffix = "^{" + r"\prime" * primes + "}" if primes else ""
+            return (
+                _function_name(name)
+                + suffix
+                + r"\left("
+                + ", ".join(_template_expression(arg) for arg in call_arguments)
+                + r"\right)"
+            )
+        case FunctionReference(name, primes, _):
+            return _function_name(name) + (
+                "^{" + r"\prime" * primes + "}" if primes else ""
+            )
+        case ListLiteral(elements, _):
+            return (
+                r"\left["
+                + ", ".join(_template_expression(item) for item in elements)
+                + r"\right]"
+            )
+        case Index(base, indices, _):
+            return (
+                _template_child(base)
+                + "_{"
+                + ", ".join(_template_expression(index) for index in indices)
+                + "}"
+            )
+        case Substitute(expression, bindings, _):
+            rendered_arguments = [
+                _template_expression(expression),
+                *[
+                    f"{_name(binding.target.name)} = {_template_expression(binding.expression)}"
+                    for binding in bindings
+                ],
+            ]
+            return (
+                r"\operatorname{at}\left(" + ", ".join(rendered_arguments) + r"\right)"
+            )
+        case AssumingExpr(expression, declarations, _):
+            rendered_arguments = [
+                _template_expression(expression),
+                *[
+                    rf"\operatorname{{{item.property}}}\left({_name(item.target.name)}\right)"
+                    for item in declarations
+                ],
+            ]
+            return (
+                r"\operatorname{assuming}\left("
+                + ", ".join(rendered_arguments)
+                + r"\right)"
+            )
+        case OperationExpr(operation, _):
+            if isinstance(operation, Transform):
+                name, arguments = operation.operation, [operation.expression]
+            elif isinstance(operation, Derivative):
+                name, arguments = "diff", [operation.expression, operation.variable]
+            elif isinstance(operation, Integral):
+                name, arguments = (
+                    "integrate",
+                    [operation.expression, operation.variable],
+                )
+                if operation.bounds is not None:
+                    arguments += [operation.bounds.lower, operation.bounds.upper]
+            elif isinstance(operation, Limit):
+                name, arguments = (
+                    "limit",
+                    [operation.expression, operation.variable, operation.point],
+                )
+            elif isinstance(operation, Summation):
+                name, arguments = (
+                    "sum",
+                    [
+                        operation.expression,
+                        operation.variable,
+                        operation.bounds.lower,
+                        operation.bounds.upper,
+                    ],
+                )
+            else:
+                raise TypeError("Unsupported template operation")
+            return (
+                rf"\operatorname{{{name}}}\left("
+                + ", ".join(_template_expression(arg) for arg in arguments)
+                + r"\right)"
+            )
+    raise TypeError("Unsupported template expression")
+
+
+def _template_child(node: Expr) -> str:
+    rendered = _template_expression(node)
+    return (
+        rf"\left({rendered}\right)"
+        if isinstance(node, (Binary, Comparison, Logical))
+        else rendered
+    )
 
 
 def _validate(expression: sp.Expr, position: Position) -> None:

@@ -3,6 +3,8 @@
 Notable changes to Lemma, newest first. Dates are local (Europe/Vienna).
 Git history has the full detail; this file is the readable summary.
 
+- 0.7.1: Fix LaTeX rendering of piecewise function definitions in the Infoview.
+
 ## 2026-11-29: Editor-first pivot
 
 ### Direction
