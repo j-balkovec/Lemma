@@ -21,11 +21,11 @@
     },
     {
       "name": "keyword.control.lemma",
-      "match": "\\b(?:integrate|solve|lim|sum|simplify|expand|factor|approx|diff|limit|at|piecewise|assuming|for|from|to)\\b"
+      "match": "\\b(?:Integrate|Solve|Sum|Simplify|Expand|Factor|Approx|Diff|Limit|At|Piecewise|Assuming|for|from|to)\\b"
     },
     {
       "name": "support.function.lemma",
-      "match": "\\b(?:sin|cos|tan|asin|acos|atan|exp|ln|log|sqrt|abs|N|vector|matrix|dot|matmul|transpose|conjugate|asrow|ascolumn|row|column|linsolve|total|mean|length|shape|map)(?=\\(|\\b)"
+      "match": "\\b(?:Sin|Cos|Tan|Asin|Acos|Atan|Exp|Ln|Log|Sqrt|Abs|Vector|Matrix|Dot|Matmul|Transpose|Conjugate|Asrow|Ascolumn|Row|Column|Linsolve|Total|Mean|Length|Shape|Map)(?=\\(|\\b)"
     },
     {
       "name": "constant.language.math.lemma",

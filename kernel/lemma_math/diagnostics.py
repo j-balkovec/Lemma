@@ -166,6 +166,7 @@ def ragged_matrix_error(row: int, actual: int, expected: int, span: Span) -> NoR
 
 def invalid_arguments(name: str, signature: str, node: Expr) -> NoReturn:
     """Fail with a supported signature for invalid kinds or arities."""
+    name = node.name if isinstance(node, Call) else name
     fail(
         f"Invalid arguments for {name}.",
         node.position,

@@ -35,12 +35,12 @@ def test_result_union_can_be_narrowed_by_kind() -> None:
         ("x\ry", 2, "one line"),
         ("1.2.3", 4, "decimal"),
         ("2 3", 3, "*"),
-        ("a = approx 1/3", 5, "command"),
-        ("d/dx simplify x", 6, "command"),
-        ("N", 1, "N(expr)"),
-        ("tan(pi/2)", 1, "undefined"),
-        ("diff(x,2)", 8, "variable name"),
-        ("at(x,x=1,x=2)", 10, "distinct"),
+        ("a = Approx 1/3", 5, "command"),
+        ("d/dx Simplify x", 6, "command"),
+        ("Approx", 7, "operand"),
+        ("Tan(pi/2)", 1, "undefined"),
+        ("Diff(x,2)", 8, "variable name"),
+        ("At(x,x=1,x=2)", 10, "distinct"),
     ],
 )
 def test_errors_keep_positions_and_ascii_suggestions(
@@ -120,12 +120,7 @@ def test_every_operation_and_user_errors_are_silent(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     results = Session().run(
-        "a = 3\nf(x) = x^2\nf'(x)\nd/dx x^3\n"
-        "integrate x dx from 0 to 1\nlim x->0 sin(x)/x\n"
-        "solve x^2 = 4 for x\nsimplify sin(x)^2 + cos(x)^2\n"
-        "expand (x+1)^2\nfactor x^2-1\napprox pi\nN(1/3)\n"
-        "sum k, k = 1..n\nmissing(x)\nx^\n# comment"
-        "\ngradient = diff(f(x),x)\nat(gradient,x=2)\ng = f'\ng(2)"
+        "a = 3\nf(x) = x^2\nf'(x)\nd/dx x^3\nIntegrate x dx from 0 to 1\nLimit x->0 Sin(x)/x\nSolve x^2 = 4 for x\nSimplify Sin(x)^2 + Cos(x)^2\nExpand (x+1)^2\nFactor x^2-1\nApprox pi\nApprox(1/3)\nSum k, k = 1..n\nmissing(x)\nx^\n# comment\ngradient = Diff(f(x),x)\nAt(gradient,x=2)\ng = f'\ng(2)"
     )
     assert any(isinstance(result, ErrorResult) for result in results)
     assert isinstance(results[0], MathResult)

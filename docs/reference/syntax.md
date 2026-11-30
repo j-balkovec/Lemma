@@ -7,10 +7,10 @@ that line; later lines are still evaluated. A definition commits only after its
 right side has evaluated and rendered successfully.
 
 Names follow `[A-Za-z_][A-Za-z_0-9]*` and are case-sensitive. The lexer accepts
-pasted `π`, `θ`, `∞`, and `√` as aliases for `pi`, `theta`, `inf`, and `sqrt`;
+pasted `π`, `θ`, `∞`, and `√` as aliases for `pi`, `theta`, `inf`, and `Sqrt`;
 this is not general Unicode identifier or LaTeX input support. Decimal and
 scientific numbers, such as `1.25`, `.5`, and `1e-3`, are parsed as exact
-rationals. Use `N` or `approx` for numeric output.
+rationals. Use `Approx` or `Approx` for numeric output.
 
 ```lemma
 0.5+1/3 # => 5/6
@@ -68,16 +68,11 @@ unless stated otherwise.
 
 ## Reserved spellings
 
-Constants `pi`, `e`, `i`, `inf`; syntax words `for`, `from`, `to`, `integrate`,
-`solve`, `lim`, `sum`, `simplify`, `expand`, `factor`, `approx`, `diff`, `limit`,
-`at`, `true`, `false`, `not`, `and`, `or`, `piecewise`, `assuming`; structured
-names `vector`, `matrix`, `dot`, `matmul`, `transpose`, `conjugate`, `asrow`,
-`ascolumn`, `row`, `column`, `linsolve`, `total`, `mean`, `length`, `shape`,
-`map`; and `N` cannot be defined. Scalar function names such as `sin` and `exp`
-are not in this reserved-name check; see [scalar functions](scalar-functions.md)
-for the consequences of defining them. A user definition of such a name replaces
-the built-in lookup in that session, including for calls. `real`, `positive`, `negative`, and
-`integer` are contextual declarations inside `assuming`, not globally reserved.
+Constants `pi`, `e`, `i`, `inf`, the words `for`, `from`, `to`, `true`,
+`false`, `not`, `and`, and `or`, and the capitalized built-ins listed in the
+reference are reserved. Lowercase names such as `sin`, `exp`, `integrate`, and
+`vector` are ordinary user names. `real`, `positive`, `negative`, and `integer`
+are contextual declarations inside `Assuming`, not globally reserved.
 
 ```lemma
 exp(x)=x+1 # => exp(x) = x + 1

@@ -69,12 +69,12 @@ def validate_variable(name: Name) -> None:
     if (
         constant(name.name) is not None
         or name.name in KEYWORDS | STRUCTURED_NAMES
-        or name.name == "N"
+        or builtin(name.name) is not None
     ):
         fail(
             f"{name.name!r} is reserved.",
             name.position,
-            "Choose a different name; constant redefinition is not specified yet.",
+            "Choose a different name; built-in names and constants are reserved.",
         )
 
 
@@ -95,17 +95,17 @@ def constant(name: str) -> sp.Expr | None:
 def builtin(name: str) -> Callable[[sp.Expr], sp.Expr] | None:
     """Resolve supported unary functions without evaluating arbitrary source."""
     functions: dict[str, Callable[[sp.Expr], sp.Expr]] = {
-        "sin": sp.sin,
-        "cos": sp.cos,
-        "tan": sp.tan,
-        "asin": sp.asin,
-        "acos": sp.acos,
-        "atan": sp.atan,
-        "exp": sp.exp,
-        "ln": sp.log,
-        "log": sp.log,
-        "sqrt": sp.sqrt,
-        "abs": sp.Abs,
+        "Sin": sp.sin,
+        "Cos": sp.cos,
+        "Tan": sp.tan,
+        "Asin": sp.asin,
+        "Acos": sp.acos,
+        "Atan": sp.atan,
+        "Exp": sp.exp,
+        "Ln": sp.log,
+        "Log": sp.log,
+        "Sqrt": sp.sqrt,
+        "Abs": sp.Abs,
     }
     return functions.get(name)
 
@@ -419,18 +419,12 @@ class Evaluator:
         return value._expression
 
     def _name(self, node: Name) -> BindingValue:
-        if node.name == "piecewise":
+        if node.name == "Piecewise":
             fail(
                 "Piecewise needs branches and a fallback.",
                 node.position,
-                "Use piecewise(value, condition, fallback).",
+                "Use Piecewise(value, condition, fallback).",
                 span=node.span,
-            )
-        if node.name == "N":
-            fail(
-                "Numeric approximation needs an argument.",
-                node.position,
-                "Use N(expr), such as N(pi).",
             )
         if node.name in self._environment:
             return self._environment[node.name]
@@ -458,32 +452,12 @@ class Evaluator:
                 "Define f(t) with a scalar parameter, then use f'(t).",
                 span=call_span(node),
             )
-        if node.name == "map":
+        if node.name == "Map":
             return self._map_call(node)
         if node.name in STRUCTURED_NAMES:
             return structured_call(
-                node.name, tuple(self.math_value(arg) for arg in node.arguments), node
-            )
-        if node.name == "N":
-            if node.primes:
-                fail(
-                    "Numeric approximation cannot be differentiated with primes.",
-                    node.position,
-                    "Use N(expr) for approximation, or differentiate the exact expression first.",
-                )
-            if len(node.arguments) != 1:
-                fail(
-                    "Incorrect number of approximation arguments.",
-                    node.position,
-                    "Call N with 1 argument, such as N(pi).",
-                )
-            argument, facts = self._math_operand(node.arguments[0])
-            return guarded(
-                map_scalars(
-                    argument,
-                    lambda scalar: ScalarValue(scalar._expression.evalf()),
-                ),
-                facts,
+                node.name.lower(),
+                tuple(self.math_value(arg) for arg in node.arguments),
                 node,
             )
         operation = builtin(node.name) if node.name not in self._environment else None

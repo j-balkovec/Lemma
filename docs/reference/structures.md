@@ -9,270 +9,270 @@ Values are exact by default; lists, vectors and matrices have distinct semantics
 Lists may be nested or ragged but do not implicitly participate in numeric
 array arithmetic. A vector has one axis; a matrix has two nonempty rectangular
 axes. `+` and `-` use equal shapes or a scalar. `*` and `@` are algebraic
-products; `*` of two vectors is rejected as ambiguous, whereas `dot` or `@`
+products; `*` of two vectors is rejected as ambiguous, whereas `Dot` or `@`
 state the intended contraction. Dotted operators `.+`, `.-`, `.*`, `./`, and
 `.^` operate entrywise. For two nonscalars they require equal ranks and permit
-matching or singleton axes; they never insert an axis. Use `asrow` or
-`ascolumn` for explicit orientation. Indexing accepts a concrete exact integer;
-`A[row,column]` selects one matrix element. Index ranges are unsupported.
+matching or singleton axes; they never insert an axis. Use `Asrow` or
+`Ascolumn` for explicit orientation. Indexing accepts a concrete exact integer;
+`A[Row,Column]` selects one matrix element. Index ranges are unsupported.
 
 ```lemma
-vector([1,2]) .* vector([3,4]) # => vector([3, 8])
+Vector([1,2]) .* Vector([3,4]) # => vector([3, 8])
 ```
 
-## `vector`
+## `Vector`
 
-<!-- catalog: vector -->
+<!-- catalog: Vector -->
 
-**Signature:** `vector([scalar, ...])`. **Category:** function.
+**Signature:** `Vector([scalar, ...])`. **Category:** function.
 
 Construct a rank-one vector with exact scalar entries. Accepts a scalar list, including an empty list; allocation limit 100000 entries.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for vector.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Vector.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-vector([1,2]) # => vector([1, 2])
+Vector([1,2]) # => vector([1, 2])
 ```
 
-## `matrix`
+## `Matrix`
 
-<!-- catalog: matrix -->
+<!-- catalog: Matrix -->
 
-**Signature:** `matrix([[scalar, ...], ...])`. **Category:** function.
+**Signature:** `Matrix([[scalar, ...], ...])`. **Category:** function.
 
 Construct a nonempty rectangular rank-two matrix. Rows must be nonempty, rectangular scalar lists; allocation limit 100000 entries.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for matrix.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Matrix.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-matrix([[1,2],[3,4]]) # => matrix([[1, 2], [3, 4]])
+Matrix([[1,2],[3,4]]) # => matrix([[1, 2], [3, 4]])
 ```
 
-## `dot`
+## `Dot`
 
-<!-- catalog: dot -->
+<!-- catalog: Dot -->
 
-**Signature:** `dot(a, b)`. **Category:** function.
+**Signature:** `Dot(a, b)`. **Category:** function.
 
 Bilinear vector dot product; complex conjugation is explicit. Equal-length vectors; bilinear, with no implicit conjugation.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for dot.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Dot.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-dot(vector([1,2]),vector([3,4])) # => 11
+Dot(Vector([1,2]),Vector([3,4])) # => 11
 ```
 
-## `matmul`
+## `Matmul`
 
-<!-- catalog: matmul -->
+<!-- catalog: Matmul -->
 
-**Signature:** `matmul(a, b)`. **Category:** function.
+**Signature:** `Matmul(a, b)`. **Category:** function.
 
 Shape-checked matrix/vector contraction requires compatible shapes. Two vectors
-produce the same bilinear scalar contraction as `dot`.
+produce the same bilinear scalar contraction as `Dot`.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for matmul.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Matmul.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-matmul(matrix([[1,2],[3,4]]),vector([1,2])) # => vector([5, 11])
+Matmul(Matrix([[1,2],[3,4]]),Vector([1,2])) # => vector([5, 11])
 ```
 
-## `transpose`
+## `Transpose`
 
-<!-- catalog: transpose -->
+<!-- catalog: Transpose -->
 
-**Signature:** `transpose(value)`. **Category:** function.
+**Signature:** `Transpose(value)`. **Category:** function.
 
 Transpose without complex conjugation. Transpose changes matrix axes without conjugating entries.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for transpose.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Transpose.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-transpose(matrix([[1,2],[3,4]])) # => matrix([[1, 3], [2, 4]])
+Transpose(Matrix([[1,2],[3,4]])) # => matrix([[1, 3], [2, 4]])
 ```
 
-## `conjugate`
+## `Conjugate`
 
-<!-- catalog: conjugate -->
+<!-- catalog: Conjugate -->
 
-**Signature:** `conjugate(value)`. **Category:** function.
+**Signature:** `Conjugate(value)`. **Category:** function.
 
 Explicit complex conjugation of scalars or numeric structures. Explicit complex conjugation; applies entrywise to numeric structures.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for conjugate.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Conjugate.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-conjugate(i) # => -I
+Conjugate(i) # => -I
 ```
 
-## `asrow`
+## `Asrow`
 
-<!-- catalog: asrow -->
+<!-- catalog: Asrow -->
 
-**Signature:** `asrow(vector)`. **Category:** function.
+**Signature:** `Asrow(vector)`. **Category:** function.
 
 Convert a nonempty vector into an explicit one-row matrix.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for asrow.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Asrow.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-asrow(vector([1,2])) # => matrix([[1, 2]])
+Asrow(Vector([1,2])) # => matrix([[1, 2]])
 ```
 
-## `ascolumn`
+## `Ascolumn`
 
-<!-- catalog: ascolumn -->
+<!-- catalog: Ascolumn -->
 
-**Signature:** `ascolumn(vector)`. **Category:** function.
+**Signature:** `Ascolumn(vector)`. **Category:** function.
 
 Convert a nonempty vector into an explicit one-column matrix.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for ascolumn.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Ascolumn.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-ascolumn(vector([1,2])) # => matrix([[1], [2]])
+Ascolumn(Vector([1,2])) # => matrix([[1], [2]])
 ```
 
-## `row`
+## `Row`
 
-<!-- catalog: row -->
+<!-- catalog: Row -->
 
-**Signature:** `row(A, i)`. **Category:** function.
+**Signature:** `Row(A, i)`. **Category:** function.
 
 Select a matrix row using a one-based exact index. Matrix plus one-based concrete exact integer row index.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for row.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Row.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-row(matrix([[1,2],[3,4]]),2) # => vector([3, 4])
+Row(Matrix([[1,2],[3,4]]),2) # => vector([3, 4])
 ```
 
-## `column`
+## `Column`
 
-<!-- catalog: column -->
+<!-- catalog: Column -->
 
-**Signature:** `column(A, j)`. **Category:** function.
+**Signature:** `Column(A, j)`. **Category:** function.
 
 Select a matrix column using a one-based exact index. Matrix plus one-based concrete exact integer column index.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for column.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Column.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-column(matrix([[1,2],[3,4]]),1) # => vector([1, 3])
+Column(Matrix([[1,2],[3,4]]),1) # => vector([1, 3])
 ```
 
-## `linsolve`
+## `Linsolve`
 
-<!-- catalog: linsolve -->
+<!-- catalog: Linsolve -->
 
-**Signature:** `linsolve(A, b)`. **Category:** function.
+**Signature:** `Linsolve(A, b)`. **Category:** function.
 
 Exact solve for square, provably invertible A; no silent least-squares fallback. Nonempty square A must be provably invertible; vector or matrix right-hand side must match rows.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for linsolve.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Linsolve.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-linsolve(matrix([[2,0],[0,1]]),vector([4,3])) # => vector([2, 3])
+Linsolve(Matrix([[2,0],[0,1]]),Vector([4,3])) # => vector([2, 3])
 ```
 
-## `total`
+## `Total`
 
-<!-- catalog: total -->
+<!-- catalog: Total -->
 
-**Signature:** `total(value)`. **Category:** function.
+**Signature:** `Total(value)`. **Category:** function.
 
 Sum all scalar entries of a vector or matrix. Accepts vector or matrix scalar entries.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for total.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Total.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-total(vector([1,2])) # => 3
+Total(Vector([1,2])) # => 3
 ```
 
-## `mean`
+## `Mean`
 
-<!-- catalog: mean -->
+<!-- catalog: Mean -->
 
-**Signature:** `mean(value)`. **Category:** function.
+**Signature:** `Mean(value)`. **Category:** function.
 
 Mean of all entries of a nonempty vector or matrix. Accepts nonempty vector or matrix; an empty vector errors.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for mean.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Mean.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-mean(vector([1,2])) # => 3/2
+Mean(Vector([1,2])) # => 3/2
 ```
 
-## `length`
+## `Length`
 
-<!-- catalog: length -->
+<!-- catalog: Length -->
 
-**Signature:** `length(value)`. **Category:** function.
+**Signature:** `Length(value)`. **Category:** function.
 
 Length of a list or vector. Accepts a list or vector.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for length.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Length.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-length([1,2,3]) # => 3
+Length([1,2,3]) # => 3
 ```
 
-## `shape`
+## `Shape`
 
-<!-- catalog: shape -->
+<!-- catalog: Shape -->
 
-**Signature:** `shape(value)`. **Category:** function.
+**Signature:** `Shape(value)`. **Category:** function.
 
 Return scalar/vector/matrix extents. Returns extents for scalars, vectors, or matrices.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for shape.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Shape.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-shape(matrix([[1,2],[3,4]])) # => [2, 2]
+Shape(Matrix([[1,2],[3,4]])) # => [2, 2]
 ```
 
-## `map`
+## `Map`
 
-<!-- catalog: map -->
+<!-- catalog: Map -->
 
-**Signature:** `map(f, value)`. **Category:** function.
+**Signature:** `Map(f, value)`. **Category:** function.
 
 Map a unary scalar-returning function over numeric leaves. Unary scalar-returning function mapped over scalar leaves; preserves structure.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for map.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for Map.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-map(sin,vector([0,pi/2])) # => vector([0, 1])
+Map(Sin,Vector([0,pi/2])) # => vector([0, 1])
 ```

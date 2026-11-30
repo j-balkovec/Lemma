@@ -12,12 +12,12 @@ def math(session: Session, source: str) -> MathResult:
 
 def test_piecewise_definition_and_composition_render_full_equations() -> None:
     session = Session()
-    definition = math(session, "sgn(x)=piecewise(-1,x<0,0,x==0,1)")
+    definition = math(session, "sgn(x)=Piecewise(-1,x<0,0,x==0,1)")
     assert definition.latex == (
         r"\operatorname{sgn}\left(x\right) = "
         r"\begin{cases} -1 & x < 0 \\ 0 & x = 0 \\ 1 & \text{otherwise} \end{cases}"
     )
-    nested = math(session, "n(x)=piecewise(piecewise(-1,x<0,0),x<=2,1)")
+    nested = math(session, "n(x)=Piecewise(Piecewise(-1,x<0,0),x<=2,1)")
     assert nested.latex == (
         r"n\left(x\right) = \begin{cases} "
         r"\begin{cases} -1 & x < 0 \\ 0 & \text{otherwise} \end{cases} & x \le 2 "
@@ -28,7 +28,7 @@ def test_piecewise_definition_and_composition_render_full_equations() -> None:
         r"g\left(x\right) = "
         r"\left(2 \cdot \operatorname{sgn}\left(x\right)\right) + 1"
     )
-    structured = math(session, "v(x)=vector([x,x^2])")
+    structured = math(session, "v(x)=Vector([x,x^2])")
     assert structured.latex == (
         r"v\left(x\right) = \operatorname{vector}\left(\left[x, x^{2}\right]\right)"
     )
@@ -45,12 +45,12 @@ def test_piecewise_definition_and_composition_render_full_equations() -> None:
 
 def test_piecewise_value_and_worker_payload_preserve_latex() -> None:
     session = Session()
-    value = math(session, "piecewise(-1,x<0,0,x==0,1)")
+    value = math(session, "Piecewise(-1,x<0,0,x==0,1)")
     assert value.latex == (
         r"\begin{cases} -1 & \text{for}\: x < 0 \\"
         r"0 & \text{for}\: x = 0 \\1 & \text{otherwise} \end{cases}"
     )
-    lines = execute("sgn(x)=piecewise(-1,x<0,0,x==0,1)\nsgn(-4)")["lines"]
+    lines = execute("sgn(x)=Piecewise(-1,x<0,0,x==0,1)\nsgn(-4)")["lines"]
     assert lines[0]["latex"].startswith(
         r"\operatorname{sgn}\left(x\right) = \begin{cases}"
     )
@@ -60,6 +60,6 @@ def test_piecewise_value_and_worker_payload_preserve_latex() -> None:
 
 def test_rendering_a_definition_does_not_evaluate_its_branches() -> None:
     session = Session()
-    definition = math(session, "safe(x)=piecewise(1/0,x>0,1)")
+    definition = math(session, "safe(x)=Piecewise(1/0,x>0,1)")
     assert r"\begin{cases}" in definition.latex
     assert math(session, "safe(-1)").text == "1"

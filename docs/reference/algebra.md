@@ -4,34 +4,18 @@ SymPy symbolic transforms and solve, with Lemma-owned form and scope checks. Inv
 
 Each `lemma` block is independent; the comment after `=>` is the exact text result.
 
-`solve` is a statement, not a composable `solve(...)` function. It solves one
+`Solve` is a statement, not a composable `Solve(...)` function. It solves one
 scalar equation over the default complex domain; an explicit `for x` selects
-the target. `at` evaluates replacement expressions in the outer environment,
+the target. `At` evaluates replacement expressions in the outer environment,
 then applies them simultaneously. Already captured definitions do not become
 deferred; binding targets do not mutate session state. Transforms preserve
 explicit retained assumption requirements.
 
-## `N`
+## `At`
 
-<!-- catalog: N -->
+<!-- catalog: At -->
 
-**Signature:** `N(expr)`. **Category:** function.
-
-Approximate at 15 significant digits; retain conditional requirements. 15 significant digits; conditional requirements are retained.
-
-**Backing:** SymPy symbolic transforms and solve, with Lemma-owned form and scope checks.
-
-**Related errors:** `Incorrect number of approximation arguments.`; see [diagnostics](errors.md) for causes and repairs.
-
-```lemma
-N(1/2) # => 0.500000000000000
-```
-
-## `at`
-
-<!-- catalog: at -->
-
-**Signature:** `at(expr, x=value, ...)`. **Category:** function.
+**Signature:** `At(expr, x=value, ...)`. **Category:** function.
 
 Simultaneous scoped substitution into values and retained requirements. One expression and one or more distinct name=value bindings; replacements are simultaneous and scalar.
 
@@ -40,14 +24,14 @@ Simultaneous scoped substitution into values and retained requirements. One expr
 **Related errors:** `Repeated substitution target.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-at(x^2,x=3) # => 9
+At(x^2,x=3) # => 9
 ```
 
-## `simplify`
+## `Simplify`
 
-<!-- catalog: simplify -->
+<!-- catalog: Simplify -->
 
-**Signature:** `simplify(expr)`. **Category:** function.
+**Signature:** `Simplify(expr)`. **Category:** function.
 
 Simplify a mathematical expression. One expression; retains conditional requirements.
 
@@ -56,14 +40,14 @@ Simplify a mathematical expression. One expression; retains conditional requirem
 **Related errors:** `Incorrect number of arguments for {name}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-simplify((x^2-1)/(x-1)) # => x + 1
+Simplify((x^2-1)/(x-1)) # => x + 1
 ```
 
-## `expand`
+## `Expand`
 
-<!-- catalog: expand -->
+<!-- catalog: Expand -->
 
-**Signature:** `expand(expr)`. **Category:** function.
+**Signature:** `Expand(expr)`. **Category:** function.
 
 Expand a mathematical expression. One expression; retains conditional requirements.
 
@@ -72,14 +56,14 @@ Expand a mathematical expression. One expression; retains conditional requiremen
 **Related errors:** `Incorrect number of arguments for {name}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-expand((x+1)^2) # => x**2 + 2*x + 1
+Expand((x+1)^2) # => x**2 + 2*x + 1
 ```
 
-## `factor`
+## `Factor`
 
-<!-- catalog: factor -->
+<!-- catalog: Factor -->
 
-**Signature:** `factor(expr)`. **Category:** function.
+**Signature:** `Factor(expr)`. **Category:** function.
 
 Factor a mathematical expression. One expression; retains conditional requirements.
 
@@ -88,14 +72,14 @@ Factor a mathematical expression. One expression; retains conditional requiremen
 **Related errors:** `Incorrect number of arguments for {name}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-factor(x^2-1) # => (x - 1)*(x + 1)
+Factor(x^2-1) # => (x - 1)*(x + 1)
 ```
 
-## `approx`
+## `Approx`
 
-<!-- catalog: approx -->
+<!-- catalog: Approx -->
 
-**Signature:** `approx(expr)`. **Category:** function.
+**Signature:** `Approx(expr)`. **Category:** function.
 
 Approximate at 15 significant digits. 15 significant digits; conditional requirements are retained.
 
@@ -104,23 +88,23 @@ Approximate at 15 significant digits. 15 significant digits; conditional require
 **Related errors:** `Incorrect number of arguments for {name}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-approx(1/2) # => 0.500000000000000
+Approx(1/2) # => 0.500000000000000
 ```
 
-## `solve`
+## `Solve`
 
-<!-- catalog: solve -->
+<!-- catalog: Solve -->
 
-**Signature:** `solve lhs = rhs for x`. **Category:** keyword.
+**Signature:** `Solve lhs = rhs for x`. **Category:** keyword.
 
 Legacy scalar equation solving over the default complex domain. Statement form for a scalar equation; ambiguous variables and identities error; default complex domain.
 
 **Backing:** SymPy symbolic transforms and solve, with Lemma-owned form and scope checks.
 
-**Related errors:** `The solve variable is ambiguous.` or `The equation is an identity.`; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `The Solve variable is ambiguous.` or `The equation is an identity.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-solve x^2=4 for x # => x = -2, x = 2
+Solve x^2=4 for x # => x = -2, x = 2
 ```
 
 ## `for`
@@ -133,8 +117,8 @@ Choose the variable in a solve command. Only in a solve statement; target must b
 
 **Backing:** SymPy symbolic transforms and solve, with Lemma-owned form and scope checks.
 
-**Related errors:** `The solve variable is ambiguous.` or `The equation is an identity.`; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `The Solve variable is ambiguous.` or `The equation is an identity.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-solve x=1 for x # => x = 1
+Solve x=1 for x # => x = 1
 ```

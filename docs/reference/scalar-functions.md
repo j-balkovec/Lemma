@@ -4,17 +4,17 @@ SymPy scalar functions; Lemma performs argument and structured-value checks. Wro
 
 Each `lemma` block is independent; the comment after `=>` is the exact text result.
 
-These lowercase scalar function names can be replaced by user definitions. A
-call resolves the current binding before falling back to the built-in; a scalar
-binding is not callable. Built-ins can be captured as unary function values.
+Capitalized scalar built-ins are reserved and can be captured as unary function
+values. Lowercase names are available for user definitions; a scalar binding is
+not callable.
 The principal complex branches apply; exact undefined results produce errors.
 Plain scalar names are not silently assumed real.
 
-## `sin`
+## `Sin`
 
-<!-- catalog: sin -->
+<!-- catalog: Sin -->
 
-**Signature:** `sin(x)`. **Category:** function.
+**Signature:** `Sin(x)`. **Category:** function.
 
 Sine of a scalar, vector or matrix (entrywise for numeric structures). Unary; numeric vectors and matrices are mapped entrywise.
 
@@ -23,14 +23,14 @@ Sine of a scalar, vector or matrix (entrywise for numeric structures). Unary; nu
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-sin(pi/2) # => 1
+Sin(pi/2) # => 1
 ```
 
-## `cos`
+## `Cos`
 
-<!-- catalog: cos -->
+<!-- catalog: Cos -->
 
-**Signature:** `cos(x)`. **Category:** function.
+**Signature:** `Cos(x)`. **Category:** function.
 
 Cosine; exact symbolic arithmetic is preserved. Unary; numeric vectors and matrices are mapped entrywise.
 
@@ -39,14 +39,14 @@ Cosine; exact symbolic arithmetic is preserved. Unary; numeric vectors and matri
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-cos(pi) # => -1
+Cos(pi) # => -1
 ```
 
-## `tan`
+## `Tan`
 
-<!-- catalog: tan -->
+<!-- catalog: Tan -->
 
-**Signature:** `tan(x)`. **Category:** function.
+**Signature:** `Tan(x)`. **Category:** function.
 
 Tangent; poles remain domain errors. Unary; numeric vectors and matrices are mapped entrywise; undefined poles error.
 
@@ -55,14 +55,14 @@ Tangent; poles remain domain errors. Unary; numeric vectors and matrices are map
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-tan(pi/4) # => 1
+Tan(pi/4) # => 1
 ```
 
-## `asin`
+## `Asin`
 
-<!-- catalog: asin -->
+<!-- catalog: Asin -->
 
-**Signature:** `asin(x)`. **Category:** function.
+**Signature:** `Asin(x)`. **Category:** function.
 
 Principal inverse sine. Principal branch; unary scalar or numeric structure.
 
@@ -71,14 +71,14 @@ Principal inverse sine. Principal branch; unary scalar or numeric structure.
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-asin(1) # => pi/2
+Asin(1) # => pi/2
 ```
 
-## `acos`
+## `Acos`
 
-<!-- catalog: acos -->
+<!-- catalog: Acos -->
 
-**Signature:** `acos(x)`. **Category:** function.
+**Signature:** `Acos(x)`. **Category:** function.
 
 Principal inverse cosine. Principal branch; unary scalar or numeric structure.
 
@@ -87,14 +87,14 @@ Principal inverse cosine. Principal branch; unary scalar or numeric structure.
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-acos(1) # => 0
+Acos(1) # => 0
 ```
 
-## `atan`
+## `Atan`
 
-<!-- catalog: atan -->
+<!-- catalog: Atan -->
 
-**Signature:** `atan(x)`. **Category:** function.
+**Signature:** `Atan(x)`. **Category:** function.
 
 Principal inverse tangent. Principal branch; unary scalar or numeric structure.
 
@@ -103,14 +103,14 @@ Principal inverse tangent. Principal branch; unary scalar or numeric structure.
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-atan(1) # => pi/4
+Atan(1) # => pi/4
 ```
 
-## `exp`
+## `Exp`
 
-<!-- catalog: exp -->
+<!-- catalog: Exp -->
 
-**Signature:** `exp(x)`. **Category:** function.
+**Signature:** `Exp(x)`. **Category:** function.
 
 Exponential function. Unary scalar or numeric structure.
 
@@ -119,14 +119,14 @@ Exponential function. Unary scalar or numeric structure.
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-exp(0) # => 1
+Exp(0) # => 1
 ```
 
-## `ln`
+## `Ln`
 
-<!-- catalog: ln -->
+<!-- catalog: Ln -->
 
-**Signature:** `ln(x)`. **Category:** function.
+**Signature:** `Ln(x)`. **Category:** function.
 
 Natural logarithm. One argument; natural logarithm; undefined results error.
 
@@ -135,14 +135,14 @@ Natural logarithm. One argument; natural logarithm; undefined results error.
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-ln(e) # => 1
+Ln(e) # => 1
 ```
 
-## `log`
+## `Log`
 
-<!-- catalog: log -->
+<!-- catalog: Log -->
 
-**Signature:** `log(x)`. **Category:** function.
+**Signature:** `Log(x)`. **Category:** function.
 
 Natural logarithm; this release accepts one argument. One argument only; same natural logarithm as ln.
 
@@ -151,14 +151,14 @@ Natural logarithm; this release accepts one argument. One argument only; same na
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-log(e) # => 1
+Log(e) # => 1
 ```
 
-## `sqrt`
+## `Sqrt`
 
-<!-- catalog: sqrt -->
+<!-- catalog: Sqrt -->
 
-**Signature:** `sqrt(x)`. **Category:** function.
+**Signature:** `Sqrt(x)`. **Category:** function.
 
 Principal square root; symbols stay complex unless explicitly assumed. Principal square root; symbols are complex unless explicitly constrained.
 
@@ -167,14 +167,14 @@ Principal square root; symbols stay complex unless explicitly assumed. Principal
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-sqrt(4) # => 2
+Sqrt(4) # => 2
 ```
 
-## `abs`
+## `Abs`
 
-<!-- catalog: abs -->
+<!-- catalog: Abs -->
 
-**Signature:** `abs(x)`. **Category:** function.
+**Signature:** `Abs(x)`. **Category:** function.
 
 Absolute value. Unary absolute value; symbols may remain complex.
 
@@ -183,5 +183,5 @@ Absolute value. Unary absolute value; symbols may remain complex.
 **Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-abs(-3) # => 3
+Abs(-3) # => 3
 ```

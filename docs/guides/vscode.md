@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`extensions/vscode/dist/lemma-math-0.7.0.vsix`. Reload the window if asked.
+`extensions/vscode/dist/lemma-math-0.9.0.vsix`. Reload the window if asked.
 This builds and installs locally; it does not publish to the Marketplace.
 
 Open [main.lemma](../../kernel/examples/main.lemma). The extension
@@ -72,12 +72,12 @@ definition whose value is an operation includes its target in the label.
 | Source form | Label |
 | --- | --- |
 | Value definition / function definition | DEFINITION / FUNCTION |
-| Prime, `diff`, `d/dx` | DERIVATIVE |
-| `integrate`, `lim`, `limit`, `sum` | INTEGRAL, LIMIT, SUM |
-| `solve`, `linsolve` | SOLVE, LINEAR SOLVE |
-| `simplify`, `expand`, `factor` | SIMPLIFY, EXPAND, FACTOR |
-| `approx`, `N` | APPROXIMATE |
-| `at`, `assuming` | SUBSTITUTE, ASSUMING |
+| Prime, `Diff`, `d/dx` | DERIVATIVE |
+| `Integrate`, `Limit`, `Sum` | INTEGRAL, LIMIT, SUM |
+| `Solve`, `Linsolve` | SOLVE, LINEAR SOLVE |
+| `Simplify`, `Expand`, `Factor` | SIMPLIFY, EXPAND, FACTOR |
+| `Approx` | APPROXIMATE |
+| `At`, `Assuming` | SUBSTITUTE, ASSUMING |
 | Other expressions | EVALUATE |
 
 The Infoview shows only the latest run of the current document. Each run

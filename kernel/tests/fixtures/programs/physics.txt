@@ -1,13 +1,13 @@
 # Momentum and velocity sensitivity from kinetic energy; mass is positive here.
 kinetic(mass,velocity) = mass*velocity^2/2
-momentum(mass,velocity) = diff(kinetic(mass,velocity),velocity)
-sensitivity(mass,velocity) = diff(momentum(mass,velocity),velocity)
+momentum(mass,velocity) = Diff(kinetic(mass,velocity),velocity)
+sensitivity(mass,velocity) = Diff(momentum(mass,velocity),velocity)
 momentum(3,4)
 sensitivity(3,4)
-work = integrate(2*x,x,0,3)
-at(diff(kinetic(mass,velocity),velocity),mass=3,velocity=4)
+work = Integrate(2*x,x,0,3)
+At(Diff(kinetic(mass,velocity),velocity),mass=3,velocity=4)
 
 # Sensitivity of exponential decay to its rate.
-remaining(rate,time) = exp(-rate*time)
-rate_sensitivity(rate,time) = diff(remaining(rate,time),rate)
-N(rate_sensitivity(0.5,2))
+remaining(rate,time) = Exp(-rate*time)
+rate_sensitivity(rate,time) = Diff(remaining(rate,time),rate)
+Approx(rate_sensitivity(0.5,2))

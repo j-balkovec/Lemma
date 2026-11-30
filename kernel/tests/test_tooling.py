@@ -86,23 +86,23 @@ def test_execution_returns_values_and_continues_after_line_errors() -> None:
         ("f(x)=x^2", "FUNCTION"),
         ("f'(x)", "DERIVATIVE"),
         ("g=f'", "DERIVATIVE → g"),
-        ("diff(x^2,x)", "DERIVATIVE"),
+        ("Diff(x^2,x)", "DERIVATIVE"),
         ("d/dx x^2", "DERIVATIVE"),
-        ("integrate(x,x)", "INTEGRAL"),
-        ("integrate x dx from 0 to 1", "INTEGRAL"),
-        ("lim x->0 x", "LIMIT"),
-        ("limit(x,x,0)", "LIMIT"),
-        ("sum(k,k,1,3)", "SUM"),
-        ("solve x=0 for x", "SOLVE"),
-        ("linsolve(A,b)", "LINEAR SOLVE"),
-        ("simplify(x)", "SIMPLIFY"),
-        ("expand(x)", "EXPAND"),
-        ("factor(x)", "FACTOR"),
-        ("approx(x)", "APPROXIMATE"),
-        ("N(x)", "APPROXIMATE"),
-        ("at(x,x=2)", "SUBSTITUTE"),
-        ("assuming(x,real(x))", "ASSUMING"),
-        ("1+diff(x,x)", "EVALUATE"),
+        ("Integrate(x,x)", "INTEGRAL"),
+        ("Integrate x dx from 0 to 1", "INTEGRAL"),
+        ("Limit x->0 x", "LIMIT"),
+        ("Limit(x,x,0)", "LIMIT"),
+        ("Sum(k,k,1,3)", "SUM"),
+        ("Solve x=0 for x", "SOLVE"),
+        ("Linsolve(A,b)", "LINEAR SOLVE"),
+        ("Simplify(x)", "SIMPLIFY"),
+        ("Expand(x)", "EXPAND"),
+        ("Factor(x)", "FACTOR"),
+        ("Approx(x)", "APPROXIMATE"),
+        ("Approx(x)", "APPROXIMATE"),
+        ("At(x,x=2)", "SUBSTITUTE"),
+        ("Assuming(x,real(x))", "ASSUMING"),
+        ("1+Diff(x,x)", "EVALUATE"),
     ],
 )
 def test_operation_labels_follow_outermost_ast(source: str, label: str) -> None:
@@ -205,7 +205,7 @@ def test_reserved_definition_checks_and_source_document_identity() -> None:
 
 
 def test_alias_source_widths_and_partial_parameters_use_original_spans() -> None:
-    result = analyze([{"uri": "x", "text": "θ=3\nf(θ)=θ+\ng=sin"}])
+    result = analyze([{"uri": "x", "text": "θ=3\nf(θ)=θ+\ng=Sin"}])
     assert result["symbols"][0]["name"] == "theta"
     assert result["symbols"][0]["endColumn"] == 2
     partial = result["symbols"][1]
@@ -246,7 +246,7 @@ def test_help_catalog_matches_implemented_vocabulary() -> None:
         STRUCTURED_NAMES
         | FORMS
         | KEYWORDS
-        | {"N", "pi", "e", "i", "inf", "piecewise", "assuming"}
+        | {"pi", "e", "i", "inf", "Piecewise", "Assuming"}
         <= names
     )
     assert {entry.name for entry in entries if entry.kind == "declaration"} == {

@@ -8,12 +8,12 @@ from lemma_math import ErrorResult, FunctionValue, MathResult, Session, ValueRes
 @pytest.mark.parametrize(
     ("expression", "symbols"),
     [
-        ("diff(vector([t*x^2]),x)", {"x"}),
-        ("integrate(vector([t*x^2]),x)", {"x"}),
-        ("integrate(diff(vector([t*x^2]),x),x,0,1)", set()),
-        ("at(diff(vector([t*x^2]),x),x=2)", set()),
-        ("diff(vector([t*x^2]),x)+x", {"x"}),
-        ("integrate(vector([t*x]),x,0,y)", {"y"}),
+        ("Diff(Vector([t*x^2]),x)", {"x"}),
+        ("Integrate(Vector([t*x^2]),x)", {"x"}),
+        ("Integrate(Diff(Vector([t*x^2]),x),x,0,1)", set()),
+        ("At(Diff(Vector([t*x^2]),x),x=2)", set()),
+        ("Diff(Vector([t*x^2]),x)+x", {"x"}),
+        ("Integrate(Vector([t*x]),x,0,y)", {"y"}),
     ],
 )
 def test_calculus_metadata_separates_local_symbols_from_captured_values(
@@ -30,7 +30,7 @@ def test_calculus_metadata_separates_local_symbols_from_captured_values(
 def test_calculus_metadata_does_not_capture_a_later_global_assignment() -> None:
     session = Session()
     session.evaluate("x=2")
-    session.evaluate("f(t)=diff(vector([t*x^2]),x)+x")
+    session.evaluate("f(t)=Diff(Vector([t*x^2]),x)+x")
     session.evaluate("x=99")
     result = session.eval_line("f(3)")
     assert isinstance(result, MathResult), result
@@ -41,14 +41,14 @@ def test_repeated_structured_derivative_aliases_show_captured_derivative_source(
     None
 ):
     session = Session()
-    session.evaluate("f(t)=vector([t,t^3])")
+    session.evaluate("f(t)=Vector([t,t^3])")
     first = session.eval_line("g=f'")
-    session.evaluate("f(t)=vector([9])")
+    session.evaluate("f(t)=Vector([9])")
     second = session.eval_line("h=g'")
     assert isinstance(first, MathResult), first
     assert isinstance(second, MathResult), second
-    assert first.text == "g(t) = diff(vector([t,t^3]),t)"
-    assert second.text == "h(t) = diff(diff(vector([t,t^3]),t),t)"
+    assert first.text == "g(t) = diff(Vector([t,t^3]),t)"
+    assert second.text == "h(t) = diff(diff(Vector([t,t^3]),t),t)"
     result = session.eval_line("h(2)")
     assert isinstance(result, MathResult), result
     assert result.text == "vector([0, 12])"
@@ -60,9 +60,9 @@ def test_repeated_structured_derivative_aliases_show_captured_derivative_source(
         ("v[k]", "x", "x"),
         ("v[k]", "_x", "_x"),
         ("v[k]", "x+1", "x + 1"),
-        ("row(v,k)", "x", "x"),
-        ("column(v,k)", "x+1", "x + 1"),
-        ("at(v[k],x=1)", "x", "x"),
+        ("Row(v,k)", "x", "x"),
+        ("Column(v,k)", "x+1", "x + 1"),
+        ("At(v[k],x=1)", "x", "x"),
     ],
 )
 def test_hygienic_index_errors_keep_original_argument_names(
@@ -70,7 +70,7 @@ def test_hygienic_index_errors_keep_original_argument_names(
 ) -> None:
     session = Session()
     session.evaluate(f"f(v,k)={body}", line=4)
-    container = "matrix([[1]])" if body.startswith(("row", "column")) else "vector([1])"
+    container = "Matrix([[1]])" if body.startswith(("Row", "Column")) else "Vector([1])"
     result = session.evaluate(f"  f({container},{argument})", line=9)
     assert isinstance(result, ErrorResult), result
     assert result.error.message == (
@@ -87,7 +87,7 @@ def test_hygienic_index_errors_keep_original_argument_names(
     )
 
 
-@pytest.mark.parametrize("source", ["tan(vector([0,pi/2]))", "tan(matrix([[pi/2]]))"])
+@pytest.mark.parametrize("source", ["Tan(Vector([0,pi/2]))", "Tan(Matrix([[pi/2]]))"])
 def test_invalid_lifted_builtin_leaves_use_the_callee_range(source: str) -> None:
     result = Session().evaluate("\t" + source, line=7)
     assert isinstance(result, ErrorResult), result
@@ -99,21 +99,21 @@ def test_invalid_lifted_builtin_leaves_use_the_callee_range(source: str) -> None
     )
 
 
-@pytest.mark.parametrize("binding", ["[9]", "vector([9])", "matrix([[9]])"])
+@pytest.mark.parametrize("binding", ["[9]", "Vector([9])", "Matrix([[9]])"])
 def test_substitution_binders_shadow_outer_collections_without_mutation(
     binding: str,
 ) -> None:
     session = Session()
     session.eval_line(f"x={binding}")
     original = session.eval_line("x")
-    result = session.eval_line("at(vector([x^2]),x=2)")
+    result = session.eval_line("At(Vector([x^2]),x=2)")
     assert isinstance(result, MathResult), result
     assert result.text == "vector([4])"
     assert session.eval_line("x") == original
 
 
 def test_structured_substitution_replacements_still_require_scalars() -> None:
-    result = Session().evaluate("at(vector([x]),x=vector([1]))")
+    result = Session().evaluate("At(Vector([x]),x=Vector([1]))")
     assert isinstance(result, ErrorResult), result
     assert result.error.message == "A scalar expression is required."
 
@@ -131,7 +131,7 @@ def test_nested_function_index_diagnostics_preserve_original_symbol_names(
     if depth == 3:
         session.evaluate("h(v,k)=g(v,k)")
     name = "g" if depth == 2 else "h"
-    result = session.evaluate(f"{name}(vector([1]),{argument})")
+    result = session.evaluate(f"{name}(Vector([1]),{argument})")
     assert isinstance(result, ErrorResult), result
     assert result.error.message == (
         f"Index must be a concrete exact integer; got {display}."
@@ -141,9 +141,9 @@ def test_nested_function_index_diagnostics_preserve_original_symbol_names(
 @pytest.mark.parametrize(
     ("body", "expected"),
     [
-        ("diff(vector([a*x]),x)", "vector([x])"),
-        ("integrate(vector([a+x]),x,0,1)", "vector([x + 1/2])"),
-        ("sum(vector([a+x]),x,1,2)", "vector([2*x + 3])"),
+        ("Diff(Vector([a*x]),x)", "vector([x])"),
+        ("Integrate(Vector([a+x]),x,0,1)", "vector([x + 1/2])"),
+        ("Sum(Vector([a+x]),x,1,2)", "vector([2*x + 3])"),
     ],
 )
 def test_nested_function_argument_symbols_remain_free_under_binders(

@@ -17,14 +17,18 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`dist/lemma-math-0.7.0.vsix`. This creates a local package; it does not publish to
+`dist/lemma-math-0.9.0.vsix`. This creates a local package; it does not publish to
 the Marketplace.
 
-Open `kernel/examples/editor-tour.lemma`. The extension discovers `kernel/.venv`
+Open `kernel/examples/main.lemma`. The extension discovers `kernel/.venv`
 or `.venv` beneath the workspace. Otherwise, use **Lemma: Configure Python
 Interpreter** and select Python with SymPy installed. The VSIX contains a
 generated copy of the maintained Python sources, so another workspace does not
 need a Lemma checkout.
+
+Built-in names are capitalized (for example, `Sin`, `Diff`, and `Integrate`).
+Lowercase names belong to user definitions; old lowercase built-in spellings
+are no longer aliases.
 
 ## Editing and running
 
@@ -90,10 +94,9 @@ The [info panel plan](../../docs/plans/info-panel.md) describes the next host mi
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.7.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.9.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
-**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
-shows the results in the Infoview. If Python or SymPy is
+**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Infoview shows the results beside the editor. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.
 

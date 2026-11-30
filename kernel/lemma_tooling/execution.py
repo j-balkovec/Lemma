@@ -49,7 +49,7 @@ def operation_label(statement: Statement | None) -> str:
     if isinstance(node, (FunctionReference, Call)) and node.primes:
         label = "DERIVATIVE"
     elif isinstance(node, Call):
-        label = {"linsolve": "LINEAR SOLVE", "N": "APPROXIMATE"}.get(node.name)
+        label = {"Linsolve": "LINEAR SOLVE"}.get(node.name)
     elif isinstance(node, Transform):
         label = {
             "simplify": "SIMPLIFY",

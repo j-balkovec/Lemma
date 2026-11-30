@@ -162,6 +162,38 @@ def _name(name: str) -> str:
 
 
 def _function_name(name: str) -> str:
+    conventional = {
+        "Sin": r"\sin",
+        "Cos": r"\cos",
+        "Tan": r"\tan",
+        "Asin": r"\arcsin",
+        "Acos": r"\arccos",
+        "Atan": r"\arctan",
+        "Exp": r"\exp",
+        "Ln": r"\ln",
+        "Log": r"\log",
+    }
+    if name in conventional:
+        return conventional[name]
+    if name in {
+        "Vector",
+        "Matrix",
+        "Dot",
+        "Matmul",
+        "Transpose",
+        "Conjugate",
+        "Asrow",
+        "Ascolumn",
+        "Row",
+        "Column",
+        "Linsolve",
+        "Total",
+        "Mean",
+        "Length",
+        "Shape",
+        "Map",
+    }:
+        name = name.lower()
     if len(name) == 1:
         return _name(name)
     return r"\operatorname{" + name.replace("_", r"\_") + "}"

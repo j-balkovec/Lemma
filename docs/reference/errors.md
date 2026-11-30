@@ -51,7 +51,7 @@ The cause/context identifies the failing stage; the linked source contains the p
 
 | Message | Cause/context | Repair |
 | --- | --- | --- |
-| `{name.name!r} is reserved.` | [Defining a reserved name](../../kernel/lemma_math/evaluator.py#L74) | Choose a different name; constant redefinition is not specified yet. |
+| `{name.name!r} is reserved.` | [Defining a reserved name](../../kernel/lemma_math/evaluator.py#L74) | Choose a different name; built-in names and constants are reserved. |
 | `A derivative function requires a defined function.` | [Evaluating a value](../../kernel/lemma_math/evaluator.py#L194) | Define {name}(x) first, then use {name}' or {name}'(x). |
 | `This operation does not support conditional values yet.` | [Expecting a mathematical value](../../kernel/lemma_math/evaluator.py#L258) | Substitute values satisfying all requirements first, or use a supported scalar operation. |
 | `A Boolean value cannot be used as a mathematical operand.` | [Expecting a mathematical value](../../kernel/lemma_math/evaluator.py#L265) | Use predicates as conditions; use scalar expressions for arithmetic and collections. |
@@ -62,12 +62,9 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `A Boolean condition is required.` | [Expecting a Boolean condition](../../kernel/lemma_math/evaluator.py#L330) | Use true, false, or a comparison such as x>0. |
 | `Assumption scopes require a scalar or Boolean result.` | [Evaluating an assumption scope](../../kernel/lemma_math/evaluator.py#L359) | Put the scope on individual scalar expressions, not a collection or function. |
 | `A scalar expression is required.` | [Expecting a scalar expression](../../kernel/lemma_math/evaluator.py#L413) | Use a scalar value; this argument cannot be a collection. |
-| `Piecewise needs branches and a fallback.` | [Resolving a name](../../kernel/lemma_math/evaluator.py#L423) | Use piecewise(value, condition, fallback). |
-| `Numeric approximation needs an argument.` | [Resolving a name](../../kernel/lemma_math/evaluator.py#L430) | Use N(expr), such as N(pi). |
+| `Piecewise needs branches and a fallback.` | [Resolving a name](../../kernel/lemma_math/evaluator.py#L423) | Use Piecewise(value, condition, fallback). |
 | `A joined name is ambiguous with existing definitions.` | [Resolving a name](../../kernel/lemma_math/evaluator.py#L446) | Write {left} {right} for multiplication, or define {node.name} explicitly. |
 | `Primes on structured built-ins are not supported.` | [Resolving a function call](../../kernel/lemma_math/evaluator.py#L455) | Define f(t) with a scalar parameter, then use f'(t). |
-| `Numeric approximation cannot be differentiated with primes.` | [Resolving a function call](../../kernel/lemma_math/evaluator.py#L469) | Use N(expr) for approximation, or differentiate the exact expression first. |
-| `Incorrect number of approximation arguments.` | [Resolving a function call](../../kernel/lemma_math/evaluator.py#L475) | Call N with 1 argument, such as N(pi). |
 | `{node.name!r} is not a defined function.` | [Resolving a function call](../../kernel/lemma_math/evaluator.py#L503) | For multiplication write {node.name} {node.argument_source} or {node.name}*{node.argument_source}; otherwise define the function first. |
 | `Incorrect number of function arguments.` | [Calling a function](../../kernel/lemma_math/evaluator.py#L531) | Call {node.name} with {len(function.parameters)} argument(s). |
 | `A Boolean function cannot be differentiated.` | [Evaluating a structured or conditional function](../../kernel/lemma_math/evaluator.py#L585) | Differentiate a scalar-valued function instead. |
@@ -81,9 +78,9 @@ The cause/context identifies the failing stage; the linked source contains the p
 
 | Message | Cause/context | Repair |
 | --- | --- | --- |
-| `Invalid assuming form.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L36) | Use assuming(expr, real(x), positive(y), ...) with 1 to 32 declarations and no primes. |
+| `Invalid assuming form.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L36) | Use Assuming(expr, real(x), positive(y), ...) with 1 to 32 declarations and no primes. |
 | `Invalid assumption declaration.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L51) | Use real(x), positive(x), negative(x), or integer(x) with one bare name. |
-| `Invalid piecewise form.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L67) | Use piecewise(value, condition, ..., fallback) without primes. |
+| `Invalid piecewise form.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L67) | Use Piecewise(value, condition, ..., fallback) without primes. |
 | `A piecewise expression has too many branches; the limit is 64.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L77) | Split the calculation into smaller named functions. |
 | `A mathematical form cannot be differentiated with primes.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L92) | Use diff(expr,x) around the completed expression. |
 | `Incorrect number of arguments for {call.name}.` | [Checking a form's argument count](../../kernel/lemma_math/forms.py#L139) | Use {call.name} with {counts} {'argument' if expected == (1,) else 'arguments'}.{hint} |
@@ -123,8 +120,8 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `Missing integration differential.` | [Parsing an integral](../../kernel/lemma_math/parser.py#L144) | Write an expression followed by dx or d variable. |
 | `Invalid derivative variable.` | [Parsing a derivative](../../kernel/lemma_math/parser.py#L202) | Use a variable: d/dx expr, or d/d velocity expr for a multi-letter name. |
 | `Derivative order syntax is not specified.` | [Parsing derivative-order notation](../../kernel/lemma_math/parser.py#L214) | Use d/dx expr for now; higher-order and mixed derivative syntax needs a spec decision. |
-| `Ambiguous limit bound.` | [Parsing or evaluating a limit](../../kernel/lemma_math/parser.py#L244) | Put compound bounds in parentheses: lim x->(a+1) expr; one-sided syntax is not specified. |
-| `The limit bound and body run together.` | [Parsing or evaluating a limit](../../kernel/lemma_math/parser.py#L250) | Separate the bound and body with a space: lim x->0 sin(x). |
+| `Ambiguous limit bound.` | [Parsing or evaluating a limit](../../kernel/lemma_math/parser.py#L244) | Put compound bounds in parentheses: Limit x->(a+1) expr; one-sided syntax is not specified. |
+| `The limit bound and body run together.` | [Parsing or evaluating a limit](../../kernel/lemma_math/parser.py#L250) | Separate the bound and body with a space: Limit x->0 Sin(x). |
 | `Ambiguous differential name.` | [Parsing an integration variable](../../kernel/lemma_math/parser.py#L287) | Write d {last.text} for that name, or d {last.text[1:]} with a space. |
 
 ## Pratt
@@ -141,7 +138,7 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `Ambiguous multiplication after division.` | [Parsing an expression](../../kernel/lemma_math/pratt.py#L169) | Use parentheses or an explicit *: (1/2)*x or 1/(2*x). |
 | `List literals are not implicit multiplication operands.` | [Parsing an expression](../../kernel/lemma_math/pratt.py#L176) | Use an explicit operator and convert scalar lists with vector(...) or matrix(...). |
 | `Expected an expression.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L207) | Add the missing operand, for example x^2. |
-| `A command cannot be used as an expression.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L237) | Write each command on its own line, or use forms such as diff(expr,x) and N(expr). |
+| `A command cannot be used as an expression.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L237) | Write each command on its own line, or use forms such as Diff(expr,x) and Approx(expr). |
 | `Nested derivative syntax is not specified.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L243) | Use one d/dx command; higher-order and mixed derivatives need a spec decision. |
 | `Expected an expression.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L249) | Add an operand; unary + is unsupported, so write x^2 rather than x^+2. |
 | `Substitution cannot be differentiated with primes.` | [Parsing a name or call](../../kernel/lemma_math/pratt.py#L264) | Use diff(at(expr,x=value),x) around the completed expression. |

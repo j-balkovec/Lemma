@@ -63,14 +63,14 @@ from lemma_math.parser import parse_line
             Group(Name("x", Position(1, 2)), Position(1, 1)),
         ),
         (
-            "diff(x,x)",
+            "Diff(x,x)",
             OperationExpr(
                 Derivative(Name("x", Position(1, 6)), Name("x", Position(1, 8))),
                 Position(1, 1),
             ),
         ),
         (
-            "at(x,x=2)",
+            "At(x,x=2)",
             Substitute(
                 Name("x", Position(1, 4)),
                 (Binding(Name("x", Position(1, 6)), Number("2", Position(1, 8))),),

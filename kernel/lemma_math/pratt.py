@@ -237,7 +237,7 @@ class PrattParser:
                     fail(
                         "A command cannot be used as an expression.",
                         token.position,
-                        "Write each command on its own line, or use forms such as diff(expr,x) and N(expr).",
+                        "Write each command on its own line, or use forms such as Diff(expr,x) and Approx(expr).",
                     )
                 if self._starts_derivative(self._index - 1):
                     fail(
@@ -259,12 +259,12 @@ class PrattParser:
             primes += 1
         if self._at("(") and not self._peek().space_before:
             opening = self._take()
-            if token.text == "at":
+            if token.text == "At":
                 if primes:
                     fail(
                         "Substitution cannot be differentiated with primes.",
                         token.position,
-                        "Use diff(at(expr,x=value),x) around the completed expression.",
+                        "Use Diff(At(expr,x=value),x) around the completed expression.",
                     )
                 return self._substitution(token, opening)
             arguments: list[Expr] = []
@@ -337,7 +337,7 @@ class PrattParser:
                 fail(
                     "Index ranges are not supported in v0.3.",
                     token.position,
-                    "Use individual 1-based indices, row(A,i), or column(A,j).",
+                    "Use individual 1-based indices, Row(A,i), or Column(A,j).",
                     span=self._span(token.position, token),
                 )
 
@@ -350,12 +350,12 @@ class PrattParser:
 
     def _substitution(self, token: Token, opening: Token) -> Substitute:
         expression = self._expression()
-        self._expect(",", "Add at least one binding: at(expr,x=value).")
+        self._expect(",", "Add at least one binding: At(expr,x=value).")
         bindings: list[Binding] = []
         targets: set[str] = set()
         while True:
             target = self._name(
-                "Write a target name in each binding: at(expr,x=value)."
+                "Write a target name in each binding: At(expr,x=value)."
             )
             if target.name in targets:
                 fail(

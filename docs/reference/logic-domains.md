@@ -8,34 +8,34 @@ Each `lemma` block is independent; the comment after `=>` is the exact text resu
 operands when their non-realness is known. Unknown predicates remain symbolic.
 Logic uses true, false and unresolved values with left-to-right short circuit:
 false `and` and true `or` skip the right side. Numbers are not implicitly
-Booleans. `piecewise` selects in source order and evaluates only branches that
-may be active; its final fallback is mandatory. `assuming` introduces local
+Booleans. `Piecewise` selects in source order and evaluates only branches that
+may be active; its final fallback is mandatory. `Assuming` introduces local
 facts and preserves unresolved requirements in the result, including through
 supported arithmetic and transformations. It does not change global bindings
 or silently make all symbols real. Conditional collections, conditional
 calculus and conditional solving are not supported in this release.
 
-## `piecewise`
+## `Piecewise`
 
-<!-- catalog: piecewise -->
+<!-- catalog: Piecewise -->
 
-**Signature:** `piecewise(value, condition, ..., fallback)`. **Category:** function.
+**Signature:** `Piecewise(value, condition, ..., fallback)`. **Category:** function.
 
 Ordered scalar branches with an explicit fallback; known inactive branches are skipped. Odd argument count, at least three; at most 64 branch pairs; conditions are checked in order and inactive branches skipped.
 
 **Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
 
-**Related errors:** `Invalid piecewise form.` or `A Boolean condition is required.`; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid Piecewise form.` or `A Boolean condition is required.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-piecewise(2,x>0,0) # => Piecewise((2, x > 0), (0, True))
+Piecewise(2,x>0,0) # => Piecewise((2, x > 0), (0, True))
 ```
 
-## `assuming`
+## `Assuming`
 
-<!-- catalog: assuming -->
+<!-- catalog: Assuming -->
 
-**Signature:** `assuming(expr, real(x), ...)`. **Category:** function.
+**Signature:** `Assuming(expr, real(x), ...)`. **Category:** function.
 
 Scope finite-real/sign/integer facts and retain unresolved requirements. One expression and 1–32 contextual declarations; retained unknown facts are limited to 128.
 
@@ -44,7 +44,7 @@ Scope finite-real/sign/integer facts and retain unresolved requirements. One exp
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-assuming(sqrt(x^2),positive(x)) # => x where positive(x)
+Assuming(Sqrt(x^2),positive(x)) # => x where positive(x)
 ```
 
 ## `true`
@@ -140,7 +140,7 @@ Contextual real declaration inside assuming(...); this is not a global builtin f
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-assuming(sqrt(x^2),real(x)) # => Abs(x) where real(x)
+Assuming(Sqrt(x^2),real(x)) # => Abs(x) where real(x)
 ```
 
 ## `positive`
@@ -156,7 +156,7 @@ Contextual positive declaration inside assuming(...); this is not a global built
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-assuming(sqrt(x^2),positive(x)) # => x where positive(x)
+Assuming(Sqrt(x^2),positive(x)) # => x where positive(x)
 ```
 
 ## `negative`
@@ -172,7 +172,7 @@ Contextual negative declaration inside assuming(...); this is not a global built
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-assuming(sqrt(x^2),negative(x)) # => -x where negative(x)
+Assuming(Sqrt(x^2),negative(x)) # => -x where negative(x)
 ```
 
 ## `integer`
@@ -188,5 +188,5 @@ Contextual integer declaration inside assuming(...); this is not a global builti
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-assuming(sqrt(x^2),integer(x)) # => Abs(x) where integer(x)
+Assuming(Sqrt(x^2),integer(x)) # => Abs(x) where integer(x)
 ```

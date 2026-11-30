@@ -14,13 +14,13 @@ from lemma_math import ErrorResult, MathResult, Session
     [
         ("f(x) = x^2\nf'(x)", "2*x", "2 x"),
         (
-            "f(x) = x^2 sin(x)\nf'(x)",
+            "f(x) = x^2 Sin(x)\nf'(x)",
             "x**2*cos(x) + 2*x*sin(x)",
             r"x^{2} \cos{\left(x \right)} + 2 x \sin{\left(x \right)}",
         ),
-        ("integrate x^2 dx", "x**3/3", r"\frac{x^{3}}{3}"),
+        ("Integrate x^2 dx", "x**3/3", r"\frac{x^{3}}{3}"),
         (
-            "solve x^2 - 4 = 0 for x",
+            "Solve x^2 - 4 = 0 for x",
             "x = -2, x = 2",
             r"x = -2, \quad x = 2",
         ),
@@ -40,8 +40,8 @@ def test_s3_math_results(source: str, text: str, latex: str) -> None:
         ("f(x) = x^ + 2", 1, 11),
         ("a = 3\nb = (a + 2", 2, 11),
         ("x $ 2", 1, 3),
-        ("solve x^2 - 4 for x", 1, 15),
-        ("integrate x^2", 1, 14),
+        ("Solve x^2 - 4 for x", 1, 15),
+        ("Integrate x^2", 1, 14),
     ],
 )
 def test_s3_syntax_errors_have_locations(source: str, line: int, column: int) -> None:
@@ -56,9 +56,9 @@ def test_s3_syntax_errors_have_locations(source: str, line: int, column: int) ->
     "source",
     [
         "f(x) = x^2\nf'(x)",
-        "f(x) = x^2 sin(x)\nf'(x)",
-        "integrate x^2 dx",
-        "solve x^2 - 4 = 0 for x",
+        "f(x) = x^2 Sin(x)\nf'(x)",
+        "Integrate x^2 dx",
+        "Solve x^2 - 4 = 0 for x",
     ],
 )
 def test_s3_warm_p95_under_200_ms(source: str) -> None:
@@ -76,6 +76,6 @@ def test_s3_warm_p95_under_200_ms(source: str) -> None:
 
 
 def test_error_does_not_stop_later_lines() -> None:
-    results = Session().run("f(x) = x^\nintegrate x^2 dx")
+    results = Session().run("f(x) = x^\nIntegrate x^2 dx")
     assert isinstance(results[0], ErrorResult)
     assert isinstance(results[1], MathResult)

@@ -1,13 +1,13 @@
-# Exact solve, matrix right-hand sides, symbolic substitution, and residuals.
-coefficients = matrix([[3,1],[1,2]])
-rhs = vector([9,8])
-solution = linsolve(coefficients,rhs)
+# Exact Solve, Matrix right-hand sides, symbolic substitution, and residuals.
+coefficients = Matrix([[3,1],[1,2]])
+rhs = Vector([9,8])
+solution = Linsolve(coefficients,rhs)
 residual = coefficients*solution-rhs
-rhs_columns = matrix([[9,1],[8,0]])
-solutions = linsolve(coefficients,rhs_columns)
-symbolic = matrix([[t,1],[0,1]])
-numeric = at(symbolic,t=2)
-numeric_solution = linsolve(numeric,vector([5,1]))
+rhs_columns = Matrix([[9,1],[8,0]])
+solutions = Linsolve(coefficients,rhs_columns)
+symbolic = Matrix([[t,1],[0,1]])
+numeric = At(symbolic,t=2)
+numeric_solution = Linsolve(numeric,Vector([5,1]))
 first_component = solution[1]
-second_row = row(coefficients,2)
-shape(solutions)
+second_row = Row(coefficients,2)
+Shape(solutions)

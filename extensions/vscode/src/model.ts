@@ -125,7 +125,7 @@ export function wordAt(
         π: 'pi',
         θ: 'theta',
         '∞': 'inf',
-        '√': 'sqrt',
+        '√': 'Sqrt',
       };
       return {
         word: aliases[match[0]] ?? match[0],

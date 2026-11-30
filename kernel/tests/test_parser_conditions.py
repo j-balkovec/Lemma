@@ -78,7 +78,7 @@ def test_comparisons_bind_below_unchanged_arithmetic() -> None:
 
 
 def test_piecewise_lowers_ordered_pairs_and_fallback() -> None:
-    statement = parse_line("piecewise(1,true,2)", line=8)
+    statement = parse_line("Piecewise(1,true,2)", line=8)
     assert isinstance(statement, Evaluate)
     node = statement.expression
     assert isinstance(node, PiecewiseExpr)
@@ -116,13 +116,13 @@ def test_condition_diagnostics_preserve_original_code_point_spans(
     ) == (9, column, 9, end)
 
 
-@pytest.mark.parametrize("word", ["true", "false", "and", "or", "not", "piecewise"])
+@pytest.mark.parametrize("word", ["true", "false", "and", "or", "not", "Piecewise"])
 def test_new_reserved_names_are_rejected_as_parameters(word: str) -> None:
     assert isinstance(Session().evaluate(f"f({word})=1"), ErrorResult)
 
 
 def test_piecewise_branch_limit_is_checked_before_evaluation() -> None:
-    source = "piecewise(" + ",".join(["missing(x),true"] * 65) + ",0)"
+    source = "Piecewise(" + ",".join(["missing(x),true"] * 65) + ",0)"
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult)
     assert (
@@ -152,9 +152,9 @@ def test_condition_parser_handles_seeded_malformed_token_streams() -> None:
         "-",
         "^",
         "*",
-        "piecewise",
-        "at",
-        "solve",
+        "Piecewise",
+        "At",
+        "Solve",
         "(",
         ")",
         "[",

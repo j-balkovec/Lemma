@@ -1,12 +1,10 @@
-# Lemma v0.7 language reference
+# Lemma v0.9 language reference
 
-This reference describes the maintained v0.7 implementation, not the planned
-[v0.8 specification](../specs/v0.8.md); it will remain the v0.7 reference until
-v0.8 ships.
+This reference describes the v0.9 capitalization contract; see the [specification](../specs/v0.9.md).
 The plain-text program executes one line at a time, in order, in a session. Each
 `lemma` code block is an independent example: a `# =>` comment pins the exact
 plain-text result of the preceding expression. Error messages include a location
-and a suggested repair. The language version v0.7 is distinct from the VS Code
+and a suggested repair. The language version v0.9 is distinct from the VS Code
 extension version.
 
 - [Syntax and precedence](syntax.md)

@@ -8,13 +8,13 @@ are `EVALUATE`.
 
 | Form | Label |
 | --- | --- |
-| Prime, `diff`, `d/dx` | `DERIVATIVE` |
-| `integrate` | `INTEGRAL` |
-| `lim`, `limit` | `LIMIT` |
-| `sum` | `SUM` |
-| `solve` | `SOLVE` |
-| `linsolve` | `LINEAR SOLVE` |
-| `simplify`, `expand`, `factor` | `SIMPLIFY`, `EXPAND`, `FACTOR` |
-| `approx`, `N` | `APPROXIMATE` |
-| `at` | `SUBSTITUTE` |
-| `assuming` | `ASSUMING` |
+| Prime, `Diff`, `d/dx` | `DERIVATIVE` |
+| `Integrate` | `INTEGRAL` |
+| `Limit`, `Limit` | `LIMIT` |
+| `Sum` | `SUM` |
+| `Solve` | `SOLVE` |
+| `Linsolve` | `LINEAR SOLVE` |
+| `Simplify`, `Expand`, `Factor` | `SIMPLIFY`, `EXPAND`, `FACTOR` |
+| `Approx`, `Approx` | `APPROXIMATE` |
+| `At` | `SUBSTITUTE` |
+| `Assuming` | `ASSUMING` |

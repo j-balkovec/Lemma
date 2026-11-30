@@ -40,31 +40,32 @@ class _Parser(PrattParser):
         if self._ended():
             return Empty()
         if self._grouped_legacy_command():
-            return self._integral() if self._at("integrate") else self._summation()
+            return self._integral() if self._at("Integrate") else self._summation()
         if self._call_ahead(self._index + 1) and self._peek().text in {
-            "integrate",
-            "sum",
-            "simplify",
-            "expand",
-            "factor",
-            "approx",
+            "Integrate",
+            "Limit",
+            "Sum",
+            "Simplify",
+            "Expand",
+            "Factor",
+            "Approx",
         }:
             expression = self._expression()
             self._finish()
             return Evaluate(expression)
-        if self._at("integrate"):
+        if self._at("Integrate"):
             return self._integral()
-        if self._at("solve"):
+        if self._at("Solve"):
             return self._solve()
         if self._starts_derivative(self._index):
             return self._derivative()
-        if self._at("lim"):
+        if self._at("Limit"):
             return self._limit()
-        if self._at("sum"):
+        if self._at("Sum"):
             return self._summation()
-        if self._peek().text in {"simplify", "expand", "factor", "approx"}:
+        if self._peek().text in {"Simplify", "Expand", "Factor", "Approx"}:
             operation = Transform(
-                cast(TransformOperator, self._take().text), self._expression()
+                cast(TransformOperator, self._take().text.lower()), self._expression()
             )
             self._finish()
             return operation
@@ -78,7 +79,7 @@ class _Parser(PrattParser):
         return Evaluate(left)
 
     def _grouped_legacy_command(self) -> bool:
-        if self._peek().text not in {"integrate", "sum"} or not self._call_ahead(
+        if self._peek().text not in {"Integrate", "Sum"} or not self._call_ahead(
             self._index + 1
         ):
             return False
@@ -126,7 +127,7 @@ class _Parser(PrattParser):
         fail(
             "Invalid left side of definition.",
             left.position,
-            "Use a = expr or f(x) = expr; for equations use solve lhs = rhs for x.",
+            "Use a = expr or f(x) = expr; for equations use Solve lhs = rhs for x.",
         )
 
     def _integral(self) -> Integral:
@@ -219,7 +220,7 @@ class _Parser(PrattParser):
 
     def _limit(self) -> Limit:
         self._take()
-        variable = self._name("Write lim x->a expr.")
+        variable = self._name("Write Limit x->a expr.")
         self._expect("->", "Write the approach as x->a.")
         negative = self._take() if self._at("-") else None
         point = self._prefix()
@@ -244,13 +245,13 @@ class _Parser(PrattParser):
             fail(
                 "Ambiguous limit bound.",
                 self._peek().position,
-                "Put compound bounds in parentheses: lim x->(a+1) expr; one-sided syntax is not specified.",
+                "Put compound bounds in parentheses: Limit x->(a+1) expr; one-sided syntax is not specified.",
             )
         if not self._ended() and not self._peek().space_before:
             fail(
                 "The limit bound and body run together.",
                 self._peek().position,
-                "Separate the bound and body with a space: lim x->0 sin(x).",
+                "Separate the bound and body with a space: Limit x->0 Sin(x).",
             )
         expression = self._expression()
         self._finish()
@@ -260,7 +261,7 @@ class _Parser(PrattParser):
         self._take()
         expression = self._expression()
         self._expect(
-            ",", "Separate the summand and index with a comma: sum expr, k = a..b."
+            ",", "Separate the summand and index with a comma: Sum expr, k = a..b."
         )
         variable = self._name("Write an index name after the comma, such as k.")
         self._expect("=", "Write the index bounds as k = a..b.")
@@ -294,7 +295,7 @@ class _Parser(PrattParser):
     def _solve(self) -> Solve:
         keyword = self._take()
         left = self._expression()
-        self._expect("=", "Write solve lhs = rhs for x.")
+        self._expect("=", "Write Solve lhs = rhs for x.")
         right = self._expression()
         variable = None
         if self._at("for"):

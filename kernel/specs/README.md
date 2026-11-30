@@ -1,6 +1,6 @@
 # Language specifications
 
-The maintained release is **v0.7**. Read versions cumulatively: each extension
+The maintained release is **v0.9**. Read versions cumulatively: each extension
 states its compatibility changes and otherwise preserves earlier rules.
 
 | Version | Scope |
@@ -13,7 +13,7 @@ states its compatibility changes and otherwise preserves earlier rules.
 | [v0.6](v0.6.md) | Scoped finite-real/sign/integer assumptions and retained conditional scalars |
 | [v0.7](v0.7.md) | Exact calculation; removes visualization and frees `plot` as an ordinary name |
 | [v0.8](../../docs/specs/v0.8.md) | Specified, not implemented: canonical naming, migration, piecewise syntax, options and new exact operations |
-| [v0.9](../../docs/specs/v0.9.md) | In progress: canonical built-in capitalization without transitional aliases |
+| [v0.9](../../docs/specs/v0.9.md) | Canonical built-in capitalization without transitional aliases |
 
 Language-level decisions:
 

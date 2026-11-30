@@ -7,15 +7,15 @@ f(2)
 o(x) = f'(x)
 
 # Exact algebra and guarded domains
-A=matrix([[3,1],[1,2]])
-linsolve(A,vector([9,8]))
-assuming(sqrt(x^2),real(x))
+A=Matrix([[3,1],[1,2]])
+Linsolve(A,Vector([9,8]))
+Assuming(Sqrt(x^2),real(x))
 
 g(x, y)=x^3 + 2y^2 + 27pi
-diff(g(x,y), x)
-diff(g(x,y), y)
+Diff(g(x,y), x)
+Diff(g(x,y), y)
 
-l(x) = 1- exp(x)
+l(x) = 1- Exp(x)
 
-h(x) = diff(l(x), x)
-H(x) = integrate(h(x), x)
+h(x) = Diff(l(x), x)
+H(x) = Integrate(h(x), x)

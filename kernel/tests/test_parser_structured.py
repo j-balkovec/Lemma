@@ -96,7 +96,7 @@ def test_grouped_lists_are_not_implicit_multiplication_operands(source: str) -> 
 
 @pytest.mark.parametrize("operator", [".+", ".-", ".*", "./", ".^", "@"])
 def test_structured_operator_tokens_and_spans(operator: str) -> None:
-    result = expression(f"(a + b) {operator} vector([c,d])", 4)
+    result = expression(f"(a + b) {operator} Vector([c,d])", 4)
     assert isinstance(result, Binary)
     assert result.operator == operator
     assert result.position == Position(4, 9)
@@ -145,14 +145,14 @@ def test_index_ranges_have_the_specified_error_and_marker_span(source: str) -> N
     error = caught.value.error
     assert error.message == "Index ranges are not supported in v0.3."
     assert error.suggestion == (
-        "Use individual 1-based indices, row(A,i), or column(A,j)."
+        "Use individual 1-based indices, Row(A,i), or Column(A,j)."
     )
     assert (error.line, error.column) == (6, start)
     assert (error.end_line, error.end_column) == (6, start + len(marker))
 
 
 def test_existing_nodes_receive_half_open_original_code_point_spans() -> None:
-    result = expression("\tθ + -f''(at((x),x=2)) # tail", 8)
+    result = expression("\tθ + -f''(At((x),x=2)) # tail", 8)
     assert isinstance(result, Binary)
     assert result.span == span(2, 23, 8)
     assert isinstance(result.left, Name) and result.left.span == span(2, 3, 8)
@@ -174,7 +174,7 @@ def test_prime_reference_span_includes_primes() -> None:
 
 
 def test_special_forms_retain_full_call_spans() -> None:
-    result = expression("diff([x,x^2],x)")
+    result = expression("Diff([x,x^2],x)")
     assert isinstance(result, OperationExpr)
     assert result.span == span(1, 16)
     assert isinstance(result.operation, Derivative)
@@ -195,10 +195,10 @@ def test_definition_head_names_and_parameters_have_spans() -> None:
 @pytest.mark.parametrize(
     ("source", "kind"),
     [
-        ("integrate(x + 1) dx", Integral),
-        ("sum(k + 1), k = 1..3", Summation),
-        ("integrate([x,x^2]) dx", Integral),
-        ("sum([k,k^2]), k = 1..3", Summation),
+        ("Integrate(x + 1) dx", Integral),
+        ("Sum(k + 1), k = 1..3", Summation),
+        ("Integrate([x,x^2]) dx", Integral),
+        ("Sum([k,k^2]), k = 1..3", Summation),
     ],
 )
 def test_grouped_legacy_commands_remain_commands(
@@ -209,29 +209,29 @@ def test_grouped_legacy_commands_remain_commands(
     assert isinstance(result.expression, Group)
 
 
-@pytest.mark.parametrize("source", ["integrate(x,x)", "sum(x,k,1,3)"])
+@pytest.mark.parametrize("source", ["Integrate(x,x)", "Sum(x,k,1,3)"])
 def test_composable_calls_remain_expression_forms(source: str) -> None:
     assert isinstance(expression(source), OperationExpr)
 
 
 def test_structured_names_are_pure_reserved_vocabulary() -> None:
     assert STRUCTURED_NAMES == {
-        "vector",
-        "matrix",
-        "dot",
-        "matmul",
-        "transpose",
-        "conjugate",
-        "asrow",
-        "ascolumn",
-        "row",
-        "column",
-        "linsolve",
-        "total",
-        "mean",
-        "length",
-        "shape",
-        "map",
+        "Vector",
+        "Matrix",
+        "Dot",
+        "Matmul",
+        "Transpose",
+        "Conjugate",
+        "Asrow",
+        "Ascolumn",
+        "Row",
+        "Column",
+        "Linsolve",
+        "Total",
+        "Mean",
+        "Length",
+        "Shape",
+        "Map",
     }
 
 

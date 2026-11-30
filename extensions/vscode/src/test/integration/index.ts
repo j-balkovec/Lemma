@@ -40,7 +40,7 @@ export async function run(): Promise<void> {
       document.uri,
       position,
     );
-  assert.ok(completions?.items.some((item) => item.label === 'sin'));
+  assert.ok(completions?.items.some((item) => item.label === 'Sin'));
   assert.ok(completions?.items.some((item) => item.label === 'f'));
   const help = await vscode.commands.executeCommand<vscode.SignatureHelp>(
     'vscode.executeSignatureHelpProvider',

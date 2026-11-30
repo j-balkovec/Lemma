@@ -19,7 +19,7 @@ def text(session: Session, source: str) -> str:
         ("false", "false"),
         ("1==1", "true"),
         ("1!=1", "false"),
-        ("i==sqrt(-1)", "true"),
+        ("i==Sqrt(-1)", "true"),
         ("1/3<1/2", "true"),
         ("2<=2", "true"),
         ("2>3", "false"),
@@ -28,14 +28,14 @@ def text(session: Session, source: str) -> str:
         ("true or false and false", "true"),
         ("false and 1/0==0", "false"),
         ("true or 1/0==0", "true"),
-        ("piecewise(1/0,false,3)", "3"),
-        ("piecewise(3,true,1/0)", "3"),
-        ("piecewise(2,true,3,1/0==0,4)", "2"),
-        ("piecewise(-1,0<0,0,0==0,1)", "0"),
-        ("at(x>0,x=2)", "true"),
-        ("at(x<y,x=y,y=1)", "y < 1"),
-        ("at(piecewise(1/x,x!=0,0),x=0)", "0"),
-        ("at(piecewise(-x,x<0,x),x=-3)", "3"),
+        ("Piecewise(1/0,false,3)", "3"),
+        ("Piecewise(3,true,1/0)", "3"),
+        ("Piecewise(2,true,3,1/0==0,4)", "2"),
+        ("Piecewise(-1,0<0,0,0==0,1)", "0"),
+        ("At(x>0,x=2)", "true"),
+        ("At(x<y,x=y,y=1)", "y < 1"),
+        ("At(Piecewise(1/x,x!=0,0),x=0)", "0"),
+        ("At(Piecewise(-x,x<0,x),x=-3)", "3"),
     ],
 )
 def test_condition_acceptance(source: str, expected: str) -> None:
@@ -82,20 +82,20 @@ def test_three_valued_truth_table(left: str, right: str, operator: str) -> None:
     "source",
     [
         "true+1",
-        "sin(true)",
+        "Sin(true)",
         "[true]",
-        "vector([true])",
+        "Vector([true])",
         "[1][true]",
         "not 1",
         "1 and true",
-        "piecewise(1,2,0)",
+        "Piecewise(1,2,0)",
         "i<0",
-        "at(x<0,x=i)",
+        "At(x<0,x=i)",
         "0<x<1",
-        "piecewise(1,true)",
-        "piecewise'(1,true,0)",
-        "piecewise(1/0,x>0,0)",
-        "diff(piecewise(x,x>0,0),x)",
+        "Piecewise(1,true)",
+        "Piecewise'(1,true,0)",
+        "Piecewise(1/0,x>0,0)",
+        "Diff(Piecewise(x,x>0,0),x)",
     ],
 )
 def test_invalid_condition_programs_are_located_errors(source: str) -> None:
@@ -118,16 +118,16 @@ def test_predicate_value_has_unknown_truth_and_stable_presentation() -> None:
     assert result.value.free_symbols == frozenset({"x"})
     assert result.presentation.text == "p = x < 0"
     assert result.presentation.latex == "p = x < 0"
-    assert text(session, "at(p,x=1)") == "false"
-    assert text(session, "at(p,x=-1)") == "true"
+    assert text(session, "At(p,x=1)") == "false"
+    assert text(session, "At(p,x=-1)") == "true"
 
 
 def test_functions_choose_branches_before_evaluating_values() -> None:
     session = Session()
-    text(session, "safe(x)=piecewise(1/x,x!=0,0)")
+    text(session, "safe(x)=Piecewise(1/x,x!=0,0)")
     assert text(session, "safe(0)") == "0"
     assert text(session, "safe(2)") == "1/2"
-    text(session, "choose(p,x)=piecewise(x,p,0)")
+    text(session, "choose(p,x)=Piecewise(x,p,0)")
     assert text(session, "choose(true,7)") == "7"
     assert text(session, "choose(false,7)") == "0"
     text(session, "positive(x)=x>0")
@@ -139,7 +139,7 @@ def test_conditional_functions_capture_bindings_and_callees() -> None:
     session = Session()
     text(session, "a=2")
     text(session, "positive(t)=t>a")
-    text(session, "f(x)=piecewise(a*x,positive(x),a)")
+    text(session, "f(x)=Piecewise(a*x,positive(x),a)")
     text(session, "g=f")
     text(session, "a=9")
     text(session, "positive(t)=false")
@@ -165,5 +165,5 @@ def test_boolean_literal_rendering_is_owned_by_lemma() -> None:
 
 def test_legacy_equations_and_complex_defaults_remain() -> None:
     session = Session()
-    assert text(session, "solve x^2=4 for x") == "x = -2, x = 2"
-    assert text(session, "sqrt(x^2)") == "sqrt(x**2)"
+    assert text(session, "Solve x^2=4 for x") == "x = -2, x = 2"
+    assert text(session, "Sqrt(x^2)") == "sqrt(x**2)"
