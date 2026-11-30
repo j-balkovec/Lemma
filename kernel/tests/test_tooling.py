@@ -49,6 +49,14 @@ def test_analysis_is_parse_only_and_recovers_after_bad_lines(
     assert result["diagnostics"][0]["line"] == 3
 
 
+def test_worker_import_does_not_load_snapshot_cache_for_parse_only() -> None:
+    kernel = str(Path(__file__).parents[1])
+    program = "import sys; sys.path.insert(0, sys.argv[1]); import lemma_tooling.server; assert 'lemma_tooling.snapshot_cache' not in sys.modules"
+    subprocess.run(
+        [sys.executable, "-I", "-c", program, kernel], check=True, timeout=10
+    )
+
+
 def test_execution_returns_values_and_continues_after_line_errors() -> None:
     result = dispatch(
         {

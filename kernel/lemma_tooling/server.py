@@ -1,12 +1,16 @@
 """A bounded newline-JSON worker for editor analysis and explicit execution."""
 
+from __future__ import annotations
+
 import json
 import sys
 from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .analysis import MAX_SOURCE_BYTES, analyze
-from .snapshot_cache import SnapshotCache
+
+if TYPE_CHECKING:
+    from .snapshot_cache import SnapshotCache
 
 MAX_REQUEST_BYTES = MAX_SOURCE_BYTES * 8
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
@@ -102,7 +106,7 @@ def dispatch(
 
 def main() -> None:
     """Read bounded requests and flush one bounded response for each request."""
-    cache = SnapshotCache()
+    cache: SnapshotCache | None = None
     while True:
         raw = sys.stdin.buffer.readline(MAX_REQUEST_BYTES + 1)
         if not raw:
@@ -117,6 +121,15 @@ def main() -> None:
             try:
                 request = json.loads(raw)
                 streamed = 0
+                if (
+                    isinstance(request, dict)
+                    and request.get("method") == "run"
+                    and request.get("document") is not None
+                    and cache is None
+                ):
+                    from .snapshot_cache import SnapshotCache
+
+                    cache = SnapshotCache()
 
                 def emit(
                     line: int,
