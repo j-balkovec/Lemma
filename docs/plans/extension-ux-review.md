@@ -40,3 +40,83 @@ Status: review and proposals, not implemented features. The extension-host exerc
 
 - **Whole-file recomputation** (L; covered): editing the last line still runs every preceding line. Cache validated snapshots and restart at the first changed line, retaining revision and cancellation safeguards.
 - **Large result lists** (M; not covered): every run replaces the full inspector DOM, so a long file may make the panel sluggish. Measure representative workloads before adding incremental rendering or virtualization.
+
+## v0.9 source-review follow-up
+
+This follow-up is based on the extension source and the findings above, not a
+visual usability test of the installed VS Code window. These are proposals;
+item 3 identifies a likely v0.9 completion regression.
+
+### First run and setup
+
+1. **Guide the first run.** Replace the bare idle prompt with a short
+   first-run path: open a sample `.lemma` file, explain Workspace Trust, check
+   Python setup, then run the file. The current prompt is in
+   [`extension.ts`](../../extensions/vscode/src/extension.ts#L278).
+2. **Validate Python before saving it.** The interpreter picker currently
+   accepts any selected file and saves it without checking that it is an
+   executable Python interpreter with SymPy. Probe it first, reject
+   configuration files such as `pyvenv.cfg`, and show the detected path,
+   version and a targeted repair action. See
+   [`configurePython`](../../extensions/vscode/src/extension.ts#L919) and the
+   observed failure in the setup findings above.
+
+### Editing and help
+
+3. **Fix declaration completions after `Assuming`.** The language's v0.9
+   spelling is `Assuming`, but `isDeclarationContext` matches lowercase
+   `assuming`; its unit tests also cover only lowercase. This likely prevents
+   declaration suggestions such as `positive(x)` from appearing inside
+   `Assuming(...)`. Update the match and test the canonical spelling. See
+   [`model.ts`](../../extensions/vscode/src/model.ts#L200) and
+   [`model.test.ts`](../../extensions/vscode/src/test/unit/model.test.ts#L63).
+4. **Surface examples in context.** Completion, hover and signature help
+   already exist. Add short, relevant examples for assumptions, piecewise
+   expressions, solving and structured values so users can learn valid forms
+   without leaving the editor. See
+   [`extension.ts`](../../extensions/vscode/src/extension.ts#L781).
+
+### Running and feedback
+
+5. **Add an explicit cancel action and useful progress.** The status bar shows
+   that a run is active, and edits can cancel it, but there is no obvious
+   cancel control or current-line/elapsed-time feedback. Add a visible cancel
+   action and report meaningful progress. See
+   [`extension.ts`](../../extensions/vscode/src/extension.ts#L210) and
+   [`cancelRun`](../../extensions/vscode/src/extension.ts#L335).
+6. **Expose automatic-run mode.** `onType` is the default, but changing among
+   off, on-save and on-type requires finding the setting. Add a status-bar or
+   Infoview control that displays and switches the current mode. See
+   [`package.json`](../../extensions/vscode/package.json#L119).
+7. **Make stale results more precise.** Any edit marks the previous snapshot
+   stale. Identify the first changed line or which results no longer match,
+   and style stale state as a warning rather than an error. See
+   [`extension.ts`](../../extensions/vscode/src/extension.ts#L263) and
+   [`inspector.css`](../../extensions/vscode/src/webview/inspector.css#L45).
+
+### Infoview and results
+
+8. **Improve long-value handling and copying.** Add copy-as-text/LaTeX and
+   expandable or horizontally scrollable long values. The stylesheet defines
+   overflow behavior for `.value`, but the renderer's math span does not
+   currently apply that class. See
+   [`infoview.ts`](../../extensions/vscode/src/webview/infoview.ts#L45) and
+   [`inspector.css`](../../extensions/vscode/src/webview/inspector.css#L90).
+9. **Make large result sets navigable.** Add search or filtering for bindings
+   and results, with counts and compact grouping. Measure long files and
+   consider incremental rendering or virtualization: each update currently
+   replaces the entire Infoview DOM. See
+   [`render`](../../extensions/vscode/src/webview/infoview.ts#L84) and the
+   [`In scope` section](../../extensions/vscode/src/webview/infoview.ts#L107).
+
+### Accessibility
+
+10. **Announce dynamic state accessibly.** Add an `aria-live` region for run
+    state, timeouts and new errors; give source-navigation controls descriptive
+    accessible names and keep keyboard focus predictable. Math already has an
+    accessible label, but status updates are ordinary text. See
+    [`infoview.ts`](../../extensions/vscode/src/webview/infoview.ts#L90).
+
+Recommended starting order: validate interpreter selection, fix the
+`Assuming` completion regression, then add explicit run cancellation and
+progress.
