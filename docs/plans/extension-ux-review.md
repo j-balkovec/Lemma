@@ -44,8 +44,8 @@ Status: review and proposals, not implemented features. The extension-host exerc
 ## v0.9 source-review follow-up
 
 This follow-up is based on the extension source and the findings above, not a
-visual usability test of the installed VS Code window. These are proposals;
-item 3 identifies a likely v0.9 completion regression.
+visual usability test of the installed VS Code window. Items are proposals
+unless marked delivered.
 
 ### First run and setup
 
@@ -53,21 +53,18 @@ item 3 identifies a likely v0.9 completion regression.
    first-run path: open a sample `.lemma` file, explain Workspace Trust, check
    Python setup, then run the file. The current prompt is in
    [`extension.ts`](../../extensions/vscode/src/extension.ts#L278).
-2. **Validate Python before saving it.** The interpreter picker currently
-   accepts any selected file and saves it without checking that it is an
-   executable Python interpreter with SymPy. Probe it first, reject
-   configuration files such as `pyvenv.cfg`, and show the detected path,
-   version and a targeted repair action. See
+2. **Validate Python before saving it** (delivered). The picker checks the
+   executable, Python version and SymPy before saving, reports the detected
+   versions, and gives repair guidance on failure. See
    [`configurePython`](../../extensions/vscode/src/extension.ts#L919) and the
    observed failure in the setup findings above.
 
 ### Editing and help
 
-3. **Fix declaration completions after `Assuming`.** The language's v0.9
-   spelling is `Assuming`, but `isDeclarationContext` matches lowercase
-   `assuming`; its unit tests also cover only lowercase. This likely prevents
-   declaration suggestions such as `positive(x)` from appearing inside
-   `Assuming(...)`. Update the match and test the canonical spelling. See
+3. **Fix declaration completions after `Assuming`** (delivered). The language's v0.9
+   spelling is `Assuming`. Declaration suggestions such as `positive(x)` now
+   appear in its declaration arguments, while lowercase `assuming` remains an
+   ordinary user-defined name. See
    [`model.ts`](../../extensions/vscode/src/model.ts#L200) and
    [`model.test.ts`](../../extensions/vscode/src/test/unit/model.test.ts#L63).
 4. **Surface examples in context.** Completion, hover and signature help

@@ -1,20 +1,19 @@
 # Documentation
 
-Lemma's maintained implementation is Python/SymPy. S0 correctness fixes are
-delivered; v0.5 adds the first S2 slice of conditions and piecewise
-functions; v0.6 adds scoped assumptions and retained conditional scalar results.
-The VS Code extension is Lemma's primary host. Its explicit run command and
-session inspector are specified in [ADR 0011](decisions/0011-vscode-session-inspector.md).
-The cursor-following info panel and remaining S2 work and S3–S6 are planned extensions.
+Lemma's maintained implementation is Python/SymPy. The VS Code extension is
+the primary host and provides a cursor-following Infoview and automatic or
+manual runs. The [language reference](reference/index.md) is the starting
+point for using the implemented language; the remaining S2 work and S3–S6 are
+future work.
 
 ## Start here
 
 | Task                                   | Read                                                                            |
 | -------------------------------------- | ------------------------------------------------------------------------------- |
+| Learn the language                     | [Language guide](guides/language.md)                                            |
 | Run the language from Python           | [Kernel README and public API](../kernel/README.md)                             |
 | Edit Lemma programs in VS Code         | [VS Code guide](guides/vscode.md)                                               |
-| Use conditions and piecewise functions | [Conditions guide](guides/conditions.md)                                        |
-| Simplify under explicit domains        | [Scoped assumptions guide](guides/assumptions.md)                               |
+| Use conditions and explicit domains    | [Logic and domains reference](reference/logic-domains.md)                       |
 | Try a complete program                 | [Example program](../kernel/examples/main.lemma)                               |
 | Find exact language rules              | [Versioned specifications](../kernel/specs/README.md)                           |
 | Look up implemented language behavior  | [Language reference](reference/index.md)                                        |
@@ -30,7 +29,8 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
 - [VS Code session inspector](decisions/0011-vscode-session-inspector.md):
   explicit execution, worker limits, panel behavior and offline math rendering.
 - [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
-- [v0.8 specification](specs/v0.8.md) and [migration guide](guides/migrating-to-v0.8.md): accepted target, not yet implemented.
+- [v0.9 specification](specs/v0.9.md): implemented built-in capitalization.
+- [v0.8 specification](specs/v0.8.md) and [migration guide](guides/migrating-to-v0.8.md): broader proposed changes, apart from naming adopted in v0.9.
 - [v0.8 syntax decision](decisions/0014-v08-syntax.md): naming, options and piecewise forms.
 - [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
 - [System requirements](system_requirements.md): host and editor requirements;

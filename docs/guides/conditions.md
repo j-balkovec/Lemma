@@ -1,5 +1,9 @@
 # Conditions and piecewise functions in v0.5
 
+> Historical v0.5 examples below use old lowercase built-in names. For current
+> syntax, start with the [language guide](language.md) and use the
+> [logic and domains reference](../reference/logic-domains.md).
+
 Use comparisons to make predicates, and explicit conditions to choose scalar
 branches. [v0.5](../../kernel/specs/v0.5.md) implements the first S2 slice; scoped
 assumptions, sets, modules and general solution objects remain future work.

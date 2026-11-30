@@ -1,8 +1,9 @@
 # Lemma in VS Code
 
 The VS Code extension is Lemma's primary user-facing host. It edits plain-text
-`.lemma` programs, provides language help and diagnostics, and can explicitly
-run the active buffer in the Infoview.
+`.lemma` programs, provides language help and diagnostics, and runs the active
+buffer in the Infoview. For syntax and examples, start with the
+[language reference](../reference/index.md).
 
 ## Install locally
 
@@ -23,6 +24,12 @@ This builds and installs locally; it does not publish to the Marketplace.
 Open [main.lemma](../../kernel/examples/main.lemma). The extension
 discovers `kernel/.venv` or `.venv` beneath the workspace. If needed, use
 **Lemma: Configure Python Interpreter** to select Python with SymPy installed.
+Select the executable itself, such as `.venv/bin/python` on macOS and Linux or
+`.venv\Scripts\python.exe` on Windows, rather than `pyvenv.cfg`. The picker
+checks Python 3.11 or newer and SymPy 1.14 through 1.x before saving; a failed
+check leaves the previous setting in place. Install SymPy into the selected
+environment with that interpreter's `-m pip install "sympy>=1.14,<2"` if pip
+is available, or install it with your environment manager.
 The packaged extension includes a generated copy of the maintained Python
 sources, so another workspace does not need a Lemma checkout.
 
@@ -40,7 +47,7 @@ Analysis uses the reference parser and never evaluates calculations. Use
 including unsaved edits. Each run preserves fresh-session semantics, evaluates
 lines in source order, and records values and errors in the Infoview. It is an
 interpreter run, not a build or compile cycle. Results are marked stale when
-you edit the source; run again to refresh them.
+you edit the source; automatic or manual execution refreshes them.
 
 The **Lemma Infoview** opens beside a Lemma editor automatically. Use **Lemma:
 Open Infoview** to reopen it. It follows the active Lemma editor's cursor,
@@ -106,13 +113,10 @@ and bundles KaTeX and its fonts for offline rendering. The local VSIX is private
 development packaging; Marketplace publication and public licensing remain
 separate owner decisions.
 
-The planned [info panel](../plans/info-panel.md) will follow the cursor and show
-the scope at that line.
-
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.7.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.9.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
 **Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Infoview
 shows the results. If Python or SymPy is

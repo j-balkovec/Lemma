@@ -1,5 +1,9 @@
 # Scoped assumptions in v0.6
 
+> Historical v0.6 examples below use old lowercase built-in names. For current
+> syntax, start with the [language guide](language.md) and use the
+> [logic and domains reference](../reference/logic-domains.md).
+
 Use `assuming` when a calculation needs an explicit domain. The result keeps
 unknown requirements alongside its value, so a later substitution can check them.
 The [v0.6 specification](../../kernel/specs/v0.6.md) owns exact rules.

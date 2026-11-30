@@ -18,6 +18,7 @@ extension version.
 - [Infoview operation labels](operation-labels.md)
 
 The source and tests take precedence if an older specification differs. See
+[the language guide](../guides/language.md) for a practical introduction,
 [versioned specifications](../../kernel/specs/README.md) for historical
 contracts, [the VS Code guide](../guides/vscode.md) for the host, and
 [ADR 0012](../decisions/0012-exact-calculation-only.md) for the removal of
