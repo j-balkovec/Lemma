@@ -324,7 +324,7 @@ class LanguageHost implements vscode.Disposable {
   private autoRunMode(document: vscode.TextDocument): string {
     return vscode.workspace
       .getConfiguration('lemma', document.uri)
-      .get<string>('autoRun', 'onSave');
+      .get<string>('autoRun', 'onType');
   }
 
   private clearPendingRun(): void {

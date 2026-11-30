@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`extensions/vscode/dist/lemma-math-0.6.0.vsix`. Reload the window if asked.
+`extensions/vscode/dist/lemma-math-0.7.0.vsix`. Reload the window if asked.
 This builds and installs locally; it does not publish to the Marketplace.
 
 Open [editor-tour.lemma](../../kernel/examples/editor-tour.lemma). The extension
@@ -37,8 +37,8 @@ sources, so another workspace does not need a Lemma checkout.
 
 Analysis uses the reference parser and never evaluates calculations. Use
 **Lemma: Run File** or the editor's Run button to evaluate the active buffer,
-including unsaved edits. Each run starts from a fresh session, evaluates lines
-top-to-bottom, and records values and errors in the Infoview. It is an
+including unsaved edits. Each run preserves fresh-session semantics, evaluates
+lines in source order, and records values and errors in the Infoview. It is an
 interpreter run, not a build or compile cycle. Results are marked stale when
 you edit the source; run again to refresh them.
 
@@ -46,8 +46,8 @@ The **Lemma Infoview** opens beside a Lemma editor automatically. Use **Lemma:
 Open Infoview** to reopen it. It follows the active Lemma editor's cursor,
 showing the current result, bindings in scope and a collapsible list of all
 results. Hover an operation label to see its source; select it or a defining
-line to navigate. A timed-out run reports that lines were not run because the
-worker returns no partial results.
+line to navigate. A timed-out run retains completed streamed results and marks
+unfinished lines not run.
 
 The Lemma status-bar item shows the run state and runs the file when clicked,
 including when the editor title bar is hidden.
@@ -112,16 +112,19 @@ the scope at that line.
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.6.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.7.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
-**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
-shows the results in the Infoview. If Python or SymPy is
+**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Infoview
+shows the results. If Python or SymPy is
 unavailable, use **Configure Python** in the error notification and select an
 interpreter with SymPy installed.
 
 ## Automatic runs
 
-In trusted workspaces `lemma.autoRun` defaults to `onSave`. Set it to `off`
-or `onType`; `lemma.autoRunDelay` controls the on-type debounce (400 ms by
+In trusted workspaces `lemma.autoRun` defaults to `onType`. Set it to `off`
+or `onSave`; `lemma.autoRunDelay` controls the on-type debounce (400 ms by
 default). Run File remains available in all modes. A newer run cancels the
 previous worker and the Infoview keeps its previous results while updating.
+
+The worker caches the unchanged prefix of a document between completed runs.
+Cancelling or timing out terminates the worker and discards its cache.

@@ -8,7 +8,11 @@ test('run is visible and has a Lemma editor shortcut', () => {
     readFileSync(resolve(__dirname, '../../../package.json'), 'utf8'),
   );
   const contributions = manifest.contributes;
-  assert.equal(manifest.version, '0.6.0');
+  assert.equal(manifest.version, '0.7.0');
+  assert.equal(
+    contributions.configuration.properties['lemma.autoRun'].default,
+    'onType',
+  );
   assert.equal(
     contributions.commands.find(
       (item: { command: string }) => item.command === 'lemma.runFile',

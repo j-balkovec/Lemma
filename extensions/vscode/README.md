@@ -17,7 +17,7 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`dist/lemma-math-0.6.0.vsix`. This creates a local package; it does not publish to
+`dist/lemma-math-0.7.0.vsix`. This creates a local package; it does not publish to
 the Marketplace.
 
 Open `kernel/examples/editor-tour.lemma`. The extension discovers `kernel/.venv`
@@ -36,7 +36,7 @@ need a Lemma checkout.
 - Local function parameters remain available while a function body is incomplete.
 
 Source analysis never evaluates calculations. **Lemma: Run File** evaluates the
-active buffer from the top in a fresh session and shows values and runtime
+active buffer with fresh-session semantics and shows values and runtime
 errors in the Infoview. It includes unsaved edits;
 no build or compile step is needed when editing a Lemma program. Results become
 stale when the source changes, and running again recomputes the document.
@@ -45,7 +45,7 @@ The Infoview opens beside the active Lemma editor and follows its cursor without
 running the program again. It shows the line result, definitions in scope, and
 all results. Use **Lemma: Open Infoview** to reopen it. Hover an operation tag
 to see its source; select it or a defining-line link to navigate. A timed-out
-whole-file run displays “Run timed out” and marks its lines not run.
+whole-file run displays “Run timed out” and marks unfinished lines not run.
 The Lemma status-bar item shows the run state and runs the file when clicked.
 Runtime errors also appear as separate `lemma-run` editor diagnostics.
 
@@ -58,8 +58,8 @@ Highlighting and built-in help remain available without Workspace Trust.
 worker after an environment change. Setup and worker failures appear in the
 **Lemma Math** Output channel.
 
-Each Run File action starts from a fresh `lemma_math.Session`, evaluates lines
-in order and continues after a line error. The Infoview only shows the latest
+Each Run File action preserves fresh `lemma_math.Session` semantics, evaluates
+lines in order and continues after a line error. The Infoview only shows the latest
 run; it does not preserve a REPL session.
 The core remains independent of VS Code.
 
@@ -90,7 +90,7 @@ The [info panel plan](../../docs/plans/info-panel.md) describes the next host mi
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.6.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.7.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
 **Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Explorer
 shows the results in the Infoview. If Python or SymPy is
@@ -99,7 +99,10 @@ interpreter with SymPy installed.
 
 ## Automatic runs
 
-In trusted workspaces `lemma.autoRun` defaults to `onSave`. Set it to `off`
-or `onType`; `lemma.autoRunDelay` controls the on-type debounce (400 ms by
+In trusted workspaces `lemma.autoRun` defaults to `onType`. Set it to `off`
+or `onSave`; `lemma.autoRunDelay` controls the on-type debounce (400 ms by
 default). Run File remains available in all modes. A newer run cancels the
 previous worker and the Infoview keeps its previous results while updating.
+
+The worker caches the unchanged prefix of a document between completed runs.
+Cancelling or timing out terminates the worker and discards its cache.

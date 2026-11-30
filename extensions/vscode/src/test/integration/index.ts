@@ -244,13 +244,14 @@ export async function run(): Promise<void> {
   }
   const directory = mkdtempSync(join(tmpdir(), 'lemma-runs-'));
   const log = join(directory, 'runs');
+  const workers = join(directory, 'workers');
   const fake = join(directory, 'python');
   const python =
     process.env['LEMMA_TEST_PYTHON'] ??
     resolve(extension.extensionPath, '../../kernel/.venv/bin/python');
   writeFileSync(
     fake,
-    `#!${python}\nimport hashlib,json,sys,time\nfor raw in sys.stdin:\n request=json.loads(raw)\n if request['method']=='run':\n  with open(${JSON.stringify(log)},'a') as f: f.write(request['source']+'\\n')\n  if 'slow' in request['source']: time.sleep(20)\n  for n,_ in enumerate(request['source'].split('\\n'),1): print(json.dumps({'protocol':1,'id':request['id'],'event':'line','line':n,'result':None}),flush=True)\n  reply={'complete':True,'revision':hashlib.sha256(request['source'].encode()).hexdigest()}\n else: reply={'symbols':[],'diagnostics':[]}\n print(json.dumps({'protocol':1,'id':request['id'],**reply}),flush=True)\n`,
+    `#!${python}\nimport hashlib,json,sys,time\nfirst=True\nfor raw in sys.stdin:\n request=json.loads(raw)\n if request['method']=='run':\n  if first:\n   with open(${JSON.stringify(workers)},'a') as f: f.write('start\\n')\n  first=False\n  with open(${JSON.stringify(log)},'a') as f: f.write(request['source']+'\\n')\n  if 'slow' in request['source']: time.sleep(20)\n  for n,_ in enumerate(request['source'].split('\\n'),1): print(json.dumps({'protocol':1,'id':request['id'],'event':'line','line':n,'result':None}),flush=True)\n  reply={'complete':True,'revision':hashlib.sha256(request['source'].encode()).hexdigest()}\n else: reply={'symbols':[],'diagnostics':[]}\n print(json.dumps({'protocol':1,'id':request['id'],**reply}),flush=True)\n`,
   );
   chmodSync(fake, 0o755);
   const priorMode = configuration.inspect<string>('autoRun')?.workspaceValue;
@@ -293,6 +294,15 @@ export async function run(): Promise<void> {
       'autoRun',
       'off',
       vscode.ConfigurationTarget.Workspace,
+    );
+    const before = existsSync(workers)
+      ? readFileSync(workers, 'utf8').split('\n').filter(Boolean).length
+      : 0;
+    assert.ok(await vscode.commands.executeCommand('lemma.runFile'));
+    assert.ok(await vscode.commands.executeCommand('lemma.runFile'));
+    assert.equal(
+      readFileSync(workers, 'utf8').split('\n').filter(Boolean).length,
+      before + 1,
     );
     await editor.edit((edit) =>
       edit.replace(

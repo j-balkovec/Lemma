@@ -15,9 +15,9 @@ The [UX review](plans/extension-ux-review.md) guides the next work:
 1. Return ordered per-line results and binding deltas (delivered).
 2. Follow the cursor and fold deltas into scope through that line (delivered).
 3. Render results with locally bundled KaTeX and a plain-text fallback (delivered).
-4. Add per-line snapshots and cancellation for new revisions.
+4. Add per-line snapshots and cancellation for new revisions (delivered; per-line deadlines remain planned).
 
-[ADR 0013](decisions/0013-automatic-editor-runs.md) defaults to rerunning on save; on-type execution is available. Inline result hints remain open.
+[ADR 0013](decisions/0013-automatic-editor-runs.md) defaults to rerunning after a typing pause. Inline result hints remain open.
 
 ## Calculation milestones
 

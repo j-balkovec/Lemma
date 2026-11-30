@@ -17,6 +17,7 @@ fs.mkdirSync(path.join(workspace, '.vscode'));
 fs.writeFileSync(
   path.join(workspace, '.vscode/settings.json'),
   JSON.stringify({
+    'lemma.autoRun': 'off',
     'lemma.pythonPath':
       process.env.LEMMA_TEST_PYTHON ||
       path.resolve(root, '../../kernel/.venv/bin/python'),

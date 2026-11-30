@@ -9,7 +9,7 @@ The panel shows the cursor result, source-order binding deltas and all results.
 A whole-run timeout reports “Run timed out”, retains streamed results and marks
 unfinished lines not run. Pinning and pause are deferred.
 
-The `.lemma` file is the only source of truth. Execution follows source order in a fresh session. Under [ADR 0013](../decisions/0013-automatic-editor-runs.md), the default is to rerun on save, with debounced on-type execution optional.
+The `.lemma` file is the only source of truth. Execution follows source order with fresh-run semantics. Under [ADR 0013](../decisions/0013-automatic-editor-runs.md), debounced on-type execution is the default.
 
 ## Proposed protocol and view
 
@@ -17,7 +17,7 @@ The `.lemma` file is the only source of truth. Execution follows source order in
 - Fold deltas from line 1 through cursor line N in the extension. Show the result at N and bindings in scope after N, with name, value, linked defining line and shadowing marked. Exclude later definitions. Empty lines have no result.
 - Render LaTeX with KaTeX bundled locally in the webview, with plain text available if rendering fails. The Infoview follows the cursor and retains the last view when a non-Lemma editor becomes active.
 - Show located errors and suggestions at their line. Show timeouts clearly and distinguish unavailable subsequent results from successful ones; never present stale results as current. Exact continuation behavior after an error requires design against the existing execution contract.
-- Later, cache per-line snapshots and re-evaluate from the first edited line k. Add streaming and per-line deadlines alongside caching, cancel work when a new revision arrives, and discard responses for older revisions.
+- Reuse per-line snapshots and re-evaluate from the first edited line k. Streaming and cancellation are implemented; per-line deadlines remain planned.
 
 Inline end-of-line result hints remain an open question.
 
