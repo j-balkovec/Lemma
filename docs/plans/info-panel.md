@@ -6,14 +6,14 @@ Phase 2a adds one reusable editor-group panel beside the active Lemma editor,
 replacing the Explorer inspector. Cursor movement reads the latest run without
 executing; switching to a non-Lemma editor preserves the last panel state.
 The panel shows the cursor result, source-order binding deltas and all results.
-A whole-run timeout reports “Run timed out” and marks its lines not run; it does
-not imply that the worker returned partial results. Pinning and pause are deferred.
+A whole-run timeout reports “Run timed out”, retains streamed results and marks
+unfinished lines not run. Pinning and pause are deferred.
 
 The `.lemma` file is the only source of truth. Execution follows source order in a fresh session. Under [ADR 0013](../decisions/0013-automatic-editor-runs.md), the default is to rerun on save, with debounced on-type execution optional.
 
 ## Proposed protocol and view
 
-- The worker returns a source revision hash and ordered results, with AST-derived operation labels and successful binding deltas. It sends one whole-run response under one deadline; a timeout yields no partial results. The host must mark the run timed out and lines without results not run.
+- The worker streams ordered results with AST-derived operation labels and binding deltas under one whole-run deadline. Completion identifies the source revision; on timeout the host marks unfinished lines not run.
 - Fold deltas from line 1 through cursor line N in the extension. Show the result at N and bindings in scope after N, with name, value, linked defining line and shadowing marked. Exclude later definitions. Empty lines have no result.
 - Render LaTeX with KaTeX bundled locally in the webview, with plain text available if rendering fails. The Infoview follows the cursor and retains the last view when a non-Lemma editor becomes active.
 - Show located errors and suggestions at their line. Show timeouts clearly and distinguish unavailable subsequent results from successful ones; never present stale results as current. Exact continuation behavior after an error requires design against the existing execution contract.
@@ -23,9 +23,9 @@ Inline end-of-line result hints remain an open question.
 
 ## Per-line cache and streaming design
 
-Status: the bounded cache and an opt-in worker streaming protocol are implemented;
-the VS Code host does not yet use either, and the end-to-end behavior remains
-undelivered.
+Status: the bounded worker cache, streamed line results and VS Code host reuse
+are implemented. Cancellation and timeouts terminate the worker and lose its
+cache; the next run starts fresh.
 
 - Keep the execution cache inside an owned, reusable execution worker, separate
   from parse-only workers. Associate each request with a document identity and

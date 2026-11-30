@@ -78,6 +78,29 @@ export interface ExecutionSnapshot {
   lines: ExecutionLine[];
 }
 
+/** Retain completed lines and mark only unfinished physical lines after a deadline. */
+export function timedOutLines(
+  source: string[],
+  progress: ReadonlyMap<number, ExecutionLine | undefined>,
+): ExecutionLine[] {
+  return source.flatMap((text, index) => {
+    const line = index + 1;
+    if (progress.has(line)) {
+      const value = progress.get(line);
+      return value ? [value] : [];
+    }
+    return [
+      {
+        line,
+        source: text,
+        kind: 'text' as const,
+        label: 'NOT RUN',
+        text: 'not run',
+      },
+    ];
+  });
+}
+
 /** Convert the core's original one-based code-point column to a UTF-16 offset. */
 export function utf16Column(line: string, column: number): number {
   return Array.from(line)

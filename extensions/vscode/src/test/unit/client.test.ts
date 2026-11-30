@@ -119,3 +119,45 @@ test('source and worker-output limits are enforced', async () => {
     rmSync(temporary, { recursive: true, force: true });
   }
 });
+
+test('streamed progress survives a whole-run timeout', async () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'lemma-stream-timeout-'));
+  const slow = join(temporary, 'slow.py');
+  writeFileSync(
+    slow,
+    "import json,sys,time\nrequest=json.loads(sys.stdin.readline())\nprint(json.dumps({'protocol':1,'id':request['id'],'event':'line','line':1,'result':None}),flush=True)\ntime.sleep(60)\n",
+  );
+  const client = new LanguageWorkerClient(python, slow, 300);
+  const progress: number[] = [];
+  try {
+    await assert.rejects(
+      client.runStreaming('# first\na=1', 'file:///timeout', (line) =>
+        progress.push(line),
+      ),
+      /deadline/,
+    );
+    assert.deepEqual(progress, [1]);
+  } finally {
+    client.dispose();
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('streaming rejects an out-of-order line', async () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'lemma-stream-order-'));
+  const invalid = join(temporary, 'invalid.py');
+  writeFileSync(
+    invalid,
+    "import json,sys,time\nrequest=json.loads(sys.stdin.readline())\nprint(json.dumps({'protocol':1,'id':request['id'],'event':'line','line':2,'result':None}),flush=True)\ntime.sleep(60)\n",
+  );
+  const client = new LanguageWorkerClient(python, invalid, 5000);
+  try {
+    await assert.rejects(
+      client.runStreaming('a=1\nb=2', 'file:///invalid', () => {}),
+      /protocol/,
+    );
+  } finally {
+    client.dispose();
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});

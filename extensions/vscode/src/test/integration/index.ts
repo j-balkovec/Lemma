@@ -250,7 +250,7 @@ export async function run(): Promise<void> {
     resolve(extension.extensionPath, '../../kernel/.venv/bin/python');
   writeFileSync(
     fake,
-    `#!${python}\nimport json,sys,time\nfor raw in sys.stdin:\n request=json.loads(raw)\n if request['method']=='run':\n  with open(${JSON.stringify(log)},'a') as f: f.write(request['source']+'\\n')\n  if 'slow' in request['source']: time.sleep(20)\n  reply={'lines':[]}\n else: reply={'symbols':[],'diagnostics':[]}\n print(json.dumps({'protocol':1,'id':request['id'],**reply}),flush=True)\n`,
+    `#!${python}\nimport hashlib,json,sys,time\nfor raw in sys.stdin:\n request=json.loads(raw)\n if request['method']=='run':\n  with open(${JSON.stringify(log)},'a') as f: f.write(request['source']+'\\n')\n  if 'slow' in request['source']: time.sleep(20)\n  for n,_ in enumerate(request['source'].split('\\n'),1): print(json.dumps({'protocol':1,'id':request['id'],'event':'line','line':n,'result':None}),flush=True)\n  reply={'complete':True,'revision':hashlib.sha256(request['source'].encode()).hexdigest()}\n else: reply={'symbols':[],'diagnostics':[]}\n print(json.dumps({'protocol':1,'id':request['id'],**reply}),flush=True)\n`,
   );
   chmodSync(fake, 0o755);
   const priorMode = configuration.inspect<string>('autoRun')?.workspaceValue;

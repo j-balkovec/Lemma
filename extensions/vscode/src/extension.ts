@@ -10,6 +10,7 @@ import {
   inComment,
   isDeclarationContext,
   signatureRanges,
+  timedOutLines,
   utf16Column,
   visibleSymbols,
   wordAt,
@@ -25,6 +26,16 @@ interface Snapshot {
   documents: SourceDocument[];
   versions: Map<string, number>;
   key: string;
+}
+
+interface ActiveRun {
+  uri: string;
+  revision: string;
+  client: LanguageWorkerClient;
+  sourceLines: string[];
+  progress: Map<number, ExecutionLine | undefined>;
+  received: boolean;
+  refresh?: NodeJS.Timeout;
 }
 
 class LanguageHost implements vscode.Disposable {
@@ -46,8 +57,9 @@ class LanguageHost implements vscode.Disposable {
   private readonly infoview: Infoview;
   private lastLemmaEditor: vscode.TextEditor | undefined;
   private lastActiveLemmaDocument: vscode.TextDocument | undefined;
-  private activeRun:
-    { uri: string; revision: string; client: LanguageWorkerClient } | undefined;
+  private activeRun: ActiveRun | undefined;
+  private executionWorker:
+    { key: string; client: LanguageWorkerClient } | undefined;
   private pendingRun: { uri: string; timer: NodeJS.Timeout } | undefined;
   private lastRun:
     | {
@@ -230,11 +242,19 @@ class LanguageHost implements vscode.Disposable {
     const label = basename(document.uri.fsPath) || 'Untitled Lemma';
     const revision = this.revision(document.getText());
     if (this.activeRun?.uri === uri || this.pendingRun?.uri === uri) {
+      const run = this.activeRun?.uri === uri ? this.activeRun : undefined;
+      const previous = this.lastRun?.uri === uri ? this.lastRun.lines : [];
+      const merged = new Map(previous.map((line) => [line.line, line]));
+      if (run)
+        for (const [line, result] of run.progress) {
+          if (result) merged.set(line, result);
+          else merged.delete(line);
+        }
       this.updateViews({
         document: label,
         status: 'running',
         message: 'Updating… Previous results may be stale.',
-        lines: this.lastRun?.uri === uri ? this.lastRun.lines : [],
+        lines: [...merged.values()].sort((a, b) => a.line - b.line),
       });
       return;
     }
@@ -315,7 +335,12 @@ class LanguageHost implements vscode.Disposable {
   private cancelRun(): void {
     const run = this.activeRun;
     this.activeRun = undefined;
-    run?.client.dispose();
+    if (run?.refresh) clearTimeout(run.refresh);
+    if (run && !run.received) {
+      run.client.dispose();
+      if (this.executionWorker?.client === run.client)
+        this.executionWorker = undefined;
+    }
   }
 
   private scheduleRun(document: vscode.TextDocument): void {
@@ -389,16 +414,47 @@ class LanguageHost implements vscode.Disposable {
     const timeout = vscode.workspace
       .getConfiguration('lemma', document.uri)
       .get<number>('executionTimeout', 15000);
-    const client = new LanguageWorkerClient(
-      this.python(document.uri),
-      join(this.root, 'python/lemma_tooling/launch.py'),
-      timeout,
-    );
-    const run = { uri, revision, client };
+    const python = this.python(document.uri);
+    const key = JSON.stringify([python, timeout]);
+    if (this.executionWorker?.key !== key) {
+      this.executionWorker?.client.dispose();
+      this.executionWorker = {
+        key,
+        client: new LanguageWorkerClient(
+          python,
+          join(this.root, 'python/lemma_tooling/launch.py'),
+          timeout,
+        ),
+      };
+    }
+    const client = this.executionWorker.client;
+    const run: ActiveRun = {
+      uri,
+      revision,
+      client,
+      sourceLines: source.split('\n'),
+      progress: new Map(),
+      received: false,
+    };
     this.activeRun = run;
     this.updateInspector();
     try {
-      const result = await client.run(source);
+      const result = await client.runStreaming(source, uri, (line, value) => {
+        if (
+          this.activeRun !== run ||
+          document.isClosed ||
+          document.version !== version ||
+          !vscode.workspace.isTrusted
+        )
+          return;
+        run.progress.set(line, value);
+        if (!run.refresh)
+          run.refresh = setTimeout(() => {
+            delete run.refresh;
+            if (this.activeRun === run) this.updateInspector();
+          }, 50);
+      });
+      run.received = true;
       if (
         this.activeRun !== run ||
         document.isClosed ||
@@ -480,13 +536,7 @@ class LanguageHost implements vscode.Disposable {
           ? 'Run timed out'
           : `Run failed: ${message}`,
         lines: message.includes('deadline expired')
-          ? source.split('\n').map((text, index) => ({
-              line: index + 1,
-              source: text,
-              kind: 'text' as const,
-              label: 'NOT RUN',
-              text: 'not run',
-            }))
+          ? timedOutLines(run.sourceLines, run.progress)
           : [],
       };
       this.output.appendLine(`Run failed for ${label}: ${message}`);
@@ -503,7 +553,7 @@ class LanguageHost implements vscode.Disposable {
           });
       return undefined;
     } finally {
-      client.dispose();
+      if (run.refresh) clearTimeout(run.refresh);
       if (this.activeRun === run) {
         this.activeRun = undefined;
         this.updateInspector();
@@ -855,6 +905,8 @@ class LanguageHost implements vscode.Disposable {
   private restart(): void {
     this.clearPendingRun();
     this.cancelRun();
+    this.executionWorker?.client.dispose();
+    this.executionWorker = undefined;
     for (const client of this.clients.values()) client.dispose();
     this.clients.clear();
     this.cache.clear();
@@ -892,6 +944,8 @@ class LanguageHost implements vscode.Disposable {
   dispose(): void {
     this.clearPendingRun();
     this.cancelRun();
+    this.executionWorker?.client.dispose();
+    this.executionWorker = undefined;
     for (const timer of this.timers.values()) clearTimeout(timer);
     for (const client of this.clients.values()) client.dispose();
     for (const subscription of this.subscriptions) subscription.dispose();

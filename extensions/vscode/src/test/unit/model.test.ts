@@ -9,12 +9,41 @@ import {
   inComment,
   isDeclarationContext,
   signatureRanges,
+  timedOutLines,
   utf16Column,
   visibleSymbols,
   wordAt,
   type Analysis,
   type SourceSymbol,
 } from '../../model';
+
+test('timeout retains completed results and marks only unfinished lines', () => {
+  const done = {
+    line: 1,
+    source: 'a=3',
+    kind: 'value' as const,
+    name: 'a',
+    text: 'a = 3',
+    latex: 'a = 3',
+  };
+  const result = timedOutLines(
+    ['a=3', '', 'slow'],
+    new Map([
+      [1, done],
+      [2, undefined],
+    ]),
+  );
+  assert.deepEqual(result, [
+    done,
+    {
+      line: 3,
+      source: 'slow',
+      kind: 'text',
+      label: 'NOT RUN',
+      text: 'not run',
+    },
+  ]);
+});
 
 test('code-point diagnostics become correct UTF-16 columns', () => {
   assert.equal(utf16Column('θ💥 x', 2), 1);
