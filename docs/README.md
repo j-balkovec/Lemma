@@ -15,7 +15,7 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
 | Edit Lemma programs in VS Code         | [VS Code guide](guides/vscode.md)                                               |
 | Use conditions and piecewise functions | [Conditions guide](guides/conditions.md)                                        |
 | Simplify under explicit domains        | [Scoped assumptions guide](guides/assumptions.md)                               |
-| Try complete programs                  | [Executable examples](../kernel/examples/README.md)                             |
+| Try a complete program                 | [Example program](../kernel/examples/main.lemma)                               |
 | Find exact language rules              | [Versioned specifications](../kernel/specs/README.md)                           |
 | See what is built and what is next     | [Roadmap](roadmap.md)                                                           |
 | Work on the repository                 | [Agent operating manual](AGENTS.md) and [engineering standards](engineering.md) |
@@ -44,6 +44,9 @@ The cursor-following info panel and remaining S2 work and S3–S6 are planned ex
   requirements, validation and consequences for future solver/results design.
 - [Info panel plan](plans/info-panel.md): proposed cursor-following results and scope.
 - [Extension UX review](plans/extension-ux-review.md): prioritized observed issues and scenarios.
+- [Backlog](plans/todo.md): the owner's working list of next steps.
+- [Syntax redesign brief](plans/syntax-redesign-brief.md): the owner's open design questions.
+- [Changelog](../CHANGELOG.md): the owner's project history.
 - [Repository organization record](plans/repository-organization.md): this layout
   cleanup and verification.
 

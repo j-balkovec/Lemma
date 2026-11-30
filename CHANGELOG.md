@@ -1,0 +1,46 @@
+# Changelog
+
+Notable changes to Lemma, newest first. Dates are local (Europe/Vienna).
+Git history has the full detail; this file is the readable summary.
+
+## 2026-11-29: Editor-first pivot
+
+### Direction
+
+- **VS Code is the primary host** ([ADR 0010](docs/decisions/0010-editor-first-host.md)).
+  The `.lemma` file is the program and the only source of truth; there is no
+  hidden kernel state. The Lean 4 InfoView is the interaction model.
+- **Jupyter and notebooks removed entirely.** Notebook spikes, plans and the
+  kernel integration are gone; ADRs 0008 and 0009 are superseded.
+- **Plotting removed; Lemma is for exact calculation only**
+  ([ADR 0012](docs/decisions/0012-exact-calculation-only.md), language
+  [v0.7](kernel/specs/v0.7.md)). `plot` is now an ordinary name. The sampler,
+  the `lemma_host` package and the Matplotlib dependency were deleted
+  (about 11,600 lines net).
+
+### Extension (0.2.0 to 0.6.0)
+
+- 0.2.0: explicit **Run File** and a session inspector with offline KaTeX
+  ([ADR 0011](docs/decisions/0011-vscode-session-inspector.md)).
+- 0.3.0: Run is discoverable (icon, `Cmd+Alt+Shift+L`); fixed a webview script
+  that crashed on load, which made every run look silent.
+- 0.4.0: plot support removed from the editor.
+- 0.5.0: **Lemma Infoview**, a panel beside the editor that follows the cursor
+  and shows the line result, bindings in scope (with shadowing) and all results.
+  Lines carry **operation labels** derived from the AST (DERIVATIVE, SOLVE, ...).
+- 0.6.0: **automatic runs** (`lemma.autoRun`: off / onSave / onType, default
+  onSave; [ADR 0013](docs/decisions/0013-automatic-editor-runs.md)), run-state
+  status bar item, runtime errors as `lemma-run` diagnostics, Explorer
+  inspector removed.
+
+### Kernel
+
+- Run protocol returns per-line records with source revision hashes,
+  operation labels and binding deltas.
+
+### Repository
+
+- Repo moved out of iCloud Desktop to `~/Dev/Lemma` after iCloud created
+  conflict copies, including inside `.git`.
+- Added a [UX review](docs/plans/extension-ux-review.md) and the
+  [Infoview plan](docs/plans/info-panel.md).
