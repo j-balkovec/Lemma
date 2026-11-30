@@ -1,0 +1,11 @@
+# Gaussian negative Log likelihood, up to an additive constant; sigma > 0.
+nll(mu,sigma,observation) = Ln(sigma)+(observation-mu)^2/(2*sigma^2)
+dmean(mu,sigma,observation) = Diff(nll(mu,sigma,observation),mu)
+dscale(mu,sigma,observation) = Diff(nll(mu,sigma,observation),sigma)
+curvature(mu,sigma,observation) = Diff(Diff(nll(mu,sigma,observation),mu),mu)
+dmean(0,2,3)
+dscale(0,2,3)
+curvature(0,2,3)
+normalizer = Integrate(Exp(-x^2/2),x,-inf,inf)
+Approx(normalizer)
+At(Diff(nll(mu,sigma,observation),mu),mu=0,sigma=2,observation=3)

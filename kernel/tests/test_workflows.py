@@ -7,7 +7,7 @@ import pytest
 
 from lemma_math import ErrorResult, MathResult, ScalarValue, Session, ValueResult
 
-EXAMPLES = Path(__file__).parents[1] / "examples"
+EXAMPLES = Path(__file__).parent / "fixtures/programs"
 
 
 def _load(name: str) -> Session:
@@ -18,7 +18,7 @@ def _load(name: str) -> Session:
 
 
 def _number(session: Session, expression: str) -> float:
-    result = session.eval_line(f"N({expression})")
+    result = session.eval_line(f"Approx({expression})")
     assert isinstance(result, MathResult), result
     return float(result.text)
 
@@ -105,7 +105,7 @@ def test_statistics_uses_likelihood_gradients_curvature_and_normalization() -> N
     assert _number(session, "curvature(0,2,3)") == 0.25
     assert _number(session, "normalizer") == pytest.approx(math.sqrt(2 * math.pi))
     result = session.eval_line(
-        "simplify(dmean(mu,sigma,observation)-(mu-observation)/sigma^2)"
+        "Simplify(dmean(mu,sigma,observation)-(mu-observation)/sigma^2)"
     )
     assert isinstance(result, MathResult)
     assert result.text == "0"

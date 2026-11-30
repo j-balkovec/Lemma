@@ -13,6 +13,12 @@ _NUMBER = re.compile(
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 _OPERATORS = (
     "->",
+    "==",
+    "!=",
+    "<=",
+    ">=",
+    "<",
+    ">",
     "..",
     ".+",
     ".-",
@@ -39,17 +45,23 @@ KEYWORDS = frozenset(
         "for",
         "from",
         "to",
-        "integrate",
-        "solve",
-        "lim",
-        "sum",
-        "simplify",
-        "expand",
-        "factor",
-        "approx",
-        "diff",
-        "limit",
-        "at",
+        "Integrate",
+        "Solve",
+        "Sum",
+        "Simplify",
+        "Expand",
+        "Factor",
+        "Approx",
+        "Diff",
+        "Limit",
+        "At",
+        "true",
+        "false",
+        "not",
+        "and",
+        "or",
+        "Piecewise",
+        "Assuming",
     }
 )
 
@@ -123,7 +135,7 @@ def _token(source: str, offset: int, line: int, spaced: bool) -> Token:
                 "operator", operator, position, offset, offset + len(operator), spaced
             )
     suggestion = (
-        "Use ASCII names, numbers, and operators such as x, pi, sqrt(x), and *."
+        "Use ASCII names, numbers, and operators such as x, pi, Sqrt(x), and *."
     )
     if source[offset] == "\\":
         suggestion = _latex_suggestion(source[offset:])
@@ -139,7 +151,7 @@ def _pasted_alias(character: str) -> str | None:
         case "∞":
             return "inf"
         case "√":
-            return "sqrt"
+            return "Sqrt"
     return None
 
 
@@ -148,13 +160,13 @@ def _latex_suggestion(source: str) -> str:
     name = command.group() if command else ""
     match name:
         case r"\int":
-            return "Use integrate expr dx."
+            return "Use Integrate expr dx."
         case r"\frac":
             return "Use (a)/(b); LaTeX input aliases are planned for M1."
         case r"\sum":
-            return "Use sum expr, k = a..b."
+            return "Use Sum expr, k = a..b."
         case r"\lim":
-            return "Use lim x->a expr."
+            return "Use Limit x->a expr."
         case r"\sqrt":
-            return "Use sqrt(expr)."
+            return "Use Sqrt(expr)."
     return "Use ASCII Lemma syntax; LaTeX input aliases are planned for M1."

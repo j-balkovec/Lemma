@@ -1,6 +1,6 @@
 [project]
 name = "lemma-math"
-version = "0.2.0"
+version = "0.9.0"
 description = "Pure Python Lemma Math language and SymPy evaluator"
 requires-python = ">=3.11"
 dependencies = ["sympy>=1.14,<2"]
@@ -27,8 +27,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 python_version = "3.11"
 strict = true
 
-# SymPy ships no typing metadata. Keep the library and tests checked strictly;
-# only imports from the external CAS are treated as untyped.
+# SymPy is untyped; project source remains strictly checked.
 [[tool.mypy.overrides]]
 module = ["sympy", "sympy.*"]
 ignore_missing_imports = true

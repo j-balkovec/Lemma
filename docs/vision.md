@@ -2,36 +2,38 @@
 
 ## One line
 
-A small, precise language for writing math the way you would on a whiteboard, where math is something you *compute*, not just typeset.
+A precise language for exact calculation in a plain-text editor, with clear feedback alongside the program.
 
-## Who it is for
+## The experience
 
-Me first. A technical person who writes derivations and small numerical experiments, and is tired of switching between a CAS's bracket syntax, a Python notebook full of `sympy.Symbol`, and LaTeX that cannot compute anything.
+Lemma is a mathematical language used in VS Code. The `.lemma` file is the program and the only source of truth: evaluation follows source order in a fresh session, with no hidden persistent kernel state or out-of-order execution. The extension is the primary host; the Python/SymPy core remains independent and owns language semantics.
 
-## The differentiator
+Today the extension offers editing, parse-only diagnostics and automatic or explicit execution of the active buffer. Its Infoview shows results, definitions and errors from the latest run, marking them stale after edits. It renders math locally with a plain-text fallback.
 
-Plenty of tools render math, and plenty compute it. Few let you write `f(x) = x^2 sin(x)`, then `f'(x)`, then `g = f'` and `g(pi)`, and get exact answers back from text you would happily write by hand. That is the core of Lemma. Everything else supports it.
+The Lean-inspired Infoview sits beside the source editor and follows its cursor. At line N, it shows that line's result as rendered LaTeX with a plain-text fallback, and bindings in scope after N, including each name, value and linked defining line. Shadowed bindings are dimmed; later definitions are absent. The extension folds the worker's binding deltas from line 1 through N and renders using locally bundled KaTeX.
+
+Per-line snapshot caching reuses the unchanged prefix after an edit. Trusted workspaces rerun after a typing pause by default; [ADR 0013](decisions/0013-automatic-editor-runs.md) also defines on-save and manual modes. Cancellation discards the worker and its cache. Per-line deadlines remain future work. See the [roadmap](roadmap.md) and [info panel plan](plans/info-panel.md).
 
 ## Principles
 
-1. **Whiteboard notation over function-call notation.** `f'(x)` beats `diff(f(x), x)`; `2x` and `x sin(x)` just work.
-2. **Precise when it matters.** Ambiguous input is an error with a suggestion, never a silent guess. Exact arithmetic by default.
-3. **Errors are values.** Every mistake comes back with a line, a column and a hint. No stack traces, no crashes.
-4. **Plain text is the source of truth.** Lemma programs are readable, diffable text files.
-5. **Own the meaning, borrow the algebra.** Lemma defines its values, scopes and evaluation rules; proven engines (SymPy today) do the heavy algebra (ADR 0001).
-6. **A language first.** The core is a library with no opinions about editors, terminals or documents. Hosts are built on top of it.
-7. **Fast feedback.** Typical expressions evaluate in under 200 ms p95 in a warm process (today: a few milliseconds), and the conformance suite runs in seconds.
+- **Whiteboard notation:** familiar mathematical syntax such as `f'(x)` and `2x`.
+- **Precise semantics:** ambiguity produces a useful error; arithmetic is exact by default.
+- **Errors are values:** include a location and suggestion, not a crash or stack trace.
+- **Plain text is truth:** programs are readable, diffable and reproducible.
+- **Own the meaning, borrow the algebra:** Lemma defines semantics and SymPy supplies algebra ([ADR 0003](decisions/0003-python-sympy-core.md)).
+- **Local and calm:** no accounts, cloud or telemetry; a focused interface keeps the mathematics visible.
+- **Fast feedback:** established scalar acceptance cases stay under 200 ms p95 in a warm process. Expensive computations need explicit limits.
 
-## Ambition
+## Scope
 
-Wolfram is the reference for ambition and coherence, not a compatibility target. Breadth grows when real examples demand it: probability, optimisation, differential equations, numerical work.
+S0 correctness and the S2 conditions and scoped-assumptions packets are delivered. v0.7 removes the former S1 visualization features. The [roadmap](roadmap.md) and [scientific-language plan](plans/scientific-language.md) distinguish implemented capabilities from proposals. Each supported problem family needs mathematical validation, clear domains and explicit limitations.
 
-## Non-goals (for now)
+## Non-goals
 
-- Writing a computer algebra system from scratch
-- Full Wolfram Language or Mathematica compatibility
-- A graphical editor of our own (editors are hosts built on the library)
-- Executing arbitrary Python from Lemma programs
-- Cloud, accounts or telemetry of any kind
+- Jupyter and `.ipynb` workflows.
+- Plotting and visualizations.
+- Lean-style proof checking or formal soundness guarantees.
+- Building a computer algebra system from scratch or full Wolfram compatibility.
+- A standalone graphical editor, arbitrary Python execution, cloud, accounts or telemetry.
 
 Adding anything from this list requires editing this file first.

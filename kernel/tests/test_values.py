@@ -26,7 +26,7 @@ def test_evaluation_returns_a_typed_scalar_and_compatible_presentation() -> None
 
 
 def test_solution_values_are_structured_without_parsing_display_strings() -> None:
-    result = Session().evaluate("solve x^2 = 4 for x")
+    result = Session().evaluate("Solve x^2 = 4 for x")
     assert isinstance(result, ValueResult)
     assert isinstance(result.value, SolutionValue)
     assert result.value.variable == "x"
@@ -44,8 +44,8 @@ def test_solution_values_are_structured_without_parsing_display_strings() -> Non
         ("f(x) = x^3\ng = (f')\ng(2)", "12"),
         ("f(x) = x^2\ng = f'\nf(x) = x^3\ng(2)", "4"),
         ("f(x,y) = x+y\ng = f\ng(2,3)", "5"),
-        ("g = sin\ng(pi/2)", "1"),
-        ("g = sin'\ng(0)", "1"),
+        ("g = Sin\ng(pi/2)", "1"),
+        ("g = Sin'\ng(0)", "1"),
         ("f(x) = x\ng = f\nf = 3\ng(2)", "2"),
     ],
 )

@@ -1,0 +1,11 @@
+# Explicit finite-real domains survive simplification and capture
+real_root=Assuming(Sqrt(x^2),real(x))
+At(real_root,x=-3)
+positive_root(t)=Assuming(Sqrt(t^2),positive(t))
+positive_root(3)
+safe_identity=Assuming(x/x,positive(x))
+At(safe_identity,x=2)
+safe_identity-safe_identity
+At(safe_identity-safe_identity,x=2)
+integer_root=Assuming(Sqrt(n^2),integer(n))
+At(integer_root,n=-4)

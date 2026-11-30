@@ -1,6 +1,6 @@
 # Engineering standards
 
-How code gets written in Lemma. [AGENTS.md](AGENTS.md) covers *process* (what to work on, when to ask). This file covers *quality* (what good code looks like here). When they conflict, AGENTS.md wins and you flag the conflict.
+How code gets written in Lemma. [AGENTS.md](AGENTS.md) covers _process_ (what to work on, when to ask). This file covers _quality_ (what good code looks like here). When they conflict, AGENTS.md wins and you flag the conflict.
 
 Work like a staff engineer on a codebase you will maintain for years: understand before changing, keep the design legible, prefer boring code, and leave every file at least as clear as you found it (within the scope of the task).
 
@@ -24,8 +24,11 @@ session          bindings for one program, public API
 
 - Syntax modules never import SymPy. SymPy objects stay private to values and evaluation.
 - One source of truth per piece of state; all state lives on the `Session`.
+- ConditionalValue consumers preserve/check explicit domain requirements. Reject
+  unsupported conditioned operations rather than silently unwrap their payloads
+  ([ADR 0007](decisions/0007-scoped-assumptions.md)).
 - New module, new public type or new boundary: write or update an ADR.
-- `spikes/` is throwaway. Nothing imports from it.
+- [Historical spikes](../spikes/README.md) are isolated experiments. Production code never imports from them.
 
 ## 3. Python
 
@@ -35,7 +38,21 @@ session          bindings for one program, public API
 - Data: `@dataclass(frozen=True, slots=True)` for AST nodes, values and results. Prefer immutable data and pure functions.
 - `lemma_math/` never reads globals; state lives on the `Session`.
 - No bare `except:` or `except Exception:` without converting to a typed error value. User mistakes and backend failures become `ErrorResult`s, never crashes.
-- No new runtime dependency without an ADR. SymPy is the only one.
+- No new runtime dependency without an ADR. SymPy is the core dependency; the VS Code host direction is recorded in
+  [ADR 0010](decisions/0010-editor-first-host.md).
+
+## 3a. Editor tooling
+
+- TypeScript is strict; keep runtime dependencies minimal and generated Python
+  payloads out of source control. Build copies the maintained core and host files.
+- Run Prettier, strict compilation, Node/TextMate tests and actual extension-host
+  tests. Hosts may do I/O; the core remains pure. Parse-only editor analysis never
+  evaluates a user's program; automatic and manual execution require Workspace
+  Trust under [ADR 0013](decisions/0013-automatic-editor-runs.md).
+- Use argument arrays and isolated fixed launchers. Kill only owned children;
+  enforce analysis deadlines/input/output budgets and reject malformed replies.
+- Python coordinates count original Unicode code points; VS Code ranges use
+  UTF-16. Keep source-order analysis distinct from executed session state.
 
 ## 4. Testing
 
@@ -45,10 +62,11 @@ session          bindings for one program, public API
 - Parser and LaTeX output: table-driven / golden tests (input, expected AST or expected LaTeX).
 - Example programs in `kernel/examples/` are tests too, and numeric results are pinned.
 - Performance-sensitive paths get a benchmark checked against the budgets in [vision.md](vision.md).
+- Profile representative programs before optimizing. Native extensions require a reproducible bottleneck, a meaningful end-to-end improvement including conversion/startup costs, unchanged conformance results, and justified packaging/maintenance costs ([ADR 0003](decisions/0003-python-sympy-core.md)).
 
 ## 5. Comments and docs
 
-- Comments explain *why*, not *what*. If you need a comment to explain what, rename or restructure first.
+- Comments explain _why_, not _what_. If you need a comment to explain what, rename or restructure first.
 - Docstrings on every module, public type and public function.
 - No commented-out code. Git remembers.
 - `TODO(L3): ...` or `TODO(#12): ...` only, always tied to a milestone or issue.

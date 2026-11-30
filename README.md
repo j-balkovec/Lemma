@@ -8,25 +8,29 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](docs/system_requirements.md)
 [![SymPy](https://img.shields.io/badge/backend-SymPy-3B5526?logo=sympy&logoColor=white)](docs/decisions/0001-lemma-math-on-sympy.md)
-[![Language v0.3](https://img.shields.io/badge/language-v0.3-C8B08A)](kernel/specs/v0.3.md)
+[![Language v0.7](https://img.shields.io/badge/language-v0.7-C8B08A)](kernel/specs/v0.7.md)
 [![uv](https://img.shields.io/badge/managed%20with-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 <br>
 [![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-C8B08A)](docs/roadmap.md)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
 [![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
-[![Rust rewrite planned](https://img.shields.io/badge/next-Rust%20core-B7410E?logo=rust&logoColor=white)](docs/decisions/0003-rust-rewrite.md)
 
-[Tour](#a-quick-look) · [Spec](kernel/specs/v0.3.md) · [Design](kernel/LANGUAGE_DESIGN.md) · [Roadmap](docs/roadmap.md) · [Decisions](docs/decisions/)
+[VS Code](docs/guides/vscode.md) · [Language specification](kernel/specs/README.md) · [Examples](kernel/examples/main.lemma) · [Roadmap](docs/roadmap.md)
 
 </div>
 
 ---
 
-I wanted to type `f'(x)` instead of `diff(f(x), x)`, keep definitions around, and get exact answers I can trust. Lemma is that: a plain-text math language with a whiteboard feel, evaluated by SymPy underneath.
+Lemma is an experimental mathematical language built around familiar notation.
+Programs are plain text; the Python/SymPy implementation provides exact
+symbolic computation, typed values and located diagnostics. The VS Code
+extension is the primary user-facing host.
 
-It is early. The language is specified, tested and usable from Python today; there is no command-line tool or editor support yet.
+The extension provides editing support and parse-only diagnostics, plus an
+explicit Run command and an Explorer-side inspector for definitions, values,
+results and errors. The language core and Python API remain available independently.
 
-## A quick look
+## Example
 
 ```text
 f(x) = x^2 sin(x)
@@ -40,33 +44,45 @@ g = f'
 g(pi)
 ```
 
-Each line is evaluated in order, and every result comes back as plain text and as LaTeX:
+The language supports exact arithmetic, reusable functions, calculus,
+structured values, conditions and scoped assumptions. For example:
 
-| Input | Result |
-|---|---|
-| `f'(x)` | $x^{2} \cos{\left(x \right)} + 2 x \sin{\left(x \right)}$ |
-| `integrate x^2 dx` | $\frac{x^{3}}{3}$ |
-| `solve x^2 - 4 = 0 for x` | $x = -2, \quad x = 2$ |
-| `lim x->0 sin(x)/x` | $1$ |
-| `linsolve(A, vector([9,8]))` | $\left[2, 3\right]$ |
-| `g(pi)` | $-\pi^{2}$ |
+| Expression                   | Result          |
+| ---------------------------- | --------------- |
+| `integrate x^2 dx`           | `x^3/3`         |
+| `solve x^2 - 4 = 0 for x`    | `x = -2, x = 2` |
+| `lim x->0 sin(x)/x`          | `1`             |
+| `linsolve(A, vector([9,8]))` | `[2, 3]`        |
 
-Mistakes come back as values with a position and a hint, never a stack trace. Typing `x^` gives *Expected an expression* at column 3, with *Add the missing operand, for example x^2.*
+Results expose plain-text and LaTeX presentations through the Python API.
+Errors include source locations and suggestions. Rendering is a host concern;
+plain text remains available independently.
 
-## What works today
+## Current capabilities
 
-- **Definitions** of values and functions, captured when they are defined; later lines can shadow earlier ones.
-- **Calculus:** derivatives (`f'`, `d/dx`, `diff`), indefinite and definite integrals, limits, sums.
-- **Algebra:** `solve`, `simplify`, `expand`, `factor`, exact arithmetic, numeric values with `N(...)` or `approx`.
-- **Functions as values:** `g = f'` is a function you can call, pass around and substitute into with `at(expr, x=...)`.
-- **Structured math (v0.3):** lists, one-based indexing, vectors, matrices, dot products, elementwise operators (`.*`, `./`, `.^`), `linsolve`, with shape errors that point at the operand that is wrong.
-- **Whiteboard syntax:** implicit multiplication (`2x`, `x sin(x)`), `name(...)` as a call and `name (...)` as a product, ambiguous input rejected with a suggestion.
+- **Definitions and functions:** eager capture, reusable derivatives and
+  predictable source-order evaluation.
+- **Calculus and algebra:** derivatives, integrals, limits, sums, solving,
+  simplification and exact arithmetic.
+- **Structured math:** lists, vectors, matrices, indexing, elementwise
+  operations and restricted exact linear solving.
+- **Conditions:** comparisons, Boolean logic, unresolved predicates and guarded
+  scalar piecewise functions.
+- **Scoped assumptions:** explicit real/sign/integer domains retained through
+  supported operations.
+- **VS Code editing:** highlighting, completion, hover, signatures, navigation,
+  document symbols and parser diagnostics.
+- **Session inspector:** run the active buffer without saving; inspect executed
+  definitions, mathematical values, results and located errors beside the code.
+  Results are marked stale when the source changes.
 
-The full rules live in the [v0.2](kernel/specs/v0.2.md) and [v0.3](kernel/specs/v0.3.md) specs. The [examples](kernel/examples/) are real programs: a sigmoid neuron with its gradients, a three-input neuron, batch loss, kinetic energy, Gaussian likelihoods and a linear system. The test suite runs every one of them.
+The [versioned specifications](kernel/specs/README.md) define supported
+behavior. [Executable examples](kernel/examples/main.lemma) and tests exercise
+the public `Session` API.
 
-## Running it
+## Run the language
 
-You need Python 3.11+ and [uv](https://docs.astral.sh/uv/). Everything lives in `kernel/`:
+Python 3.11+ and [uv](https://docs.astral.sh/uv/) are required.
 
 ```sh
 cd kernel
@@ -74,7 +90,7 @@ uv sync
 uv run pytest
 ```
 
-From Python:
+Use the language from Python:
 
 ```python
 from lemma_math import Session
@@ -82,30 +98,51 @@ from lemma_math import Session
 session = Session()
 session.evaluate("f(x) = x^3")
 session.evaluate("g = f'")
-print(session.evaluate("g(2)").presentation.text)   # 12
+result = session.evaluate("g(2)")
+print(result.presentation.text)  # 12
 ```
 
-`Session.run(source)` evaluates a whole program top to bottom and keeps going after errors. The public API is described in the [kernel README](kernel/README.md#public-api).
+## VS Code
 
-## Where it's going
+Build and install the local extension:
 
-The Python implementation is the reference: it defines what Lemma means, and its tests are the conformance suite. Next up are symbolic programming (local bindings, piecewise functions, assumptions), then breadth (probability, optimisation, differential equations) and tooling: a terminal, packaging, and editor support for Lemma files.
+```sh
+cd kernel
+uv sync --python 3.12
+cd ../extensions/vscode
+npm ci
+npm run package
+```
 
-The core will eventually move to Rust for speed and a single self-contained binary. That is planned, not started; [ADR 0003](docs/decisions/0003-rust-rewrite.md) has the reasoning and the open questions, and the [roadmap](docs/roadmap.md) has the order.
+Install `extensions/vscode/dist/lemma-math-0.4.0.vsix` using **Extensions:
+Install from VSIX…**. See the [VS Code guide](docs/guides/vscode.md) for
+available editing and run/inspector features.
+
+## Direction
+
+Lemma keeps its language semantics in a Python/SymPy core and treats the editor
+as its primary interaction surface. Run File explicitly recomputes the current
+buffer in a fresh session; the local inspector shows source definitions and
+their executed values. Automatic re-execution remains future work.
+
+Lemma is not a proof assistant and does not provide Lean-style proof checking.
+See the [editor-first host decision](docs/decisions/0010-editor-first-host.md),
+[session inspector decision](docs/decisions/0011-vscode-session-inspector.md),
+[vision](docs/vision.md) and [roadmap](docs/roadmap.md) for the current scope.
 
 ## Repository
 
-```
-kernel/        the language: lemma_math package, specs, examples, tests, research notes
-docs/          vision, roadmap, architecture, engineering standards, decisions
-spikes/        the first SymPy prototype (S3), kept for reference
-branding/      the logo and the script that renders it
+```text
+kernel/       Python language core, specifications and tests
+extensions/   VS Code language extension
+docs/         architecture, decisions, guides, research and roadmap
+spikes/       historical prototypes
+branding/     logo artwork and design notes
 ```
 
-Start with [docs/vision.md](docs/vision.md) for the why, [docs/architecture.md](docs/architecture.md) for how it fits together, and [kernel/LANGUAGE_DESIGN.md](kernel/LANGUAGE_DESIGN.md) for the language direction.
-
----
+Start with the [documentation index](docs/README.md). Contributors and agents
+should read [AGENTS.md](AGENTS.md) before making changes.
 
 <div align="center">
-<sub>The logo is a Computer Modern <b>L</b> on graph paper, with the end-of-proof square <b>□</b>.</sub>
+<sub>The logo is a Computer Modern <b>L</b> on graph paper, with an end-of-proof square.</sub>
 </div>

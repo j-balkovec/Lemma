@@ -1,10 +1,24 @@
 # Lemma Math
 
-A pure Python implementation of the [v0.2 language](specs/v0.2.md), with typed
-mathematical values and composable operations over SymPy. The
+A pure Python implementation of [v0.2](specs/v0.2.md) and
+[v0.3 structured math](specs/v0.3.md),
+[v0.5 conditions](specs/v0.5.md) and [v0.6 scoped assumptions](specs/v0.6.md), with typed
+mathematical values and composable operations over SymPy. S0 closed the six
+known v0.3 regressions; see the [implementation record](../docs/plans/s0-s1-implementation.md). The
 [language direction](LANGUAGE_DESIGN.md) describes where it is heading. The original
-[v0 spec](../docs/specs/lemma-math.md) and
+[v0 spec](specs/v0.md) and
 [ADR 0001](../docs/decisions/0001-lemma-math-on-sympy.md) record its starting point.
+
+Python with SymPy is the maintained architecture
+([ADR 0003](../docs/decisions/0003-python-sympy-core.md)). Lemma owns language
+semantics; SymPy provides exact algebra and scalar text/LaTeX rendering. Future
+native acceleration requires a measured bottleneck and an end-to-end improvement
+while preserving the conformance suite.
+
+The [specification index](specs/README.md) lists versions and language decisions.
+The [documentation index](../docs/README.md) links guides, research and release
+evidence. Historical structured-math research lives in
+[docs/research/structured-math](../docs/research/structured-math/README.md).
 
 ## Development
 
@@ -22,13 +36,25 @@ Python 3.11+ is required. SymPy is the only direct runtime dependency; pytest,
 ruff, and mypy are development tools. The lockfile pins resolved dependencies.
 The project deliberately uses `package = false` and pytest's `pythonpath` instead
 of an editable installation: hidden `.pth` files on macOS Desktop can break imports.
-SymPy has no typing metadata; its imports are the sole untyped dependency boundary.
-Strict checking still covers all library and test source.
+SymPy is the untyped algebra boundary; project source remains strictly checked.
+
+## VS Code host
+
+The [VS Code extension](../extensions/vscode/README.md) adds `.lemma` highlighting,
+completion, hover, signatures, definitions and parse-only live diagnostics.
+`lemma_tooling/` owns its bounded JSON analysis worker and shared help catalog.
+It parses with the maintained parser and never evaluates while typing. The
+extension is the primary host and provides explicit execution and a session
+inspector. See the [VS Code guide](../docs/guides/vscode.md) and
+[ADR 0010](../docs/decisions/0010-editor-first-host.md).
+
+Hosts own I/O; `lemma_math/` has no dependency on them.
 
 ## Public API
 
 `Session.evaluate(source, line=1)` returns a typed mathematical result. Its
-`ValueResult.value` is a `ScalarValue`, `FunctionValue`, or `SolutionValue`;
+`ValueResult.value` is a `ScalarValue`, `ListValue`, `VectorValue`, `MatrixValue`,
+`FunctionValue`, `SolutionValue`, `BooleanValue`, or `ConditionalValue`;
 `ValueResult.presentation` holds the derived text/LaTeX output. Blank/comment lines
 return `TextResult`; invalid input returns `ErrorResult`. Backend fields on values
 are private and are not a supported client API.
@@ -95,7 +121,7 @@ Use a **new Session** when recomputing an edited document: definitions capture
 current values, including called functions, rather than looking them up lazily.
 Calls on one Session are sequential; separate documents use separate instances.
 
-There is no protocol, serialization, REPL, stdio handling, or file access. The
+The lemma_math core has no protocol, serialization, REPL, stdio handling or file access. The
 library never writes to stdout. It does not execute Python source or use SymPy's
 string-expression parsers. Result echoing and document formats belong to
 hosts built on the library.
@@ -163,17 +189,38 @@ remain Proposed; accepting them requires the author's decision.
 
 ## Validation and limits
 
-The [executable examples](examples/README.md) cover a neuron loss/update, physics,
+The [executable examples](tests/fixtures/programs/) cover a neuron loss/update, physics,
 and statistical likelihoods. Neuron gradients are checked against independent
 finite differences for squared-error and binary-cross-entropy objectives.
 
-The tests cover the S3 acceptance criteria, AST/LaTeX goldens, the v0 operations,
-error locations, recovery, independent sessions, and stdout silence. Each S3
+The tests cover the original prototype spike S3 acceptance criteria, AST/LaTeX goldens, the v0 operations,
+error locations, recovery, independent sessions, and stdout silence. Each prototype S3
 performance case warms the process, then times 100 fresh-session scenarios with
 SymPy's memo cache cleared before every sample; warm p95 must stay below 200 ms.
 This does not establish a latency bound for arbitrary integrals, limits, or solves.
 
-The library is synchronous. Timeouts, cancellation, process isolation, startup
-measurement, and protocol contracts are left to future hosts. SymPy can
+The core is synchronous. SymPy can
 return conditional or unevaluated symbolic expressions; their LaTeX is not
 guaranteed to render cleanly in every LaTeX renderer.
+
+## Conditions and next stages
+
+The first S2 slice is implemented in v0.5: comparisons, Boolean logic, unresolved
+predicates and scalar `piecewise(value,condition,...,fallback)`. BooleanValue is
+distinct from numeric values and exposes `truth: bool | None` and free-symbol
+names. See the [conditions guide](../docs/guides/conditions.md) for eager capture,
+short circuiting and predicate functions.
+
+Piecewise calculus is explicitly deferred, including backend-generated conditional
+inputs. Simultaneous substitution does not replay source branch order, and
+simplification can erase domain obligations. These versioned limits are specified
+in v0.5. v0.6 adds `assuming(expr,real(x),positive(y),...)` and ConditionalValue:
+explicit requirements survive scalar arithmetic, logic, calls, transforms and
+simultaneous substitution, including constant payloads. DomainAssumption exposes
+its property/text/free names; backend subjects remain private. See the [assumptions guide](../docs/guides/assumptions.md).
+
+Conditional collections, calculus and equations remain explicit
+errors until specified. Ordinary unwrapped values retain their prior behavior;
+this packet does not infer every historical algebraic domain hole. Remaining
+[planned stages](../docs/plans/scientific-language.md) include conditional solution
+sets, precision/options, modules, numerics, quantities/constants and statistics.

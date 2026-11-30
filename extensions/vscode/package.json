@@ -1,0 +1,176 @@
+{
+  "name": "lemma-math",
+  "displayName": "Lemma Math",
+  "description": "Language support, execution and an Infoview for Lemma programs.",
+  "version": "0.9.0",
+  "publisher": "lemma-math",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/j-balkovec/Lemma.git",
+    "directory": "extensions/vscode"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:lemma",
+    "onCommand:lemma.runFile",
+    "onCommand:lemma.configurePython",
+    "onCommand:lemma.restartLanguageService",
+    "onCommand:lemma.openInfoview"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Highlighting and builtin help work; Python analysis and execution require Workspace Trust.",
+      "restrictedConfigurations": [
+        "lemma.pythonPath"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "lemma",
+        "aliases": [
+          "Lemma Math",
+          "lemma"
+        ],
+        "extensions": [
+          ".lemma"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "lemma",
+        "scopeName": "source.lemma",
+        "path": "./syntaxes/lemma.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "lemma.runFile",
+        "title": "Lemma: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "lemma.configurePython",
+        "title": "Lemma: Configure Python Interpreter"
+      },
+      {
+        "command": "lemma.restartLanguageService",
+        "title": "Lemma: Restart Language Service"
+      },
+      {
+        "command": "lemma.openInfoview",
+        "title": "Lemma: Open Infoview"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "lemma.runFile",
+          "when": "resourceLangId == lemma",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Lemma Math",
+      "properties": {
+        "lemma.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "Python interpreter containing SymPy. Empty discovers kernel/.venv or .venv in the workspace, then python3."
+        },
+        "lemma.analysisDelay": {
+          "type": "number",
+          "default": 200,
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Delay in milliseconds before parse-only diagnostics."
+        },
+        "lemma.analysisTimeout": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 500,
+          "maximum": 30000,
+          "description": "Maximum milliseconds for a source-analysis request, including worker startup."
+        },
+        "lemma.executionTimeout": {
+          "type": "number",
+          "default": 15000,
+          "minimum": 500,
+          "maximum": 60000,
+          "description": "Maximum milliseconds for an explicit Lemma run."
+        },
+        "lemma.autoRun": {
+          "type": "string",
+          "enum": [
+            "off",
+            "onSave",
+            "onType"
+          ],
+          "default": "onType",
+          "description": "When to rerun a trusted Lemma file automatically."
+        },
+        "lemma.autoRunDelay": {
+          "type": "number",
+          "default": 400,
+          "minimum": 50,
+          "maximum": 5000,
+          "description": "Delay in milliseconds before rerunning after typing."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "lemma.runFile",
+        "key": "ctrl+alt+shift+l",
+        "mac": "cmd+alt+shift+l",
+        "when": "editorTextFocus && editorLangId == lemma"
+      }
+    ]
+  },
+  "scripts": {
+    "format": "prettier --write src scripts syntaxes *.json *.md",
+    "format:check": "prettier --check src scripts syntaxes *.json *.md",
+    "prepare:payload": "node scripts/prepare.cjs",
+    "build": "npm run prepare:payload && tsc -p tsconfig.json && node scripts/build-webview.cjs",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/test/unit/*.test.js",
+    "test:vscode": "npm run build && node scripts/test-vscode.cjs",
+    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.9.0.vsix",
+    "vscode:prepublish": "npm run build"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.1"
+    }
+  },
+  "dependencies": {
+    "katex": "0.19.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/vscode": "1.146.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2",
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.3.2"
+  }
+}

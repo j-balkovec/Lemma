@@ -1,0 +1,46 @@
+# A cubic, from definition through exact calculus
+f(x) = 2x^3 + 7x^2 + 13x + 43
+
+# Derivatives and a derivative kept as a function
+f'(x)
+f''(x)
+g(x) = Diff(f(x), x)
+g(1)
+
+# Solve for stationary points, then inspect values around the real root
+Solve f'(x) = 0 for x
+f(-3)
+f(-4)
+
+# Integrate and verify by differentiating back
+F(x) = Integrate(f(x), x)
+F(x)
+Simplify(Diff(F(x), x) - f(x))
+
+# Definite integral and leading behaviour
+Integrate(f(x), x, 0, 1)
+F(1) - F(0)
+Limit(f(x)/x^3, x, inf)
+
+# Substitute values into an expression
+At(f(x) + a, x=2, a=1)
+
+# Structured values and exact linear algebra
+A = Matrix([[2,1],[4,3]])
+b = Vector([5,13])
+Linsolve(A, b)
+Transpose(A)
+Matmul(A, A)
+Dot(b, b)
+
+# Piecewise definitions and scoped assumptions
+sgn(x) = Piecewise(-1, x < 0, 0, x == 0, 1)
+sgn(f(-4))
+Assuming(Sqrt(x^2), positive(x))
+
+# A closed-form sum
+S(n) = Sum(k^2, k, 1, n)
+Factor(S(n))
+S(10)
+
+Simplify(2x^2 + 7x^2)

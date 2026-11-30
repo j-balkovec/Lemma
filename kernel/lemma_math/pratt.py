@@ -1,17 +1,22 @@
 """Pratt expression parser and shared token cursor for statement parsing."""
 
-from typing import cast
+from typing import Literal, cast
 
 from .ast import (
     Binary,
     BinaryOperator,
     Binding,
+    BooleanLiteral,
     Call,
+    Comparison,
+    ComparisonOperator,
     Expr,
     FunctionReference,
     Group,
     Index,
     ListLiteral,
+    Logical,
+    LogicalNot,
     Name,
     Negative,
     Number,
@@ -105,20 +110,47 @@ class PrattParser:
                 if minimum >= 50:
                     break
                 left = self._index_expression(left)
-            elif token.kind == "operator" and binding:
+            elif binding and (token.kind == "operator" or token.text in {"and", "or"}):
                 if binding <= minimum:
                     break
+                if binding == 5 and isinstance(left, Comparison):
+                    fail(
+                        "Chained comparisons are not supported.",
+                        token.position,
+                        "Combine comparisons with and, such as 0<x and x<1.",
+                        span=Span(
+                            token.position, Position(token.position.line, token.end + 1)
+                        ),
+                    )
                 self._take()
                 right = self._expression(
                     binding - 1 if token.text in {"^", ".^"} else binding
                 )
-                left = Binary(
-                    cast(BinaryOperator, token.text),
-                    left,
-                    right,
-                    token.position,
-                    self._span(left.span.start if left.span else left.position),
-                )
+                span = self._span(left.span.start if left.span else left.position)
+                if binding == 5:
+                    left = Comparison(
+                        cast(ComparisonOperator, token.text),
+                        left,
+                        right,
+                        token.position,
+                        span,
+                    )
+                elif token.text in {"and", "or"}:
+                    left = Logical(
+                        cast(Literal["and", "or"], token.text),
+                        left,
+                        right,
+                        token.position,
+                        span,
+                    )
+                else:
+                    left = Binary(
+                        cast(BinaryOperator, token.text),
+                        left,
+                        right,
+                        token.position,
+                        span,
+                    )
             elif self._starts_operand() and minimum < 20 and not _literal_list(left):
                 if (
                     token.kind == "number"
@@ -163,7 +195,10 @@ class PrattParser:
         return (
             token.kind == "number"
             or token.text == "("
-            or (token.kind == "name" and token.text not in _DELIMITERS)
+            or (
+                token.kind == "name"
+                and token.text not in _DELIMITERS | {"not", "and", "or"}
+            )
         )
 
     def _prefix(self) -> Expr:
@@ -176,6 +211,13 @@ class PrattParser:
             )
         self._take()
         match token.kind, token.text:
+            case "name", "true" | "false":
+                return BooleanLiteral(
+                    token.text == "true", token.position, self._span(token.position)
+                )
+            case "name", "not":
+                operand = self._expression(3)
+                return LogicalNot(operand, token.position, self._span(token.position))
             case "number", _:
                 return Number(token.text, token.position, self._span(token.position))
             case "operator", "-":
@@ -195,7 +237,7 @@ class PrattParser:
                     fail(
                         "A command cannot be used as an expression.",
                         token.position,
-                        "Write each command on its own line, or use forms such as diff(expr,x) and N(expr).",
+                        "Write each command on its own line, or use forms such as Diff(expr,x) and Approx(expr).",
                     )
                 if self._starts_derivative(self._index - 1):
                     fail(
@@ -217,12 +259,12 @@ class PrattParser:
             primes += 1
         if self._at("(") and not self._peek().space_before:
             opening = self._take()
-            if token.text == "at":
+            if token.text == "At":
                 if primes:
                     fail(
                         "Substitution cannot be differentiated with primes.",
                         token.position,
-                        "Use diff(at(expr,x=value),x) around the completed expression.",
+                        "Use Diff(At(expr,x=value),x) around the completed expression.",
                     )
                 return self._substitution(token, opening)
             arguments: list[Expr] = []
@@ -295,7 +337,7 @@ class PrattParser:
                 fail(
                     "Index ranges are not supported in v0.3.",
                     token.position,
-                    "Use individual 1-based indices, row(A,i), or column(A,j).",
+                    "Use individual 1-based indices, Row(A,i), or Column(A,j).",
                     span=self._span(token.position, token),
                 )
 
@@ -308,12 +350,12 @@ class PrattParser:
 
     def _substitution(self, token: Token, opening: Token) -> Substitute:
         expression = self._expression()
-        self._expect(",", "Add at least one binding: at(expr,x=value).")
+        self._expect(",", "Add at least one binding: At(expr,x=value).")
         bindings: list[Binding] = []
         targets: set[str] = set()
         while True:
             target = self._name(
-                "Write a target name in each binding: at(expr,x=value)."
+                "Write a target name in each binding: At(expr,x=value)."
             )
             if target.name in targets:
                 fail(
@@ -337,6 +379,12 @@ class PrattParser:
 
 def _binding_power(operator: str) -> int:
     match operator:
+        case "or":
+            return 1
+        case "and":
+            return 2
+        case "==" | "!=" | "<" | "<=" | ">" | ">=":
+            return 5
         case "+" | "-" | ".+" | ".-":
             return 10
         case "*" | "/" | "@" | ".*" | "./":

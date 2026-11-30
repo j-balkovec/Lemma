@@ -1,0 +1,36 @@
+"""Acceptance coverage for the v0.9 built-in namespace."""
+
+import pytest
+
+from lemma_math import ErrorResult, MathResult, Session
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("Diff(x^3,x)", "3*x**2"),
+        ("Integrate(x,x)", "x**2/2"),
+        ("Sin(pi/2)", "1"),
+        ("Sqrt(4)", "2"),
+        ("Limit(Sin(x)/x,x,0)", "1"),
+        ("Limit x->0 Sin(x)/x", "1"),
+        ("Dot(Vector([1,2]),Vector([3,4]))", "11"),
+        ("At(x^2,x=2)", "4"),
+    ],
+)
+def test_capitalized_builtins(source: str, expected: str) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult), result
+    assert result.text == expected
+
+
+def test_lowercase_user_bindings_do_not_replace_builtins() -> None:
+    session = Session()
+    assert isinstance(session.eval_line("exp(2)"), ErrorResult)
+    assert isinstance(session.eval_line("exp(x)=x+1"), MathResult)
+    value = session.eval_line("exp(2)")
+    assert isinstance(value, MathResult) and value.text == "3"
+    assert isinstance(session.eval_line("Exp(x)=x+1"), ErrorResult)
+    assert isinstance(session.eval_line("sin=3"), MathResult)
+    assert isinstance(session.eval_line("sin(2)"), ErrorResult)
+    assert isinstance(session.eval_line("Sin(pi/2)"), MathResult)

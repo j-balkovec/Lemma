@@ -1,0 +1,64 @@
+# Documentation
+
+Lemma's maintained implementation is Python/SymPy. S0 correctness fixes are
+delivered; v0.5 adds the first S2 slice of conditions and piecewise
+functions; v0.6 adds scoped assumptions and retained conditional scalar results.
+The VS Code extension is Lemma's primary host. Its explicit run command and
+session inspector are specified in [ADR 0011](decisions/0011-vscode-session-inspector.md).
+The cursor-following info panel and remaining S2 work and S3–S6 are planned extensions.
+
+## Start here
+
+| Task                                   | Read                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| Run the language from Python           | [Kernel README and public API](../kernel/README.md)                             |
+| Edit Lemma programs in VS Code         | [VS Code guide](guides/vscode.md)                                               |
+| Use conditions and piecewise functions | [Conditions guide](guides/conditions.md)                                        |
+| Simplify under explicit domains        | [Scoped assumptions guide](guides/assumptions.md)                               |
+| Try a complete program                 | [Example program](../kernel/examples/main.lemma)                               |
+| Find exact language rules              | [Versioned specifications](../kernel/specs/README.md)                           |
+| Look up implemented language behavior  | [Language reference](reference/index.md)                                        |
+| See what is built and what is next     | [Roadmap](roadmap.md)                                                           |
+| Work on the repository                 | [Agent operating manual](AGENTS.md) and [engineering standards](engineering.md) |
+
+## Design and delivery
+
+- [Vision](vision.md): product goals, performance budgets and non-goals.
+- [Architecture](architecture.md): core/host boundaries and evaluation pipeline.
+- [Editor-first host decision](decisions/0010-editor-first-host.md): primary
+  host direction.
+- [VS Code session inspector](decisions/0011-vscode-session-inspector.md):
+  explicit execution, worker limits, panel behavior and offline math rendering.
+- [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
+- [v0.8 specification](specs/v0.8.md) and [migration guide](guides/migrating-to-v0.8.md): accepted target, not yet implemented.
+- [v0.8 syntax decision](decisions/0014-v08-syntax.md): naming, options and piecewise forms.
+- [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
+- [System requirements](system_requirements.md): host and editor requirements;
+  consult the roadmap and guide for delivered scope.
+- [Repository ADRs](decisions/): architecture and dependency decisions, each with
+  its own status. Language-level decisions live with the specifications.
+- [Scientific-language plan](plans/scientific-language.md): S0–S6 dependencies,
+  acceptance gates and open decisions.
+- [S0/S1 implementation record](plans/s0-s1-implementation.md): delivered changes,
+  validation and limits.
+- [First S2 implementation record](plans/s2-conditions.md): v0.5 contracts,
+  compatibility limits and verification.
+- [Scoped assumptions implementation record](plans/s2-assumptions.md): v0.6
+  requirements, validation and consequences for future solver/results design.
+- [Info panel plan](plans/info-panel.md): proposed cursor-following results and scope.
+- [Extension UX review](plans/extension-ux-review.md): prioritized observed issues and scenarios.
+- [Backlog](plans/todo.md): the owner's working list of next steps.
+- [Syntax redesign brief](plans/syntax-redesign-brief.md): the owner's open design questions.
+- [Syntax redesign proposal](plans/syntax-redesign-proposal.md): options, migration estimates and recommendations.
+- [Changelog](../CHANGELOG.md): the owner's project history.
+- [Repository organization record](plans/repository-organization.md): this layout
+  cleanup and verification.
+
+## Supporting material
+
+- [Research index](research/README.md): sourced proposals and historical v0.3 notes.
+- [Benchmark evidence](benchmarks/README.md): readable reports and preserved raw data.
+- [Historical spikes](../spikes/README.md) and [branding](../branding/README.md).
+
+Specifications own implemented behavior. Guides explain how to use it; research
+and future plans do not introduce supported APIs.

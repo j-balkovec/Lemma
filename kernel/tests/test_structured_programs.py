@@ -8,7 +8,7 @@ import pytest
 from lemma_math import ErrorResult, ScalarValue, Session, Value, ValueResult
 from lemma_math.values import MatrixValue, VectorValue
 
-EXAMPLES = Path(__file__).parents[1] / "examples"
+EXAMPLES = Path(__file__).parent / "fixtures/programs"
 
 
 def _load(name: str) -> Session:
@@ -148,27 +148,27 @@ def test_batch_program_matches_independent_values_gradients_and_update() -> None
     after = _number(session, "objective_next")
     assert after == pytest.approx(objective(next_weights), abs=1e-14)
     assert after < _number(session, "objective")
-    assert _value(session, "shape(predictions)") == _value(Session(), "[3]")
+    assert _value(session, "Shape(predictions)") == _value(Session(), "[3]")
 
 
 def test_linear_system_has_exact_solutions_residuals_and_matrix_rhs() -> None:
     session = _load("linear_system.txt")
     expected = Session()
-    assert _value(session, "solution") == _value(expected, "vector([2,3])")
-    assert _value(session, "residual") == _value(expected, "vector([0,0])")
+    assert _value(session, "solution") == _value(expected, "Vector([2,3])")
+    assert _value(session, "residual") == _value(expected, "Vector([0,0])")
     solutions = _value(session, "solutions")
     assert isinstance(solutions, MatrixValue) and solutions.shape == (2, 2)
-    assert solutions == _value(expected, "matrix([[2,2/5],[3,-1/5]])")
+    assert solutions == _value(expected, "Matrix([[2,2/5],[3,-1/5]])")
     assert _value(session, "coefficients*solutions-rhs_columns") == _value(
-        expected, "matrix([[0,0],[0,0]])"
+        expected, "Matrix([[0,0],[0,0]])"
     )
-    assert _value(session, "numeric") == _value(expected, "matrix([[2,1],[0,1]])")
-    assert _value(session, "numeric_solution") == _value(expected, "vector([2,1])")
-    assert _value(session, "numeric*numeric_solution-vector([5,1])") == _value(
-        expected, "vector([0,0])"
+    assert _value(session, "numeric") == _value(expected, "Matrix([[2,1],[0,1]])")
+    assert _value(session, "numeric_solution") == _value(expected, "Vector([2,1])")
+    assert _value(session, "numeric*numeric_solution-Vector([5,1])") == _value(
+        expected, "Vector([0,0])"
     )
     assert _value(session, "first_component") == _value(expected, "2")
-    assert _value(session, "second_row") == _value(expected, "vector([1,2])")
+    assert _value(session, "second_row") == _value(expected, "Vector([1,2])")
 
 
 def test_v02_scalar_neuron_retains_independent_gradients_and_lowering_update() -> None:

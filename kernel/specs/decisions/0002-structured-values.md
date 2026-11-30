@@ -4,7 +4,7 @@ Status: Accepted by the session lead under the Milestone 2 delegation.
 
 ## Context
 
-The [v0.3 specification](../v0.3.md) and five [research notes](../../research/)
+The [v0.3 specification](../v0.3.md) and five [research notes](../../../docs/research/structured-math/README.md)
 compare conventions that disagree on indexing, rank promotion, conjugation, and
 linear solves. Language semantics must be chosen before selecting backend behavior.
 

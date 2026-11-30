@@ -8,7 +8,7 @@ I want Wolfram-style math that is easy to type. Writing a computer algebra syste
 
 ## Decision
 
-Lemma Math is our own small language (see `specs/lemma-math.md`), parsed by a hand-written Pratt parser in Python, translated to SymPy expressions, and rendered via SymPy's LaTeX printer.
+Lemma Math is our own small language (see the [original v0 spec](../../kernel/specs/v0.md)), parsed by a hand-written Pratt parser in Python, translated to SymPy expressions, and rendered via SymPy's LaTeX printer.
 
 ## Alternatives considered
 
@@ -24,7 +24,7 @@ Lemma Math is our own small language (see `specs/lemma-math.md`), parsed by a ha
 
 ## Spike S3 results (draft, 2026-11-27)
 
-Spike: `spikes/s3-lemma-math/`. Pure Python 3.12, SymPy 1.14.0 as the only runtime dependency (pytest for tests only). Hand-written Pratt parser (~300 lines) producing our own AST, lowered to SymPy, printed with `sympy.latex`. Machine: Apple Silicon Mac, macOS 27.
+Spike: [spikes/s3-lemma-math](../../spikes/s3-lemma-math/README.md). Pure Python 3.12, SymPy 1.14.0 as the only runtime dependency (pytest for tests only). Hand-written Pratt parser (~300 lines) producing our own AST, lowered to SymPy, printed with `sympy.latex`. Machine: Apple Silicon Mac, macOS 27.
 
 ### Acceptance criteria
 
@@ -50,7 +50,7 @@ Spike: `spikes/s3-lemma-math/`. Pure Python 3.12, SymPy 1.14.0 as the only runti
 
 "Warm" columns clear SymPy's global memo cache before each run; without that, repeated inputs are cache hits and the numbers flatter us by ~5x. Even the cold first call in a fresh process is well under 200 ms. These are trivial expressions; harder integrals and solves will be much slower, so whatever runs Lemma programs needs timeouts and cancellation.
 
-### Findings that should feed back into `specs/lemma-math.md`
+### Findings that should feed back into the v0 spec
 
 - **Unary `+`** is not in the grammar. Allowing it makes `x^ + 2` silently parse as `x^(+2)`; the spike leaves it out so that is a syntax error.
 - **`name(` call vs implicit multiplication.** `2(x+1)` is multiplication, but `a(x+1)` is ambiguous. Spike rule: a name directly followed by `(` is a call; with a space it is multiplication. If the name is not a function, error with "write `a (x+1)` or `a*(x+1)`". This makes whitespace significant.

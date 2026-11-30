@@ -1,0 +1,12 @@
+src/**
+scripts/**
+node_modules/**
+dist/test/**
+dist/**/*.map
+dist/*.vsix
+tsconfig.json
+package-lock.json
+.prettier*
+.vscode-test/**
+**/__pycache__/**
+**/*.pyc

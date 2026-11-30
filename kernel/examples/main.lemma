@@ -1,0 +1,21 @@
+# Definitions captured eagerly
+a=3
+f(x)=x^2+a*x
+
+# Evaluate definitions before these expressions
+f(2)
+o(x) = f'(x)
+
+# Exact algebra and guarded domains
+A=Matrix([[3,1],[1,2]])
+Linsolve(A,Vector([9,8]))
+Assuming(Sqrt(x^2),real(x))
+
+g(x, y)=x^3 + 2y^2 + 27pi
+Diff(g(x,y), x)
+Diff(g(x,y), y)
+
+l(x) = 1- Exp(x)
+
+h(x) = Diff(l(x), x)
+H(x) = Integrate(h(x), x)

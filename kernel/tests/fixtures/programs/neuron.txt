@@ -1,0 +1,24 @@
+# One-input sigmoid neuron: squared error, cross entropy, and one update.
+sigmoid(z) = 1/(1+Exp(-z))
+predict(w,b,x) = sigmoid(w*x+b)
+loss(w,b,x,y) = (predict(w,b,x)-y)^2/2
+cross_entropy(w,b,x,y) = -y*Ln(predict(w,b,x))-(1-y)*Ln(1-predict(w,b,x))
+
+dweight(w,b,x,y) = Diff(loss(w,b,x,y),w)
+dbias(w,b,x,y) = Diff(loss(w,b,x,y),b)
+ce_weight(w,b,x,y) = Diff(cross_entropy(w,b,x,y),w)
+ce_bias(w,b,x,y) = Diff(cross_entropy(w,b,x,y),b)
+
+w0 = 0.5
+b0 = 0.1
+input_value = 2
+target = 1
+learning_rate = 0.1
+loss_before = Approx(loss(w0,b0,input_value,target))
+weight_gradient = Approx(dweight(w0,b0,input_value,target))
+bias_gradient = Approx(dbias(w0,b0,input_value,target))
+w1 = w0-learning_rate*weight_gradient
+b1 = b0-learning_rate*bias_gradient
+loss_after = Approx(loss(w1,b1,input_value,target))
+Approx(cross_entropy(w0,b0,input_value,target))
+At(Diff(loss(w,b,x,y),w),w=w0,b=b0,x=input_value,y=target)

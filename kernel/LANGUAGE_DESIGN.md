@@ -1,7 +1,7 @@
 # Lemma Math as an independent language
 
-**Status:** Direction and milestone plan approved; v0.2 language foundation implemented.
-**Date:** 2026-11-27
+**Status:** S0 closes v0.3 regressions; S2 conditions/piecewise are v0.5 and scoped assumptions/conditional scalars are v0.6. Remaining S2/S3–S6 are proposed.
+**Date:** Updated 2026-11-28
 **Decider:** Jakob
 
 ## Context
@@ -28,7 +28,8 @@ The [v0.2 specification](specs/v0.2.md) documents extensions and reserved-name c
    Specify identifier normalization and source coordinates before expanding Unicode.
 6. Preserve working v0 programs; version deliberate semantic changes explicitly.
 7. Keep the repository layout during this phase. Package independence comes first;
-   repository extraction, the language file extension, and platform support need decisions.
+   repository extraction and broader platform packaging need decisions. New editor
+   source uses `.lemma` under [ADR 0010](../docs/decisions/0010-editor-first-host.md).
 
 ## Options considered
 
@@ -38,37 +39,35 @@ The [v0.2 specification](specs/v0.2.md) documents extensions and reserved-name c
 | Independent language using established math engines | Own semantics and tooling; reuse algebra algorithms | Requires a specification, runtime value model, and compatibility policy |
 | New language and new algebra engine together | Full implementation control | Much larger algorithm and validation effort |
 
-Recommend the independent language with SymPy as the initial algebra backend.
+The implementation remains Python with SymPy as the chosen algebra backend
+([ADR 0003](../docs/decisions/0003-python-sympy-core.md)). Native acceleration is
+considered only for profiled bottlenecks with demonstrated end-to-end gains and
+unchanged language behavior.
 The existing AST and pure library are a starting point. Backend-specific values
 are currently internal to evaluation; a richer semantic layer should grow incrementally.
 
 ## Trade-offs and consequences
 
-Language work is organised in its own milestones and versions. Standalone
-library use precedes terminal and editor hosts; no protocol or CLI is added here.
+Language work is organised in its own milestones and versions. The Python library
+remains independently usable, while the VS Code extension is the primary
+user-facing host. Editor protocols stay outside `lemma_math/`.
 Additional notation increases lexical ambiguity and source-mapping work.
 One expression model makes composition predictable, but evaluation timing and
 bound-variable capture must be settled before exposing new function behavior.
-The initial backend and synchronous library remain; execution isolation belongs
+The Python/SymPy backend and synchronous library remain; execution isolation belongs
 to a host. Any new runtime dependency still needs a separate decision.
 Matching Wolfram's breadth is a long-term ambition with no feature-parity promise.
 
 ## Milestones and acceptance
 
-1. **Language foundation:** expression-valued calculus, explicit substitution,
-   reusable function/gradient values, and documented binding/evaluation semantics.
-   Specify syntax with examples before coding. Validate a scalar neuron loss,
-   symbolic gradients, gradients evaluated at parameter values, and one update.
-   Check gradients against independent finite differences and pin numeric results.
-2. **Structured math:** lists, indexing, vectors, matrices, dot products,
-   elementwise operations, and shape diagnostics. Validate a multi-input neuron,
-   batch loss, and a linear-system program without expanding scalar formulas by hand.
-3. **Symbolic programming:** local bindings, reusable modules, mappings,
-   conditions/piecewise functions, assumptions, and specified transformation rules.
-   Validate ReLU boundary behavior, conditional identities, and reusable math code.
-4. **Mathematical breadth and tooling:** extend through probability, optimization,
-   differential equations, plotting values, and numerical workloads as examples demand.
-   Add independent packaging/release checks, a terminal host, then editor tooling.
+L0/v0 and L1/v0.2 establish the scalar language and reusable semantic values.
+L2/v0.3 adds lists, vectors, matrices, indexing, contractions, broadcasting and
+restricted exact linear solves. S0 fixes the six known regressions and strict checks.
+
+The [roadmap](../docs/roadmap.md) and
+[scientific-language plan](../docs/plans/scientific-language.md) now own delivery
+order: build scientific foundations, numerics, quantities/constants and statistics.
+Each family needs independent mathematical oracles and explicit limits.
 
 ## Language-foundation implementation
 
@@ -77,16 +76,29 @@ They define eager capture, reusable functions, composable calculus, and simultan
 substitution, retaining existing precision/domain defaults and display APIs.
 The semantic-value API is additive; no caller changes are required.
 Tests cover scope hygiene, symbolic/numeric agreement, independent finite differences,
-diagnostics, v0 regression cases, and the established S3 performance budget.
-The next milestone is structured math. Indexing, shapes, vector/matrix multiplication,
-and elementwise/broadcasting rules require their own explicit specification first.
+diagnostics, v0 regression cases, and the original prototype spike S3 performance budget.
+Structured math is specified in [v0.3](specs/v0.3.md), with its known regressions
+closed in S0. Further
+scientific extensions remain proposals and do not alter the existing contracts.
+
+[v0.5](specs/v0.5.md) now implements the first S2 slice: explicit predicates,
+three-valued truth inspection, Boolean logic and guarded scalar piecewise
+functions. Its versioned limits defer piecewise calculus and implicit inference of
+all algebraic domains. [v0.6](specs/v0.6.md) now retains explicit scoped requirements
+through scalar composition, calls and substitution. The
+[conditions](../docs/guides/conditions.md) and [assumptions](../docs/guides/assumptions.md)
+guides describe supported workflows. The owner has prioritized a VS Code
+execution and session-inspection workflow under
+[ADR 0010](../docs/decisions/0010-editor-first-host.md). Conditional
+solution/result contracts remain the next mathematical foundation;
+conditional calculus and structured algebra still need specifications.
 
 ## Related documents and references
 
 The repository's vision, roadmap and operating instructions follow this direction.
 The v0 spec and ADR 0001 record the starting point; this direction supersedes
 ADR 0002's permanent ASCII-only rule for future design.
-References: [v0 spec](../docs/specs/lemma-math.md),
+References: [v0 spec](specs/v0.md),
 [Wolfram expression model](https://reference.wolfram.com/language/guide/Expressions.html.en),
 [Wolfram evaluation rules](https://reference.wolfram.com/language/tutorial/Evaluation.html.en),
 [SymPy symbols and substitution](https://docs.sympy.org/latest/tutorials/intro-tutorial/gotchas.html).

@@ -1,39 +1,38 @@
 # Roadmap
 
-Each milestone ends in something I would actually use. Language milestones follow [kernel/LANGUAGE_DESIGN.md](../kernel/LANGUAGE_DESIGN.md); specs are written with examples before code.
+Lemma focuses on exact calculation in a plain-text language with a VS Code host.
+Python and SymPy remain the core ([ADR 0003](decisions/0003-python-sympy-core.md)).
+[v0.7](../kernel/specs/v0.7.md) removes the former S1 visualization feature;
+S1 is a historical milestone, not a supported workflow. The S0 correctness
+fixes, v0.5 conditions and v0.6 scoped assumptions remain supported.
 
-Status: ✅ done, 🚧 in progress, unmarked = not started.
+## Current editor priority
 
-## L0: v0 language ✅
+The extension supports editing, parse-only diagnostics, automatic and manual execution and a
+[cursor-following info panel](plans/info-panel.md).
+The [UX review](plans/extension-ux-review.md) guides the next work:
 
-The [v0 spec](specs/lemma-math.md): definitions, derivatives, integrals, limits, sums, `solve`, `simplify`, `expand`, `factor`, numeric values, located errors. Proven first by spike S3 ([ADR 0001](decisions/0001-lemma-math-on-sympy.md)).
+1. Return ordered per-line results and binding deltas (delivered).
+2. Follow the cursor and fold deltas into scope through that line (delivered).
+3. Render results with locally bundled KaTeX and a plain-text fallback (delivered).
+4. Add per-line snapshots and cancellation for new revisions (delivered; per-line deadlines remain planned).
 
-## L1: Language foundation ✅
+[ADR 0013](decisions/0013-automatic-editor-runs.md) defaults to rerunning after a typing pause. Inline result hints remain open.
 
-[v0.2](../kernel/specs/v0.2.md): typed mathematical values, reusable functions and derivative functions (`g = f'`), composable calculus forms (`diff`, `integrate`, `limit`, `sum`), simultaneous substitution with `at(...)`, documented binding and evaluation rules. Validated with a neuron loss and gradients checked against finite differences.
+## Calculation milestones
 
-## L2: Structured math 🚧
+| Stage | Status or goal |
+| --- | --- |
+| L0–L2 | Scalar algebra and calculus; functions; lists, vectors, matrices and restricted exact linear solves are implemented. |
+| S0 | Six structured-math regressions fixed. |
+| S1 | Historical visualization milestone; removed in v0.7 under [ADR 0012](decisions/0012-exact-calculation-only.md). |
+| S2 | Conditions, piecewise functions and scoped assumptions are implemented; conditional solution sets, precision, options and modules remain planned. |
+| S3 | Numerical root finding, integration, ODEs, decompositions and fitting; requires explicit accuracy and residual contracts. |
+| S4 | Quantities, constants, dimensional checks and bounded physics calculations. |
+| S5 | Statistical summaries, distributions, reproducible random generation and inference with explicit conventions. |
+| S6 | Selected transforms, fields, PDEs and tensors, each with independently validated boundaries. |
 
-[v0.3](../kernel/specs/v0.3.md): lists, one-based indexing, vectors, matrices, dot products, elementwise operators, `linsolve`, shape diagnostics. Implemented; six regression tests are still failing on purpose (substitution shadowing, calculus metadata, derivative presentation, diagnostic spans) and need fixing before L2 is done.
-
-## L3: Symbolic programming
-
-Local bindings, reusable modules, mappings, conditions and piecewise functions, assumptions, specified transformation rules. Validate ReLU boundary behaviour, conditional identities and reusable math code.
-
-## L4: Breadth and tooling
-
-- Mathematical breadth as examples demand: probability, optimisation, differential equations, plotting values, numerical workloads.
-- Packaging and releases: an installable package with versioned releases.
-- A terminal host: run a Lemma file, and an interactive prompt.
-- A file extension for Lemma programs (still undecided).
-- Editor support: syntax highlighting first, then a language server.
-
-## Later: Rust core
-
-Rewrite the language core in Rust once the semantics have settled, keeping the Python implementation and its tests as the reference. See [ADR 0003](decisions/0003-rust-rewrite.md) for the reasons, the open question of the algebra backend, and the proposed order.
-
-## Later, maybe
-
-- Units (`3 m/s * 2 s`)
-- Unicode and LaTeX-style input, once identifier normalization and source coordinates are specified
-- Plot values (`plot f(x), x in -5..5`)
+The [scientific-language plan](plans/scientific-language.md) records additional
+research and dependencies. Precision, exactness, error reporting and independent
+mathematical validation take precedence over breadth. No calendar dates are
+committed before feasibility work.

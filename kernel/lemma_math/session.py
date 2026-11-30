@@ -30,21 +30,35 @@ from .results import (
     ValueResult,
 )
 from .templates import make_template, uses_structures
-from .values import FunctionValue, MathValue, ScalarValue, SolutionValue, Value
+from .values import (
+    BindingValue,
+    FunctionValue,
+    ScalarValue,
+    SolutionValue,
+    Value,
+)
 
 
 class Session:
     """Own document-local definitions; use a fresh session when recomputing edits."""
 
     def __init__(self) -> None:
-        self._environment: dict[str, MathValue | FunctionValue] = {}
+        self._environment: dict[str, BindingValue] = {}
 
-    def evaluate(self, source: str, line: int = 1) -> EvaluationResult:
+    def evaluate(
+        self,
+        source: str,
+        line: int = 1,
+        *,
+        document_id: str | None = None,
+        revision: str | None = None,
+    ) -> EvaluationResult:
         """Evaluate one line into an immutable mathematical value or diagnostic.
 
         Definitions capture current values and commit after successful rendering.
         Positions use one-based original code points; tabs count as one character.
         User input and backend failures return error values, never exceptions.
+        Legacy document_id and revision arguments are accepted but ignored.
         """
         try:
             return self._evaluate(parse_line(source, line), source)
@@ -72,7 +86,11 @@ class Session:
             for line, text in enumerate(source.split("\n"), 1)
         )
 
-    def _evaluate(self, statement: Statement, source: str) -> EvaluationResult:
+    def _evaluate(
+        self,
+        statement: Statement,
+        source: str,
+    ) -> EvaluationResult:
         evaluator = Evaluator(self._environment)
         match statement:
             case Empty():
@@ -117,18 +135,17 @@ class Session:
                 source.split("#", 1)[0].split("=", 1)[1].strip(),
                 frozenset(
                     {
-                        "sin",
-                        "cos",
-                        "tan",
-                        "asin",
-                        "acos",
-                        "atan",
-                        "exp",
-                        "ln",
-                        "log",
-                        "sqrt",
-                        "abs",
-                        "N",
+                        "Sin",
+                        "Cos",
+                        "Tan",
+                        "Asin",
+                        "Acos",
+                        "Atan",
+                        "Exp",
+                        "Ln",
+                        "Log",
+                        "Sqrt",
+                        "Abs",
                     }
                 ),
             )

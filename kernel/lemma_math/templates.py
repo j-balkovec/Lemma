@@ -6,8 +6,11 @@ from dataclasses import fields, is_dataclass
 import sympy as sp
 
 from .ast import (
+    AssumingExpr,
     Binary,
+    BooleanLiteral,
     Call,
+    Comparison,
     Derivative,
     Expr,
     FunctionReference,
@@ -16,16 +19,26 @@ from .ast import (
     Integral,
     Limit,
     ListLiteral,
+    Logical,
+    LogicalNot,
     Name,
     Negative,
     OperationExpr,
+    PiecewiseExpr,
     Substitute,
     Summation,
     Transform,
 )
 from .errors import fail
 from .structured import map_scalars
-from .values import FunctionTemplate, FunctionValue, MathValue, ScalarValue
+from .values import (
+    ArgumentValue,
+    BindingValue,
+    BooleanValue,
+    FunctionTemplate,
+    FunctionValue,
+    ScalarValue,
+)
 from .vocabulary import STRUCTURED_NAMES
 
 
@@ -47,13 +60,25 @@ def syntax_nodes(expression: Expr) -> Iterator[object]:
 
 def uses_structures(
     expression: Expr,
-    environment: Mapping[str, MathValue | FunctionValue],
+    environment: Mapping[str, BindingValue],
     parameters: tuple[str, ...],
 ) -> bool:
     """Identify explicit structured syntax or captured structured dependencies."""
     free_names = _free_names(expression, frozenset(parameters))
     for node in syntax_nodes(expression):
-        if isinstance(node, (ListLiteral, Index)):
+        if isinstance(
+            node,
+            (
+                ListLiteral,
+                Index,
+                BooleanLiteral,
+                Comparison,
+                Logical,
+                LogicalNot,
+                PiecewiseExpr,
+                AssumingExpr,
+            ),
+        ):
             return True
         if isinstance(node, Binary) and (
             node.operator.startswith(".") or node.operator == "@"
@@ -79,7 +104,7 @@ def uses_structures(
 def make_template(
     parameters: tuple[str, ...],
     expression: Expr,
-    environment: Mapping[str, MathValue | FunctionValue],
+    environment: Mapping[str, BindingValue],
     source: str,
     scalar_functions: frozenset[str],
 ) -> FunctionTemplate:
@@ -105,6 +130,7 @@ def make_template(
             free.update(value.free_symbols)
         elif name not in scalar_functions | STRUCTURED_NAMES | {"pi", "e", "i", "inf"}:
             free.add(name)
+    free.update(_calculus_outputs(expression, frozenset(parameters)))
     return FunctionTemplate(
         expression,
         tuple((name, value) for name, value in environment.items() if name in names),
@@ -131,23 +157,38 @@ def calculus_parameters(
 
 
 def protect_arguments(
-    arguments: tuple[MathValue, ...],
-) -> tuple[tuple[MathValue, ...], dict[sp.Symbol, sp.Expr]]:
+    arguments: tuple[ArgumentValue, ...],
+) -> tuple[tuple[ArgumentValue, ...], dict[sp.Symbol, sp.Expr]]:
     """Shield argument free symbols from binders in a captured function body."""
     protected: dict[sp.Symbol, sp.Symbol] = {}
 
     def protect(scalar: ScalarValue) -> ScalarValue:
         for symbol in scalar._expression.free_symbols:
             if symbol not in protected:
-                protected[symbol] = sp.Dummy(str(symbol))
+                protected[symbol] = sp.Dummy(symbol.name, **symbol.assumptions0)
         return ScalarValue(scalar._expression.xreplace(protected))
 
-    values = tuple(map_scalars(argument, protect) for argument in arguments)
-    return values, {hidden: original for original, hidden in protected.items()}
+    values: list[ArgumentValue] = []
+    for argument in arguments:
+        if isinstance(argument, BooleanValue):
+            for symbol in argument._expression.free_symbols:
+                if symbol not in protected:
+                    protected[symbol] = sp.Dummy(symbol.name, **symbol.assumptions0)
+            values.append(BooleanValue(argument._expression.xreplace(protected)))
+        else:
+            values.append(map_scalars(argument, protect))
+    return tuple(values), {hidden: original for original, hidden in protected.items()}
 
 
 def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
     match expression:
+        case AssumingExpr(operand, declarations, _):
+            return _free_names(operand, bound).union(
+                *(
+                    _free_names(declaration.target, bound)
+                    for declaration in declarations
+                )
+            )
         case Name(name, _):
             return frozenset() if name in bound else frozenset({name})
         case FunctionReference(name, _, _):
@@ -156,10 +197,21 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
             return frozenset({name}).union(
                 *(_free_names(arg, bound) for arg in arguments)
             )
-        case Group(operand, _) | Negative(operand, _):
+        case Group(operand, _) | Negative(operand, _) | LogicalNot(operand, _):
             return _free_names(operand, bound)
-        case Binary(_, left, right, _):
+        case (
+            Binary(_, left, right, _)
+            | Comparison(_, left, right, _)
+            | Logical(_, left, right, _)
+        ):
             return _free_names(left, bound) | _free_names(right, bound)
+        case PiecewiseExpr(branches, fallback, _):
+            return _free_names(fallback, bound).union(
+                *(
+                    _free_names(value, bound) | _free_names(condition, bound)
+                    for value, condition in branches
+                )
+            )
         case ListLiteral(elements, _):
             return frozenset().union(
                 *(_free_names(element, bound) for element in elements)
@@ -187,4 +239,67 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
                     operation.bounds.upper, bound
                 )
             return names
+    return frozenset()
+
+
+def free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
+    """Return lexical free names, excluding mathematical local binders."""
+    return _free_names(expression, bound)
+
+
+def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
+    """Track local calculus symbols that can survive without capturing globals."""
+    match expression:
+        case AssumingExpr(operand, _, _):
+            return _calculus_outputs(operand, bound)
+        case OperationExpr(operation, _):
+            if isinstance(operation, Transform):
+                return _calculus_outputs(operation.expression, bound)
+            variable = operation.variable.name
+            names = _calculus_outputs(operation.expression, bound | {variable})
+            if (
+                isinstance(operation, Derivative)
+                or isinstance(operation, Integral)
+                and operation.bounds is None
+            ) and variable not in bound:
+                names |= {variable}
+            if isinstance(operation, Limit):
+                names |= _calculus_outputs(operation.point, bound)
+            elif (
+                isinstance(operation, (Integral, Summation))
+                and operation.bounds is not None
+            ):
+                names |= _calculus_outputs(
+                    operation.bounds.lower, bound
+                ) | _calculus_outputs(operation.bounds.upper, bound)
+            return names
+        case Substitute(operand, bindings, _):
+            names = frozenset(binding.target.name for binding in bindings)
+            return _calculus_outputs(operand, bound | names).union(
+                *(_calculus_outputs(binding.expression, bound) for binding in bindings)
+            )
+        case Group(operand, _) | Negative(operand, _) | LogicalNot(operand, _):
+            return _calculus_outputs(operand, bound)
+        case (
+            Binary(_, left, right, _)
+            | Comparison(_, left, right, _)
+            | Logical(_, left, right, _)
+        ):
+            return _calculus_outputs(left, bound) | _calculus_outputs(right, bound)
+        case PiecewiseExpr(branches, fallback, _):
+            return _calculus_outputs(fallback, bound).union(
+                *(
+                    _calculus_outputs(value, bound)
+                    | _calculus_outputs(condition, bound)
+                    for value, condition in branches
+                )
+            )
+        case Call(_, elements, _, _, _) | ListLiteral(elements, _):
+            return frozenset().union(
+                *(_calculus_outputs(element, bound) for element in elements)
+            )
+        case Index(base, indices, _):
+            return _calculus_outputs(base, bound).union(
+                *(_calculus_outputs(index, bound) for index in indices)
+            )
     return frozenset()

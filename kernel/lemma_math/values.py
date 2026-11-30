@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass, field
 from typing import Literal, TypeAlias
 
 import sympy as sp
+from sympy.core.relational import Relational
+from sympy.logic.boolalg import BooleanFunction
 
-from .ast import Expr
+from .ast import AssumptionProperty, Expr
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,11 +116,94 @@ MathValue: TypeAlias = ScalarValue | ListValue | VectorValue | MatrixValue
 
 
 @dataclass(frozen=True, slots=True)
+class BooleanValue:
+    """A truth value or unresolved predicate, with a private CAS representation."""
+
+    _expression: sp.Basic
+    kind: Literal["boolean"] = field(default="boolean", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            self._expression is not sp.true
+            and self._expression is not sp.false
+            and not isinstance(self._expression, (Relational, BooleanFunction))
+        ):
+            raise ValueError(
+                "A Boolean value requires a truth literal or symbolic predicate."
+            )
+
+    @property
+    def truth(self) -> bool | None:
+        """Known truth, or None when the stored predicate remains unresolved."""
+        if self._expression is sp.true:
+            return True
+        if self._expression is sp.false:
+            return False
+        return None
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Names remaining in the unresolved predicate."""
+        return frozenset(str(symbol) for symbol in self._expression.free_symbols)
+
+
+ArgumentValue: TypeAlias = MathValue | BooleanValue
+
+
+@dataclass(frozen=True, slots=True)
+class DomainAssumption:
+    """An explicit immutable domain requirement with a private scalar subject."""
+
+    property: AssumptionProperty
+    _expression: sp.Expr
+
+    @builtins.property
+    def text(self) -> str:
+        """Stable display spelling for the retained requirement."""
+        return f"{self.property}({sp.sstr(self._expression)})"
+
+    @builtins.property
+    def free_symbols(self) -> frozenset[str]:
+        """Free names needed to establish the requirement."""
+        return frozenset(str(symbol) for symbol in self._expression.free_symbols)
+
+
+@dataclass(frozen=True, slots=True)
+class ConditionalValue:
+    """A scalar or predicate whose explicit requirements remain unresolved."""
+
+    value: ScalarValue | BooleanValue
+    assumptions: tuple[DomainAssumption, ...]
+    kind: Literal["conditional"] = field(default="conditional", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.value, (ScalarValue, BooleanValue))
+            or not isinstance(self.assumptions, tuple)
+            or not self.assumptions
+            or any(not isinstance(fact, DomainAssumption) for fact in self.assumptions)
+        ):
+            raise ValueError(
+                "Conditional values require a scalar or predicate and immutable nonempty domain facts."
+            )
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Free names in the payload and all retained requirements."""
+        return self.value.free_symbols.union(
+            *(fact.free_symbols for fact in self.assumptions)
+        )
+
+
+OperandValue: TypeAlias = ArgumentValue | ConditionalValue
+
+
+@dataclass(frozen=True, slots=True)
 class FunctionTemplate:
     """A structured body and immutable definition-time lexical bindings."""
 
     expression: Expr
-    captures: tuple[tuple[str, MathValue | FunctionValue], ...]
+    captures: tuple[tuple[str, BindingValue], ...]
     source: str
     free_symbols: frozenset[str]
     derivatives: tuple[str, ...] = ()
@@ -133,7 +219,7 @@ class FunctionValue:
 
     @property
     def free_symbols(self) -> frozenset[str]:
-        """Names free in the body after excluding local parameters."""
+        """Free scalar names, or conservative possible names for structured bodies."""
         if isinstance(self._body, FunctionTemplate):
             return self._body.free_symbols
         return frozenset(str(symbol) for symbol in self._body.free_symbols).difference(
@@ -150,4 +236,7 @@ class SolutionValue:
     kind: Literal["solutions"] = field(default="solutions", init=False)
 
 
-Value: TypeAlias = MathValue | FunctionValue | SolutionValue
+Value: TypeAlias = (
+    MathValue | BooleanValue | ConditionalValue | FunctionValue | SolutionValue
+)
+BindingValue: TypeAlias = MathValue | BooleanValue | ConditionalValue | FunctionValue

@@ -142,6 +142,80 @@ class Index:
     span: Span | None = field(default=None, compare=False)
 
 
+ComparisonOperator: TypeAlias = Literal["==", "!=", "<", "<=", ">", ">="]
+
+
+@dataclass(frozen=True, slots=True)
+class BooleanLiteral:
+    """An explicit truth literal, independent of numeric scalar syntax."""
+
+    value: bool
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Comparison:
+    """A mathematical relation between two scalar expressions."""
+
+    operator: ComparisonOperator
+    left: Expr
+    right: Expr
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Logical:
+    """An ordered, short-circuiting Boolean conjunction or disjunction."""
+
+    operator: Literal["and", "or"]
+    left: Expr
+    right: Expr
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class LogicalNot:
+    """Negation of a predicate, including an unresolved one."""
+
+    operand: Expr
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class PiecewiseExpr:
+    """Ordered scalar branches with conditions and an explicit final fallback."""
+
+    branches: tuple[tuple[Expr, Expr], ...]
+    fallback: Expr
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
+AssumptionProperty: TypeAlias = Literal["real", "positive", "negative", "integer"]
+
+
+@dataclass(frozen=True, slots=True)
+class AssumptionDeclaration:
+    """A contextual property declaration for one locally refined scalar name."""
+
+    property: AssumptionProperty
+    target: Name
+
+
+@dataclass(frozen=True, slots=True)
+class AssumingExpr:
+    """An expression evaluated with explicit, lexically scoped domain facts."""
+
+    expression: Expr
+    declarations: tuple[AssumptionDeclaration, ...]
+    position: Position
+    span: Span | None = field(default=None, compare=False)
+
+
 Expr: TypeAlias = (
     Number
     | Name
@@ -154,6 +228,12 @@ Expr: TypeAlias = (
     | Substitute
     | ListLiteral
     | Index
+    | BooleanLiteral
+    | Comparison
+    | Logical
+    | LogicalNot
+    | PiecewiseExpr
+    | AssumingExpr
 )
 
 
