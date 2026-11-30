@@ -60,8 +60,10 @@ test('call context respects brackets, primes, whitespace and comments', () => {
   assert.equal(callContexts("f'(x,").at(-1)?.displayName, "f'");
   assert.deepEqual(callContexts('f (x'), []);
   assert.deepEqual(callContexts('# assuming(x,'), []);
-  assert.equal(isDeclarationContext('assuming(x, positive('), true);
-  assert.equal(isDeclarationContext('assuming(f('), false);
+  assert.equal(isDeclarationContext('Assuming(x, positive('), true);
+  assert.equal(isDeclarationContext('Assuming(x, '), true);
+  assert.equal(isDeclarationContext('Assuming(f('), false);
+  assert.equal(isDeclarationContext('assuming(x, '), false);
 });
 
 test('signature ranges identify whole visible arguments', () => {

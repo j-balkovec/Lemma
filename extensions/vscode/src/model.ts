@@ -199,7 +199,7 @@ export function signatureRanges(label: string): [number, number][] {
 
 export function isDeclarationContext(beforeCursor: string): boolean {
   return callContexts(beforeCursor).some(
-    (context) => context.name === 'assuming' && context.parameter >= 1,
+    (context) => context.name === 'Assuming' && context.parameter >= 1,
   );
 }
 

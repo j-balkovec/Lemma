@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { Infoview, type InspectorState } from './infoview';
-import { LanguageWorkerClient } from './workerClient';
+import { LanguageWorkerClient, probePython } from './workerClient';
 import {
   callContexts,
   helpEntries,
@@ -929,16 +929,36 @@ class LanguageHost implements vscode.Disposable {
       canSelectFiles: true,
       canSelectFolders: false,
     });
-    if (selection?.[0])
+    const selected = selection?.[0];
+    if (!selected) return;
+    try {
+      const versions = await vscode.window.withProgress(
+        {
+          location: vscode.ProgressLocation.Notification,
+          title: 'Checking Python for Lemma',
+        },
+        () => probePython(selected.fsPath),
+      );
+      if (!vscode.workspace.isTrusted) return;
       await vscode.workspace
         .getConfiguration('lemma')
         .update(
           'pythonPath',
-          selection[0].fsPath,
+          selected.fsPath,
           vscode.workspace.workspaceFolders?.length
             ? vscode.ConfigurationTarget.Workspace
             : vscode.ConfigurationTarget.Global,
         );
+      void vscode.window.showInformationMessage(
+        `Lemma Python configured: ${selected.fsPath} (Python ${versions.python}, SymPy ${versions.sympy}).`,
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Python check failed.';
+      void vscode.window.showErrorMessage(
+        `${message} Select the Python executable (for example .venv/bin/python or .venv\\Scripts\\python.exe), with Python 3.11+ and SymPy >=1.14,<2 installed. The previous setting was kept.`,
+      );
+    }
   }
 
   dispose(): void {

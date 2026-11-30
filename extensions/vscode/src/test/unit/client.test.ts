@@ -3,12 +3,38 @@ import { test } from 'node:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { LanguageWorkerClient } from '../../workerClient';
+import { execFileSync } from 'node:child_process';
+import { LanguageWorkerClient, probePython } from '../../workerClient';
 
 const root = resolve(__dirname, '../../..');
 const python =
   process.env['LEMMA_TEST_PYTHON'] ??
   resolve(root, '../../kernel/.venv/bin/python');
+
+test('interpreter check accepts a supported environment and rejects invalid selections', async () => {
+  const result = await probePython(python);
+  assert.match(result.python, /^3\./);
+  assert.match(result.sympy, /^1\./);
+  const temporary = mkdtempSync(join(tmpdir(), 'lemma-python-'));
+  try {
+    const config = join(temporary, 'pyvenv.cfg');
+    writeFileSync(config, 'not an interpreter');
+    await assert.rejects(probePython(config), /Could not run/);
+    await assert.rejects(
+      probePython(join(temporary, 'missing')),
+      /Could not run/,
+    );
+    const environment = join(temporary, 'empty-env');
+    execFileSync(python, ['-m', 'venv', '--without-pip', environment]);
+    const emptyPython = join(
+      environment,
+      process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python',
+    );
+    await assert.rejects(probePython(emptyPython), /SymPy is not installed/);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
 
 test('real isolated worker returns reference-parser symbols and diagnostics', async () => {
   const client = new LanguageWorkerClient(
