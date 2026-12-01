@@ -16,7 +16,7 @@ from .structured_arithmetic import (
     mapped_scalars,
 )
 from .structured_indexing import expression_span, select_axis, select_index
-from .structured_linalg import contraction, linear_solve, orient
+from .structured_linalg import contraction, determinant, linear_solve, orient
 from .values import ListValue, MathValue, MatrixValue, ScalarValue, VectorValue
 from .vocabulary import STRUCTURED_NAMES as STRUCTURED_NAMES
 
@@ -52,6 +52,8 @@ def structured_call(
         return contraction(arguments[0], arguments[1], node, dot=name == "dot")
     if name in {"transpose", "asrow", "ascolumn"}:
         return orient(name, arguments, node)
+    if name == "det":
+        return determinant(arguments, node)
     if name in {"row", "column"}:
         return select_axis(name, arguments, node)
     if name == "linsolve":

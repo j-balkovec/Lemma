@@ -41,6 +41,7 @@ export async function run(): Promise<void> {
       position,
     );
   assert.ok(completions?.items.some((item) => item.label === 'Sin'));
+  assert.ok(completions?.items.some((item) => item.label === 'Det'));
   assert.ok(completions?.items.some((item) => item.label === 'f'));
   const help = await vscode.commands.executeCommand<vscode.SignatureHelp>(
     'vscode.executeSignatureHelpProvider',
@@ -55,6 +56,24 @@ export async function run(): Promise<void> {
     new vscode.Position(2, 0),
   );
   assert.ok(hover?.length);
+  const detDocument = await vscode.workspace.openTextDocument({
+    language: 'lemma',
+    content: 'Det(Matrix([[1]]))',
+  });
+  await vscode.window.showTextDocument(detDocument);
+  const detHover = await vscode.commands.executeCommand<vscode.Hover[]>(
+    'vscode.executeHoverProvider',
+    detDocument.uri,
+    new vscode.Position(0, 1),
+  );
+  assert.ok(
+    detHover?.some((item) =>
+      item.contents.some((content) =>
+        (typeof content === 'string' ? content : content.value).includes('Det'),
+      ),
+    ),
+  );
+  await vscode.window.showTextDocument(document);
   const definitions = await vscode.commands.executeCommand<
     (vscode.Location | vscode.LocationLink)[]
   >(

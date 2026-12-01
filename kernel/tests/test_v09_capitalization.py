@@ -55,3 +55,25 @@ def test_diagnostic_suggestions_use_current_builtin_names(
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult)
     assert suggestion in result.error.suggestion
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("Det(Matrix([[1,2],[3,4]]))", "-2"),
+        ("Det(Matrix([[x,1],[0,2]]))", "2*x"),
+        ("Det(Matrix([[1,2],[2,4]]))", "0"),
+    ],
+)
+def test_determinant_is_exact(source: str, expected: str) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult)
+    assert result.text == expected
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["Det(1)", "Det(Matrix([[1,2]]))", "Det()", "Det(Assuming(x,positive(x)))"],
+)
+def test_determinant_rejects_invalid_input(source: str) -> None:
+    assert isinstance(Session().evaluate(source), ErrorResult)

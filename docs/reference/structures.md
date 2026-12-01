@@ -101,6 +101,23 @@ Transpose without complex conjugation. Transpose changes matrix axes without con
 Transpose(Matrix([[1,2],[3,4]])) # => matrix([[1, 3], [2, 4]])
 ```
 
+## `Det`
+
+<!-- catalog: Det -->
+
+**Signature:** `Det(A)`. **Category:** function.
+
+Return the exact determinant of a nonempty square matrix. Symbolic entries are
+supported; conditional values and non-square matrices are rejected.
+
+**Backing:** SymPy determinant over Lemma's checked matrix values.
+
+**Related errors:** `Invalid arguments for Det.`; see [diagnostics](errors.md).
+
+```lemma
+Det(Matrix([[1,2],[3,4]])) # => -2
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->

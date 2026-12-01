@@ -50,6 +50,7 @@ old alias for `Approx`, and statement `lim` was an old spelling of `Limit`.
 | `shape` | `Shape` |
 | `map` | `Map` |
 | `solve` | `Solve` |
+| — | `Det` |
 | `N` | `Approx` |
 | `lim` | `Limit` |
 

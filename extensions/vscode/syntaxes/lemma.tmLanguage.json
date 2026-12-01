@@ -25,7 +25,7 @@
     },
     {
       "name": "support.function.lemma",
-      "match": "\\b(?:Sin|Cos|Tan|Asin|Acos|Atan|Exp|Ln|Log|Sqrt|Abs|Vector|Matrix|Dot|Matmul|Transpose|Conjugate|Asrow|Ascolumn|Row|Column|Linsolve|Total|Mean|Length|Shape|Map)(?=\\(|\\b)"
+      "match": "\\b(?:Sin|Cos|Tan|Asin|Acos|Atan|Exp|Ln|Log|Sqrt|Abs|Vector|Matrix|Dot|Matmul|Transpose|Det|Conjugate|Asrow|Ascolumn|Row|Column|Linsolve|Total|Mean|Length|Shape|Map)(?=\\(|\\b)"
     },
     {
       "name": "constant.language.math.lemma",

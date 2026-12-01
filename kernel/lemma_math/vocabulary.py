@@ -7,6 +7,7 @@ STRUCTURED_NAMES = frozenset(
         "Dot",
         "Matmul",
         "Transpose",
+        "Det",
         "Conjugate",
         "Asrow",
         "Ascolumn",

@@ -6,7 +6,7 @@ from sympy.matrices.exceptions import NonInvertibleMatrixError
 from . import diagnostics
 from .ast import Binary, Call
 from .structured_arithmetic import check_size, checked_scalar
-from .values import MathValue, MatrixValue, VectorValue
+from .values import MathValue, MatrixValue, ScalarValue, VectorValue
 
 ArrayValue = VectorValue | MatrixValue
 
@@ -90,6 +90,22 @@ def orient(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValue
     if name == "asrow":
         return MatrixValue((value.entries,))
     return MatrixValue(tuple((entry,) for entry in value.entries))
+
+
+def determinant(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
+    """Return the exact determinant of a nonempty square matrix."""
+    if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):
+        diagnostics.invalid_arguments(
+            "Det", "Det(A) with a nonempty square matrix", node
+        )
+    matrix = arguments[0]
+    rows, columns = matrix.shape
+    if rows != columns:
+        diagnostics.invalid_arguments(
+            "Det", "Det(A) with a nonempty square matrix", node
+        )
+    check_size(rows * columns, node)
+    return checked_scalar(_backend(matrix).det(), node)
 
 
 def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> MathValue:
