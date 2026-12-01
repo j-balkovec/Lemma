@@ -118,6 +118,23 @@ supported; conditional values and non-square matrices are rejected.
 Det(Matrix([[1,2],[3,4]])) # => -2
 ```
 
+## `Trace`
+
+<!-- catalog: Trace -->
+
+**Signature:** `Trace(A)`. **Category:** function.
+
+Return the exact sum of the diagonal entries of a nonempty square matrix.
+Symbolic entries are supported; conditional and non-square inputs are rejected.
+
+**Backing:** Lemma scalar addition over checked matrix values.
+
+**Related errors:** `Invalid arguments for Trace.`; see [diagnostics](errors.md).
+
+```lemma
+Trace(Matrix([[1,2],[3,4]])) # => 5
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->

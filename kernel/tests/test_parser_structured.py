@@ -222,6 +222,7 @@ def test_structured_names_are_pure_reserved_vocabulary() -> None:
         "Matmul",
         "Transpose",
         "Det",
+        "Trace",
         "Conjugate",
         "Asrow",
         "Ascolumn",

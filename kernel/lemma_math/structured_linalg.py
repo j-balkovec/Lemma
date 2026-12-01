@@ -108,6 +108,24 @@ def determinant(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
     return checked_scalar(_backend(matrix).det(), node)
 
 
+def trace(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
+    """Return the exact trace of a nonempty square matrix."""
+    if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):
+        diagnostics.invalid_arguments(
+            "Trace", "Trace(A) with a nonempty square matrix", node
+        )
+    matrix = arguments[0]
+    rows, columns = matrix.shape
+    if rows != columns:
+        diagnostics.invalid_arguments(
+            "Trace", "Trace(A) with a nonempty square matrix", node
+        )
+    check_size(rows * columns, node)
+    return checked_scalar(
+        sp.Add(*(matrix.rows[i][i]._expression for i in range(rows))), node
+    )
+
+
 def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> MathValue:
     """Solve only square systems with provably nonzero exact determinants."""
     signature = "Linsolve(A, b) with an invertible square matrix and a vector or matrix RHS with matching rows"

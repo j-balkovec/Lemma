@@ -53,8 +53,8 @@ def test_migration_table_covers_capitalized_catalog_entries() -> None:
     guide = (ROOT / "docs/guides/migrating-to-v0.9.md").read_text()
     for entry in catalog:
         name = entry["name"]
-        if name == "Det":
-            assert "| — | `Det` |" in guide
+        if name in {"Det", "Trace"}:
+            assert f"| — | `{name}` |" in guide
         elif name[0].isupper():
             assert f"| `{name.lower()}` | `{name}` |" in guide
 

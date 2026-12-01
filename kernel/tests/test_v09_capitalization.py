@@ -77,3 +77,25 @@ def test_determinant_is_exact(source: str, expected: str) -> None:
 )
 def test_determinant_rejects_invalid_input(source: str) -> None:
     assert isinstance(Session().evaluate(source), ErrorResult)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("Trace(Matrix([[1,2],[3,4]]))", "5"),
+        ("Trace(Matrix([[x,1],[0,2]]))", "x + 2"),
+        ("Trace(Matrix([[-2,1],[0,2]]))", "0"),
+    ],
+)
+def test_trace_is_exact(source: str, expected: str) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult)
+    assert result.text == expected
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["Trace(1)", "Trace(Matrix([[1,2]]))", "Trace()", "Trace(Assuming(x,positive(x)))"],
+)
+def test_trace_rejects_invalid_input(source: str) -> None:
+    assert isinstance(Session().evaluate(source), ErrorResult)

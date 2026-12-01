@@ -295,6 +295,16 @@
     "kind": "function"
   },
   {
+    "name": "Trace",
+    "signature": "Trace(A)",
+    "parameters": [
+      "A"
+    ],
+    "description": "Exact trace of a nonempty square matrix.",
+    "snippet": "Trace(${1:A})",
+    "kind": "function"
+  },
+  {
     "name": "Conjugate",
     "signature": "Conjugate(value)",
     "parameters": [
