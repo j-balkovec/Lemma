@@ -154,12 +154,23 @@ ArgumentValue: TypeAlias = MathValue | BooleanValue
 class DomainAssumption:
     """An explicit immutable domain requirement with a private scalar subject."""
 
-    property: AssumptionProperty
+    property: AssumptionProperty | Literal["nonzero"]
     _expression: sp.Expr
 
     @builtins.property
     def text(self) -> str:
         """Stable display spelling for the retained requirement."""
+        if self.property == "nonzero":
+            symbols = self._expression.free_symbols
+            if len(symbols) == 1:
+                symbol = next(iter(symbols))
+                try:
+                    poly = sp.Poly(self._expression, symbol)
+                    if poly.degree() == 1 and poly.LC().is_zero is False:
+                        return f"{symbol} != {sp.sstr(-poly.TC() / poly.LC())}"
+                except sp.PolynomialError:
+                    pass
+            return f"{sp.sstr(self._expression)} != 0"
         return f"{self.property}({sp.sstr(self._expression)})"
 
     @builtins.property
@@ -172,13 +183,15 @@ class DomainAssumption:
 class ConditionalValue:
     """A scalar or predicate whose explicit requirements remain unresolved."""
 
-    value: ScalarValue | BooleanValue
+    value: ScalarValue | BooleanValue | VectorValue | MatrixValue
     assumptions: tuple[DomainAssumption, ...]
     kind: Literal["conditional"] = field(default="conditional", init=False)
 
     def __post_init__(self) -> None:
         if (
-            not isinstance(self.value, (ScalarValue, BooleanValue))
+            not isinstance(
+                self.value, (ScalarValue, BooleanValue, VectorValue, MatrixValue)
+            )
             or not isinstance(self.assumptions, tuple)
             or not self.assumptions
             or any(not isinstance(fact, DomainAssumption) for fact in self.assumptions)

@@ -108,7 +108,8 @@ Transpose(Matrix([[1,2],[3,4]])) # => matrix([[1, 3], [2, 4]])
 **Signature:** `Det(A)`. **Category:** function.
 
 Return the exact determinant of a nonempty square matrix. Symbolic entries are
-supported; conditional values and non-square matrices are rejected.
+supported; non-square matrices are rejected. Existing requirements on a
+conditional matrix are retained.
 
 **Backing:** SymPy determinant over Lemma's checked matrix values.
 
@@ -125,7 +126,8 @@ Det(Matrix([[1,2],[3,4]])) # => -2
 **Signature:** `Trace(A)`. **Category:** function.
 
 Return the exact sum of the diagonal entries of a nonempty square matrix.
-Symbolic entries are supported; conditional and non-square inputs are rejected.
+Symbolic entries are supported; non-square inputs are rejected. Existing
+requirements on a conditional matrix are retained.
 
 **Backing:** Lemma scalar addition over checked matrix values.
 
@@ -141,14 +143,14 @@ Trace(Matrix([[1,2],[3,4]])) # => 5
 
 **Signature:** `Inverse(A)`. **Category:** function.
 
-Return the exact inverse of a nonempty square matrix. Its determinant must be
-provably nonzero. Singular matrices and matrices whose invertibility is
-undecidable produce distinct errors. Conditional inputs are not supported.
+Return the exact inverse of a nonempty square matrix. Singular matrices error;
+when invertibility depends on symbols the result retains the nonzero
+determinant requirement. Substitution checks requirements before the entries.
 
 **Backing:** SymPy exact linear solve and verification.
 
-**Related errors:** `Invalid arguments for Inverse.`, singular or undecidable
-invertibility; see [diagnostics](errors.md).
+**Related errors:** `Invalid arguments for Inverse.`, singularity or a violated
+condition; see [diagnostics](errors.md).
 
 ```lemma
 Inverse(Matrix([[2,0],[0,1]])) # => matrix([[1/2, 0], [0, 1]])
@@ -240,7 +242,9 @@ Column(Matrix([[1,2],[3,4]]),1) # => vector([1, 3])
 
 **Signature:** `Linsolve(A, b)`. **Category:** function.
 
-Exact solve for square, provably invertible A; no silent least-squares fallback. Nonempty square A must be provably invertible; vector or matrix right-hand side must match rows.
+Exact solve for square A; no silent least-squares fallback. The right-hand side
+must match the matrix rows. If invertibility is unknown, the result retains a
+nonzero determinant condition; a provably singular matrix errors.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 

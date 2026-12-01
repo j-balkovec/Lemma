@@ -67,7 +67,9 @@ def call(name: str, *values: MathValue) -> MathValue:
         "",
         Position(1, 1),
     )
-    return structured_call(name, values, node)
+    result = structured_call(name, values, node)
+    assert isinstance(result, (ScalarValue, ListValue, VectorValue, MatrixValue))
+    return result
 
 
 def select(value: MathValue, *indices: MathValue) -> MathValue:
@@ -350,10 +352,6 @@ def test_linsolve_preserves_vector_or_matrix_rhs_rank() -> None:
     ("coefficients", "message"),
     [
         (matrix((1, 2), (2, 4)), "Linear system has no unique solution."),
-        (
-            matrix(("x", 0), (0, 1)),
-            "Cannot establish a unique solution: matrix invertibility depends on symbols.",
-        ),
     ],
 )
 def test_linsolve_rejects_singular_or_unknown_invertibility(

@@ -119,14 +119,10 @@ def test_inverse_is_exact(source: str, expected: str) -> None:
     ("source", "message"),
     [
         ("Inverse(Matrix([[1,2],[2,4]]))", "Matrix is singular"),
-        (
-            "Inverse(Matrix([[x,0],[0,1]]))",
-            "invertibility: determinant depends on symbols",
-        ),
         ("Inverse(Matrix([[1,2]]))", "Invalid arguments for Inverse"),
         ("Inverse(1)", "Invalid arguments for Inverse"),
         ("Inverse()", "Invalid arguments for Inverse"),
-        ("Inverse(Assuming(x,positive(x)))", "conditional values"),
+        ("Inverse(Assuming(x,positive(x)))", "Invalid arguments for Inverse"),
     ],
 )
 def test_inverse_reports_invalid_or_unproven_cases(source: str, message: str) -> None:

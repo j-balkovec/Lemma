@@ -24,7 +24,14 @@ from .structured_linalg import (
     orient,
     trace,
 )
-from .values import ListValue, MathValue, MatrixValue, ScalarValue, VectorValue
+from .values import (
+    ListValue,
+    MathValue,
+    MatrixValue,
+    OperandValue,
+    ScalarValue,
+    VectorValue,
+)
 from .vocabulary import STRUCTURED_NAMES as STRUCTURED_NAMES
 
 
@@ -45,7 +52,7 @@ def binary_value(
 
 def structured_call(
     name: str, arguments: tuple[MathValue, ...], node: Call
-) -> MathValue:
+) -> OperandValue:
     """Apply a named constructor, reduction, selection, or linear-algebra operation."""
     if name in {"vector", "matrix"}:
         return _construct(name, arguments, node)

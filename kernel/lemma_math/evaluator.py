@@ -241,7 +241,7 @@ class Evaluator:
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
         if isinstance(result, ConditionalValue):
-            if isinstance(result.value, ScalarValue):
+            if not isinstance(result.value, BooleanValue):
                 _validate_math(result.value, node.position, node.span)
         elif not isinstance(result, (FunctionValue, BooleanValue)):
             _validate_math(
@@ -455,10 +455,12 @@ class Evaluator:
         if node.name == "Map":
             return self._map_call(node)
         if node.name in STRUCTURED_NAMES:
-            return structured_call(
-                node.name.lower(),
-                tuple(self.math_value(arg) for arg in node.arguments),
-                node,
+            arguments = tuple(self._math_operand(arg) for arg in node.arguments)
+            result = structured_call(
+                node.name.lower(), tuple(value for value, _ in arguments), node
+            )
+            return guarded(
+                result, tuple(fact for _, facts in arguments for fact in facts), node
             )
         operation = builtin(node.name) if node.name not in self._environment else None
         if operation is not None and not node.primes and len(node.arguments) == 1:

@@ -15,13 +15,18 @@ from .values import (
     ConditionalValue,
     DomainAssumption,
     FunctionValue,
+    MatrixValue,
     OperandValue,
     ScalarValue,
+    VectorValue,
 )
 
 
 def fact_truth(fact: DomainAssumption) -> bool | None:
     """Check finite-real/sign/exact-integer facts without any global query context."""
+    if fact.property == "nonzero":
+        zero = fact._expression.is_zero
+        return False if zero is True else True if zero is False else None
     result = getattr(fact._expression, f"is_{fact.property}")
     return True if result is True else False if result is False else None
 
@@ -83,7 +88,7 @@ def guarded(
     remaining = normalize((*inherited, *facts), node)
     if not remaining:
         return payload
-    if not isinstance(payload, (ScalarValue, BooleanValue)):
+    if not isinstance(payload, (ScalarValue, BooleanValue, VectorValue, MatrixValue)):
         fail(
             "Conditional collections are not supported yet.",
             node.position,
@@ -130,6 +135,14 @@ def substitute(
         )
         for fact in facts
     )
+    for original, updated in zip(facts, changed, strict=True):
+        if original.property == "nonzero" and fact_truth(updated) is False:
+            fail(
+                f"Assumption violated: {original.text}.",
+                node.position,
+                "Use values satisfying every retained assumption.",
+                span=node.span,
+            )
     changed = normalize(changed, node)
     if isinstance(payload, BooleanValue):
         result: ArgumentValue = replace_predicate(
@@ -153,6 +166,8 @@ def scope_symbols(
     """Create private temporary symbols for compatible simple-symbol requirements."""
     flags: dict[sp.Symbol, dict[str, bool]] = {}
     for fact in normalize(facts, node):
+        if fact.property == "nonzero":
+            continue
         subject = fact._expression
         if isinstance(subject, sp.Symbol):
             flags.setdefault(subject, dict(subject.assumptions0))[fact.property] = True

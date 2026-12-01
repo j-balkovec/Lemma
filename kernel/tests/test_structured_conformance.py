@@ -476,12 +476,6 @@ def test_lists_require_explicit_numeric_construction_for_every_binary_operator(
             "Use an invertible square matrix; least-squares and parametric solutions require separate operations.",
             "Linsolve",
         ),
-        (
-            "Linsolve(Matrix([[x,0],[0,1]]),Vector([1,2]))",
-            "Cannot establish a unique solution: matrix invertibility depends on symbols.",
-            "Substitute values or provide a matrix with provably nonzero determinant.",
-            "Linsolve",
-        ),
     ],
 )
 def test_runtime_diagnostic_templates_have_original_half_open_spans(

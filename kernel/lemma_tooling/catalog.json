@@ -310,7 +310,7 @@
     "parameters": [
       "A"
     ],
-    "description": "Exact inverse of a provably invertible square matrix.",
+    "description": "Exact inverse; retains a nonzero determinant condition when needed.",
     "snippet": "Inverse(${1:A})",
     "kind": "function"
   },
@@ -373,7 +373,7 @@
       "A",
       "b"
     ],
-    "description": "Exact solve for square, provably invertible A; no silent least-squares fallback.",
+    "description": "Exact square solve; retains a nonzero determinant condition when needed.",
     "snippet": "Linsolve(${1:A}, ${2:b})",
     "kind": "function"
   },

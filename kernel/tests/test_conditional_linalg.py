@@ -1,0 +1,91 @@
+"""Conditional structured values retain invertibility requirements."""
+
+import pytest
+
+from lemma_math import ConditionalValue, ErrorResult, Session, ValueResult
+from lemma_tooling.execution import execute
+from lemma_tooling.snapshot_cache import SnapshotCache
+
+
+@pytest.fixture
+def session() -> Session:
+    result = Session()
+    for source in (
+        "A=Matrix([[2,1,0],[1,3,1],[0,1,a]])",
+        "b=Vector([1,2,3])",
+    ):
+        assert isinstance(result.evaluate(source), ValueResult)
+    return result
+
+
+def test_inverse_and_solve_keep_guard_through_composition(session: Session) -> None:
+    for source in ("p=Inverse(A)", "x=Linsolve(A,b)"):
+        result = session.evaluate(source)
+        assert isinstance(result, ValueResult), result
+        assert isinstance(result.value, ConditionalValue)
+        assert "a != 2/5" in result.presentation.text
+        assert "valid for" in result.presentation.latex
+    for source in (
+        "Simplify(A @ p)",
+        "p+p",
+        "2*p",
+        "Simplify(x)",
+        "Transpose(p)",
+        "Linsolve(A,b)+x",
+    ):
+        result = session.evaluate(source)
+        assert isinstance(result, ValueResult), (source, result)
+        assert isinstance(result.value, ConditionalValue), source
+        assert "a != 2/5" in result.presentation.text
+        violation = session.evaluate(f"At({source},a=2/5)")
+        assert isinstance(violation, ErrorResult), (source, violation)
+        assert "a != 2/5" in violation.error.message
+    valid = session.evaluate("At(p,a=2)")
+    assert isinstance(valid, ValueResult), valid
+    assert not isinstance(valid.value, ConditionalValue)
+    solved = session.evaluate("At(x,a=2)")
+    assert isinstance(solved, ValueResult)
+    assert solved.presentation.text == "vector([1/2, 0, 3/2])"
+    identity = session.evaluate("Simplify(A @ p)")
+    assert isinstance(identity, ValueResult)
+    assert "matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]])" in identity.presentation.text
+
+
+def test_singular_inverse_and_solve_are_errors(session: Session) -> None:
+    for source in ("Inverse(At(A,a=2/5))", "Linsolve(At(A,a=2/5),b)"):
+        result = session.evaluate(source)
+        assert isinstance(result, ErrorResult), (source, result)
+        assert (
+            "singular" in result.error.message.lower()
+            or "no unique" in result.error.message.lower()
+        )
+
+
+def test_inverse_does_not_depend_on_symbolic_pivot() -> None:
+    result = Session().evaluate("At(Inverse(Matrix([[a,1],[1,0]])),a=0)")
+    assert isinstance(result, ValueResult), result
+    assert result.presentation.text == "matrix([[0, 1], [1, 0]])"
+
+
+@pytest.mark.parametrize(
+    ("source", "condition"),
+    [
+        ("At(Inverse(Matrix([[1/a]])),a=0)", "a != 0"),
+        ("At(Inverse(Matrix([[a/(a-1)]])),a=1)", "a != 1"),
+        ("At(Linsolve(Matrix([[1/a]]),Vector([1])),a=0)", "a != 0"),
+    ],
+)
+def test_original_entry_poles_are_not_lost(source: str, condition: str) -> None:
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult), result
+    assert condition in result.error.message
+
+
+def test_editor_execution_retains_condition_in_cached_results() -> None:
+    source = "A=Matrix([[a]])\np=Inverse(A)\nSimplify(A@p)"
+    expected = execute(source)
+    cache = SnapshotCache()
+    assert cache.run("example", source) == expected
+    assert cache.run("example", source) == expected
+    assert "valid for" in expected["lines"][-1]["latex"]
+    assert "a != 0" in expected["lines"][-1]["text"]

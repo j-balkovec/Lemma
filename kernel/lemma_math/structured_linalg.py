@@ -7,7 +7,14 @@ from . import diagnostics
 from .ast import Binary, Call
 from .errors import fail
 from .structured_arithmetic import check_size, checked_scalar
-from .values import MathValue, MatrixValue, ScalarValue, VectorValue
+from .values import (
+    DomainAssumption,
+    MathValue,
+    MatrixValue,
+    OperandValue,
+    ScalarValue,
+    VectorValue,
+)
 
 ArrayValue = VectorValue | MatrixValue
 
@@ -127,7 +134,7 @@ def trace(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
     )
 
 
-def inverse(arguments: tuple[MathValue, ...], node: Call) -> MatrixValue:
+def inverse(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:
     """Invert a square matrix only when invertibility is provable."""
     if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):
         diagnostics.invalid_arguments(
@@ -142,20 +149,15 @@ def inverse(arguments: tuple[MathValue, ...], node: Call) -> MatrixValue:
     check_size(rows * columns, node)
     backend = _backend(matrix)
     det = checked_scalar(sp.simplify(backend.det()), node)._expression
-    if det.is_zero is not False:
-        message = (
-            "Cannot establish matrix invertibility: determinant depends on symbols."
-            if det.is_zero is None
-            else "Matrix is singular and cannot be inverted."
-        )
+    if det.is_zero is True:
         fail(
-            message,
+            "Matrix is singular and cannot be inverted.",
             node.position,
             "Use a matrix with a provably nonzero determinant.",
             span=diagnostics.call_span(node),
         )
     try:
-        result = backend.LUsolve(sp.eye(rows))
+        result = backend.adjugate() / det
     except (
         NonInvertibleMatrixError,
         ValueError,
@@ -176,10 +178,17 @@ def inverse(arguments: tuple[MathValue, ...], node: Call) -> MatrixValue:
             "Use a matrix whose inverse can be established exactly.",
             span=diagnostics.call_span(node),
         )
-    return _matrix_result(result, rows, columns, node)
+    from .assumptions import guarded
+
+    numerator, _ = sp.fraction(sp.together(det))
+    return guarded(
+        _matrix_result(result, rows, columns, node),
+        (*_denominator_requirements(matrix), DomainAssumption("nonzero", numerator)),
+        node,
+    )
 
 
-def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> MathValue:
+def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:
     """Solve only square systems with provably nonzero exact determinants."""
     signature = "Linsolve(A, b) with an invertible square matrix and a vector or matrix RHS with matching rows"
     if len(arguments) != 2:
@@ -196,10 +205,10 @@ def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> MathValue:
     check_size(rows * output_columns, node)
     backend = _backend(coefficients)
     determinant = checked_scalar(sp.simplify(backend.det()), node)._expression
-    if determinant.is_zero is not False:
-        diagnostics.linsolve_error(determinant.is_zero is None, node)
+    if determinant.is_zero is True:
+        diagnostics.linsolve_error(False, node)
     try:
-        result = backend.LUsolve(_backend(right))
+        result = (backend.adjugate() * _backend(right)) / determinant
     except (
         NonInvertibleMatrixError,
         ValueError,
@@ -207,11 +216,37 @@ def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> MathValue:
         NotImplementedError,
     ):
         diagnostics.linsolve_error(False, node)
+    from .assumptions import guarded
+
+    numerator, _ = sp.fraction(sp.together(determinant))
+    facts = (
+        *_denominator_requirements(coefficients),
+        *_denominator_requirements(right),
+        DomainAssumption("nonzero", numerator),
+    )
     if isinstance(right, VectorValue):
-        return VectorValue(
-            tuple(checked_scalar(result[i, 0], node) for i in range(rows))
+        return guarded(
+            VectorValue(tuple(checked_scalar(result[i, 0], node) for i in range(rows))),
+            facts,
+            node,
         )
-    return _matrix_result(result, rows, output_columns, node)
+    return guarded(
+        _matrix_result(result, rows, output_columns, node),
+        facts,
+        node,
+    )
+
+
+def _denominator_requirements(value: ArrayValue) -> tuple[DomainAssumption, ...]:
+    entries = (
+        value.entries
+        if isinstance(value, VectorValue)
+        else tuple(entry for row in value.rows for entry in row)
+    )
+    return tuple(
+        DomainAssumption("nonzero", sp.fraction(sp.together(entry._expression))[1])
+        for entry in entries
+    )
 
 
 def _backend(value: ArrayValue, *, as_row: bool = False) -> sp.ImmutableMatrix:

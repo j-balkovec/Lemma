@@ -53,12 +53,20 @@ def render_value(
             payload_presentation = render_value(payload, position)
             text = ", ".join(fact.text for fact in facts)
             latex = ", ".join(
-                rf"\operatorname{{{fact.property}}}\left({sp.latex(fact._expression)}\right)"
+                str(sp.latex(sp.Ne(fact._expression, 0, evaluate=False)))
+                if fact.property == "nonzero"
+                else rf"\operatorname{{{fact.property}}}\left({sp.latex(fact._expression)}\right)"
                 for fact in facts
+            )
+            condition_latex = (
+                rf"\begin{{gathered}}{payload_presentation.latex}\\"
+                rf"\text{{valid for }} {latex}\end{{gathered}}"
+                if isinstance(payload, (VectorValue, MatrixValue))
+                else rf"{payload_presentation.latex}\quad\text{{where }} {latex}"
             )
             return _container(
                 f"{payload_presentation.text} where {text}",
-                rf"{payload_presentation.latex}\quad\text{{where }} {latex}",
+                condition_latex,
                 name,
             )
         case BooleanValue(expression):
