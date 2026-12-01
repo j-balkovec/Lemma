@@ -157,6 +157,21 @@ Systems are solved only when the full exact solution set is certified ([v0.11](.
 | `The solution could not be verified.` | [Verifying the solution](../../kernel/lemma_math/odes.py) | Lemma returns only solutions that provably satisfy the equation and its conditions. |
 | `The unknown function and its variable need different names.` | [Reading DSolve](../../kernel/lemma_math/odes.py) | Write the unknown as y(t). |
 
+## v0.12 syntax traps
+
+Spellings that used to be read silently as products or names are located errors ([v0.12](../specs/v0.12.md)).
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `'{word}' is not a command.` | [A lowercase command word followed by an operand](../../kernel/lemma_math/pratt.py) | Did you mean the capitalized command? Use * for a product with a variable of that name. |
+| `'where' is not input syntax.` | [Reading a name](../../kernel/lemma_math/pratt.py) | To state a condition use Assuming(expr, positive(x)) or Piecewise(value, condition, fallback). |
+| `'**' is not an operator.` | [Lexing](../../kernel/lemma_math/lexer.py) | Use ^ for powers, such as x^2. |
+| `This hybrid form was removed in v0.12.` | [Parsing a statement](../../kernel/lemma_math/parser.py) | Write Integrate(f, x) or Integrate f dx; Sum(f, k, 1, 3) or Sum f, k = 1..3. |
+| `'{word}' is a declaration word.` | [Reading a name or call](../../kernel/lemma_math/pratt.py) | Write real(x) inside Assuming(...) or a variable list; choose another name. |
+| `'{name}' is not a Lemma name.` | [Reading a reserved lookalike](../../kernel/lemma_math/pratt.py) | Did you mean the canonical spelling, such as pi or true? |
+| `This is an equation, not a definition.` | [Parsing or committing a definition](../../kernel/lemma_math/parser.py) | Use == to compare, or Solve lhs = rhs for x to solve. |
+| `At binding {x} does not occur in the expression.` | [Substituting with At](../../kernel/lemma_math/evaluator.py) | Bind only variables of the expression; check the spelling. |
+
 ## Calculus results
 
 SymPy conditional answers become Lemma values ([v0.11](../specs/v0.11.md)); these errors replace raw backend text.

@@ -137,9 +137,9 @@ def test_conditional_input_requirements_guard_every_branch() -> None:
 def test_unresolved_substitution_retains_every_branch() -> None:
     session = Session()
     value(session, "S=Rank(Matrix([[a,0],[0,1]]))")
-    result = value(session, "At(S,b=1)")
+    result = value(session, "At(S,a=b)")
     assert isinstance(result.value, CaseSplitValue)
-    assert result.presentation.text == "2 where a != 0; 1 where a == 0"
+    assert result.presentation.text == "2 where b != 0; 1 where b == 0"
 
 
 def test_split_does_not_become_conditional_without_a_branch(session: Session) -> None:

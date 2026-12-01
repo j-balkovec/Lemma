@@ -134,8 +134,8 @@ def test_functions_capture_guards_and_discharge_numeric_arguments() -> None:
 
 def test_scoped_property_names_preserve_existing_user_functions() -> None:
     session = Session()
-    answer(session, "positive(x)=x>0")
-    assert answer(session, "positive(3)") == "true"
+    answer(session, "pos(x)=x>0")
+    assert answer(session, "pos(3)") == "true"
     assert answer(session, "Assuming(Sqrt(x^2),positive(x))") == "x where positive(x)"
 
 

@@ -130,6 +130,12 @@ def _token(source: str, offset: int, line: int, spaced: bool) -> Token:
                 match.end(),
                 spaced,
             )
+    if source.startswith("**", offset):
+        fail(
+            "'**' is not an operator.",
+            position,
+            "Use ^ for powers, such as x^2.",
+        )
     alias = _pasted_alias(source[offset])
     if alias is not None:
         return Token("name", alias, position, offset, offset + 1, spaced)

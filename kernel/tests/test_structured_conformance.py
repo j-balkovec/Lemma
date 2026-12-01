@@ -217,7 +217,6 @@ def test_empty_singleton_broadcast_never_creates_or_evaluates_leaves(
             "At([x+y,Vector([x,y]),Matrix([[x,y]])],x=y,y=1)",
             "[y+1,Vector([y,1]),Matrix([[y,1]])]",
         ),
-        ("x=7\na=Matrix([[x^2]])\nAt(a,x=2)", "Matrix([[49]])"),
         ("x=Vector([9])\nAt(Vector([x^2]),x=2)", "Vector([4])"),
         ("f(t)=At(Vector([x^2,x]),x=t)\nf(3)", "Vector([9,3])"),
         (

@@ -6,6 +6,7 @@ from typing import TypeAlias
 import sympy as sp
 
 from .assumptions import (
+    cas_symbol_names,
     erased_denominators,
     guarded,
     guarded_cases,
@@ -71,6 +72,7 @@ from .values import (
     OperandValue,
     ScalarValue,
 )
+from .vocabulary import COMMAND_SPELLINGS, DECLARATION_WORDS
 
 Environment: TypeAlias = Mapping[str, BindingValue]
 
@@ -79,7 +81,7 @@ def validate_variable(name: Name) -> None:
     """Reject reserved syntax and constants until constant shadowing is specified."""
     if (
         constant(name.name) is not None
-        or name.name in KEYWORDS | STRUCTURED_NAMES
+        or name.name in KEYWORDS | STRUCTURED_NAMES | DECLARATION_WORDS | {"where"}
         or builtin(name.name) is not None
     ):
         fail(
@@ -508,12 +510,22 @@ class Evaluator:
                     facts,
                     node,
                 )
+        if node.name in DECLARATION_WORDS and node.name not in self._environment:
+            fail(
+                f"'{node.name}' is a declaration word.",
+                node.position,
+                f"Use {node.name}(x) inside Assuming(...) or a Solve variable list.",
+                span=call_span(node),
+            )
         function = self._name(Name(node.name, node.position))
         if not isinstance(function, FunctionValue):
+            command = COMMAND_SPELLINGS.get(node.name)
             fail(
                 f"{node.name!r} is not a defined function.",
                 node.position,
-                f"For multiplication write {node.name} {node.argument_source} or {node.name}*{node.argument_source}; otherwise define the function first.",
+                f"Did you mean {command}{node.argument_source}? Built-in commands are capitalized."
+                if command
+                else f"For multiplication write {node.name} {node.argument_source} or {node.name}*{node.argument_source}; otherwise define the function first.",
             )
         if node.primes:
             function = self._differentiate(function, node.primes, node.position)
@@ -703,7 +715,15 @@ class Evaluator:
             raise AssertionError("math_value rejects functions")
         replacements = {}
         inherited: list[DomainAssumption] = []
+        present = cas_symbol_names(expression)
         for binding in node.bindings:
+            if binding.target.name not in present:
+                fail(
+                    f"At binding {binding.target.name} does not occur in the expression.",
+                    binding.target.position,
+                    "Bind only variables of the expression; check the spelling.",
+                    span=binding.target.span,
+                )
             replacement, facts = self._scalar_operand(binding.expression)
             replacements[self.symbol_for(binding.target.name)] = replacement
             inherited.extend(facts)

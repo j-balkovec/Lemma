@@ -1,6 +1,6 @@
 """Parse Lemma statements and commands over the shared Pratt expression grammar."""
 
-from typing import cast
+from typing import NoReturn, cast
 
 from .ast import (
     AssumptionProperty,
@@ -44,7 +44,14 @@ class _Parser(PrattParser):
         if self._ended():
             return Empty()
         if self._grouped_legacy_command():
-            return self._integral() if self._at("Integrate") else self._summation()
+            integral = self._at("Integrate")
+            fail(
+                "This hybrid form was removed in v0.12.",
+                self._peek().position,
+                "Write Integrate(f, x) or Integrate f dx."
+                if integral
+                else "Write Sum(f, k, 1, 3) or Sum f, k = 1..3.",
+            )
         if self._call_ahead(self._index + 1) and self._peek().text in {
             "Integrate",
             "Limit",
@@ -113,11 +120,7 @@ class _Parser(PrattParser):
         if isinstance(left, Call) and not left.primes:
             params = tuple(arg for arg in left.arguments if isinstance(arg, Name))
             if not params or len(params) != len(left.arguments):
-                fail(
-                    "Invalid function parameters.",
-                    left.position,
-                    "Use a function head such as f(x,y) with distinct parameter names.",
-                )
+                _equation(left)
             if len({param.name for param in params}) != len(params):
                 fail(
                     "Repeated function parameter.",
@@ -130,11 +133,7 @@ class _Parser(PrattParser):
                 self._span(left.position, self._tokens[0]),
             )
             return FunctionDefinition(target, params, right)
-        fail(
-            "Invalid left side of definition.",
-            left.position,
-            "Use a = expr or f(x) = expr; for equations use Solve lhs = rhs for x.",
-        )
+        _equation(left)
 
     def _integral(self) -> Integral:
         self._take()
@@ -361,3 +360,11 @@ class _Parser(PrattParser):
         self._expect(")", "Close the variable: for y(t).")
         self._finish()
         return DSolve(tuple(equations), function, variable, keyword.position)
+
+
+def _equation(left: Expr) -> NoReturn:
+    fail(
+        "This is an equation, not a definition.",
+        left.position,
+        "Use == to compare, such as Det(A) == 0, or Solve lhs = rhs for x to solve; = only defines a name a = ... or a function f(x) = ....",
+    )

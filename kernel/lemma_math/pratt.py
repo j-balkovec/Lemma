@@ -27,6 +27,7 @@ from .ast import (
 from .errors import fail
 from .forms import lower_call
 from .lexer import KEYWORDS, Token
+from .vocabulary import COMMAND_SPELLINGS, DECLARATION_WORDS, LOOKALIKES
 
 _DELIMITERS = frozenset({"for", "from", "to"})
 
@@ -98,6 +99,13 @@ class PrattParser:
         token = self._peek()
         if self._ended() or token.kind != "name" or token.text in _DELIMITERS:
             fail("Expected a variable name.", token.position, suggestion)
+        _reject_reserved(token)
+        if token.text in DECLARATION_WORDS and not self._call_ahead(self._index + 1):
+            fail(
+                f"'{token.text}' is a declaration word.",
+                token.position,
+                f"Write {token.text}(x) as a declaration, or choose another variable name.",
+            )
         self._take()
         return Name(token.text, token.position, self._span(token.position))
 
@@ -152,6 +160,14 @@ class PrattParser:
                         span,
                     )
             elif self._starts_operand() and minimum < 20 and not _literal_list(left):
+                if isinstance(left, Name) and left.name in COMMAND_SPELLINGS:
+                    command = COMMAND_SPELLINGS[left.name]
+                    fail(
+                        f"'{left.name}' is not a command.",
+                        left.position,
+                        f"Did you mean {command}? Built-in commands are capitalized; use * for a product with a variable named {left.name}.",
+                        span=left.span,
+                    )
                 if (
                     token.kind == "number"
                     and self._tokens[self._index - 1].kind == "number"
@@ -253,6 +269,14 @@ class PrattParser:
         )
 
     def _name_or_call(self, token: Token) -> Expr:
+        _reject_reserved(token)
+        if token.text in DECLARATION_WORDS and not self._call_ahead():
+            fail(
+                f"'{token.text}' is a declaration word.",
+                token.position,
+                f"Write {token.text}(x) inside Assuming(...) or a variable list; choose another name for a variable.",
+                span=self._span(token.position, token),
+            )
         primes = 0
         while self._at("'"):
             self._take()
@@ -398,3 +422,22 @@ def _literal_list(expression: Expr) -> bool:
     while isinstance(expression, Group):
         expression = expression.operand
     return isinstance(expression, ListLiteral)
+
+
+def _reject_reserved(token: Token) -> None:
+    """Report reserved words and lookalikes instead of reading them as names."""
+    span = Span(token.position, Position(token.position.line, token.end + 1))
+    if token.text == "where":
+        fail(
+            "'where' is not input syntax.",
+            token.position,
+            "Results print where; to state a condition use Assuming(expr, positive(x)) or Piecewise(value, condition, fallback).",
+            span=span,
+        )
+    if token.text in LOOKALIKES:
+        fail(
+            f"'{token.text}' is not a Lemma name.",
+            token.position,
+            f"Did you mean {LOOKALIKES[token.text]}?",
+            span=span,
+        )

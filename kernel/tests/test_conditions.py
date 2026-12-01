@@ -130,19 +130,19 @@ def test_functions_choose_branches_before_evaluating_values() -> None:
     text(session, "choose(p,x)=Piecewise(x,p,0)")
     assert text(session, "choose(true,7)") == "7"
     assert text(session, "choose(false,7)") == "0"
-    text(session, "positive(x)=x>0")
+    text(session, "pos(x)=x>0")
     text(session, "invert(p)=not p")
-    assert text(session, "invert(positive(3))") == "false"
+    assert text(session, "invert(pos(3))") == "false"
 
 
 def test_conditional_functions_capture_bindings_and_callees() -> None:
     session = Session()
     text(session, "a=2")
-    text(session, "positive(t)=t>a")
-    text(session, "f(x)=Piecewise(a*x,positive(x),a)")
+    text(session, "above(t)=t>a")
+    text(session, "f(x)=Piecewise(a*x,above(x),a)")
     text(session, "g=f")
     text(session, "a=9")
-    text(session, "positive(t)=false")
+    text(session, "above(t)=false")
     assert text(session, "g(3)") == "6"
     assert text(session, "f(1)") == "2"
 

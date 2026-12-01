@@ -58,10 +58,8 @@ def test_infinity_is_a_canonical_constant(source: str, expected: str) -> None:
 def test_infinity_is_reserved_and_oo_is_an_ordinary_name() -> None:
     assert error("Infinity = 3") == "'Infinity' is reserved."
     assert error("f(Infinity) = 1") == "'Infinity' is reserved."
-    assert text("oo + 1") == "oo + 1"
-    session = Session()
-    value(session, "oo = 5")
-    assert text("oo + 1", session) == "6"
+    assert error("oo + 1") == "'oo' is not a Lemma name."
+    assert error("oo = 5") == "'oo' is not a Lemma name."
     assert error("Infinity - Infinity") == "The expression is undefined."
 
 

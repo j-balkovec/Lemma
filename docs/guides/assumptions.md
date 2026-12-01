@@ -24,8 +24,9 @@ Supported properties are finite real, strictly positive/negative finite real,
 and exact integer. Infinities do not satisfy them. Approximate `N(2)` is not
 silently certified as an exact integer; an unknown requirement stays visible.
 
-The property spellings are contextual inside declarations. A user function
-`positive(x)=x>0` remains valid elsewhere. Only `assuming` is newly reserved.
+The property spellings `real`, `positive`, `negative` and `integer` are
+reserved declaration words (v0.12): they appear only inside declarations and
+cannot name a user function or variable.
 Write one bare name per declaration; arbitrary inequalities are not assumptions
 in this packet. Up to 32 declarations per scope and 128 distinct retained facts
 are allowed. Contradictory or known-false requirements return located errors.

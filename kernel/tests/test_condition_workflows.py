@@ -58,8 +58,11 @@ def test_captured_substitution_does_not_replay_source_branch_order() -> None:
 
 def test_simplified_values_do_not_retain_erased_domain_obligations() -> None:
     session = Session()
-    assert answer(session, "At(x<0 or x>=0,x=i)") == "true"
-    assert answer(session, "At(Piecewise(1,x<0,1),x=i)") == "1"
+    # Simplification erases x entirely, so strict At (v0.12) rejects the binding.
+    for erased in ("At(x<0 or x>=0,x=i)", "At(Piecewise(1,x<0,1),x=i)"):
+        result = session.evaluate(erased)
+        assert isinstance(result, ErrorResult)
+        assert result.error.message == "At binding x does not occur in the expression."
     answer(session, "f(x)=x<0 or x>=0")
     assert isinstance(session.evaluate("f(i)"), ErrorResult)
 

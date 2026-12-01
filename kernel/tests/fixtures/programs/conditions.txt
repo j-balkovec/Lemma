@@ -1,7 +1,7 @@
 # Explicit predicates and guarded scalar calculations
-positive(x)=x>0
-positive(3)
-positive(-1)
+pos(x)=x>0
+pos(3)
+pos(-1)
 safe(x)=Piecewise(1/x,x!=0,0)
 safe(0)
 safe(2)

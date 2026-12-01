@@ -10,7 +10,6 @@ from lemma_math.ast import (
     Expr,
     FunctionDefinition,
     FunctionReference,
-    Group,
     Index,
     Integral,
     ListLiteral,
@@ -201,12 +200,11 @@ def test_definition_head_names_and_parameters_have_spans() -> None:
         ("Sum([k,k^2]), k = 1..3", Summation),
     ],
 )
-def test_grouped_legacy_commands_remain_commands(
+def test_grouped_legacy_hybrids_are_removed(
     source: str, kind: type[Integral] | type[Summation]
 ) -> None:
-    result = parse_line(source)
-    assert isinstance(result, kind)
-    assert isinstance(result.expression, Group)
+    with pytest.raises(InputError, match="hybrid form was removed"):
+        parse_line(source)
 
 
 @pytest.mark.parametrize("source", ["Integrate(x,x)", "Sum(x,k,1,3)"])

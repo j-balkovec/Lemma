@@ -324,3 +324,33 @@ def erased_denominators(
 
 def _divides(factor: sp.Expr, denominator: sp.Expr) -> bool:
     return bool(sp.fraction(sp.cancel(denominator / factor))[1] == 1)
+
+
+def cas_symbol_names(value: OperandValue | CaseSplitValue) -> frozenset[str]:
+    """Names of free CAS symbols in a payload, its requirements or case conditions."""
+    symbols: set[sp.Symbol] = set()
+
+    def collect(scalar: ScalarValue) -> ScalarValue:
+        symbols.update(scalar._expression.free_symbols)
+        return scalar
+
+    if isinstance(value, CaseSplitValue):
+        for branch in value.branches:
+            map_scalars(branch.value, collect)
+            symbols |= branch.condition.free_symbols
+    else:
+        payload, facts = split(value)
+        for fact in facts:
+            symbols |= fact._expression.free_symbols
+        if isinstance(payload, BooleanValue):
+            symbols |= payload._expression.free_symbols
+        else:
+            map_scalars(payload, collect)
+    names = set()
+    for symbol in symbols:
+        name = symbol.name
+        # Scoped refinement symbols are spelled "<scope:x>" (see scope_symbols).
+        if name.startswith("<scope:") and name.endswith(">"):
+            name = name[len("<scope:") : -1]
+        names.add(name)
+    return frozenset(names)

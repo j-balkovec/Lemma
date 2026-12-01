@@ -19,7 +19,8 @@ from .ast import (
     ValueDefinition,
 )
 from .errors import InputError, fail
-from .evaluator import Evaluator, validate_variable
+from .evaluator import Evaluator, builtin, validate_variable
+from .forms import FORMS
 from .odes import solve_ode
 from .operations import evaluate_operation
 from .parser import parse_line
@@ -41,6 +42,7 @@ from .values import (
     SolutionValue,
     Value,
 )
+from .vocabulary import STRUCTURED_NAMES
 
 
 class Session:
@@ -134,6 +136,19 @@ class Session:
     def _define_function(
         self, statement: FunctionDefinition, evaluator: Evaluator, source: str
     ) -> ValueResult:
+        name = statement.target.name
+        if builtin(name) is not None or name in STRUCTURED_NAMES | FORMS | {
+            "At",
+            "Assuming",
+            "Piecewise",
+            "Solve",
+            "DSolve",
+        }:
+            fail(
+                "This is an equation, not a definition.",
+                statement.target.position,
+                f"{name} is a built-in and cannot be redefined. Use == to compare, such as {name}(...) == 0, or Solve to solve the equation.",
+            )
         validate_variable(statement.target)
         parameters = tuple(parameter.name for parameter in statement.parameters)
         for parameter in statement.parameters:

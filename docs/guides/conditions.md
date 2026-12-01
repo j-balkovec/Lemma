@@ -15,8 +15,8 @@ assumptions, sets, modules and general solution objects remain future work.
 ```text
 1/3 < 1/2                 # true
 i == sqrt(-1)             # true
-positive(x)=x>0
-positive(-2)              # false
+pos(x)=x>0
+pos(-2)                   # false
 inside(x)=x>=-1 and x<=1
 inside(0)                 # true
 not 2<3                   # false

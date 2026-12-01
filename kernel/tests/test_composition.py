@@ -16,9 +16,6 @@ from lemma_math import ErrorResult, MathResult, ScalarValue, Session, ValueResul
         ("Diff(velocity^3,velocity)", "3*velocity^2"),
         ("f(x) = x^3\ng(x) = Diff(f(x),x)\ng(2)", "12"),
         ("Integrate(x^2,x) + 1", "x^3/3 + 1"),
-        ("Integrate(x^2) dx", "x^3/3"),
-        ("Integrate(x+1)^2 dx", "x^3/3 + x^2 + x"),
-        ("Sum(k^2), k = 1..3", "14"),
         ("2*Integrate(x^2,x,0,1)", "2/3"),
         ("Integrate(x,x,a,b)", "-a^2/2 + b^2/2"),
         ("Integrate(Exp(-x),x,0,inf)", "1"),
@@ -34,12 +31,10 @@ from lemma_math import ErrorResult, MathResult, ScalarValue, Session, ValueResul
         ("Approx(1/3)", "Approx(0.3333333333333333)"),
         ("At(x^2, x=3)", "9"),
         ("At(x,x=2)", "2"),
-        ("At(y,x=2)", "y"),
         ("f(t)=y\nf(2)", "y"),
         ("At(x+y, x=y, y=1)", "y + 1"),
         ("At(x+y, x=y, y=x)", "x + y"),
         ("x = 7\nAt(x^2,x=2)", "4"),
-        ("x = 7\na = x^2\nAt(a,x=2)", "49"),
         ("y = 3\nAt(x+y,x=y,y=1)", "4"),
         ("f(x) = x^2\nAt(f(x),x=3)", "9"),
         ("At(Diff(x^3,x),x=2)", "12"),
@@ -47,7 +42,6 @@ from lemma_math import ErrorResult, MathResult, ScalarValue, Session, ValueResul
         ("At(At(x+y,x=y),y=2)", "4"),
         ("f(t) = At(x^2,x=t)\nf(3)", "9"),
         ("At(Sum(k*x,k,1,3),x=2)", "12"),
-        ("At(Integrate(x^2,x,0,1),x=2)", "1/3"),
     ],
 )
 def test_composable_math(source: str, text: str) -> None:
@@ -131,3 +125,23 @@ def test_substitution_does_not_mutate_the_session() -> None:
     result = session.eval_line("x")
     assert isinstance(result, MathResult)
     assert result.text == "9"
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [
+        ("At(y,x=2)", "At binding x does not occur in the expression."),
+        ("x = 7\na = x^2\nAt(a,x=2)", "At binding x does not occur in the expression."),
+        (
+            "At(Integrate(x^2,x,0,1),x=2)",
+            "At binding x does not occur in the expression.",
+        ),
+        ("Integrate(x^2) dx", "This hybrid form was removed in v0.12."),
+        ("Integrate(x+1)^2 dx", "This hybrid form was removed in v0.12."),
+        ("Sum(k^2), k = 1..3", "This hybrid form was removed in v0.12."),
+    ],
+)
+def test_v012_strict_at_and_removed_hybrids(source: str, message: str) -> None:
+    result = Session().run(source)[-1]
+    assert isinstance(result, ErrorResult), result
+    assert result.error.message == message
