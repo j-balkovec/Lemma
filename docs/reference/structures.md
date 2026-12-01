@@ -17,7 +17,7 @@ matching or singleton axes; they never insert an axis. Use `Asrow` or
 `A[Row,Column]` selects one matrix element. Index ranges are unsupported.
 
 ```lemma
-Vector([1,2]) .* Vector([3,4]) # => vector([3, 8])
+Vector([1,2]) .* Vector([3,4]) # => Vector([3, 8])
 ```
 
 ## `Vector`
@@ -33,7 +33,7 @@ Construct a rank-one vector with exact scalar entries. Accepts a scalar list, in
 **Related errors:** `Invalid arguments for Vector.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Vector([1,2]) # => vector([1, 2])
+Vector([1,2]) # => Vector([1, 2])
 ```
 
 ## `Matrix`
@@ -49,7 +49,7 @@ Construct a nonempty rectangular rank-two matrix. Rows must be nonempty, rectang
 **Related errors:** `Invalid arguments for Matrix.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Matrix([[1,2],[3,4]]) # => matrix([[1, 2], [3, 4]])
+Matrix([[1,2],[3,4]]) # => Matrix([[1, 2], [3, 4]])
 ```
 
 ## `Dot`
@@ -82,7 +82,7 @@ produce the same bilinear scalar contraction as `Dot`.
 **Related errors:** `Invalid arguments for Matmul.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Matmul(Matrix([[1,2],[3,4]]),Vector([1,2])) # => vector([5, 11])
+Matmul(Matrix([[1,2],[3,4]]),Vector([1,2])) # => Vector([5, 11])
 ```
 
 ## `Transpose`
@@ -98,7 +98,7 @@ Transpose without complex conjugation. Transpose changes matrix axes without con
 **Related errors:** `Invalid arguments for Transpose.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Transpose(Matrix([[1,2],[3,4]])) # => matrix([[1, 3], [2, 4]])
+Transpose(Matrix([[1,2],[3,4]])) # => Matrix([[1, 3], [2, 4]])
 ```
 
 ## `Det`
@@ -153,7 +153,7 @@ determinant requirement. Substitution checks requirements before the entries.
 condition; see [diagnostics](errors.md).
 
 ```lemma
-Inverse(Matrix([[2,0],[0,1]])) # => matrix([[1/2, 0], [0, 1]])
+Inverse(Matrix([[2,0],[0,1]])) # => Matrix([[1/2, 0], [0, 1]])
 ```
 
 ## `Rank`
@@ -188,7 +188,7 @@ Return a list of basis vectors in free-column order. Requires exact algebraic nu
 **Related errors:** `Invalid arguments for NullSpace.` or an exactness limitation; see [diagnostics](errors.md).
 
 ```lemma
-NullSpace(Matrix([[1,2],[2,4]])) # => [vector([-2, 1])]
+NullSpace(Matrix([[1,2],[2,4]])) # => [Vector([-2, 1])]
 ```
 
 ## `ColumnSpace`
@@ -204,7 +204,7 @@ Return a list of independent original columns in pivot order. Requires exact alg
 **Related errors:** `Invalid arguments for ColumnSpace.` or an exactness limitation; see [diagnostics](errors.md).
 
 ```lemma
-ColumnSpace(Matrix([[1,2],[2,4]])) # => [vector([1, 2])]
+ColumnSpace(Matrix([[1,2],[2,4]])) # => [Vector([1, 2])]
 ```
 
 ## `Eigenvalues`
@@ -236,7 +236,7 @@ Return [eigenvalue, algebraic multiplicity, basis] entries. Requires exact algeb
 **Related errors:** `Invalid arguments for Eigenvectors.` or an exactness limitation; see [diagnostics](errors.md).
 
 ```lemma
-Eigenvectors(Matrix([[2,1],[0,2]])) # => [[2, 2, [vector([1, 0])]]]
+Eigenvectors(Matrix([[2,1],[0,2]])) # => [[2, 2, [Vector([1, 0])]]]
 ```
 
 ## `Adjugate`
@@ -252,7 +252,7 @@ Return the classical adjugate of a nonempty square matrix. Symbolic entries and 
 **Related errors:** `Invalid arguments for Adjugate.` or an exactness limitation; see [diagnostics](errors.md).
 
 ```lemma
-Adjugate(Matrix([[a,1],[0,2]])) # => matrix([[2, -1], [0, a]])
+Adjugate(Matrix([[a,1],[0,2]])) # => Matrix([[2, -1], [0, a]])
 ```
 
 ## `Conjugate`
@@ -268,7 +268,7 @@ Explicit complex conjugation of scalars or numeric structures. Explicit complex 
 **Related errors:** `Invalid arguments for Conjugate.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Conjugate(i) # => -I
+Conjugate(i) # => -i
 ```
 
 ## `Asrow`
@@ -284,7 +284,7 @@ Convert a nonempty vector into an explicit one-row matrix.
 **Related errors:** `Invalid arguments for Asrow.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Asrow(Vector([1,2])) # => matrix([[1, 2]])
+Asrow(Vector([1,2])) # => Matrix([[1, 2]])
 ```
 
 ## `Ascolumn`
@@ -300,7 +300,7 @@ Convert a nonempty vector into an explicit one-column matrix.
 **Related errors:** `Invalid arguments for Ascolumn.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Ascolumn(Vector([1,2])) # => matrix([[1], [2]])
+Ascolumn(Vector([1,2])) # => Matrix([[1], [2]])
 ```
 
 ## `Row`
@@ -316,7 +316,7 @@ Select a matrix row using a one-based exact index. Matrix plus one-based concret
 **Related errors:** `Invalid arguments for Row.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Row(Matrix([[1,2],[3,4]]),2) # => vector([3, 4])
+Row(Matrix([[1,2],[3,4]]),2) # => Vector([3, 4])
 ```
 
 ## `Column`
@@ -332,7 +332,7 @@ Select a matrix column using a one-based exact index. Matrix plus one-based conc
 **Related errors:** `Invalid arguments for Column.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Column(Matrix([[1,2],[3,4]]),1) # => vector([1, 3])
+Column(Matrix([[1,2],[3,4]]),1) # => Vector([1, 3])
 ```
 
 ## `Linsolve`
@@ -350,7 +350,7 @@ nonzero determinant condition; a provably singular matrix errors.
 **Related errors:** `Invalid arguments for Linsolve.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Linsolve(Matrix([[2,0],[0,1]]),Vector([4,3])) # => vector([2, 3])
+Linsolve(Matrix([[2,0],[0,1]]),Vector([4,3])) # => Vector([2, 3])
 ```
 
 ## `Total`
@@ -430,5 +430,5 @@ Map a unary scalar-returning function over numeric leaves. Unary scalar-returnin
 **Related errors:** `Invalid arguments for Map.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Map(Sin,Vector([0,pi/2])) # => vector([0, 1])
+Map(Sin,Vector([0,pi/2])) # => Vector([0, 1])
 ```

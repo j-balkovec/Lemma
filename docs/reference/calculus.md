@@ -27,7 +27,7 @@ Differentiate with a local scalar variable. Nest diff calls for higher derivativ
 **Related errors:** `Incorrect number of arguments for {name}.` or `A calculus variable must be a bare name.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Diff(x^3,x) # => 3*x**2
+Diff(x^3,x) # => 3*x^2
 ```
 
 ## `Integrate`

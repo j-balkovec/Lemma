@@ -29,9 +29,9 @@ def test_rank_rejects_bad_or_parameter_dependent_inputs(source: str) -> None:
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("NullSpace(Matrix([[1,2],[2,4]]))", "[vector([-2, 1])]"),
+        ("NullSpace(Matrix([[1,2],[2,4]]))", "[Vector([-2, 1])]"),
         ("NullSpace(Matrix([[1,0],[0,1]]))", "[]"),
-        ("NullSpace(Matrix([[1,0,0],[0,1,0]]))", "[vector([0, 0, 1])]"),
+        ("NullSpace(Matrix([[1,0,0],[0,1,0]]))", "[Vector([0, 0, 1])]"),
     ],
 )
 def test_null_space_is_an_exact_basis(source: str, expected: str) -> None:
@@ -64,8 +64,8 @@ def test_null_space_retains_an_input_requirement() -> None:
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("ColumnSpace(Matrix([[1,2],[2,4]]))", "[vector([1, 2])]"),
-        ("ColumnSpace(Matrix([[0,1],[0,2]]))", "[vector([1, 2])]"),
+        ("ColumnSpace(Matrix([[1,2],[2,4]]))", "[Vector([1, 2])]"),
+        ("ColumnSpace(Matrix([[0,1],[0,2]]))", "[Vector([1, 2])]"),
         ("ColumnSpace(Matrix([[0,0]]))", "[]"),
     ],
 )
@@ -89,7 +89,7 @@ def test_column_space_rejects_bad_or_parameter_dependent_inputs(source: str) -> 
     [
         ("Eigenvalues(Matrix([[2,0],[0,2]]))", "[[2, 2]]"),
         ("Eigenvalues(Matrix([[1,0],[0,2]]))", "[[1, 1], [2, 1]]"),
-        ("Eigenvalues(Matrix([[0,-1],[1,0]]))", "[[-I, 1], [I, 1]]"),
+        ("Eigenvalues(Matrix([[0,-1],[1,0]]))", "[[-i, 1], [i, 1]]"),
     ],
 )
 def test_eigenvalues_include_exact_multiplicities(source: str, expected: str) -> None:
@@ -113,10 +113,10 @@ def test_eigenvalues_reject_invalid_or_symbolic_inputs(source: str) -> None:
     [
         (
             "Eigenvectors(Matrix([[1,0],[0,2]]))",
-            "[[1, 1, [vector([1, 0])]], [2, 1, [vector([0, 1])]]]",
+            "[[1, 1, [Vector([1, 0])]], [2, 1, [Vector([0, 1])]]]",
         ),
-        ("Eigenvectors(Matrix([[2,1],[0,2]]))", "[[2, 2, [vector([1, 0])]]]"),
-        ("Eigenvectors(Matrix([[3]]))", "[[3, 1, [vector([1])]]]"),
+        ("Eigenvectors(Matrix([[2,1],[0,2]]))", "[[2, 2, [Vector([1, 0])]]]"),
+        ("Eigenvectors(Matrix([[3]]))", "[[3, 1, [Vector([1])]]]"),
     ],
 )
 def test_eigenvectors_include_multiplicity_and_basis(
@@ -140,9 +140,9 @@ def test_eigenvectors_reject_invalid_or_symbolic_inputs(source: str) -> None:
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Adjugate(Matrix([[1,2],[3,4]]))", "matrix([[4, -2], [-3, 1]])"),
-        ("Adjugate(Matrix([[a,1],[0,2]]))", "matrix([[2, -1], [0, a]])"),
-        ("Adjugate(Matrix([[0]]))", "matrix([[1]])"),
+        ("Adjugate(Matrix([[1,2],[3,4]]))", "Matrix([[4, -2], [-3, 1]])"),
+        ("Adjugate(Matrix([[a,1],[0,2]]))", "Matrix([[2, -1], [0, a]])"),
+        ("Adjugate(Matrix([[0]]))", "Matrix([[1]])"),
     ],
 )
 def test_adjugate_is_exact_even_for_symbolic_or_singular_matrices(

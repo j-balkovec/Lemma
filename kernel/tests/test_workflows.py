@@ -18,9 +18,10 @@ def _load(name: str) -> Session:
 
 
 def _number(session: Session, expression: str) -> float:
-    result = session.eval_line(f"Approx({expression})")
-    assert isinstance(result, MathResult), result
-    return float(result.text)
+    result = session.evaluate(f"Approx({expression})")
+    assert isinstance(result, ValueResult), result
+    assert isinstance(result.value, ScalarValue)
+    return float(result.value._expression)
 
 
 def _loss(w: float, b: float, x: float, y: float, cross_entropy: bool) -> float:

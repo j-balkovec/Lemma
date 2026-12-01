@@ -28,7 +28,7 @@ Ordered scalar branches with an explicit fallback; known inactive branches are s
 **Related errors:** `Invalid Piecewise form.` or `A Boolean condition is required.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Piecewise(2,x>0,0) # => Piecewise((2, x > 0), (0, True))
+Piecewise(2,x>0,0) # => Piecewise(2, x > 0, 0)
 ```
 
 ## `Assuming`

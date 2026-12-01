@@ -34,7 +34,7 @@ def test_calculus_metadata_does_not_capture_a_later_global_assignment() -> None:
     session.evaluate("x=99")
     result = session.eval_line("f(3)")
     assert isinstance(result, MathResult), result
-    assert result.text == "vector([6*x + 2])"
+    assert result.text == "Vector([6*x + 2])"
 
 
 def test_repeated_structured_derivative_aliases_show_captured_derivative_source() -> (
@@ -47,11 +47,11 @@ def test_repeated_structured_derivative_aliases_show_captured_derivative_source(
     second = session.eval_line("h=g'")
     assert isinstance(first, MathResult), first
     assert isinstance(second, MathResult), second
-    assert first.text == "g(t) = diff(Vector([t,t^3]),t)"
-    assert second.text == "h(t) = diff(diff(Vector([t,t^3]),t),t)"
+    assert first.text == "g(t) = Diff(Vector([t,t^3]),t)"
+    assert second.text == "h(t) = Diff(Diff(Vector([t,t^3]),t),t)"
     result = session.eval_line("h(2)")
     assert isinstance(result, MathResult), result
-    assert result.text == "vector([0, 12])"
+    assert result.text == "Vector([0, 12])"
 
 
 @pytest.mark.parametrize(
@@ -108,7 +108,7 @@ def test_substitution_binders_shadow_outer_collections_without_mutation(
     original = session.eval_line("x")
     result = session.eval_line("At(Vector([x^2]),x=2)")
     assert isinstance(result, MathResult), result
-    assert result.text == "vector([4])"
+    assert result.text == "Vector([4])"
     assert session.eval_line("x") == original
 
 
@@ -141,9 +141,9 @@ def test_nested_function_index_diagnostics_preserve_original_symbol_names(
 @pytest.mark.parametrize(
     ("body", "expected"),
     [
-        ("Diff(Vector([a*x]),x)", "vector([x])"),
-        ("Integrate(Vector([a+x]),x,0,1)", "vector([x + 1/2])"),
-        ("Sum(Vector([a+x]),x,1,2)", "vector([2*x + 3])"),
+        ("Diff(Vector([a*x]),x)", "Vector([x])"),
+        ("Integrate(Vector([a+x]),x,0,1)", "Vector([x + 1/2])"),
+        ("Sum(Vector([a+x]),x,1,2)", "Vector([2*x + 3])"),
     ],
 )
 def test_nested_function_argument_symbols_remain_free_under_binders(

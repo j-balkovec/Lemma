@@ -1,6 +1,7 @@
 """Derive presentation snapshots from mathematical values."""
 
 import sympy as sp
+from sympy.printing.str import StrPrinter
 
 from .ast import (
     AssumingExpr,
@@ -44,6 +45,83 @@ from .values import (
 )
 
 
+class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
+    """Print supported scalar expressions using Lemma input spellings."""
+
+    def _print_Pow(self, expr: sp.Expr, rational: bool = False) -> str:
+        return (
+            str(super()._print_Pow(expr, rational=rational))
+            .replace("**", "^")
+            .replace("sqrt(", "Sqrt(")
+        )
+
+    def _print_Function(self, expr: sp.Expr) -> str:
+        names = {
+            "sin": "Sin",
+            "cos": "Cos",
+            "tan": "Tan",
+            "asin": "Asin",
+            "acos": "Acos",
+            "atan": "Atan",
+            "exp": "Exp",
+            "log": "Ln",
+            "Abs": "Abs",
+        }
+        return (
+            str(names.get(expr.func.__name__, expr.func.__name__))
+            + "("
+            + str(self.stringify(expr.args, ", "))
+            + ")"
+        )
+
+    def _print_Exp1(self, expr: sp.Expr) -> str:
+        return "e"
+
+    def _print_ImaginaryUnit(self, expr: sp.Expr) -> str:
+        return "i"
+
+    def _print_Infinity(self, expr: sp.Expr) -> str:
+        return "inf"
+
+    def _print_NegativeInfinity(self, expr: sp.Expr) -> str:
+        return "-inf"
+
+    def _print_Float(self, expr: sp.Expr) -> str:
+        try:
+            decimal = repr(float(expr))
+            if sp.Rational(decimal).evalf() == expr:
+                return f"Approx({decimal})"
+        except (OverflowError, TypeError, ValueError):
+            pass
+        value = sp.Rational(expr)
+        return f"Approx({value.p}/{value.q})" if value.q != 1 else f"Approx({value.p})"
+
+    def _print_Relational(self, expr: sp.Basic) -> str:
+        operator = "==" if expr.rel_op == "==" else expr.rel_op
+        return f"{self._print(expr.lhs)} {operator} {self._print(expr.rhs)}"
+
+    def _print_And(self, expr: sp.Basic) -> str:
+        return " and ".join(f"({self._print(arg)})" for arg in expr.args)
+
+    def _print_Or(self, expr: sp.Basic) -> str:
+        return " or ".join(f"({self._print(arg)})" for arg in expr.args)
+
+    def _print_Not(self, expr: sp.Basic) -> str:
+        return f"not ({self._print(expr.args[0])})"
+
+    def _print_Piecewise(self, expr: sp.Basic) -> str:
+        args = []
+        for value, condition in expr.args:
+            args.append(self._print(value))
+            if condition is not sp.true:
+                args.append(self._print(condition))
+        return "Piecewise(" + ", ".join(args) + ")"
+
+
+def _text(expression: sp.Basic) -> str:
+    return str(_LemmaPrinter().doprint(expression))
+
+
 def render_value(
     value: Value, position: Position, name: str | None = None
 ) -> MathResult:
@@ -74,7 +152,7 @@ def render_value(
             if truth is not None:
                 text = "true" if truth else "false"
                 return _container(text, rf"\mathrm{{{text}}}", name)
-            return _container(str(sp.sstr(expression)), str(sp.latex(expression)), name)
+            return _container(_text(expression), str(sp.latex(expression)), name)
         case ListValue(items):
             rendered = tuple(render_value(item, position) for item in items)
             return _container(
@@ -85,7 +163,7 @@ def render_value(
         case VectorValue(entries):
             rendered = tuple(render_value(entry, position) for entry in entries)
             return _container(
-                "vector([" + ", ".join(entry.text for entry in rendered) + "])",
+                "Vector([" + ", ".join(entry.text for entry in rendered) + "])",
                 r"\left[" + ", ".join(entry.latex for entry in rendered) + r"\right]",
                 name,
             )
@@ -94,7 +172,7 @@ def render_value(
                 tuple(render_value(entry, position) for entry in row) for row in rows
             )
             text = (
-                "matrix(["
+                "Matrix(["
                 + ", ".join(
                     "[" + ", ".join(entry.text for entry in row) + "]"
                     for row in rendered_rows
@@ -111,7 +189,7 @@ def render_value(
             return _container(text, latex, name)
         case ScalarValue(expression):
             _validate(expression, position)
-            text, latex = sp.sstr(expression), sp.latex(expression)
+            text, latex = _text(expression), sp.latex(expression)
             if name is not None:
                 return MathResult(f"{name} = {text}", f"{_name(name)} = {latex}")
             return MathResult(text, latex)
@@ -121,7 +199,7 @@ def render_value(
             if isinstance(body, FunctionTemplate):
                 source = body.source
                 for variable in body.derivatives:
-                    source = f"diff({source},{variable})"
+                    source = f"Diff({source},{variable})"
                 text = f"({arguments}) -> {source}"
                 try:
                     rendered_body = _template_expression(body.expression)
@@ -137,11 +215,11 @@ def render_value(
             _validate(body, position)
             if name is not None:
                 return MathResult(
-                    f"{name}({arguments}) = {sp.sstr(body)}",
+                    f"{name}({arguments}) = {_text(body)}",
                     rf"{_name(name)}{{\left({latex_arguments} \right)}} = {sp.latex(body)}",
                 )
             return MathResult(
-                f"({arguments}) -> {sp.sstr(body)}",
+                f"({arguments}) -> {_text(body)}",
                 rf"\left({latex_arguments}\right) \mapsto {sp.latex(body)}",
             )
         case SolutionValue(variable, solutions):

@@ -11,9 +11,9 @@ approximation. Try these lines in a new file:
 
 ```lemma
 1/3 + 1/2 # => 5/6
-Approx(1/3) # => 0.333333333333333
+Approx(1/3) # => Approx(0.3333333333333333)
 a = 3 # => a = 3
-f(x) = x^2 + a*x # => f(x) = x**2 + 3*x
+f(x) = x^2 + a*x # => f(x) = x^2 + 3*x
 f(2) # => 10
 Diff(f(x), x) # => 2*x + 3
 Solve x^2 = 4 for x # => x = -2, x = 2
@@ -45,12 +45,12 @@ your own definitions. Names are case-sensitive.
 ## Algebra, calculus, and linear algebra
 
 ```lemma
-Expand((x+1)^2) # => x**2 + 2*x + 1
+Expand((x+1)^2) # => x^2 + 2*x + 1
 Factor(x^2-1) # => (x - 1)*(x + 1)
 At(x^2, x=3) # => 9
-Integrate(x^2, x) # => x**3/3
+Integrate(x^2, x) # => x^3/3
 Dot(Vector([1,2]), Vector([3,4])) # => 11
-Linsolve(Matrix([[2,0],[0,1]]), Vector([4,3])) # => vector([2, 3])
+Linsolve(Matrix([[2,0],[0,1]]), Vector([4,3])) # => Vector([2, 3])
 ```
 
 `Solve` is a statement, not a function that can be nested in another
@@ -66,7 +66,7 @@ Use `==` for equality in a condition and `=` for a definition or binding.
 in its result:
 
 ```lemma
-Piecewise(2, x>0, 0) # => Piecewise((2, x > 0), (0, True))
+Piecewise(2, x>0, 0) # => Piecewise(2, x > 0, 0)
 Assuming(Sqrt(x^2), positive(x)) # => x where positive(x)
 ```
 

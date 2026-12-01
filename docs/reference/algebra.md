@@ -56,7 +56,7 @@ Expand a mathematical expression. One expression; retains conditional requiremen
 **Related errors:** `Incorrect number of arguments for {name}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Expand((x+1)^2) # => x**2 + 2*x + 1
+Expand((x+1)^2) # => x^2 + 2*x + 1
 ```
 
 ## `Factor`
@@ -88,7 +88,7 @@ Approximate at 15 significant digits. 15 significant digits; conditional require
 **Related errors:** `Incorrect number of arguments for {name}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Approx(1/2) # => 0.500000000000000
+Approx(1/2) # => Approx(0.5)
 ```
 
 ## `Solve`

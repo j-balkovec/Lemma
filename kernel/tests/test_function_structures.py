@@ -47,7 +47,7 @@ def test_structured_function_with_scalar_parameter_returns_a_vector_derivative()
     assert isinstance(result.value, VectorValue)
     assert result.value.shape == (2,)
     assert result.value.free_symbols == frozenset()
-    assert result.presentation.text == "vector([1, 6])"
+    assert result.presentation.text == "Vector([1, 6])"
 
 
 def test_function_error_points_to_current_call_with_original_body_as_related() -> None:
@@ -88,14 +88,14 @@ def test_primes_on_structured_builtins_do_not_silently_ignore_differentiation(
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("f(a)=Diff(Vector([a*x]),x)\nf(x)", "vector([x])"),
-        ("f(a)=Integrate(Vector([a+x]),x,0,1)\nf(x)", "vector([x + 1/2])"),
-        ("f(a)=Sum(Vector([a+k]),k,1,2)\nf(k)", "vector([2*k + 3])"),
-        ("f(a)=Limit(Vector([a+x]),x,0)\nf(x)", "vector([x])"),
-        ("f(a)=At(Vector([a+y]),y=1)\nf(y)", "vector([y + 1])"),
+        ("f(a)=Diff(Vector([a*x]),x)\nf(x)", "Vector([x])"),
+        ("f(a)=Integrate(Vector([a+x]),x,0,1)\nf(x)", "Vector([x + 1/2])"),
+        ("f(a)=Sum(Vector([a+k]),k,1,2)\nf(k)", "Vector([2*k + 3])"),
+        ("f(a)=Limit(Vector([a+x]),x,0)\nf(x)", "Vector([x])"),
+        ("f(a)=At(Vector([a+y]),y=1)\nf(y)", "Vector([y + 1])"),
         (
             "f(v)=Integrate(Vector([v[1]+x]),x,0,1)\nf(Vector([x]))",
-            "vector([x + 1/2])",
+            "Vector([x + 1/2])",
         ),
     ],
 )
@@ -149,7 +149,7 @@ def test_structured_derivative_presentation_shows_the_derivative_body() -> None:
     session.evaluate("f(t)=Vector([t,t^2])")
     result = session.eval_line("g=f'")
     assert isinstance(result, MathResult)
-    assert result.text == "g(t) = diff(Vector([t,t^2]),t)"
+    assert result.text == "g(t) = Diff(Vector([t,t^2]),t)"
 
 
 def test_index_diagnostic_does_not_expose_hygiene_slots() -> None:

@@ -15,10 +15,10 @@ from lemma_math import ErrorResult, MathResult, Session
         ("f(x) = x^2\nf'(x)", "2*x", "2 x"),
         (
             "f(x) = x^2 Sin(x)\nf'(x)",
-            "x**2*cos(x) + 2*x*sin(x)",
+            "x^2*Cos(x) + 2*x*Sin(x)",
             r"x^{2} \cos{\left(x \right)} + 2 x \sin{\left(x \right)}",
         ),
-        ("Integrate x^2 dx", "x**3/3", r"\frac{x^{3}}{3}"),
+        ("Integrate x^2 dx", "x^3/3", r"\frac{x^{3}}{3}"),
         (
             "Solve x^2 - 4 = 0 for x",
             "x = -2, x = 2",

@@ -111,7 +111,7 @@ def test_invalid_assumptions_are_located_values(source: str) -> None:
 def test_assumption_scope_does_not_change_later_lines_or_bound_values() -> None:
     session = Session()
     answer(session, "Assuming(Sqrt(x^2),positive(x))")
-    assert answer(session, "Sqrt(x^2)") == "sqrt(x**2)"
+    assert answer(session, "Sqrt(x^2)") == "Sqrt(x^2)"
     answer(session, "x=-3")
     assert isinstance(session.evaluate("Assuming(x,positive(x))"), ErrorResult)
     assert answer(session, "x") == "-3"

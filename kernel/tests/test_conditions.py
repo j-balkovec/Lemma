@@ -166,4 +166,4 @@ def test_boolean_literal_rendering_is_owned_by_lemma() -> None:
 def test_legacy_equations_and_complex_defaults_remain() -> None:
     session = Session()
     assert text(session, "Solve x^2=4 for x") == "x = -2, x = 2"
-    assert text(session, "Sqrt(x^2)") == "sqrt(x**2)"
+    assert text(session, "Sqrt(x^2)") == "Sqrt(x^2)"

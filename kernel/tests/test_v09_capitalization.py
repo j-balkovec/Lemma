@@ -8,8 +8,8 @@ from lemma_math import ErrorResult, MathResult, Session
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Diff(x^3,x)", "3*x**2"),
-        ("Integrate(x,x)", "x**2/2"),
+        ("Diff(x^3,x)", "3*x^2"),
+        ("Integrate(x,x)", "x^2/2"),
         ("Sin(pi/2)", "1"),
         ("Sqrt(4)", "2"),
         ("Limit(Sin(x)/x,x,0)", "1"),
@@ -104,9 +104,9 @@ def test_trace_rejects_invalid_input(source: str) -> None:
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Inverse(Matrix([[2,0],[0,1]]))", "matrix([[1/2, 0], [0, 1]])"),
-        ("Inverse(Matrix([[1,x],[0,1]]))", "matrix([[1, -x], [0, 1]])"),
-        ("Inverse(Matrix([[0,1],[1,0]]))", "matrix([[0, 1], [1, 0]])"),
+        ("Inverse(Matrix([[2,0],[0,1]]))", "Matrix([[1/2, 0], [0, 1]])"),
+        ("Inverse(Matrix([[1,x],[0,1]]))", "Matrix([[1, -x], [0, 1]])"),
+        ("Inverse(Matrix([[0,1],[1,0]]))", "Matrix([[0, 1], [1, 0]])"),
     ],
 )
 def test_inverse_is_exact(source: str, expected: str) -> None:

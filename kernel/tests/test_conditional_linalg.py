@@ -50,10 +50,10 @@ def test_inverse_and_solve_keep_guard_through_composition(session: Session) -> N
     assert "a != 2/5" in direct.error.message
     solved = session.evaluate("At(x,a=2)")
     assert isinstance(solved, ValueResult)
-    assert solved.presentation.text == "vector([1/2, 0, 3/2])"
+    assert solved.presentation.text == "Vector([1/2, 0, 3/2])"
     identity = session.evaluate("Simplify(A @ p)")
     assert isinstance(identity, ValueResult)
-    assert "matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]])" in identity.presentation.text
+    assert "Matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]])" in identity.presentation.text
 
 
 def test_singular_inverse_and_solve_are_errors(session: Session) -> None:
@@ -69,7 +69,7 @@ def test_singular_inverse_and_solve_are_errors(session: Session) -> None:
 def test_inverse_does_not_depend_on_symbolic_pivot() -> None:
     result = Session().evaluate("At(Inverse(Matrix([[a,1],[1,0]])),a=0)")
     assert isinstance(result, ValueResult), result
-    assert result.presentation.text == "matrix([[0, 1], [1, 0]])"
+    assert result.presentation.text == "Matrix([[0, 1], [1, 0]])"
 
 
 @pytest.mark.parametrize(
@@ -103,7 +103,7 @@ def test_indexing_conditional_basis_preserves_the_requirement() -> None:
     )
     result = session.evaluate(source)
     assert isinstance(result, ValueResult), result
-    assert "vector([0, 1]) where a != 0" == result.presentation.text
+    assert "Vector([0, 1]) where a != 0" == result.presentation.text
     failure = session.evaluate(f"At({source},a=0)")
     assert isinstance(failure, ErrorResult), failure
     assert "a != 0" in failure.error.message
@@ -122,10 +122,10 @@ def test_documented_symbolic_linear_algebra_program_end_to_end() -> None:
         if isinstance(result, ValueResult):
             values.append(result.presentation.text)
     assert values[2:5] == ["5*a - 2", "a + 5", "a = 2/5"]
-    assert values[6] == "matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) where a != 2/5"
-    assert values[7] == "vector([1/2, 0, 3/2])"
-    assert values[9] == "vector([1, 2, 3]) where a != 2/5"
-    assert values[-3:] == ["vector([0, 0, 0])", "12/5", "true"]
+    assert values[6] == "Matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) where a != 2/5"
+    assert values[7] == "Vector([1/2, 0, 3/2])"
+    assert values[9] == "Vector([1, 2, 3]) where a != 2/5"
+    assert values[-3:] == ["Vector([0, 0, 0])", "12/5", "true"]
     violation = session.evaluate("At(Ainv,a=2/5)")
     assert isinstance(violation, ErrorResult)
     assert "a != 2/5" in violation.error.message

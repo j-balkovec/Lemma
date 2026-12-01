@@ -80,7 +80,7 @@ def test_calculus_substitution_binders_shadow_scope_symbols() -> None:
     assert (
         answer(session, "Assuming(Sum(x,x,-1,1),positive(x))") == "0 where positive(x)"
     )
-    assert answer(session, "Sqrt(x^2)") == "sqrt(x**2)"
+    assert answer(session, "Sqrt(x^2)") == "Sqrt(x^2)"
 
 
 def test_conditional_replacements_and_simultaneous_swaps_keep_subjects_aligned() -> (
@@ -112,8 +112,8 @@ def test_scoped_refinement_copies_captured_values_without_mutating_functions() -
     answer(session, "a=Sqrt(x^2)")
     assert answer(session, "Assuming(f(x),positive(x))") == "x where positive(x)"
     assert answer(session, "Assuming(a,real(x))") == "Abs(x) where real(x)"
-    assert answer(session, "f(x)") == "sqrt(x**2)"
-    assert answer(session, "a") == "sqrt(x**2)"
+    assert answer(session, "f(x)") == "Sqrt(x^2)"
+    assert answer(session, "a") == "Sqrt(x^2)"
 
 
 def test_conditional_truth_retains_requirements_through_short_circuiting() -> None:

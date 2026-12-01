@@ -34,7 +34,7 @@ uses `E`. This is not the Euler–Mascheroni constant.
 **Related errors:** `{name!r} is reserved.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-e # => E
+e # => e
 ```
 
 ## `i`
@@ -50,7 +50,7 @@ Imaginary unit. Exact imaginary unit, reserved; output uses I.
 **Related errors:** `{name!r} is reserved.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-i # => I
+i # => i
 ```
 
 ## `inf`
@@ -66,5 +66,5 @@ Positive infinity. Positive infinity, reserved; output uses oo.
 **Related errors:** `{name!r} is reserved.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-inf # => oo
+inf # => inf
 ```

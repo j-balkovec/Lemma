@@ -22,7 +22,7 @@ def test_evaluation_returns_a_typed_scalar_and_compatible_presentation() -> None
     assert result.value.free_symbols == frozenset({"x"})
     assert not result.value.is_numeric
     assert result.presentation == session.eval_line("x^2 + 1/3")
-    assert result.presentation.text == "x**2 + 1/3"
+    assert result.presentation.text == "x^2 + 1/3"
 
 
 def test_solution_values_are_structured_without_parsing_display_strings() -> None:
