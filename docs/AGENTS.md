@@ -17,12 +17,13 @@ kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
   lemma_tooling/     help catalog and bounded worker for parse-only analysis and explicit runs
   benchmarks/        reproducible calculation measurements
-  specs/             all language specs (v0 through v0.7) and language-level decisions
+  specs/             language specs v0 through v0.7 and language-level decisions
   examples/          executable example programs, run by the tests
   tests/             the conformance suite
 extensions/vscode/   native language providers, TextMate grammar, tests and VSIX build
 docs/                vision, roadmap, architecture, engineering standards, this manual
   README.md          documentation navigation hub
+  specs/             language specs v0.8 and v0.9
   decisions/         repository-level decisions (ADRs)
   plans/             proposed scientific-language delivery plan and acceptance gates
   research/          sourced physics/numerics and statistics research

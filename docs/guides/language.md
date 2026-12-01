@@ -10,13 +10,13 @@ a statement; `#` starts a comment. Results are exact unless you ask for an
 approximation. Try these lines in a new file:
 
 ```lemma
-1/3 + 1/2
-Approx(1/3)
-a = 3
-f(x) = x^2 + a*x
-f(2)
-Diff(f(x), x)
-Solve x^2 = 4 for x
+1/3 + 1/2 # => 5/6
+Approx(1/3) # => 0.333333333333333
+a = 3 # => a = 3
+f(x) = x^2 + a*x # => f(x) = x**2 + 3*x
+f(2) # => 10
+Diff(f(x), x) # => 2*x + 3
+Solve x^2 = 4 for x # => x = -2, x = 2
 ```
 
 The first result is `5/6`, and `f(2)` is `10`. Unbound names such as `x` are
@@ -30,10 +30,10 @@ Definitions are evaluated in source order. A function captures the bindings
 available when it is defined:
 
 ```lemma
-a = 2
-f(x) = a*x
-a = 5
-f(3) # 6: f captured a = 2
+a = 2 # => a = 2
+f(x) = a*x # => f(x) = 2*x
+a = 5 # => a = 5
+f(3) # => 6
 ```
 
 To change the captured value, put the new definition of `a` before the
@@ -45,12 +45,12 @@ your own definitions. Names are case-sensitive.
 ## Algebra, calculus, and linear algebra
 
 ```lemma
-Expand((x+1)^2)
-Factor(x^2-1)
-At(x^2, x=3)
-Integrate(x^2, x)
-Dot(Vector([1,2]), Vector([3,4]))
-Linsolve(Matrix([[2,0],[0,1]]), Vector([4,3]))
+Expand((x+1)^2) # => x**2 + 2*x + 1
+Factor(x^2-1) # => (x - 1)*(x + 1)
+At(x^2, x=3) # => 9
+Integrate(x^2, x) # => x**3/3
+Dot(Vector([1,2]), Vector([3,4])) # => 11
+Linsolve(Matrix([[2,0],[0,1]]), Vector([4,3])) # => vector([2, 3])
 ```
 
 `Solve` is a statement, not a function that can be nested in another
@@ -66,8 +66,8 @@ Use `==` for equality in a condition and `=` for a definition or binding.
 in its result:
 
 ```lemma
-Piecewise(2, x>0, 0)
-Assuming(Sqrt(x^2), positive(x))
+Piecewise(2, x>0, 0) # => Piecewise((2, x > 0), (0, True))
+Assuming(Sqrt(x^2), positive(x)) # => x where positive(x)
 ```
 
 The second expression returns `x where positive(x)`. Supported declarations

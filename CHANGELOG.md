@@ -8,6 +8,7 @@ Git history has the full detail; this file is the readable summary.
 ## 2026-11-30: v0.9 capitalization
 
 - Built-ins use capitalized names, lowercase names belong to users, and the VS Code extension ships as 0.9.0.
+- Automatic execution now defaults to on-type after the snapshot cache replaced the earlier on-save default.
 
 ## 2026-11-30: v0.8 specified
 

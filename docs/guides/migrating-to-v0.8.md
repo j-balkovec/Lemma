@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9. Not current syntax or instructions.
+
 # Migrating to Lemma v0.8
 
 Status: **planned**, not yet implemented. Today the

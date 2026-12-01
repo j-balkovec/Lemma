@@ -59,9 +59,15 @@ def test_reference_contains_no_untested_fenced_examples() -> None:
 
 
 def examples() -> list[tuple[str, str]]:
+    paths = [
+        ROOT / "README.md",
+        *REFERENCE.glob("*.md"),
+        *(ROOT / "docs/guides").glob("*.md"),
+    ]
     return [
-        (f"{path.name}:{number}", block)
-        for path in sorted(REFERENCE.glob("*.md"))
+        (f"{path.relative_to(ROOT)}:{number}", block)
+        for path in sorted(paths)
+        if not path.read_text().startswith("Historical record. Superseded by ")
         for number, block in enumerate(BLOCK.findall(path.read_text()), 1)
     ]
 

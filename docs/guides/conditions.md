@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9. Not current syntax or instructions.
+
 # Conditions and piecewise functions in v0.5
 
 > Historical v0.5 examples below use old lowercase built-in names. For current

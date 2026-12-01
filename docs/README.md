@@ -3,7 +3,7 @@
 Lemma's maintained implementation is Python/SymPy. The VS Code extension is
 the primary host and provides a cursor-following Infoview and automatic or
 manual runs. The [language reference](reference/index.md) is the starting
-point for using the implemented language; the remaining S2 work and S3–S6 are
+point for using the implemented v0.9 language; the remaining S2 work and S3–S6 are
 future work.
 
 ## Start here

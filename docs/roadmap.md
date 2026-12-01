@@ -5,6 +5,8 @@ Python and SymPy remain the core ([ADR 0003](decisions/0003-python-sympy-core.md
 [v0.7](../kernel/specs/v0.7.md) removes the former S1 visualization feature;
 S1 is a historical milestone, not a supported workflow. The S0 correctness
 fixes, v0.5 conditions and v0.6 scoped assumptions remain supported.
+[v0.9](specs/v0.9.md) ships capitalized built-ins and reserves lowercase names
+for users without legacy aliases.
 
 ## Current editor priority
 

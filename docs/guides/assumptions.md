@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9. Not current syntax or instructions.
+
 # Scoped assumptions in v0.6
 
 > Historical v0.6 examples below use old lowercase built-in names. For current
