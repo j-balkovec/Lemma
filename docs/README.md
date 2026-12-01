@@ -30,7 +30,8 @@ future work.
   explicit execution, worker limits, panel behavior and offline math rendering.
 - [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
 - [v0.9 specification](specs/v0.9.md): implemented built-in capitalization.
-- [v0.8 specification](specs/v0.8.md) and [migration guide](guides/migrating-to-v0.8.md): broader proposed changes, apart from naming adopted in v0.9.
+- [v0.8 specification](specs/v0.8.md): broader proposed changes, apart from naming adopted in v0.9.
+- [Migration guide](guides/migrating-to-v0.9.md): direct migration from v0.7 to v0.9.
 - [v0.8 syntax decision](decisions/0014-v08-syntax.md): naming, options and piecewise forms.
 - [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
 - [System requirements](system_requirements.md): host and editor requirements;

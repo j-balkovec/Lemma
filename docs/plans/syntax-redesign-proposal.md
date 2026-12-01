@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9 and ADR 0012. Not current syntax or instructions.
+
 # Syntax redesign proposal
 
 Status: **proposal**, 2026-11-30. This does not change the v0.7 specification or

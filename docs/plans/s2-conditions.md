@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9 and ADR 0012. Not current syntax or instructions.
+
 # S2 first slice: conditions and piecewise expressions
 
 Started 2026-11-28 under the owner's instruction to proceed. This packet delivers

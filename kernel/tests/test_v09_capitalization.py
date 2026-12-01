@@ -34,3 +34,24 @@ def test_lowercase_user_bindings_do_not_replace_builtins() -> None:
     assert isinstance(session.eval_line("sin=3"), MathResult)
     assert isinstance(session.eval_line("sin(2)"), ErrorResult)
     assert isinstance(session.eval_line("Sin(pi/2)"), MathResult)
+
+
+@pytest.mark.parametrize(
+    ("source", "suggestion"),
+    [
+        ("Vector(1)", "Vector([scalar, ...])"),
+        ("Transpose(1)", "Transpose(v) or Transpose(A)"),
+        ("Linsolve(1,2)", "Linsolve(A, b)"),
+        ("Map(1,2)", "Map(f, value)"),
+        ("Row(1,1)", "Row(A, i)"),
+        ("[1]+1", "Vector(...) or rectangular rows with Matrix(...)"),
+        ("Vector([1])*Vector([2])", "Dot(u,v)"),
+        ("Matrix([[1]])[1,2,3]", "Row(A,i) and Column(A,j)"),
+    ],
+)
+def test_diagnostic_suggestions_use_current_builtin_names(
+    source: str, suggestion: str
+) -> None:
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult)
+    assert suggestion in result.error.suggestion

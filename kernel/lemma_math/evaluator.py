@@ -513,7 +513,7 @@ class Evaluator:
         if any(not isinstance(argument, ScalarValue) for argument in arguments):
             invalid_arguments(
                 node.name,
-                f"scalar arguments, map({node.name}, value), or an explicitly structured function",
+                f"scalar arguments, Map({node.name}, value), or an explicitly structured function",
                 node,
             )
         substitutions = {
@@ -611,16 +611,16 @@ class Evaluator:
 
     def _map_call(self, node: Call) -> MathValue:
         if len(node.arguments) != 2:
-            invalid_arguments("map", "map(f, value)", node)
+            invalid_arguments("map", "Map(f, value)", node)
         function = self.value(node.arguments[0])
         if not isinstance(function, FunctionValue) or len(function.parameters) != 1:
             invalid_arguments(
-                "map", "map(f, value) with a one-parameter function", node
+                "map", "Map(f, value) with a one-parameter function", node
             )
         value = self.math_value(node.arguments[1])
         if isinstance(value, ScalarValue):
             invalid_arguments(
-                "map", "map(f, value) with a list, vector, or matrix", node
+                "map", "Map(f, value) with a list, vector, or matrix", node
             )
 
         def apply(scalar: ScalarValue) -> ScalarValue:

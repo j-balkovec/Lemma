@@ -1,3 +1,5 @@
+Historical record. Superseded by ADR 0012. Not current syntax or instructions.
+
 # 0005: Optional Matplotlib host and isolated plot export
 
 Status: **Superseded by [ADR 0012](0012-exact-calculation-only.md)**. Decided by the implementation agent under

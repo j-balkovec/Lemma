@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9 and ADR 0012. Not current syntax or instructions.
+
 # Repository organization
 
 Scope: documentation and reference-material cleanup requested 2026-11-28, after

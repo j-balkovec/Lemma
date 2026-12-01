@@ -133,7 +133,7 @@ true or false # => true
 
 **Signature:** `real(x)`. **Category:** declaration.
 
-Contextual real declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: finite real, with one bare name.
+Contextual real declaration inside Assuming(...); this is not a global builtin function. Contextual declaration only: finite real, with one bare name.
 
 **Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
 
@@ -149,7 +149,7 @@ Assuming(Sqrt(x^2),real(x)) # => Abs(x) where real(x)
 
 **Signature:** `positive(x)`. **Category:** declaration.
 
-Contextual positive declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: strictly positive finite real, with one bare name.
+Contextual positive declaration inside Assuming(...); this is not a global builtin function. Contextual declaration only: strictly positive finite real, with one bare name.
 
 **Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
 
@@ -165,7 +165,7 @@ Assuming(Sqrt(x^2),positive(x)) # => x where positive(x)
 
 **Signature:** `negative(x)`. **Category:** declaration.
 
-Contextual negative declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: strictly negative finite real, with one bare name.
+Contextual negative declaration inside Assuming(...); this is not a global builtin function. Contextual declaration only: strictly negative finite real, with one bare name.
 
 **Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
 
@@ -181,7 +181,7 @@ Assuming(Sqrt(x^2),negative(x)) # => -x where negative(x)
 
 **Signature:** `integer(x)`. **Category:** declaration.
 
-Contextual integer declaration inside assuming(...); this is not a global builtin function. Contextual declaration only: exact integer, with one bare name.
+Contextual integer declaration inside Assuming(...); this is not a global builtin function. Contextual declaration only: exact integer, with one bare name.
 
 **Backing:** Lemma controls evaluation and retained requirements; SymPy supplies predicates, Piecewise and assumption reasoning.
 

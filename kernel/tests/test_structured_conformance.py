@@ -395,19 +395,19 @@ def test_lists_require_explicit_numeric_construction_for_every_binary_operator(
         (
             "Vector([1])*Vector([2])",
             "Operator * is ambiguous for two vectors.",
-            "Use dot(u,v) for a scalar product or u .* v for elementwise multiplication.",
+            "Use Dot(u,v) for a scalar product or u .* v for elementwise multiplication.",
             "*",
         ),
         (
             "Vector([1])+Vector([1,2])",
             "Operator + requires equal shapes or a scalar; got (1,) and (2,).",
-            "Use .+ for singleton expansion, or asrow/ascolumn to choose an orientation.",
+            "Use .+ for singleton expansion, or Asrow/Ascolumn to choose an orientation.",
             "+",
         ),
         (
             "Matrix([[1,2]]).*Vector([1,2])",
             "Cannot broadcast shapes (1, 2) and (2,): ranks 2 and 1 differ.",
-            "Use asrow or ascolumn explicitly; broadcasting never inserts an axis.",
+            "Use Asrow or Ascolumn explicitly; broadcasting never inserts an axis.",
             ".*",
         ),
         (
@@ -431,7 +431,7 @@ def test_lists_require_explicit_numeric_construction_for_every_binary_operator(
         (
             "[1]+2",
             "Operation + does not accept a list.",
-            "Convert scalar lists with vector(...) or rectangular rows with matrix(...).",
+            "Convert scalar lists with Vector(...) or rectangular rows with Matrix(...).",
             "+",
         ),
         (

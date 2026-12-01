@@ -70,7 +70,7 @@ def select_axis(name: str, arguments: tuple[MathValue, ...], node: Call) -> Vect
     """Select one complete matrix row or column, retaining vector rank."""
     if len(arguments) != 2 or not isinstance(arguments[0], MatrixValue):
         diagnostics.invalid_arguments(
-            name, f"{name}(A, i) with a matrix and a concrete exact integer", node
+            name, f"{node.name}(A, i) with a matrix and a concrete exact integer", node
         )
     value, index = arguments
     assert isinstance(value, MatrixValue)

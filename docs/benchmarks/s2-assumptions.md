@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9 and ADR 0012. Not current syntax or instructions.
+
 # Scoped assumptions: verification and measurements
 
 Measured 2026-11-28 on macOS ARM64, Python 3.12.13, SymPy 1.14.0.

@@ -168,7 +168,7 @@ def test_ordinary_addition_requires_equal_shapes_or_scalar(
         f"Operator {operator} requires equal shapes or a scalar; got (2, 3) and (3,)."
     )
     assert error.suggestion == (
-        f"Use .{operator} for singleton expansion, or asrow/ascolumn to choose an orientation."
+        f"Use .{operator} for singleton expansion, or Asrow/Ascolumn to choose an orientation."
     )
 
 
@@ -176,7 +176,7 @@ def test_vector_multiplication_is_ambiguous_even_when_lengths_differ() -> None:
     error = _error(lambda: shape_error("*", (2,), (3,), _binary("*")))
     assert error.message == "Operator * is ambiguous for two vectors."
     assert error.suggestion == (
-        "Use dot(u,v) for a scalar product or u .* v for elementwise multiplication."
+        "Use Dot(u,v) for a scalar product or u .* v for elementwise multiplication."
     )
 
 
@@ -189,7 +189,7 @@ def test_broadcast_rank_mismatch_requires_explicit_orientation(
         "Cannot broadcast shapes (2, 3) and (3,): ranks 2 and 1 differ."
     )
     assert error.suggestion == (
-        "Use asrow or ascolumn explicitly; broadcasting never inserts an axis."
+        "Use Asrow or Ascolumn explicitly; broadcasting never inserts an axis."
     )
     _assert_span(error, _span(5, 7))
 
@@ -254,7 +254,7 @@ def test_index_bounds_have_origin_axis_and_empty_guidance(
         (
             (2, 3),
             1,
-            "Use A[row, column]; row(A,i) and column(A,j) select vectors.",
+            "Use A[row, column]; Row(A,i) and Column(A,j) select vectors.",
         ),
     ],
 )
@@ -297,7 +297,7 @@ def test_list_arithmetic_requires_explicit_numeric_construction() -> None:
     error = _error(lambda: list_arithmetic_error("+", _binary("+")))
     assert error.message == "Operation + does not accept a list."
     assert error.suggestion == (
-        "Convert scalar lists with vector(...) or rectangular rows with matrix(...)."
+        "Convert scalar lists with Vector(...) or rectangular rows with Matrix(...)."
     )
     _assert_span(error, _span(5, 6))
 

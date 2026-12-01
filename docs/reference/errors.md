@@ -43,7 +43,7 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `Matrix row {row} has length {actual}; expected {expected}.` | [Constructing a ragged matrix](../../kernel/lemma_math/diagnostics.py#L159) | Give every matrix row the same number of entries. |
 | `Invalid arguments for {name}.` | [Checking operation arguments](../../kernel/lemma_math/diagnostics.py#L169) | Use {signature}. |
 | `Structured result has {count} entries; the limit is 100000.` | [Allocating a structured result](../../kernel/lemma_math/diagnostics.py#L180) | Use smaller shapes; this exact-math engine bounds structured allocations. |
-| `Operation {operation} does not accept a list.` | [Using a list in numeric arithmetic](../../kernel/lemma_math/diagnostics.py#L191) | Convert scalar lists with vector(...) or rectangular rows with matrix(...). |
+| `Operation {operation} does not accept a list.` | [Using a list in numeric arithmetic](../../kernel/lemma_math/diagnostics.py#L191) | Convert scalar lists with Vector(...) or rectangular rows with Matrix(...). |
 
 ## Evaluator
 
@@ -82,7 +82,7 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `Invalid assumption declaration.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L51) | Use real(x), positive(x), negative(x), or integer(x) with one bare name. |
 | `Invalid piecewise form.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L67) | Use Piecewise(value, condition, ..., fallback) without primes. |
 | `A piecewise expression has too many branches; the limit is 64.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L77) | Split the calculation into smaller named functions. |
-| `A mathematical form cannot be differentiated with primes.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L92) | Use diff(expr,x) around the completed expression. |
+| `A mathematical form cannot be differentiated with primes.` | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L92) | Use Diff(expr,x) around the completed expression. |
 | `Incorrect number of arguments for {call.name}.` | [Checking a form's argument count](../../kernel/lemma_math/forms.py#L139) | Use {call.name} with {counts} {'argument' if expected == (1,) else 'arguments'}.{hint} |
 | `A calculus variable must be a bare name.` | [Checking a calculus variable](../../kernel/lemma_math/forms.py#L149) | Use a variable name such as x, rather than a value or expression. |
 
@@ -116,7 +116,7 @@ The cause/context identifies the failing stage; the linked source contains the p
 | --- | --- | --- |
 | `Invalid function parameters.` | [Parsing a definition](../../kernel/lemma_math/parser.py#L109) | Use a function head such as f(x,y) with distinct parameter names. |
 | `Repeated function parameter.` | [Parsing a definition](../../kernel/lemma_math/parser.py#L115) | Give every parameter a distinct name, such as f(x,y). |
-| `Invalid left side of definition.` | [Parsing a definition](../../kernel/lemma_math/parser.py#L126) | Use a = expr or f(x) = expr; for equations use solve lhs = rhs for x. |
+| `Invalid left side of definition.` | [Parsing a definition](../../kernel/lemma_math/parser.py#L126) | Use a = expr or f(x) = expr; for equations use Solve lhs = rhs for x. |
 | `Missing integration differential.` | [Parsing an integral](../../kernel/lemma_math/parser.py#L144) | Write an expression followed by dx or d variable. |
 | `Invalid derivative variable.` | [Parsing a derivative](../../kernel/lemma_math/parser.py#L202) | Use a variable: d/dx expr, or d/d velocity expr for a multi-letter name. |
 | `Derivative order syntax is not specified.` | [Parsing derivative-order notation](../../kernel/lemma_math/parser.py#L214) | Use d/dx expr for now; higher-order and mixed derivative syntax needs a spec decision. |
@@ -136,13 +136,13 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `Chained comparisons are not supported.` | [Parsing an expression](../../kernel/lemma_math/pratt.py#L117) | Combine comparisons with and, such as 0<x and x<1. |
 | `Adjacent numbers are ambiguous.` | [Parsing an expression](../../kernel/lemma_math/pratt.py#L159) | Check the decimal spelling, or separate numeric factors with an explicit *. |
 | `Ambiguous multiplication after division.` | [Parsing an expression](../../kernel/lemma_math/pratt.py#L169) | Use parentheses or an explicit *: (1/2)*x or 1/(2*x). |
-| `List literals are not implicit multiplication operands.` | [Parsing an expression](../../kernel/lemma_math/pratt.py#L176) | Use an explicit operator and convert scalar lists with vector(...) or matrix(...). |
+| `List literals are not implicit multiplication operands.` | [Parsing an expression](../../kernel/lemma_math/pratt.py#L176) | Use an explicit operator and convert scalar lists with Vector(...) or Matrix(...). |
 | `Expected an expression.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L207) | Add the missing operand, for example x^2. |
 | `A command cannot be used as an expression.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L237) | Write each command on its own line, or use forms such as Diff(expr,x) and Approx(expr). |
 | `Nested derivative syntax is not specified.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L243) | Use one d/dx command; higher-order and mixed derivatives need a spec decision. |
 | `Expected an expression.` | [Parsing the start of an expression](../../kernel/lemma_math/pratt.py#L249) | Add an operand; unary + is unsupported, so write x^2 rather than x^+2. |
-| `Substitution cannot be differentiated with primes.` | [Parsing a name or call](../../kernel/lemma_math/pratt.py#L264) | Use diff(at(expr,x=value),x) around the completed expression. |
-| `Index ranges are not supported in v0.3.` | [Parsing an index range](../../kernel/lemma_math/pratt.py#L337) | Use individual 1-based indices, row(A,i), or column(A,j). |
+| `Substitution cannot be differentiated with primes.` | [Parsing a name or call](../../kernel/lemma_math/pratt.py#L264) | Use Diff(At(expr,x=value),x) around the completed expression. |
+| `Index ranges are not supported in v0.3.` | [Parsing an index range](../../kernel/lemma_math/pratt.py#L337) | Use individual 1-based indices, Row(A,i), or Column(A,j). |
 | `Repeated substitution target.` | [Parsing substitution bindings](../../kernel/lemma_math/pratt.py#L361) | Use distinct target names; replacements are simultaneous. |
 
 ## Rendering
@@ -160,7 +160,7 @@ The cause/context identifies the failing stage; the linked source contains the p
 | Message | Cause/context | Repair |
 | --- | --- | --- |
 | `The equation is an identity.` | [Solving an equation](../../kernel/lemma_math/session.py#L169) | An identity holds for every value; write an equation that constrains the variable. |
-| `The solve variable is ambiguous.` | [Solving an equation](../../kernel/lemma_math/session.py#L177) | Add for x to choose a variable: solve lhs = rhs for x. |
+| `The solve variable is ambiguous.` | [Solving an equation](../../kernel/lemma_math/session.py#L177) | Add for x to choose a variable: Solve lhs = rhs for x. |
 
 ## Structured
 
@@ -202,7 +202,7 @@ The following messages are selected by the shape and linear-solve diagnostic hel
 
 | Message | Cause | Repair |
 | --- | --- | --- |
-| `Cannot broadcast shapes {left} and {right}: ranks {left_rank} and {right_rank} differ.` | Dotted operands have different ranks. | Use `asrow` or `ascolumn`; broadcasting never inserts an axis. |
+| `Cannot broadcast shapes {left} and {right}: ranks {left_rank} and {right_rank} differ.` | Dotted operands have different ranks. | Use `Asrow` or `Ascolumn`; broadcasting never inserts an axis. |
 | `Cannot broadcast shapes {left} and {right}: axis {axis} has lengths {left_length} and {right_length}.` | Corresponding axes cannot broadcast. | Make each pair equal or one. |
 | `Cannot take dot product of vectors of lengths {left_length} and {right_length}.` | Vector lengths differ. | Use equal-length vectors. |
 | `Operator {operation} requires equal shapes or a scalar; got {left} and {right}.` | Ordinary `+` or `-` has mismatched shapes. | Use the corresponding dotted operator for singleton expansion. |

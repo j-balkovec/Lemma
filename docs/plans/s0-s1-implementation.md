@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9 and ADR 0012. Not current syntax or instructions.
+
 # S0 and S1 implementation record
 
 Started 2026-11-28 under owner authorization to implement S0, then S1 autonomously.

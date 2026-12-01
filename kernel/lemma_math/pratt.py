@@ -176,7 +176,7 @@ class PrattParser:
                     fail(
                         "List literals are not implicit multiplication operands.",
                         token.position,
-                        "Use an explicit operator and convert scalar lists with vector(...) or matrix(...).",
+                        "Use an explicit operator and convert scalar lists with Vector(...) or Matrix(...).",
                         span=right.span,
                     )
                 left = Binary(

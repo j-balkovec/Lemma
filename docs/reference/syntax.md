@@ -10,7 +10,7 @@ Names follow `[A-Za-z_][A-Za-z_0-9]*` and are case-sensitive. The lexer accepts
 pasted `π`, `θ`, `∞`, and `√` as aliases for `pi`, `theta`, `inf`, and `Sqrt`;
 this is not general Unicode identifier or LaTeX input support. Decimal and
 scientific numbers, such as `1.25`, `.5`, and `1e-3`, are parsed as exact
-rationals. Use `Approx` or `Approx` for numeric output.
+rationals. Use `Approx` for numeric output.
 
 ```lemma
 0.5+1/3 # => 5/6

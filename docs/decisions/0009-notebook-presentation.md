@@ -1,3 +1,5 @@
+Historical record. Superseded by ADR 0010. Not current syntax or instructions.
+
 # 0009: Portable, explicit notebook presentation
 
 Status: Superseded by 0010.

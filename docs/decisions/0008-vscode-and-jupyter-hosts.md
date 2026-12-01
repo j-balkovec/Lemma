@@ -1,3 +1,5 @@
+Historical record. Superseded by ADR 0010. Not current syntax or instructions.
+
 # 0008: Native VS Code editing and a standard Jupyter kernel
 
 Status: Superseded by 0010.

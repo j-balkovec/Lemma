@@ -1,3 +1,5 @@
+Historical record. Superseded by v0.9 and ADR 0012. Not current syntax or instructions.
+
 # Syntax redesign brief
 
 Status: **brief**, 2026-11-29. Records the owner's goals and the open

@@ -21,11 +21,11 @@ def contraction(
     ):
         diagnostics.invalid_arguments(
             name,
-            f"{name}(a, b) with {'two vectors' if dot else 'vectors or matrices'}",
+            f"{node.name if isinstance(node, Call) else 'Matmul'}(a, b) with {'two vectors' if dot else 'vectors or matrices'}",
             node,
         )
     if dot and not (isinstance(left, VectorValue) and isinstance(right, VectorValue)):
-        diagnostics.invalid_arguments("dot", "dot(u, v) with two vectors", node)
+        diagnostics.invalid_arguments("dot", "Dot(u, v) with two vectors", node)
     if (
         isinstance(node, Binary)
         and node.operator == "*"
@@ -64,7 +64,7 @@ def orient(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValue
     """Transpose without conjugation, or explicitly orient a nonempty vector."""
     if len(arguments) != 1:
         diagnostics.invalid_arguments(
-            name, f"{name}(value) with one numeric structure", node
+            name, f"{node.name}(value) with one numeric structure", node
         )
     value = arguments[0]
     if name == "transpose":
@@ -80,10 +80,12 @@ def orient(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValue
                 )
             )
         diagnostics.invalid_arguments(
-            name, "transpose(v) or transpose(A) with a vector or matrix", node
+            name, "Transpose(v) or Transpose(A) with a vector or matrix", node
         )
     if not isinstance(value, VectorValue) or not value.entries:
-        diagnostics.invalid_arguments(name, f"{name}(v) with a nonempty vector", node)
+        diagnostics.invalid_arguments(
+            name, f"{node.name}(v) with a nonempty vector", node
+        )
     check_size(len(value.entries), node)
     if name == "asrow":
         return MatrixValue((value.entries,))
@@ -92,7 +94,7 @@ def orient(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValue
 
 def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> MathValue:
     """Solve only square systems with provably nonzero exact determinants."""
-    signature = "linsolve(A, b) with an invertible square matrix and a vector or matrix RHS with matching rows"
+    signature = "Linsolve(A, b) with an invertible square matrix and a vector or matrix RHS with matching rows"
     if len(arguments) != 2:
         diagnostics.invalid_arguments("linsolve", signature, node)
     coefficients, right = arguments

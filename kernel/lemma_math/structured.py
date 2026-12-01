@@ -45,7 +45,7 @@ def structured_call(
     if name in {"dot", "matmul"}:
         if len(arguments) != 2:
             diagnostics.invalid_arguments(
-                name, f"{name}(a, b) with two numeric structures", node
+                name, f"{node.name}(a, b) with two numeric structures", node
             )
         if any(isinstance(argument, ListValue) for argument in arguments):
             diagnostics.list_arithmetic_error(name, node)
@@ -61,7 +61,7 @@ def structured_call(
     if name == "conjugate":
         if len(arguments) != 1 or isinstance(arguments[0], ListValue):
             diagnostics.invalid_arguments(
-                name, "conjugate(value) with a scalar, vector, or matrix", node
+                name, "Conjugate(value) with a scalar, vector, or matrix", node
             )
         value = arguments[0]
         count = (
@@ -96,9 +96,9 @@ def map_scalars(
 
 def _construct(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValue:
     signature = (
-        "vector([scalar, ...])"
+        "Vector([scalar, ...])"
         if name == "vector"
-        else "matrix([[scalar, ...], ...]) with nonempty equal-length rows"
+        else "Matrix([[scalar, ...], ...]) with nonempty equal-length rows"
     )
     if len(arguments) != 1:
         diagnostics.invalid_arguments(name, signature, node)
@@ -168,19 +168,21 @@ def _empty_matrix(node: Call) -> NoReturn:
 
 def _reduce(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValue:
     if len(arguments) != 1:
-        diagnostics.invalid_arguments(name, f"{name}(value) with one argument", node)
+        diagnostics.invalid_arguments(
+            name, f"{node.name}(value) with one argument", node
+        )
     value = arguments[0]
     if name == "shape":
         if isinstance(value, ListValue):
             diagnostics.invalid_arguments(
-                name, "shape(value) with a scalar, vector, or matrix", node
+                name, "Shape(value) with a scalar, vector, or matrix", node
             )
         shape = () if isinstance(value, ScalarValue) else value.shape
         return ListValue(tuple(ScalarValue(sp.Integer(axis)) for axis in shape))
     if name == "length":
         if not isinstance(value, (ListValue, VectorValue)):
             diagnostics.invalid_arguments(
-                name, "length(value) with a list or vector", node
+                name, "Length(value) with a list or vector", node
             )
         return ScalarValue(
             sp.Integer(
@@ -189,7 +191,7 @@ def _reduce(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValu
         )
     if not isinstance(value, (VectorValue, MatrixValue)):
         diagnostics.invalid_arguments(
-            name, f"{name}(value) with a vector or matrix", node
+            name, f"{node.name}(value) with a vector or matrix", node
         )
     entries = (
         value.entries

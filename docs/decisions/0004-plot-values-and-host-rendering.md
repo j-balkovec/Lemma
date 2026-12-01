@@ -1,3 +1,5 @@
+Historical record. Superseded by ADR 0012. Not current syntax or instructions.
+
 # 0004: Plot values, bounded sampling and host rendering
 
 Status: **Superseded by [ADR 0012](0012-exact-calculation-only.md)**. Decided by the implementation agent under owner

@@ -52,7 +52,7 @@ def _broadcast_message(
         return (
             f"Cannot broadcast shapes {left} and {right}: "
             f"ranks {len(left)} and {len(right)} differ.",
-            "Use asrow or ascolumn explicitly; broadcasting never inserts an axis.",
+            "Use Asrow or Ascolumn explicitly; broadcasting never inserts an axis.",
         )
     for axis, (left_length, right_length) in enumerate(
         zip(left, right, strict=True), start=1
@@ -78,13 +78,13 @@ def _shape_message(
         return (
             f"Operator {operation} requires equal shapes or a scalar; "
             f"got {left} and {right}.",
-            f"Use .{operation} for singleton expansion, or asrow/ascolumn "
+            f"Use .{operation} for singleton expansion, or Asrow/Ascolumn "
             "to choose an orientation.",
         )
     if operation == "*" and len(left) == len(right) == 1:
         return (
             "Operator * is ambiguous for two vectors.",
-            "Use dot(u,v) for a scalar product or u .* v for elementwise multiplication.",
+            "Use Dot(u,v) for a scalar product or u .* v for elementwise multiplication.",
         )
     if operation in (".+", ".-", ".*", "./", ".^"):
         return _broadcast_message(left, right)
@@ -142,7 +142,7 @@ def index_arity_error(shape: tuple[int, ...], count: int, span: Span) -> NoRetur
     """Fail when explicit coordinates do not match collection rank."""
     rank = len(shape)
     suggestion = (
-        "Use A[row, column]; row(A,i) and column(A,j) select vectors."
+        "Use A[row, column]; Row(A,i) and Column(A,j) select vectors."
         if rank == 2
         else "Use one index, such as value[1]."
     )
@@ -192,7 +192,7 @@ def list_arithmetic_error(operation: str, node: Expr) -> NoReturn:
     fail(
         f"Operation {operation} does not accept a list.",
         node.position,
-        "Convert scalar lists with vector(...) or rectangular rows with matrix(...).",
+        "Convert scalar lists with Vector(...) or rectangular rows with Matrix(...).",
         span=_primary_span(node),
         related=operand_spans(node) if isinstance(node, Binary | Call) else (),
     )
