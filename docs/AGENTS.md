@@ -88,6 +88,7 @@ otherwise the test runner downloads a separate copy.
 - The library never writes to stdout and keeps no global state; state lives on `Session`.
 - Errors are values with a position and a suggestion, never crashes or stack traces.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
+- Never modify, rewrite or delete untracked user files under `kernel/examples/`; they are the owner's scratch work. Write new examples under `docs/examples/`.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
 - S0 and S2's conditions/explicit-assumptions packets are delivered; S1 is historical. [v0.7](../kernel/specs/v0.7.md) removes visualization; [v0.5](../kernel/specs/v0.5.md)/ADR 0006 own conditions; [v0.6](../kernel/specs/v0.6.md)/[ADR 0007](decisions/0007-scoped-assumptions.md) own explicit scopes and ConditionalValue. Retain requirements through every supported operation; reject unsupported consumers. Remaining solution sets, precision/options/modules, conditional calculus/collections and later stages are proposals.
 
