@@ -14,10 +14,41 @@
 #    This should only work for a > 0, which is a
 #    conditions test in disguise.
 
+# -- [2]
 f(x, y) = x^3 - 3*x*y + y^3
-fp_x = Diff(f(x, y), x)
-fp_y = Diff(f(x, y), y)
 
-grad = Matrix([[fp_x, fp_y]])
+fx = Diff(f(x, y), x)
+fy = Diff(f(x, y), y)
 
-Solve fp_x = 0 for x
+Solve fx = 0, fy = 0 for x, y
+Solve fx = 0, fy = 0 for real(x), real(y)
+
+H = Hessian(f(x, y), [x, y])
+
+H00 = At(H, x=0, y=0)
+H11 = At(H, x=1, y=1)
+
+# Det < 0: saddle at (0, 0)
+Det(H00) < 0
+
+# Det > 0 and H[1,1] > 0: local minimum at (1, 1)
+Det(H11) > 0 and H11[1, 1] > 0
+
+Eigenvalues(H00)
+Eigenvalues(H11)
+
+# -- [2]
+Gradient(f(x, y), [x, y])
+F(x, y) = Vector([x^2*y, Sin(x*y)])
+Jacobian(F(x, y), [x, y])
+
+# -- [3]
+DSolve y'' + 4*y = Sin(t), y(0) = 0, y'(0) = 1 for y(t)
+
+# -- [4]
+DSolve y' = k*y for y(t)
+y(Ln(2)/k)
+
+# -- [5]
+I = Integrate(Exp(-a*x), x, 0, Infinity)
+At(I, a=2)
