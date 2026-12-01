@@ -17,6 +17,7 @@ from .structured_arithmetic import (
 )
 from .structured_indexing import expression_span, select_axis, select_index
 from .structured_linalg import (
+    column_space,
     contraction,
     determinant,
     inverse,
@@ -78,6 +79,8 @@ def structured_call(
         return rank(arguments, node)
     if name == "nullspace":
         return null_space(arguments, node)
+    if name == "columnspace":
+        return column_space(arguments, node)
     if name in {"row", "column"}:
         return select_axis(name, arguments, node)
     if name == "linsolve":

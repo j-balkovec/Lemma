@@ -160,6 +160,24 @@ def null_space(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
     return ListValue(tuple(result))
 
 
+def column_space(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
+    """Return the original columns selected by certified pivots."""
+    matrix = _exact_matrix(arguments, node)
+    _, pivots = _certified_rref(matrix, node)
+    check_size(matrix.rows * len(pivots), node)
+    return ListValue(
+        tuple(
+            VectorValue(
+                tuple(
+                    checked_scalar(matrix[row, column], node)
+                    for row in range(matrix.rows)
+                )
+            )
+            for column in pivots
+        )
+    )
+
+
 def _certified_rref(
     matrix: sp.ImmutableMatrix, node: Call
 ) -> tuple[sp.ImmutableMatrix, tuple[int, ...]]:

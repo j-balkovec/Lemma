@@ -45,6 +45,7 @@ export async function run(): Promise<void> {
   assert.ok(completions?.items.some((item) => item.label === 'Trace'));
   assert.ok(completions?.items.some((item) => item.label === 'Inverse'));
   assert.ok(completions?.items.some((item) => item.label === 'Rank'));
+  assert.ok(completions?.items.some((item) => item.label === 'ColumnSpace'));
   assert.ok(completions?.items.some((item) => item.label === 'NullSpace'));
   assert.ok(completions?.items.some((item) => item.label === 'f'));
   const help = await vscode.commands.executeCommand<vscode.SignatureHelp>(
@@ -135,6 +136,25 @@ export async function run(): Promise<void> {
       item.contents.some((content) =>
         (typeof content === 'string' ? content : content.value).includes(
           'NullSpace',
+        ),
+      ),
+    ),
+  );
+  const columnspaceDocument = await vscode.workspace.openTextDocument({
+    language: 'lemma',
+    content: 'ColumnSpace(Matrix([[1]]))',
+  });
+  await vscode.window.showTextDocument(columnspaceDocument);
+  const columnspaceHover = await vscode.commands.executeCommand<vscode.Hover[]>(
+    'vscode.executeHoverProvider',
+    columnspaceDocument.uri,
+    new vscode.Position(0, 1),
+  );
+  assert.ok(
+    columnspaceHover?.some((item) =>
+      item.contents.some((content) =>
+        (typeof content === 'string' ? content : content.value).includes(
+          'ColumnSpace',
         ),
       ),
     ),

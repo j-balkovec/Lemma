@@ -191,6 +191,22 @@ Return a list of basis vectors in free-column order. Requires exact algebraic nu
 NullSpace(Matrix([[1,2],[2,4]])) # => [vector([-2, 1])]
 ```
 
+## `ColumnSpace`
+
+<!-- catalog: ColumnSpace -->
+
+**Signature:** `ColumnSpace(A)`. **Category:** function.
+
+Return a list of independent original columns in pivot order. Requires exact algebraic numeric entries and decidable pivots; symbolic matrices are rejected.
+
+**Backing:** Lemma shape validation and SymPy exact algebra.
+
+**Related errors:** `Invalid arguments for ColumnSpace.` or an exactness limitation; see [diagnostics](errors.md).
+
+```lemma
+ColumnSpace(Matrix([[1,2],[2,4]])) # => [vector([1, 2])]
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->

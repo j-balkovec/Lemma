@@ -59,3 +59,26 @@ def test_null_space_retains_an_input_requirement() -> None:
     )
     assert isinstance(violation, ErrorResult), violation
     assert "a != 0" in violation.error.message
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("ColumnSpace(Matrix([[1,2],[2,4]]))", "[vector([1, 2])]"),
+        ("ColumnSpace(Matrix([[0,1],[0,2]]))", "[vector([1, 2])]"),
+        ("ColumnSpace(Matrix([[0,0]]))", "[]"),
+    ],
+)
+def test_column_space_uses_independent_original_columns(
+    source: str, expected: str
+) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult), result
+    assert result.text == expected
+
+
+@pytest.mark.parametrize("source", ["ColumnSpace(1)", "ColumnSpace(Matrix([[a]]))"])
+def test_column_space_rejects_bad_or_parameter_dependent_inputs(source: str) -> None:
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult), result
+    assert result.error.suggestion

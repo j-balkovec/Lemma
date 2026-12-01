@@ -325,6 +325,16 @@
     "kind": "function"
   },
   {
+    "name": "ColumnSpace",
+    "signature": "ColumnSpace(A)",
+    "parameters": [
+      "A"
+    ],
+    "description": "Exact column-space basis for a matrix with exact algebraic numeric entries.",
+    "snippet": "ColumnSpace(${1:A})",
+    "kind": "function"
+  },
+  {
     "name": "NullSpace",
     "signature": "NullSpace(A)",
     "parameters": [
