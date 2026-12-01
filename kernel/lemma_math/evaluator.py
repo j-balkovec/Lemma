@@ -227,9 +227,22 @@ class Evaluator:
                     tuple(self.math_value(element) for element in elements)
                 )
             case Index(base, indices, _):
-                result = index_value(
-                    self.math_value(base),
-                    tuple(self.math_value(index) for index in indices),
+                value, facts = self._math_operand(base)
+                evaluated_indices = tuple(
+                    self._math_operand(index) for index in indices
+                )
+                result = guarded(
+                    index_value(
+                        value, tuple(index for index, _ in evaluated_indices), node
+                    ),
+                    (
+                        *facts,
+                        *(
+                            fact
+                            for _, requirements in evaluated_indices
+                            for fact in requirements
+                        ),
+                    ),
                     node,
                 )
             case Call():

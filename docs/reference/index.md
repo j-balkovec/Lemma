@@ -1,6 +1,7 @@
-# Lemma v0.9 language reference
+# Lemma language reference
 
-This reference describes the v0.9 capitalization contract; see the [specification](../specs/v0.9.md).
+This reference describes the v0.9 capitalization contract and
+[v0.10 conditional linear algebra](../specs/v0.10.md).
 The plain-text program executes one line at a time, in order, in a session. Each
 `lemma` code block is an independent example: a `# =>` comment pins the exact
 plain-text result of the preceding expression. Error messages include a location

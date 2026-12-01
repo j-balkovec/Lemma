@@ -161,17 +161,21 @@ class DomainAssumption:
     def text(self) -> str:
         """Stable display spelling for the retained requirement."""
         if self.property == "nonzero":
-            symbols = self._expression.free_symbols
-            if len(symbols) == 1:
-                symbol = next(iter(symbols))
-                try:
-                    poly = sp.Poly(self._expression, symbol)
-                    if poly.degree() == 1 and poly.LC().is_zero is False:
-                        return f"{symbol} != {sp.sstr(-poly.TC() / poly.LC())}"
-                except sp.PolynomialError:
-                    pass
-            return f"{sp.sstr(self._expression)} != 0"
+            left, right = self._nonzero_sides()
+            return f"{sp.sstr(left)} != {sp.sstr(right)}"
         return f"{self.property}({sp.sstr(self._expression)})"
+
+    def _nonzero_sides(self) -> tuple[sp.Expr, sp.Expr]:
+        symbols = self._expression.free_symbols
+        if len(symbols) == 1:
+            symbol = next(iter(symbols))
+            try:
+                poly = sp.Poly(self._expression, symbol)
+                if poly.degree() == 1 and poly.LC().is_zero is False:
+                    return symbol, -poly.TC() / poly.LC()
+            except sp.PolynomialError:
+                pass
+        return self._expression, sp.Integer(0)
 
     @builtins.property
     def free_symbols(self) -> frozenset[str]:

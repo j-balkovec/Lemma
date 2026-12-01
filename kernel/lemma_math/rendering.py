@@ -53,7 +53,7 @@ def render_value(
             payload_presentation = render_value(payload, position)
             text = ", ".join(fact.text for fact in facts)
             latex = ", ".join(
-                str(sp.latex(sp.Ne(fact._expression, 0, evaluate=False)))
+                str(sp.latex(sp.Ne(*fact._nonzero_sides(), evaluate=False)))
                 if fact.property == "nonzero"
                 else rf"\operatorname{{{fact.property}}}\left({sp.latex(fact._expression)}\right)"
                 for fact in facts

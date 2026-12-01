@@ -1,5 +1,7 @@
 """Conditional structured values retain invertibility requirements."""
 
+from pathlib import Path
+
 import pytest
 
 from lemma_math import ConditionalValue, ErrorResult, Session, ValueResult
@@ -43,6 +45,9 @@ def test_inverse_and_solve_keep_guard_through_composition(session: Session) -> N
     valid = session.evaluate("At(p,a=2)")
     assert isinstance(valid, ValueResult), valid
     assert not isinstance(valid.value, ConditionalValue)
+    direct = session.evaluate("At(Inverse(A),a=2/5)")
+    assert isinstance(direct, ErrorResult), direct
+    assert "a != 2/5" in direct.error.message
     solved = session.evaluate("At(x,a=2)")
     assert isinstance(solved, ValueResult)
     assert solved.presentation.text == "vector([1/2, 0, 3/2])"
@@ -89,3 +94,38 @@ def test_editor_execution_retains_condition_in_cached_results() -> None:
     assert cache.run("example", source) == expected
     assert "valid for" in expected["lines"][-1]["latex"]
     assert "a != 0" in expected["lines"][-1]["text"]
+
+
+def test_indexing_conditional_basis_preserves_the_requirement() -> None:
+    session = Session()
+    source = (
+        "NullSpace(Simplify(Inverse(Matrix([[a,0],[0,1]])) @ Matrix([[a,0],[0,0]])))[1]"
+    )
+    result = session.evaluate(source)
+    assert isinstance(result, ValueResult), result
+    assert "vector([0, 1]) where a != 0" == result.presentation.text
+    failure = session.evaluate(f"At({source},a=0)")
+    assert isinstance(failure, ErrorResult), failure
+    assert "a != 0" in failure.error.message
+
+
+def test_documented_symbolic_linear_algebra_program_end_to_end() -> None:
+    example = (
+        Path(__file__).resolve().parents[2]
+        / "docs/examples/linear-algebra-symbolic.lemma"
+    )
+    session = Session()
+    values = []
+    for line_number, line in enumerate(example.read_text().splitlines(), 1):
+        result = session.evaluate(line, line_number)
+        assert not isinstance(result, ErrorResult), (line_number, result)
+        if isinstance(result, ValueResult):
+            values.append(result.presentation.text)
+    assert values[2:5] == ["5*a - 2", "a + 5", "a = 2/5"]
+    assert values[6] == "matrix([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) where a != 2/5"
+    assert values[7] == "vector([1/2, 0, 3/2])"
+    assert values[9] == "vector([1, 2, 3]) where a != 2/5"
+    assert values[-3:] == ["vector([0, 0, 0])", "12/5", "true"]
+    violation = session.evaluate("At(Ainv,a=2/5)")
+    assert isinstance(violation, ErrorResult)
+    assert "a != 2/5" in violation.error.message

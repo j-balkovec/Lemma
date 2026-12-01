@@ -899,3 +899,23 @@ The findings above record the audit at the time it was made; the following commi
 Python checks were `.venv/bin/ruff format --check .`, `.venv/bin/ruff check .`, `.venv/bin/mypy --strict --cache-dir=/dev/null .`, and `.venv/bin/python -m pytest -q -p no:cacheprovider` from `kernel/`. Editor checks were `npm run format:check`, `npm run check`, `npm test`, and `npm run test:vscode` from `extensions/vscode/`; both test scripts rebuilt the extension payload. New operations were also exercised inside user-defined functions. Early failing diagnostic-expectation and hover-assertion runs were corrected before their commits.
 
 Deliberately left undone: `Gcd`, options, block piecewise, composable `Solve`, and changing whether canonical built-ins can be overridden were outside the requested operation scope. The extraction test covers tagged `lemma` blocks in the README, current reference and guides, excluding historical-banner files; inline prose and untagged snippets are not automatically extracted. A visual assessment of alternate VS Code editor layouts and performance benchmarking on large symbolic matrices were not performed. The unrelated untracked `kernel/examples/lin_alg.lemma` was preserved.
+
+## Run summary — v0.10 symbolic linear algebra
+
+The v0.10 packet extends the v0.6/ADR 0007 requirement model. The ordered implementation commits are:
+
+| Commit | Scope | Python tests at commit |
+| --- | --- | --- |
+| `58cd6db` | Conditional inverse and square solve, guarded substitution, requirement propagation, LaTeX and v0.10 spec. | 1,177 passed |
+| `26ad169` | Exact certified `Rank`. | 1,184 passed |
+| `95a677f` | Exact `NullSpace` bases and guarded list results. | 1,191 passed |
+| `16248d9` | Exact `ColumnSpace` bases. | 1,197 passed |
+| `c0c7f9d` | Exact complete `Eigenvalues` with multiplicities. | 1,204 passed |
+| `e42a9fc` | Exact `Eigenvectors` with multiplicities and certified eigenspaces. | 1,211 passed |
+| `fda3275` | Exact symbolic `Adjugate`. | 1,218 passed |
+
+At each commit Ruff format/lint, strict mypy, Prettier, TypeScript, all 17 extension unit tests, and the actual VS Code integration test passed. The initial `NullSpace` extension-host run was affected by an unexpected edit in its temporary editor; its rerun passed. The final motivating example and condition-preserving indexing/solved LaTeX improvements were subsequently validated with **1,220 Python tests**, the same quality checks, 17 extension unit tests, and the VS Code integration test. The bundled KaTeX rendered a conditional inverse with `throwOnError` enabled.
+
+The executable [symbolic linear algebra example](../docs/examples/linear-algebra-symbolic.lemma) uses built-ins throughout; a regression test runs the entire file and checks the determinant, trace, singular value, inverse identity, numeric and symbolic solutions, singular inconsistency witness, and transpose identity. The owner's `kernel/examples/lin_alg.lemma` was updated to match but remains untracked.
+
+Limits: `Rank`, `NullSpace`, `ColumnSpace`, `Eigenvalues`, and `Eigenvectors` conservatively reject matrices with free symbols, floating-point entries, and unsupported exact forms rather than giving generic or partial answers. Visible matrix-entry denominators are retained as conditions; domains erased by simplification before the operation cannot be reconstructed. General symbolic eigenspaces, arbitrary relational assumptions, calculus changes, and canonical built-in overrides remain outside this packet. Large symbolic matrices were not performance-benchmarked. The extension build was tested but the already-installed VSIX was not reinstalled in this packet.

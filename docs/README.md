@@ -3,7 +3,7 @@
 Lemma's maintained implementation is Python/SymPy. The VS Code extension is
 the primary host and provides a cursor-following Infoview and automatic or
 manual runs. The [language reference](reference/index.md) is the starting
-point for using the implemented v0.9 language; the remaining S2 work and S3–S6 are
+point for using the implemented language; the remaining S2 work and S3–S6 are
 future work.
 
 ## Start here
@@ -30,6 +30,7 @@ future work.
   explicit execution, worker limits, panel behavior and offline math rendering.
 - [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
 - [v0.9 specification](specs/v0.9.md): implemented built-in capitalization.
+- [v0.10 specification](specs/v0.10.md): conditional structured results and exact linear algebra.
 - [v0.8 specification](specs/v0.8.md): broader proposed changes, apart from naming adopted in v0.9.
 - [Migration guide](guides/migrating-to-v0.9.md): direct migration from v0.7 to v0.9.
 - [v0.8 syntax decision](decisions/0014-v08-syntax.md): naming, options and piecewise forms.
