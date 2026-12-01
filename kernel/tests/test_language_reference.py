@@ -48,11 +48,19 @@ def test_reference_covers_the_catalog_once_without_unknown_entries() -> None:
         assert BLOCK.search(body), name
 
 
+RENAMED_IN_V012 = {"LinSolve": "Linsolve", "AsRow": "Asrow", "AsColumn": "Ascolumn"}
+
+
 def test_migration_table_covers_capitalized_catalog_entries() -> None:
     catalog = json.loads(CATALOG.read_text())
     guide = (ROOT / "docs/guides/migrating-to-v0.9.md").read_text()
+    v012 = (ROOT / "docs/guides/migrating-to-v0.12.md").read_text()
     for entry in catalog:
         name = entry["name"]
+        if name in RENAMED_IN_V012:
+            row = rf"\|\s*`{RENAMED_IN_V012[name]}`\s*\|\s*`{name}`\s*\|"
+            assert re.search(row, v012), name
+            continue
         if name in {
             "Det",
             "Trace",
@@ -63,7 +71,6 @@ def test_migration_table_covers_capitalized_catalog_entries() -> None:
             "Eigenvalues",
             "Eigenvectors",
             "Adjugate",
-            "Infinity",
             "Gradient",
             "Hessian",
             "Jacobian",

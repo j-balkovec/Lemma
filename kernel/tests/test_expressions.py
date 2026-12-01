@@ -34,7 +34,7 @@ from lemma_math import ErrorResult, MathResult, Session, TextResult
         ("pi + e + i", "e + pi + i"),
         ("Sin(pi/2) + Cos(0) + Tan(0)", "2"),
         ("Asin(0) + Acos(1) + Atan(0)", "0"),
-        ("Ln(e) + Log(e) + Exp(0)", "3"),
+        ("Ln(e) + Log(e, e) + Exp(0)", "3"),
         ("Sqrt(4) + Abs(-3)", "5"),
         ("a = 3\nf(x) = x^2 + a x\nf(2)", "10"),
         ("a = 3\nf(x) = a x\na = 5\nf(2)", "6"),

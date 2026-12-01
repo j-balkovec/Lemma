@@ -41,11 +41,11 @@ def test_lowercase_user_bindings_do_not_replace_builtins() -> None:
     [
         ("Vector(1)", "Vector([scalar, ...])"),
         ("Transpose(1)", "Transpose(v) or Transpose(A)"),
-        ("Linsolve(1,2)", "Linsolve(A, b)"),
+        ("LinSolve(1,2)", "LinSolve(A, b)"),
         ("Map(1,2)", "Map(f, value)"),
         ("Row(1,1)", "Row(A, i)"),
         ("[1]+1", "Vector(...) or rectangular rows with Matrix(...)"),
-        ("Vector([1])*Vector([2])", "Dot(u,v)"),
+        ("Vector([1])*Vector([2])", "Dot(u, v)"),
         ("Matrix([[1]])[1,2,3]", "Row(A,i) and Column(A,j)"),
     ],
 )

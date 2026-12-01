@@ -52,7 +52,7 @@ def operation_label(statement: Statement | None) -> str:
         label = "DERIVATIVE"
     elif isinstance(node, Call):
         label = {
-            "Linsolve": "LINEAR SOLVE",
+            "LinSolve": "LINEAR SOLVE",
             "Eigenvalues": "EIGENVALUES",
             "Eigenvectors": "EIGENVECTORS",
         }.get(node.name)

@@ -68,8 +68,8 @@ def _error(source: str, session: Session | None = None) -> ErrorResult:
         ("Vector([2,3]).^2", "Vector([4,9])"),
         ("Transpose(Vector([1,i]))", "Vector([1,i])"),
         ("Transpose(Matrix([[1,i]]))", "Matrix([[1],[i]])"),
-        ("Asrow(Vector([1,i]))", "Matrix([[1,i]])"),
-        ("Ascolumn(Vector([1,i]))", "Matrix([[1],[i]])"),
+        ("AsRow(Vector([1,i]))", "Matrix([[1,i]])"),
+        ("AsColumn(Vector([1,i]))", "Matrix([[1],[i]])"),
         ("Conjugate(Matrix([[1,i]]))", "Matrix([[1,-i]])"),
         ("Conjugate(Vector([i]))", "Vector([-i])"),
         ("Conjugate(i)", "-i"),
@@ -83,21 +83,21 @@ def _error(source: str, session: Session | None = None) -> ErrorResult:
         ("Total(Matrix([[1,2],[3,4]]))", "10"),
         ("Mean(Vector([1,2]))", "3/2"),
         ("Mean(Matrix([[1,2],[3,4]]))", "5/2"),
-        ("Matrix([[1,2],[3,4]]).+Asrow(Vector([10,20]))", "Matrix([[11,22],[13,24]])"),
+        ("Matrix([[1,2],[3,4]]).+AsRow(Vector([10,20]))", "Matrix([[11,22],[13,24]])"),
         (
-            "Matrix([[1,2],[3,4]]).+Ascolumn(Vector([10,20]))",
+            "Matrix([[1,2],[3,4]]).+AsColumn(Vector([10,20]))",
             "Matrix([[11,12],[23,24]])",
         ),
-        ("Linsolve(Matrix([[x,1],[x-1,1]]),Vector([1,1]))", "Vector([0,1])"),
-        ("Linsolve(Matrix([[i]]),Vector([1]))", "Vector([-i])"),
-        ("Linsolve(Matrix([[2]]),Matrix([[3]]))", "Matrix([[3/2]])"),
+        ("LinSolve(Matrix([[x,1],[x-1,1]]),Vector([1,1]))", "Vector([0,1])"),
+        ("LinSolve(Matrix([[i]]),Vector([1]))", "Vector([-i])"),
+        ("LinSolve(Matrix([[2]]),Matrix([[3]]))", "Matrix([[3/2]])"),
     ],
 )
 def test_values_syntax_and_entrywise_operations(source: str, expected: str) -> None:
     assert _value(source) == _value(expected)
 
 
-@pytest.mark.parametrize("operation", ["*", "@", "matmul"])
+@pytest.mark.parametrize("operation", ["@"])
 @pytest.mark.parametrize(
     ("left", "right", "expected"),
     [
@@ -109,15 +109,11 @@ def test_values_syntax_and_entrywise_operations(source: str, expected: str) -> N
 def test_contraction_rank_table(
     operation: str, left: str, right: str, expected: str
 ) -> None:
-    source = (
-        f"Matmul({left},{right})"
-        if operation == "matmul"
-        else f"{left}{operation}{right}"
-    )
-    assert _value(source) == _value(expected)
+    assert _value(f"{left}{operation}{right}") == _value(expected)
+    assert _error(f"{left}*{right}").error.message == "* multiplies by a scalar only."
 
 
-@pytest.mark.parametrize("operation", ["Dot", "Matmul", "@"])
+@pytest.mark.parametrize("operation", ["Dot", "@"])
 def test_vector_contraction_is_bilinear_and_hermitian_product_is_explicit(
     operation: str,
 ) -> None:
@@ -141,7 +137,6 @@ def test_vector_contraction_is_bilinear_and_hermitian_product_is_explicit(
         ("Atan", "1", "pi/4"),
         ("Exp", "0", "1"),
         ("Ln", "e", "1"),
-        ("Log", "e", "1"),
         ("Sqrt", "-1", "i"),
         ("Abs", "i", "1"),
         ("Approx", "1/3", "Approx(1/3)"),
@@ -318,11 +313,10 @@ def test_structured_substitution_and_arguments_cannot_capture_sum_binders(
         "Vector([1])^2",
         "2/Vector([1])",
         "2@Vector([1])",
-        "Matmul(2,Vector([1]))",
         "Dot(Matrix([[1]]),Vector([1]))",
         "Dot(Vector([1]),1)",
-        "Asrow(Vector([]))",
-        "Ascolumn(Vector([]))",
+        "AsRow(Vector([]))",
+        "AsColumn(Vector([]))",
         "Shape([])",
         "Length(Matrix([[1]]))",
         "Total([1,2])",
@@ -344,10 +338,10 @@ def test_structured_substitution_and_arguments_cannot_capture_sum_binders(
         "f(v)=missing(Vector([1]))",
         "f(v)=Vector([f(v)])",
         "f(v)=Dot(v,v)\nf(Vector([1]),Vector([2]))",
-        "Linsolve(Matrix([[1,2]]),Vector([1]))",
-        "Linsolve(Matrix([[1]]),Vector([1,2]))",
-        "Linsolve(Matrix([[1]]),Matrix([[1],[2]]))",
-        "Linsolve(Matrix([[1]]),1)",
+        "LinSolve(Matrix([[1,2]]),Vector([1]))",
+        "LinSolve(Matrix([[1]]),Vector([1,2]))",
+        "LinSolve(Matrix([[1]]),Matrix([[1],[2]]))",
+        "LinSolve(Matrix([[1]]),1)",
         "Vector([1,2])./Vector([1,0])",
         "Tan(Vector([0,pi/2]))",
     ],
@@ -360,7 +354,7 @@ def test_invalid_kinds_deferred_features_and_undefined_leaves_return_errors(
 
 @pytest.mark.parametrize(
     "name",
-    "Vector Matrix Dot Matmul Transpose Conjugate Asrow Ascolumn Row Column Linsolve Total Mean Length Shape Map".split(),
+    "Vector Matrix Dot Transpose Conjugate AsRow AsColumn Row Column LinSolve Total Mean Length Shape Map".split(),
 )
 def test_new_names_are_reserved_for_values_functions_and_parameters(name: str) -> None:
     for source in (f"{name}=1", f"{name}(x)=x", f"f({name})={name}"):
@@ -369,7 +363,7 @@ def test_new_names_are_reserved_for_values_functions_and_parameters(name: str) -
 
 @pytest.mark.parametrize(
     "name",
-    "Vector Matrix Dot Matmul Transpose Conjugate Asrow Ascolumn Row Column Linsolve Total Mean Length Shape Map".split(),
+    "Vector Matrix Dot Transpose Conjugate AsRow AsColumn Row Column LinSolve Total Mean Length Shape Map".split(),
 )
 def test_structured_calls_validate_arity_at_the_callee(name: str) -> None:
     error = _error(f"{name}()").error
@@ -393,20 +387,20 @@ def test_lists_require_explicit_numeric_construction_for_every_binary_operator(
     [
         (
             "Vector([1])*Vector([2])",
-            "Operator * is ambiguous for two vectors.",
-            "Use Dot(u,v) for a scalar product or u .* v for elementwise multiplication.",
+            "* multiplies by a scalar only.",
+            "Use Dot(u, v) or u .* v for two vectors.",
             "*",
         ),
         (
             "Vector([1])+Vector([1,2])",
             "Operator + requires equal shapes or a scalar; got (1,) and (2,).",
-            "Use .+ for singleton expansion, or Asrow/Ascolumn to choose an orientation.",
+            "Use .+ for singleton expansion, or AsRow/AsColumn to choose an orientation.",
             "+",
         ),
         (
             "Matrix([[1,2]]).*Vector([1,2])",
             "Cannot broadcast shapes (1, 2) and (2,): ranks 2 and 1 differ.",
-            "Use Asrow or Ascolumn explicitly; broadcasting never inserts an axis.",
+            "Use AsRow or AsColumn explicitly; broadcasting never inserts an axis.",
             ".*",
         ),
         (
@@ -470,10 +464,10 @@ def test_lists_require_explicit_numeric_construction_for_every_binary_operator(
             "Matrix",
         ),
         (
-            "Linsolve(Matrix([[1,2],[2,4]]),Vector([1,2]))",
+            "LinSolve(Matrix([[1,2],[2,4]]),Vector([1,2]))",
             "Linear system has no unique solution.",
             "Use an invertible square matrix; least-squares and parametric solutions require separate operations.",
-            "Linsolve",
+            "LinSolve",
         ),
     ],
 )
@@ -520,7 +514,6 @@ def test_index_type_errors_anchor_the_full_evaluated_index(
     ("source", "shape", "count", "brackets"),
     [
         ("Vector([1,2])[1,2]", "(2,)", 2, "[1,2]"),
-        ("Matrix([[1,2]])[1]", "(1, 2)", 1, "[1]"),
     ],
 )
 def test_index_arity_errors_anchor_brackets(
@@ -606,14 +599,14 @@ def test_shape_failures_label_complete_original_operands() -> None:
     ]
 
 
-def test_matmul_call_errors_anchor_callee_and_keep_full_arguments() -> None:
-    source = "\tMatmul(Matrix([[1,2]]), Vector([1]))"
+def test_matrix_product_errors_anchor_operator_and_keep_full_arguments() -> None:
+    source = "\tMatrix([[1,2]]) @ Vector([1])"
     error = _error(source).error
     assert (
         error.message
         == "Cannot multiply shapes (1, 2) and (1,): inner dimensions 2 and 1 differ."
     )
-    assert (error.column, error.end_column) == (2, 8)
+    assert (error.column, error.end_column) == (18, 19)
     left, right = error.related
     assert (
         left.label,

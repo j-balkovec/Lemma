@@ -115,7 +115,7 @@ def test_nonshape_errors_label_operands(
     assert error.related == operand_spans(node)
 
 
-@pytest.mark.parametrize("operation", ["@", "*", "matmul"])
+@pytest.mark.parametrize("operation", ["@", "*"])
 def test_contraction_mismatch_has_exact_text_and_operator_range(operation: str) -> None:
     node = _binary()
     error = _error(lambda: shape_error(operation, (3, 2), (3, 4), node))
@@ -134,7 +134,7 @@ def test_contraction_mismatch_has_exact_text_and_operator_range(operation: str) 
 
 
 def test_call_shape_failure_labels_full_argument_spans() -> None:
-    error = _error(lambda: shape_error("matmul", (2, 3), (4,), _call()))
+    error = _error(lambda: shape_error("dot", (2, 3), (4,), _call()))
     _assert_span(error, _span(3, 9, 2))
     assert error.related == (
         RelatedSpan("Left operand", _span(1, 4)),
@@ -168,7 +168,7 @@ def test_ordinary_addition_requires_equal_shapes_or_scalar(
         f"Operator {operator} requires equal shapes or a scalar; got (2, 3) and (3,)."
     )
     assert error.suggestion == (
-        f"Use .{operator} for singleton expansion, or Asrow/Ascolumn to choose an orientation."
+        f"Use .{operator} for singleton expansion, or AsRow/AsColumn to choose an orientation."
     )
 
 
@@ -189,7 +189,7 @@ def test_broadcast_rank_mismatch_requires_explicit_orientation(
         "Cannot broadcast shapes (2, 3) and (3,): ranks 2 and 1 differ."
     )
     assert error.suggestion == (
-        "Use Asrow or Ascolumn explicitly; broadcasting never inserts an axis."
+        "Use AsRow or AsColumn explicitly; broadcasting never inserts an axis."
     )
     _assert_span(error, _span(5, 7))
 

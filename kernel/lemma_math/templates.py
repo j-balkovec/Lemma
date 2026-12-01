@@ -139,8 +139,8 @@ def make_template(
             "pi",
             "e",
             "i",
-            "inf",
-            "Infinity",
+            "infinity",
+            "Log",
         }:
             free.add(name)
     free.update(_calculus_outputs(expression, frozenset(parameters)))

@@ -50,7 +50,7 @@ Factor(x^2-1) # => (x - 1)*(x + 1)
 At(x^2, x=3) # => 9
 Integrate(x^2, x) # => x^3/3
 Dot(Vector([1,2]), Vector([3,4])) # => 11
-Linsolve(Matrix([[2,0],[0,1]]), Vector([4,3])) # => Vector([2, 3])
+LinSolve(Matrix([[2,0],[0,1]]), Vector([4,3])) # => Vector([2, 3])
 ```
 
 `Solve` is a statement, not a function that can be nested in another

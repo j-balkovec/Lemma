@@ -56,7 +56,9 @@ def binary(operator: BinaryOperator, left: MathValue, right: MathValue) -> MathV
     node = Binary(
         operator, source_name("left", 1), source_name("right", 8), Position(1, 6)
     )
-    return binary_value(operator, left, right, node)
+    result = binary_value(operator, left, right, node)
+    assert isinstance(result, (ScalarValue, ListValue, VectorValue, MatrixValue))
+    return result
 
 
 def call(name: str, *values: MathValue) -> MathValue:
@@ -189,7 +191,6 @@ def test_empty_vector_singleton_broadcast_has_zero_entries() -> None:
             matrix((1, 2, 3), (4, 5, 6)),
             "Cannot broadcast shapes (2, 2) and (2, 3): axis 2 has lengths 2 and 3.",
         ),
-        ("*", vector(1), vector(2), "Operator * is ambiguous for two vectors."),
     ],
 )
 def test_shape_errors_precede_leaf_arithmetic(
@@ -229,7 +230,7 @@ def test_unsupported_numeric_kinds_fail_with_signatures(
         binary(operator, left, right)
 
 
-@pytest.mark.parametrize("operator", ["*", "@"])
+@pytest.mark.parametrize("operator", ["@"])
 @pytest.mark.parametrize(
     ("left", "right", "expected"),
     [
@@ -242,7 +243,6 @@ def test_algebraic_product_rank_table(
     operator: BinaryOperator, left: MathValue, right: MathValue, expected: MathValue
 ) -> None:
     assert binary(operator, left, right) == expected
-    assert call("matmul", left, right) == expected
 
 
 def test_dot_is_bilinear_and_empty_dot_is_zero() -> None:
@@ -332,10 +332,10 @@ def test_index_ranges_have_exact_origin_guidance(
 
 
 def test_index_arity_anchors_brackets_and_scalars_cannot_be_indexed() -> None:
+    assert select(matrix((1, 2)), scalar(1)) == vector(1, 2)
     with pytest.raises(InputError) as failure:
-        select(matrix((1, 2)), scalar(1))
-    assert failure.value.error.message == "Expected 2 indices for shape (1, 2); got 1."
-    assert (failure.value.error.column, failure.value.error.end_column) == (6, 12)
+        select(matrix((1, 2)), scalar(1), scalar(1), scalar(1))
+    assert failure.value.error.message == "Expected 2 indices for shape (1, 2); got 3."
     with pytest.raises(InputError, match="Cannot index a scalar."):
         select(scalar(1), scalar(1))
 

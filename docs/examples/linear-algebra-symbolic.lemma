@@ -14,8 +14,8 @@ Ainv = Inverse(A)
 Simplify(A @ Ainv)
 
 # 4. Solve at a = 2, then for a general parameter.
-Linsolve(At(A,a=2),b)
-x = Linsolve(A,b)
+LinSolve(At(A,a=2),b)
+x = LinSolve(A,b)
 Simplify(A @ x)
 
 # At a = 2/5, a left null vector has a nonzero dot product with b.

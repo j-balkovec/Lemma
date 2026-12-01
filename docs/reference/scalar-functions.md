@@ -142,16 +142,16 @@ Ln(e) # => 1
 
 <!-- catalog: Log -->
 
-**Signature:** `Log(x)`. **Category:** function.
+**Signature:** `Log(x, b)`. **Category:** function.
 
-Natural logarithm; this release accepts one argument. One argument only; same natural logarithm as ln.
+Logarithm of `x` to base `b`. `Ln` is the only natural logarithm; `Log(x)` without a base is a located error (v0.12).
 
 **Backing:** SymPy scalar functions; Lemma performs argument and structured-value checks.
 
-**Related errors:** `Incorrect number of function arguments.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Log needs a base.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Log(e) # => 1
+Log(8, 2) # => 3
 ```
 
 ## `Sqrt`

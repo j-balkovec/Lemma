@@ -31,13 +31,13 @@ def contraction(
     left: MathValue, right: MathValue, node: Binary | Call, *, dot: bool = False
 ) -> MathValue:
     """Contract explicit numeric axes, checking shape and output size first."""
-    name = "dot" if dot else "matmul"
+    name = "dot" if dot else "@"
     if not isinstance(left, (VectorValue, MatrixValue)) or not isinstance(
         right, (VectorValue, MatrixValue)
     ):
         diagnostics.invalid_arguments(
             name,
-            f"{node.name if isinstance(node, Call) else 'Matmul'}(a, b) with {'two vectors' if dot else 'vectors or matrices'}",
+            "Dot(u, v) with two vectors" if dot else "a @ b with vectors or matrices",
             node,
         )
     if dot and not (isinstance(left, VectorValue) and isinstance(right, VectorValue)):
@@ -449,7 +449,7 @@ def inverse(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:
 
 def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:
     """Solve only square systems with provably nonzero exact determinants."""
-    signature = "Linsolve(A, b) with an invertible square matrix and a vector or matrix RHS with matching rows"
+    signature = "LinSolve(A, b) with an invertible square matrix and a vector or matrix RHS with matching rows"
     if len(arguments) != 2:
         diagnostics.invalid_arguments("linsolve", signature, node)
     coefficients, right = arguments
@@ -529,4 +529,45 @@ def _matrix_result(
             tuple(checked_scalar(result[i, j], node) for j in range(columns))
             for i in range(rows)
         )
+    )
+
+
+MAX_MATRIX_POWER = 1000
+
+
+def matrix_power(base: MatrixValue, exponent: MathValue, node: Binary) -> OperandValue:
+    """M^n for square M and exact integer n; negative n inverts with its condition."""
+    signature = (
+        "M^n with a square matrix and an exact integer n, or .^ for entrywise powers"
+    )
+    rows, columns = base.shape
+    if (
+        rows != columns
+        or not isinstance(exponent, ScalarValue)
+        or not isinstance(exponent._expression, sp.Integer)
+    ):
+        diagnostics.invalid_arguments("^", signature, node)
+    assert isinstance(exponent, ScalarValue)
+    power = int(exponent._expression)
+    if abs(power) > MAX_MATRIX_POWER:
+        fail(
+            f"Matrix powers are limited to |n| <= {MAX_MATRIX_POWER}.",
+            node.position,
+            "Use a smaller exponent.",
+            span=diagnostics.operator_span(node),
+        )
+    check_size(rows * columns, node)
+    if power == 0:
+        return _matrix_result(sp.eye(rows), rows, columns, node)
+    if power > 0:
+        return _matrix_result(_backend(base) ** power, rows, columns, node)
+    from .assumptions import guarded, split
+
+    synthetic = Call("Inverse", (node.left,), 0, "", node.position, node.span)
+    payload, facts = split(inverse((base,), synthetic))
+    assert isinstance(payload, MatrixValue)
+    return guarded(
+        _matrix_result(_backend(payload) ** (-power), rows, columns, node),
+        facts,
+        node,
     )

@@ -84,7 +84,8 @@ def validate_variable(name: Name) -> None:
     """Reject reserved syntax and constants until constant shadowing is specified."""
     if (
         constant(name.name) is not None
-        or name.name in KEYWORDS | STRUCTURED_NAMES | DECLARATION_WORDS | {"where"}
+        or name.name
+        in KEYWORDS | STRUCTURED_NAMES | DECLARATION_WORDS | {"where", "Log"}
         or builtin(name.name) is not None
     ):
         fail(
@@ -103,7 +104,7 @@ def constant(name: str) -> sp.Expr | None:
             return sp.E
         case "i":
             return sp.I
-        case "Infinity" | "inf":
+        case "infinity":
             return sp.oo
     return None
 
@@ -119,7 +120,6 @@ def builtin(name: str) -> Callable[[sp.Expr], sp.Expr] | None:
         "Atan": sp.atan,
         "Exp": sp.exp,
         "Ln": sp.log,
-        "Log": sp.log,
         "Sqrt": sp.sqrt,
         "Abs": sp.Abs,
     }
@@ -472,6 +472,13 @@ class Evaluator:
         return value._expression
 
     def _name(self, node: Name) -> BindingValue:
+        if node.name == "Log" and "Log" not in self._environment:
+            fail(
+                "Log needs a base.",
+                node.position,
+                "Write Ln(x) for the natural logarithm, or Log(x, b) for base b.",
+                span=node.span,
+            )
         if node.name == "Piecewise":
             fail(
                 "Piecewise needs branches and a fallback.",
@@ -516,6 +523,8 @@ class Evaluator:
             if isinstance(result, CaseSplitValue):
                 return guarded_cases(result, inherited, node)
             return guarded(result, inherited, node)
+        if node.name == "Log" and "Log" not in self._environment:
+            return self._logarithm(node)
         operation = builtin(node.name) if node.name not in self._environment else None
         if operation is not None and not node.primes and len(node.arguments) == 1:
             argument, facts = self._math_operand(node.arguments[0])
@@ -549,6 +558,30 @@ class Evaluator:
             function = self._differentiate(function, node.primes, node.position)
         return self.apply_function(
             function, tuple(self.argument(arg) for arg in node.arguments), node
+        )
+
+    def _logarithm(self, node: Call) -> OperandValue:
+        """Log(x, b) is the base-b logarithm; Ln is the only natural logarithm."""
+        if node.primes or len(node.arguments) != 2:
+            fail(
+                "Log needs a base.",
+                node.position,
+                "Write Ln(x) for the natural logarithm, or Log(x, b) for base b.",
+                span=call_span(node),
+            )
+        argument, facts = self._math_operand(node.arguments[0])
+        base, more = self._scalar_operand(node.arguments[1])
+        if isinstance(argument, ListValue):
+            invalid_arguments(
+                "Log", "Log(x, b) with a scalar, vector or matrix x", node
+            )
+        return guarded(
+            map_scalars(
+                argument,
+                lambda scalar: ScalarValue(sp.log(scalar._expression, base)),
+            ),
+            (*facts, *more),
+            node,
         )
 
     def apply_function(

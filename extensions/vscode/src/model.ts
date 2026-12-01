@@ -124,7 +124,7 @@ export function wordAt(
       const aliases: Record<string, string> = {
         π: 'pi',
         θ: 'theta',
-        '∞': 'inf',
+        '∞': 'infinity',
         '√': 'Sqrt',
       };
       return {

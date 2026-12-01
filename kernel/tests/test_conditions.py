@@ -23,7 +23,7 @@ def text(session: Session, source: str) -> str:
         ("1/3<1/2", "true"),
         ("2<=2", "true"),
         ("2>3", "false"),
-        ("inf>1", "true"),
+        ("infinity>1", "true"),
         ("not 1<2", "false"),
         ("true or false and false", "true"),
         ("false and 1/0==0", "false"),

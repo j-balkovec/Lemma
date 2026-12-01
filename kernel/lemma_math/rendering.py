@@ -95,10 +95,10 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
         return "i"
 
     def _print_Infinity(self, expr: sp.Expr) -> str:
-        return "Infinity"
+        return "infinity"
 
     def _print_NegativeInfinity(self, expr: sp.Expr) -> str:
-        return "-Infinity"
+        return "-infinity"
 
     def _print_Float(self, expr: sp.Expr) -> str:
         try:
@@ -497,14 +497,13 @@ def _function_name(name: str) -> str:
         "Vector",
         "Matrix",
         "Dot",
-        "Matmul",
         "Transpose",
         "Conjugate",
-        "Asrow",
-        "Ascolumn",
+        "AsRow",
+        "AsColumn",
         "Row",
         "Column",
-        "Linsolve",
+        "LinSolve",
         "Total",
         "Mean",
         "Length",

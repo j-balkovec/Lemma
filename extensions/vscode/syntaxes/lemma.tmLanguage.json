@@ -25,11 +25,11 @@
     },
     {
       "name": "support.function.lemma",
-      "match": "\\b(?:Sin|Cos|Tan|Asin|Acos|Atan|Exp|Ln|Log|Sqrt|Abs|Vector|Matrix|Dot|Matmul|Transpose|Det|Trace|Inverse|Rank|Adjugate|Eigenvectors|Eigenvalues|ColumnSpace|NullSpace|Conjugate|Asrow|Ascolumn|Row|Column|Linsolve|Total|Mean|Length|Shape|Map)(?=\\(|\\b)"
+      "match": "\\b(?:Sin|Cos|Tan|Asin|Acos|Atan|Exp|Ln|Log|Sqrt|Abs|Vector|Matrix|Dot|Transpose|Det|Trace|Inverse|Rank|Adjugate|Eigenvectors|Eigenvalues|ColumnSpace|NullSpace|Conjugate|AsRow|AsColumn|Row|Column|LinSolve|Total|Mean|Length|Shape|Map)(?=\\(|\\b)"
     },
     {
       "name": "constant.language.math.lemma",
-      "match": "\\b(?:pi|e|i|inf|Infinity)\\b|[π∞]"
+      "match": "\\b(?:pi|e|i|infinity)\\b|[π∞]"
     },
     { "name": "support.function.pasted.lemma", "match": "√" },
     {

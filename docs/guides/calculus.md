@@ -55,12 +55,12 @@ g(Ln(2)/k) # => 2*C₁ where k != 0
 
 ## Improper integrals
 
-`Infinity` is a bound like any other. When convergence depends on a parameter,
+`infinity` is a bound like any other. When convergence depends on a parameter,
 the result states the condition and what happens outside it:
 
 ```lemma
-Integrate(Exp(-2*x), x, 0, Infinity) # => 1/2
-I = Integrate(Exp(-a*x), x, 0, Infinity) # => I = 1/a where a > 0 (diverges for a <= 0)
+Integrate(Exp(-2*x), x, 0, infinity) # => 1/2
+I = Integrate(Exp(-a*x), x, 0, infinity) # => I = 1/a where a > 0 (diverges for a <= 0)
 At(I, a=2) # => 1/2
 ```
 

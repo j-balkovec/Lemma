@@ -21,7 +21,7 @@ def session() -> Session:
 
 
 def test_inverse_and_solve_keep_guard_through_composition(session: Session) -> None:
-    for source in ("p=Inverse(A)", "x=Linsolve(A,b)"):
+    for source in ("p=Inverse(A)", "x=LinSolve(A,b)"):
         result = session.evaluate(source)
         assert isinstance(result, ValueResult), result
         assert isinstance(result.value, ConditionalValue)
@@ -33,7 +33,7 @@ def test_inverse_and_solve_keep_guard_through_composition(session: Session) -> N
         "2*p",
         "Simplify(x)",
         "Transpose(p)",
-        "Linsolve(A,b)+x",
+        "LinSolve(A,b)+x",
     ):
         result = session.evaluate(source)
         assert isinstance(result, ValueResult), (source, result)
@@ -57,7 +57,7 @@ def test_inverse_and_solve_keep_guard_through_composition(session: Session) -> N
 
 
 def test_singular_inverse_and_solve_are_errors(session: Session) -> None:
-    for source in ("Inverse(At(A,a=2/5))", "Linsolve(At(A,a=2/5),b)"):
+    for source in ("Inverse(At(A,a=2/5))", "LinSolve(At(A,a=2/5),b)"):
         result = session.evaluate(source)
         assert isinstance(result, ErrorResult), (source, result)
         assert (
@@ -77,7 +77,7 @@ def test_inverse_does_not_depend_on_symbolic_pivot() -> None:
     [
         ("At(Inverse(Matrix([[1/a]])),a=0)", "a != 0"),
         ("At(Inverse(Matrix([[a/(a-1)]])),a=1)", "a != 1"),
-        ("At(Linsolve(Matrix([[1/a]]),Vector([1])),a=0)", "a != 0"),
+        ("At(LinSolve(Matrix([[1/a]]),Vector([1])),a=0)", "a != 0"),
     ],
 )
 def test_original_entry_poles_are_not_lost(source: str, condition: str) -> None:

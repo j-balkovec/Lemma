@@ -102,13 +102,13 @@ The cause/context identifies the failing stage; the linked source contains the p
 
 | Message | Cause/context | Repair |
 | --- | --- | --- |
-| `Invalid summation bound.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L49) | Use an integer, a symbolic integer bound, or Infinity. |
+| `Invalid summation bound.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L49) | Use an integer, a symbolic integer bound, or infinity. |
 | `Reversed summation bounds are not specified.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L55) | Use increasing bounds; reversed-sum conventions need a spec decision. |
 | `The limit point depends on the approach variable.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L66) | Use a bound independent of the approach variable, such as 0 or a. |
 | `The limit does not converge.` | [Parsing or evaluating a limit](../../kernel/lemma_math/operations.py#L111) | This expression does not converge; check the function or choose another approach point. |
 | `A two-sided limit could not be established.` | [Parsing or evaluating a limit](../../kernel/lemma_math/operations.py#L120) | The left and right limits disagree or cannot be matched; one-sided syntax needs a spec decision. |
 | `A case split cannot be an entry of a collection.` | [Mapping calculus over a collection](../../kernel/lemma_math/operations.py#L117) | Apply the operation to a single scalar, or substitute parameter values first. |
-| `The result depends on the sign of a parameter.` | [Evaluating a limit or integral](../../kernel/lemma_math/operations.py#L137) | Declare the sign, for example Assuming(Limit(Exp(-a*x),x,Infinity), positive(a)). |
+| `The result depends on the sign of a parameter.` | [Evaluating a limit or integral](../../kernel/lemma_math/operations.py#L137) | Declare the sign, for example Assuming(Limit(Exp(-a*x),x,infinity), positive(a)). |
 | `This operation could not be evaluated exactly.` | [Evaluating a limit or integral](../../kernel/lemma_math/operations.py#L143) | Try a simpler expression, or substitute concrete parameter values first. |
 
 ## Multivariable derivatives
@@ -181,6 +181,9 @@ Spellings that used to be read silently as products or names are located errors 
 | `At expects name=value bindings or one solution.` | [Substituting with At](../../kernel/lemma_math/evaluator.py) | Write bindings such as x=2, or pass one solution such as points[1]. |
 | `An equation carries a requirement on a solve variable.` | [Solving](../../kernel/lemma_math/systems.py) | Solve the unconditional equation; restrict with a declaration such as positive(x). |
 | `The solution needs functions Lemma cannot write ({names}).` | [Solving](../../kernel/lemma_math/systems.py) | Lemma writes solutions with its own functions only. |
+| `* multiplies by a scalar only.` | [Multiplying two arrays](../../kernel/lemma_math/structured.py) | Use @ for the matrix product, Dot(u, v) or .* for vectors. |
+| `Matrix powers are limited to \|n\| <= 1000.` | [Raising a matrix to a power](../../kernel/lemma_math/structured_linalg.py) | Use a smaller exponent. |
+| `Log needs a base.` | [Calling Log](../../kernel/lemma_math/evaluator.py) | Write Ln(x) for the natural logarithm, or Log(x, b) for base b. |
 | `At binding {x} does not occur in the expression.` | [Substituting with At](../../kernel/lemma_math/evaluator.py) | Bind only variables of the expression; check the spelling. |
 
 ## Calculus results
@@ -291,7 +294,7 @@ The following messages are selected by the shape and linear-solve diagnostic hel
 
 | Message | Cause | Repair |
 | --- | --- | --- |
-| `Cannot broadcast shapes {left} and {right}: ranks {left_rank} and {right_rank} differ.` | Dotted operands have different ranks. | Use `Asrow` or `Ascolumn`; broadcasting never inserts an axis. |
+| `Cannot broadcast shapes {left} and {right}: ranks {left_rank} and {right_rank} differ.` | Dotted operands have different ranks. | Use `AsRow` or `AsColumn`; broadcasting never inserts an axis. |
 | `Cannot broadcast shapes {left} and {right}: axis {axis} has lengths {left_length} and {right_length}.` | Corresponding axes cannot broadcast. | Make each pair equal or one. |
 | `Cannot take dot product of vectors of lengths {left_length} and {right_length}.` | Vector lengths differ. | Use equal-length vectors. |
 | `Operator {operation} requires equal shapes or a scalar; got {left} and {right}.` | Ordinary `+` or `-` has mismatched shapes. | Use the corresponding dotted operator for singleton expansion. |

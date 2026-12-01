@@ -25,6 +25,7 @@ from .structured_linalg import (
     eigenvectors,
     inverse,
     linear_solve,
+    matrix_power,
     null_space,
     orient,
     rank,
@@ -44,16 +45,27 @@ from .vocabulary import STRUCTURED_NAMES as STRUCTURED_NAMES
 
 def binary_value(
     operator: str, left: MathValue, right: MathValue, node: Binary
-) -> MathValue:
+) -> OperandValue:
     """Apply scalar/algebraic/dotted arithmetic after validating operand shapes."""
     if isinstance(left, ListValue) or isinstance(right, ListValue):
         diagnostics.list_arithmetic_error(operator, node)
-    if operator == "@" or (
-        operator == "*"
-        and not isinstance(left, ScalarValue)
-        and not isinstance(right, ScalarValue)
+    if operator == "*" and not (
+        isinstance(left, ScalarValue) or isinstance(right, ScalarValue)
     ):
+        vectors = isinstance(left, VectorValue) and isinstance(right, VectorValue)
+        fail(
+            "* multiplies by a scalar only.",
+            node.position,
+            "Use Dot(u, v) or u .* v for two vectors."
+            if vectors
+            else "Use @ for the matrix product, or .* for entrywise multiplication.",
+            span=diagnostics.operator_span(node),
+            related=diagnostics.operand_spans(node),
+        )
+    if operator == "@":
         return contraction(left, right, node)
+    if operator == "^" and isinstance(left, MatrixValue):
+        return matrix_power(left, right, node)
     return entrywise_binary(operator, left, right, node)
 
 
@@ -63,7 +75,7 @@ def structured_call(
     """Apply a named constructor, reduction, selection, or linear-algebra operation."""
     if name in {"vector", "matrix"}:
         return _construct(name, arguments, node)
-    if name in {"dot", "matmul"}:
+    if name == "dot":
         if len(arguments) != 2:
             diagnostics.invalid_arguments(
                 name, f"{node.name}(a, b) with two numeric structures", node

@@ -15,7 +15,7 @@ are `EVALUATE`.
 | `Sum` | `SUM` |
 | `Solve` | `SOLVE` |
 | `DSolve` | `DSOLVE → y`, naming the bound unknown |
-| `Linsolve` | `LINEAR SOLVE` |
+| `LinSolve` | `LINEAR SOLVE` |
 | `Eigenvalues`, `Eigenvectors` | `EIGENVALUES`, `EIGENVECTORS` |
 | `Simplify`, `Expand`, `Factor` | `SIMPLIFY`, `EXPAND`, `FACTOR` |
 | `Approx`, `Approx` | `APPROXIMATE` |

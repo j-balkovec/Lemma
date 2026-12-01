@@ -81,7 +81,7 @@ definition whose value is an operation includes its target in the label.
 | Value definition / function definition | DEFINITION / FUNCTION |
 | Prime, `Diff`, `d/dx` | DERIVATIVE |
 | `Integrate`, `Limit`, `Sum` | INTEGRAL, LIMIT, SUM |
-| `Solve`, `Linsolve` | SOLVE, LINEAR SOLVE |
+| `Solve`, `LinSolve` | SOLVE, LINEAR SOLVE |
 | `Simplify`, `Expand`, `Factor` | SIMPLIFY, EXPAND, FACTOR |
 | `Approx` | APPROXIMATE |
 | `At`, `Assuming` | SUBSTITUTE, ASSUMING |

@@ -52,7 +52,7 @@ def _broadcast_message(
         return (
             f"Cannot broadcast shapes {left} and {right}: "
             f"ranks {len(left)} and {len(right)} differ.",
-            "Use Asrow or Ascolumn explicitly; broadcasting never inserts an axis.",
+            "Use AsRow or AsColumn explicitly; broadcasting never inserts an axis.",
         )
     for axis, (left_length, right_length) in enumerate(
         zip(left, right, strict=True), start=1
@@ -78,7 +78,7 @@ def _shape_message(
         return (
             f"Operator {operation} requires equal shapes or a scalar; "
             f"got {left} and {right}.",
-            f"Use .{operation} for singleton expansion, or Asrow/Ascolumn "
+            f"Use .{operation} for singleton expansion, or AsRow/AsColumn "
             "to choose an orientation.",
         )
     if operation == "*" and len(left) == len(right) == 1:
@@ -88,7 +88,7 @@ def _shape_message(
         )
     if operation in (".+", ".-", ".*", "./", ".^"):
         return _broadcast_message(left, right)
-    if operation in ("*", "@", "matmul"):
+    if operation in ("*", "@"):
         return (
             f"Cannot multiply shapes {left} and {right}: "
             f"inner dimensions {left[-1]} and {right[0]} differ.",

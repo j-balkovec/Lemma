@@ -53,6 +53,10 @@ def select_index(
             span=brackets,
         )
     shape = (len(value.items),) if isinstance(value, ListValue) else value.shape
+    if isinstance(value, MatrixValue) and len(indices) == 1:
+        # M[i] is row i, so M[i][j] agrees with M[i, j] (v0.12).
+        row = exact_index(indices[0], shape[0], 1, expression_span(node.indices[0]))
+        return VectorValue(value.rows[row])
     if len(indices) != len(shape):
         diagnostics.index_arity_error(shape, len(indices), brackets)
     coordinates = tuple(

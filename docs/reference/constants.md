@@ -53,38 +53,23 @@ Imaginary unit. Exact imaginary unit, reserved; output uses I.
 i # => i
 ```
 
-## `Infinity`
+## `infinity`
 
-<!-- catalog: Infinity -->
+<!-- catalog: infinity -->
 
-**Signature:** `Infinity`. **Category:** constant.
+**Signature:** `infinity`. **Category:** constant.
 
-Positive real infinity, reserved; `-Infinity` is negative infinity. Use it as
-an integral or sum bound or a limit point. `oo` is not a Lemma spelling, and
-undefined arithmetic such as `Infinity - Infinity` is an error. Results print
-`Infinity` and typeset as `\infty`.
+Positive real infinity, reserved; `-infinity` is negative infinity. Use it as
+an integral or sum bound or a limit point. The pasted symbol `∞` means
+`infinity`; `Infinity`, `inf` and `oo` are "did you mean infinity" errors
+(v0.12). Undefined arithmetic such as `infinity - infinity` is an error.
+Results print `infinity` and typeset as `\infty`.
 
 **Backing:** SymPy exact constants.
 
 **Related errors:** `{name!r} is reserved.` or `The expression is undefined.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Integrate(Exp(-2*x), x, 0, Infinity) # => 1/2
-```
-
-## `inf`
-
-<!-- catalog: inf -->
-
-**Signature:** `inf`. **Category:** constant.
-
-Compatibility input spelling of `Infinity`, kept from v0.4; results print
-`Infinity`. The pasted symbol `∞` also means `Infinity`.
-
-**Backing:** SymPy exact constants.
-
-**Related errors:** `{name!r} is reserved.`; see [diagnostics](errors.md) for causes and repairs.
-
-```lemma
-inf # => Infinity
+Integrate(Exp(-2*x), x, 0, infinity) # => 1/2
+∞ # => infinity
 ```

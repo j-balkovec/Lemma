@@ -1,4 +1,4 @@
-"""v0.11 phase 0: Infinity and calculus results stated as Lemma values."""
+"""v0.11 phase 0: infinity and calculus results stated as Lemma values."""
 
 import re
 
@@ -32,21 +32,20 @@ def error(source: str, session: Session | None = None) -> str:
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Infinity", "Infinity"),
-        ("-Infinity", "-Infinity"),
-        ("inf", "Infinity"),
-        ("∞", "Infinity"),
-        ("Infinity > 10^100", "true"),
-        ("Integrate(Exp(-2*x), x, 0, Infinity)", "1/2"),
-        ("Integrate Exp(-2*x) dx from 0 to Infinity", "1/2"),
-        ("Integrate(Exp(-x^2), x, -Infinity, Infinity)", "Sqrt(pi)"),
-        ("Limit(Exp(-2*x), x, Infinity)", "0"),
-        ("Limit x->-Infinity Exp(x)", "0"),
-        ("Limit(1/x^2, x, 0)", "Infinity"),
-        ("Integrate(1/x, x, 1, Infinity)", "Infinity"),
-        ("Sum((1/2)^k, k, 0, Infinity)", "2"),
+        ("infinity", "infinity"),
+        ("-infinity", "-infinity"),
+        ("∞", "infinity"),
+        ("infinity > 10^100", "true"),
+        ("Integrate(Exp(-2*x), x, 0, infinity)", "1/2"),
+        ("Integrate Exp(-2*x) dx from 0 to infinity", "1/2"),
+        ("Integrate(Exp(-x^2), x, -infinity, infinity)", "Sqrt(pi)"),
+        ("Limit(Exp(-2*x), x, infinity)", "0"),
+        ("Limit x->-infinity Exp(x)", "0"),
+        ("Limit(1/x^2, x, 0)", "infinity"),
+        ("Integrate(1/x, x, 1, infinity)", "infinity"),
+        ("Sum((1/2)^k, k, 0, infinity)", "2"),
         (
-            "Assuming(Limit(Exp(-a*x), x, Infinity), positive(a))",
+            "Assuming(Limit(Exp(-a*x), x, infinity), positive(a))",
             "0 where positive(a)",
         ),
     ],
@@ -55,17 +54,19 @@ def test_infinity_is_a_canonical_constant(source: str, expected: str) -> None:
     assert text(source) == expected
 
 
-def test_infinity_is_reserved_and_oo_is_an_ordinary_name() -> None:
-    assert error("Infinity = 3") == "'Infinity' is reserved."
-    assert error("f(Infinity) = 1") == "'Infinity' is reserved."
+def test_infinity_is_reserved_and_lookalikes_are_errors() -> None:
+    assert error("infinity = 3") == "'infinity' is reserved."
+    assert error("f(infinity) = 1") == "'infinity' is reserved."
+    for lookalike in ("Infinity", "inf"):
+        assert error(lookalike) == f"'{lookalike}' is not a Lemma name."
     assert error("oo + 1") == "'oo' is not a Lemma name."
     assert error("oo = 5") == "'oo' is not a Lemma name."
-    assert error("Infinity - Infinity") == "The expression is undefined."
+    assert error("infinity - infinity") == "The expression is undefined."
 
 
 def test_convergent_integral_carries_a_predicate_requirement() -> None:
     session = Session()
-    result = value(session, "I = Integrate(Exp(-a*x), x, 0, Infinity)")
+    result = value(session, "I = Integrate(Exp(-a*x), x, 0, infinity)")
     assert isinstance(result.value, ConditionalValue)
     assert result.presentation.text == "I = 1/a where a > 0 (diverges for a <= 0)"
     assert result.presentation.latex == (
@@ -82,17 +83,17 @@ def test_convergent_integral_carries_a_predicate_requirement() -> None:
         "Ordered comparisons require real operands."
     )
     assert (
-        text("Assuming(Integrate(Exp(-a*x), x, 0, Infinity), positive(a))")
+        text("Assuming(Integrate(Exp(-a*x), x, 0, infinity), positive(a))")
         == "1/a where positive(a)"
     )
 
 
 def test_real_line_conditions_are_isolated_and_certified() -> None:
     assert (
-        text("Integrate(x^(-k), x, 1, Infinity)")
+        text("Integrate(x^(-k), x, 1, infinity)")
         == "1/(k - 1) where k > 1 (diverges for k <= 1)"
     )
-    assert text("Sum(1/k^p, k, 1, Infinity)") == (
+    assert text("Sum(1/k^p, k, 1, infinity)") == (
         "zeta(p) where p > 1 (no closed form is established otherwise)"
     )
 
@@ -131,7 +132,7 @@ def test_case_split_inside_a_collection_is_rejected() -> None:
     assert error("Integrate(Vector([x^k, x]), x)") == (
         "A case split cannot be an entry of a collection."
     )
-    assert text("Integrate(Vector([Exp(-a*x), Exp(-2*x)]), x, 0, Infinity)") == (
+    assert text("Integrate(Vector([Exp(-a*x), Exp(-2*x)]), x, 0, infinity)") == (
         "Vector([1/a, 1/2]) where a > 0 (diverges for a <= 0)"
     )
 
@@ -140,15 +141,15 @@ def test_case_split_inside_a_collection_is_rejected() -> None:
     ("source", "message"),
     [
         (
-            "Limit(Exp(-a*x), x, Infinity)",
+            "Limit(Exp(-a*x), x, infinity)",
             "The result depends on the sign of a parameter.",
         ),
         (
-            "Integrate(1/(x^2+a), x, 0, Infinity)",
+            "Integrate(1/(x^2+a), x, 0, infinity)",
             "The result's conditions cannot be stated in Lemma.",
         ),
-        ("Integrate(Sin(x), x, 0, Infinity)", "The operation does not converge."),
-        ("Limit(Sin(x), x, Infinity)", "The limit does not converge."),
+        ("Integrate(Sin(x), x, 0, infinity)", "The operation does not converge."),
+        ("Limit(Sin(x), x, infinity)", "The limit does not converge."),
     ],
 )
 def test_unstatable_calculus_results_are_located_errors(
@@ -167,31 +168,31 @@ def test_unevaluated_forms_print_in_lemma_syntax() -> None:
 
 
 CORPUS = [
-    "Integrate(Exp(-2*x), x, 0, Infinity)",
-    "Integrate(Exp(-a*x), x, 0, Infinity)",
+    "Integrate(Exp(-2*x), x, 0, infinity)",
+    "Integrate(Exp(-a*x), x, 0, infinity)",
     "Integrate(Exp(-a*x), x, 0, b)",
     "Integrate(x^k, x)",
-    "Integrate(x^(-k), x, 1, Infinity)",
-    "Integrate(Exp(-a*x)*Sin(x), x, 0, Infinity)",
+    "Integrate(x^(-k), x, 1, infinity)",
+    "Integrate(Exp(-a*x)*Sin(x), x, 0, infinity)",
     "Integrate(Exp(x^x), x)",
     "Integrate(x^x, x, 0, 1)",
-    "Integrate(1/x, x, 1, Infinity)",
-    "Integrate(Exp(-x^2), x, -Infinity, Infinity)",
-    "Integrate(Sin(a*x)/x, x, 0, Infinity)",
+    "Integrate(1/x, x, 1, infinity)",
+    "Integrate(Exp(-x^2), x, -infinity, infinity)",
+    "Integrate(Sin(a*x)/x, x, 0, infinity)",
     "Integrate(x^a, x, 0, 1)",
     "Integrate(1/x, x)",
     "Integrate(Abs(x), x)",
-    "Sum(1/k^p, k, 1, Infinity)",
-    "Sum(r^k, k, 0, Infinity)",
+    "Sum(1/k^p, k, 1, infinity)",
+    "Sum(r^k, k, 0, infinity)",
     "Sum(k^k, k, 1, n)",
-    "Limit(x^k, x, Infinity)",
+    "Limit(x^k, x, infinity)",
     "Limit(Sin(x)/x, x, 0)",
     "Limit(1/x^2, x, 0)",
     "Limit(-1/x^2, x, 0)",
     "Diff(Abs(x), x)",
     "Diff(x^k, x)",
-    "Infinity",
-    "-Infinity",
+    "infinity",
+    "-infinity",
 ]
 
 

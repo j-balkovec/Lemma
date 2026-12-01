@@ -81,12 +81,13 @@
   },
   {
     "name": "Log",
-    "signature": "Log(x)",
+    "signature": "Log(x, b)",
     "parameters": [
-      "x"
+      "x",
+      "b"
     ],
-    "description": "Natural logarithm; this release accepts one argument.",
-    "snippet": "Log(${1:x})",
+    "description": "Logarithm of x to base b; Ln is the natural logarithm.",
+    "snippet": "Log(${1:x}, ${2:b})",
     "kind": "function"
   },
   {
@@ -298,17 +299,6 @@
     "kind": "function"
   },
   {
-    "name": "Matmul",
-    "signature": "Matmul(a, b)",
-    "parameters": [
-      "a",
-      "b"
-    ],
-    "description": "Shape-checked matrix/vector contraction.",
-    "snippet": "Matmul(${1:A}, ${2:b})",
-    "kind": "function"
-  },
-  {
     "name": "Transpose",
     "signature": "Transpose(value)",
     "parameters": [
@@ -419,23 +409,23 @@
     "kind": "function"
   },
   {
-    "name": "Asrow",
-    "signature": "Asrow(vector)",
+    "name": "AsRow",
+    "signature": "AsRow(vector)",
     "parameters": [
       "vector"
     ],
     "description": "Convert a vector into an explicit row matrix.",
-    "snippet": "Asrow(${1:v})",
+    "snippet": "AsRow(${1:v})",
     "kind": "function"
   },
   {
-    "name": "Ascolumn",
-    "signature": "Ascolumn(vector)",
+    "name": "AsColumn",
+    "signature": "AsColumn(vector)",
     "parameters": [
       "vector"
     ],
     "description": "Convert a vector into an explicit column matrix.",
-    "snippet": "Ascolumn(${1:v})",
+    "snippet": "AsColumn(${1:v})",
     "kind": "function"
   },
   {
@@ -461,14 +451,14 @@
     "kind": "function"
   },
   {
-    "name": "Linsolve",
-    "signature": "Linsolve(A, b)",
+    "name": "LinSolve",
+    "signature": "LinSolve(A, b)",
     "parameters": [
       "A",
       "b"
     ],
     "description": "Exact square solve; retains a nonzero determinant condition when needed.",
-    "snippet": "Linsolve(${1:A}, ${2:b})",
+    "snippet": "LinSolve(${1:A}, ${2:b})",
     "kind": "function"
   },
   {
@@ -547,19 +537,11 @@
     "kind": "constant"
   },
   {
-    "name": "Infinity",
-    "signature": "Infinity",
+    "name": "infinity",
+    "signature": "infinity",
     "parameters": [],
-    "description": "Positive real infinity; -Infinity is negative infinity. Use as an integral bound, sum bound or limit point.",
-    "snippet": "Infinity",
-    "kind": "constant"
-  },
-  {
-    "name": "inf",
-    "signature": "inf",
-    "parameters": [],
-    "description": "Compatibility input spelling of Infinity; results print Infinity.",
-    "snippet": "inf",
+    "description": "Positive real infinity; -infinity is negative infinity. Use as an integral bound, sum bound or limit point.",
+    "snippet": "infinity",
     "kind": "constant"
   },
   {

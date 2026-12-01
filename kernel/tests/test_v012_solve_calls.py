@@ -80,7 +80,7 @@ def test_statement_sugar_desugars_to_the_same_call() -> None:
 
 def test_requirements_carry_through_solution_sets() -> None:
     session = Session()
-    result = run(session, "r = Solve(y == Integrate(Exp(-a*t), t, 0, Infinity), y)")
+    result = run(session, "r = Solve(y == Integrate(Exp(-a*t), t, 0, infinity), y)")
     assert result.presentation.text == "r: y = 1/a where a > 0 (diverges for a <= 0)"
     assert text(session, "r[1]") == "1/a where a > 0 (diverges for a <= 0)"
     assert text(session, "At(r[1], a=2)") == "1/2"

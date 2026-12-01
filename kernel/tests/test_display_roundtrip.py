@@ -14,7 +14,7 @@ from lemma_math import Session, ValueResult
         "Vector([Piecewise(1,x>0,0)])",
         "Vector([Piecewise(1,x==0,0)])",
         "Vector([Approx(1/3)])",
-        "Vector([inf,-inf])",
+        "Vector([infinity,-infinity])",
         "Matrix([[1,2],[3,4]])",
         "Matrix([[x^2,Sin(x)],[i,1/3]])",
         "[Vector([1,2]),Matrix([[x]]),[3,4]]",

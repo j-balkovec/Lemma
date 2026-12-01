@@ -94,7 +94,7 @@ def test_execution_returns_values_and_continues_after_line_errors() -> None:
         ("Limit(x,x,0)", "LIMIT"),
         ("Sum(k,k,1,3)", "SUM"),
         ("Solve x=0 for x", "SOLVE"),
-        ("Linsolve(A,b)", "LINEAR SOLVE"),
+        ("LinSolve(A,b)", "LINEAR SOLVE"),
         ("Simplify(x)", "SIMPLIFY"),
         ("Expand(x)", "EXPAND"),
         ("Factor(x)", "FACTOR"),
@@ -246,7 +246,7 @@ def test_help_catalog_matches_implemented_vocabulary() -> None:
         STRUCTURED_NAMES
         | FORMS
         | KEYWORDS
-        | {"pi", "e", "i", "inf", "Infinity", "Piecewise", "Assuming"}
+        | {"pi", "e", "i", "infinity", "Piecewise", "Assuming"}
         <= names
     )
     assert {entry.name for entry in entries if entry.kind == "declaration"} == {

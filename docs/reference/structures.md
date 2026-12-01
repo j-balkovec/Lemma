@@ -8,16 +8,22 @@ Values are exact by default; lists, vectors and matrices have distinct semantics
 
 Lists may be nested or ragged but do not implicitly participate in numeric
 array arithmetic. A vector has one axis; a matrix has two nonempty rectangular
-axes. `+` and `-` use equal shapes or a scalar. `*` and `@` are algebraic
-products; `*` of two vectors is rejected as ambiguous, whereas `Dot` or `@`
-state the intended contraction. Dotted operators `.+`, `.-`, `.*`, `./`, and
+axes. `+` and `-` use equal shapes or a scalar. `@` is the matrix product
+(matrix–matrix, matrix–vector, vector–vector contraction); `*` multiplies by a
+scalar only, and `*` between two vectors or matrices is an error suggesting `@`,
+`Dot` or `.*` (v0.12). `M^n` raises a square matrix to an exact integer power;
+negative powers use `Inverse` and carry its condition. Dotted operators `.+`, `.-`, `.*`, `./`, and
 `.^` operate entrywise. For two nonscalars they require equal ranks and permit
-matching or singleton axes; they never insert an axis. Use `Asrow` or
-`Ascolumn` for explicit orientation. Indexing accepts a concrete exact integer;
-`A[Row,Column]` selects one matrix element. Index ranges are unsupported.
+matching or singleton axes; they never insert an axis. Use `AsRow` or
+`AsColumn` for explicit orientation. Indexing accepts a concrete exact integer;
+`A[Row,Column]` selects one matrix element and `A[Row]` selects a row as a
+vector, so `A[i][j]` equals `A[i, j]`. Index ranges are unsupported.
 
 ```lemma
 Vector([1,2]) .* Vector([3,4]) # => Vector([3, 8])
+Matrix([[1,2],[3,4]]) @ Vector([1,2]) # => Vector([5, 11])
+Matrix([[1,1],[0,1]])^3 # => Matrix([[1, 3], [0, 1]])
+Matrix([[1,2],[3,4]])[2] # => Vector([3, 4])
 ```
 
 ## `Vector`
@@ -66,23 +72,6 @@ Bilinear vector dot product; complex conjugation is explicit. Equal-length vecto
 
 ```lemma
 Dot(Vector([1,2]),Vector([3,4])) # => 11
-```
-
-## `Matmul`
-
-<!-- catalog: Matmul -->
-
-**Signature:** `Matmul(a, b)`. **Category:** function.
-
-Shape-checked matrix/vector contraction requires compatible shapes. Two vectors
-produce the same bilinear scalar contraction as `Dot`.
-
-**Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
-
-**Related errors:** `Invalid arguments for Matmul.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
-
-```lemma
-Matmul(Matrix([[1,2],[3,4]]),Vector([1,2])) # => Vector([5, 11])
 ```
 
 ## `Transpose`
@@ -293,36 +282,36 @@ Explicit complex conjugation of scalars or numeric structures. Explicit complex 
 Conjugate(i) # => -i
 ```
 
-## `Asrow`
+## `AsRow`
 
-<!-- catalog: Asrow -->
+<!-- catalog: AsRow -->
 
-**Signature:** `Asrow(vector)`. **Category:** function.
+**Signature:** `AsRow(vector)`. **Category:** function.
 
 Convert a nonempty vector into an explicit one-row matrix.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for Asrow.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for AsRow.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Asrow(Vector([1,2])) # => Matrix([[1, 2]])
+AsRow(Vector([1,2])) # => Matrix([[1, 2]])
 ```
 
-## `Ascolumn`
+## `AsColumn`
 
-<!-- catalog: Ascolumn -->
+<!-- catalog: AsColumn -->
 
-**Signature:** `Ascolumn(vector)`. **Category:** function.
+**Signature:** `AsColumn(vector)`. **Category:** function.
 
 Convert a nonempty vector into an explicit one-column matrix.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for Ascolumn.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for AsColumn.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Ascolumn(Vector([1,2])) # => Matrix([[1], [2]])
+AsColumn(Vector([1,2])) # => Matrix([[1], [2]])
 ```
 
 ## `Row`
@@ -357,11 +346,11 @@ Select a matrix column using a one-based exact index. Matrix plus one-based conc
 Column(Matrix([[1,2],[3,4]]),1) # => Vector([1, 3])
 ```
 
-## `Linsolve`
+## `LinSolve`
 
-<!-- catalog: Linsolve -->
+<!-- catalog: LinSolve -->
 
-**Signature:** `Linsolve(A, b)`. **Category:** function.
+**Signature:** `LinSolve(A, b)`. **Category:** function.
 
 Exact solve for square A; no silent least-squares fallback. The right-hand side
 must match the matrix rows. If invertibility is unknown, the result retains a
@@ -369,10 +358,10 @@ nonzero determinant condition; a provably singular matrix errors.
 
 **Backing:** Lemma value and shape rules with SymPy scalar arithmetic; linear solve uses SymPy matrix solving.
 
-**Related errors:** `Invalid arguments for Linsolve.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Invalid arguments for LinSolve.` or a shape/index diagnostic; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Linsolve(Matrix([[2,0],[0,1]]),Vector([4,3])) # => Vector([2, 3])
+LinSolve(Matrix([[2,0],[0,1]]),Vector([4,3])) # => Vector([2, 3])
 ```
 
 ## `Total`

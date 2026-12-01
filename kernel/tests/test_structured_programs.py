@@ -159,12 +159,12 @@ def test_linear_system_has_exact_solutions_residuals_and_matrix_rhs() -> None:
     solutions = _value(session, "solutions")
     assert isinstance(solutions, MatrixValue) and solutions.shape == (2, 2)
     assert solutions == _value(expected, "Matrix([[2,2/5],[3,-1/5]])")
-    assert _value(session, "coefficients*solutions-rhs_columns") == _value(
+    assert _value(session, "coefficients @ solutions-rhs_columns") == _value(
         expected, "Matrix([[0,0],[0,0]])"
     )
     assert _value(session, "numeric") == _value(expected, "Matrix([[2,1],[0,1]])")
     assert _value(session, "numeric_solution") == _value(expected, "Vector([2,1])")
-    assert _value(session, "numeric*numeric_solution-Vector([5,1])") == _value(
+    assert _value(session, "numeric @ numeric_solution-Vector([5,1])") == _value(
         expected, "Vector([0,0])"
     )
     assert _value(session, "first_component") == _value(expected, "2")

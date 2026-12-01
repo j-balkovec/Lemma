@@ -7,7 +7,7 @@ that line; later lines are still evaluated. A definition commits only after its
 right side has evaluated and rendered successfully.
 
 Names follow `[A-Za-z_][A-Za-z_0-9]*` and are case-sensitive. The lexer accepts
-pasted `π`, `θ`, `∞`, and `√` as aliases for `pi`, `theta`, `inf`, and `Sqrt`;
+pasted `π`, `θ`, `∞`, and `√` as aliases for `pi`, `theta`, `infinity`, and `Sqrt`;
 this is not general Unicode identifier or LaTeX input support. Decimal and
 scientific numbers, such as `1.25`, `.5`, and `1e-3`, are parsed as exact
 rationals. Use `Approx` for numeric output.
@@ -68,7 +68,7 @@ unless stated otherwise.
 
 ## Reserved spellings
 
-Constants `pi`, `e`, `i`, `inf`, the words `for`, `from`, `to`, `true`,
+Constants `pi`, `e`, `i`, `infinity`, the words `for`, `from`, `to`, `true`,
 `false`, `not`, `and`, and `or`, and the capitalized built-ins listed in the
 reference are reserved. Lowercase names such as `sin`, `exp`, `integrate`, and
 `vector` are ordinary user names. `real`, `positive`, `negative`, and `integer`
