@@ -135,3 +135,28 @@ def test_eigenvectors_reject_invalid_or_symbolic_inputs(source: str) -> None:
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult), result
     assert result.error.suggestion
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("Adjugate(Matrix([[1,2],[3,4]]))", "matrix([[4, -2], [-3, 1]])"),
+        ("Adjugate(Matrix([[a,1],[0,2]]))", "matrix([[2, -1], [0, a]])"),
+        ("Adjugate(Matrix([[0]]))", "matrix([[1]])"),
+    ],
+)
+def test_adjugate_is_exact_even_for_symbolic_or_singular_matrices(
+    source: str, expected: str
+) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult), result
+    assert result.text == expected
+
+
+@pytest.mark.parametrize(
+    "source", ["Adjugate(1)", "Adjugate(Matrix([[1,2]]))", "Adjugate()"]
+)
+def test_adjugate_rejects_non_square_or_invalid_inputs(source: str) -> None:
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult), result
+    assert result.error.suggestion

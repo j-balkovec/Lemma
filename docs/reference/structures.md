@@ -239,6 +239,22 @@ Return [eigenvalue, algebraic multiplicity, basis] entries. Requires exact algeb
 Eigenvectors(Matrix([[2,1],[0,2]])) # => [[2, 2, [vector([1, 0])]]]
 ```
 
+## `Adjugate`
+
+<!-- catalog: Adjugate -->
+
+**Signature:** `Adjugate(A)`. **Category:** function.
+
+Return the classical adjugate of a nonempty square matrix. Symbolic entries and singular matrices are supported; no invertibility condition is added.
+
+**Backing:** Lemma shape validation and SymPy exact algebra.
+
+**Related errors:** `Invalid arguments for Adjugate.` or an exactness limitation; see [diagnostics](errors.md).
+
+```lemma
+Adjugate(Matrix([[a,1],[0,2]])) # => matrix([[2, -1], [0, a]])
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->

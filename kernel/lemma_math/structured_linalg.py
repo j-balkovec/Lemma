@@ -293,6 +293,22 @@ def _exact_eigenvalues(
     return sorted(roots.items(), key=lambda item: sp.default_sort_key(item[0]))
 
 
+def adjugate(arguments: tuple[MathValue, ...], node: Call) -> MatrixValue:
+    """Return the classical adjugate without assuming invertibility."""
+    if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):
+        diagnostics.invalid_arguments(
+            node.name, "Adjugate(A) with a nonempty square matrix", node
+        )
+    matrix = arguments[0]
+    rows, columns = matrix.shape
+    if rows != columns:
+        diagnostics.invalid_arguments(
+            node.name, "Adjugate(A) with a nonempty square matrix", node
+        )
+    check_size(rows * columns, node)
+    return _matrix_result(_backend(matrix).adjugate(), rows, columns, node)
+
+
 def inverse(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:
     """Invert a square matrix only when invertibility is provable."""
     if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):

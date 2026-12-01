@@ -325,6 +325,16 @@
     "kind": "function"
   },
   {
+    "name": "Adjugate",
+    "signature": "Adjugate(A)",
+    "parameters": [
+      "A"
+    ],
+    "description": "Classical exact adjugate of a square matrix, including symbolic and singular inputs.",
+    "snippet": "Adjugate(${1:A})",
+    "kind": "function"
+  },
+  {
     "name": "Eigenvectors",
     "signature": "Eigenvectors(A)",
     "parameters": [

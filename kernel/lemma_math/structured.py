@@ -17,6 +17,7 @@ from .structured_arithmetic import (
 )
 from .structured_indexing import expression_span, select_axis, select_index
 from .structured_linalg import (
+    adjugate,
     column_space,
     contraction,
     determinant,
@@ -87,6 +88,8 @@ def structured_call(
         return eigenvalues(arguments, node)
     if name == "eigenvectors":
         return eigenvectors(arguments, node)
+    if name == "adjugate":
+        return adjugate(arguments, node)
     if name in {"row", "column"}:
         return select_axis(name, arguments, node)
     if name == "linsolve":

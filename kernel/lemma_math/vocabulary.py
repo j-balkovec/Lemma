@@ -15,6 +15,7 @@ STRUCTURED_NAMES = frozenset(
         "ColumnSpace",
         "Eigenvalues",
         "Eigenvectors",
+        "Adjugate",
         "Conjugate",
         "Asrow",
         "Ascolumn",
