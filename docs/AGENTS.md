@@ -23,7 +23,7 @@ kernel/              the maintained language and optional host
 extensions/vscode/   native language providers, TextMate grammar, tests and VSIX build
 docs/                vision, roadmap, architecture, engineering standards, this manual
   README.md          documentation navigation hub
-  specs/             language specs v0.8 through v0.11
+  specs/             language specs v0.8 through v0.12
   decisions/         repository-level decisions (ADRs)
   plans/             proposed scientific-language delivery plan and acceptance gates
   research/          sourced physics/numerics and statistics research

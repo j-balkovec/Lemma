@@ -608,3 +608,42 @@ list of points, which is part of decision 1.
    `**` located errors.
 10. **Generated constants (D9)** and **indexing `M[1]` (D11).** Small,
     independent clean-ups.
+
+## Owner decisions (2026-12-01)
+
+The owner accepted the review with the following decisions, implemented as
+[v0.12](../specs/v0.12.md) under
+[ADR 0016](../decisions/0016-v012-syntax-rules.md):
+
+1. **Composable `Solve`/`DSolve` (D1).** Both get call forms that can be bound
+   (`points = Solve(...)`). A solution set is a list of solutions and each
+   solution is a set of bindings; `At(H, points[1])` accepts a solution.
+   Single-variable solutions index naturally. Conditions and case splits from
+   v0.10 carry through.
+2. **Relations (D2).** `==` is the relation in every expression, including
+   equations passed to calls; `=` only introduces names (definitions and `At`
+   bindings). Statement sugar keeps `=`: `Solve fx = 0, fy = 0 for [x, y]`
+   stays valid and desugars to exactly one call.
+3. **Binding (D8).** `DSolve` no longer binds implicitly; `y = DSolve(...)`
+   binds explicitly. `At` is strict: every binding names a free variable.
+4. **Variable lists (D3).** Several variables are always `[x, y]`, with
+   declarations allowed inside (`[real(x), real(y)]`); `Diff` gets the list
+   form.
+5. **Constants and lookalikes (D5).** Constants are lowercase: `pi`, `e`, `i`,
+   `infinity`. Reserve declaration and grammar words. `Pi`, `PI`, `Infinity`,
+   `True`, `False`, `inf` and `oo` give "did you mean" errors. `E` and `I`
+   stay ordinary user names (energy, current, an integral named `I`).
+6. **Operators (D10).** `@` is the matrix product; `M * M` on two matrices is
+   an error suggesting `@`; `M^n` works for square `M` and integer `n`
+   (negative `n` via `Inverse`, carrying its condition). `Matmul` is dropped.
+7. **Naming (D5, R6–R7).** `LinSolve`, `AsRow`, `AsColumn`. `Ln` is the only
+   natural logarithm; `Log(x, b)` requires a base.
+8. **Display (D7).** Requirements print as relations in Lemma syntax (`a > 0`,
+   never `positive(a)`), `,` between requirements, `;` between cases, one
+   LaTeX wording. Every plain result's text round-trips as valid input.
+9. **Silent traps (D1, D6).** Lowercase command words, `where` and `**` are
+   located errors; the hybrids `Integrate(f) dx` and `Sum(f), k = 1..3` are
+   removed. `Det(A) = 0` says "use == for an equation".
+10. **Generated constants (D9) and indexing (D11).** Integration constants get
+    fresh names that never collide with user bindings and render as `C₁`,
+    `C₂`; the `M[1][2]` versus `M[1, 2]` inconsistency is fixed.
