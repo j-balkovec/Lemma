@@ -1013,7 +1013,8 @@ From `kernel/`: `uv run ruff format --check .`, `uv run ruff check .`,
 pages, the guides and `docs/specs/v0.11.md`. From `extensions/vscode/`:
 `npm run format:check`, `npm run build`, `npm run check` and `npm test`
 (17/17 passed, including the new grammar cases). The real VS Code
-extension-host suite (`npm run test:vscode`) was not run in this packet.
+extension-host suite (`npm run test:vscode`) passed (exit 0) on the final
+tree. It does not yet assert completions for the new names.
 Warm single-evaluation timings were measured with SymPy's cache warm, so
 they understate cold runs: the parametric improper integral took 15 ms, the
 critical-point system 25 ms and the forced-oscillator `DSolve` 13 ms.
