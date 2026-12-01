@@ -1,0 +1,23 @@
+# 1. Find and classify the critical points of
+#    f(x, y) = x^3 - 3*x*y + y^3 using the Hessian.
+#
+# 2. Compute the gradient of f and the Jacobian of
+#    F(x, y) = (x^2*y, sin(x*y)).
+#
+# 3. Solve y'' + 4*y = sin(t) with initial conditions
+#    y(0) = 0 and y'(0) = 1.
+#
+# 4. Solve y' = k*y for a symbolic k, then evaluate
+#    at t = ln(2)/k.
+#
+# 5. Evaluate the integral of exp(-a*x) from 0 to infinity.
+#    This should only work for a > 0, which is a
+#    conditions test in disguise.
+
+f(x, y) = x^3 - 3*x*y + y^3
+fp_x = Diff(f(x, y), x)
+fp_y = Diff(f(x, y), y)
+
+grad = Matrix([[fp_x, fp_y]])
+
+Solve fp_x = 0 for x
