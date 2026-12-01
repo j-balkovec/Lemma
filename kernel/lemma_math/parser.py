@@ -6,6 +6,7 @@ from .ast import (
     AssumptionProperty,
     Bounds,
     Call,
+    Comparison,
     Derivative,
     DSolve,
     Empty,
@@ -301,9 +302,7 @@ class _Parser(PrattParser):
         keyword = self._take()
         equations: list[tuple[Expr, Expr]] = []
         while True:
-            left = self._expression()
-            self._expect("=", "Write Solve lhs = rhs for x.")
-            equations.append((left, self._expression()))
+            equations.append(self._equation_sides("Write Solve lhs = rhs for x."))
             if not self._at(","):
                 break
             self._take()
@@ -328,6 +327,20 @@ class _Parser(PrattParser):
             )
         return SolveSystem(tuple(equations), tuple(variables), keyword.position)
 
+    def _equation_sides(self, suggestion: str) -> tuple[Expr, Expr]:
+        """Read one sugar equation written with = or, equivalently, ==."""
+        left = self._expression()
+        if isinstance(left, Comparison) and not self._at("="):
+            if left.operator != "==":
+                fail(
+                    "An equation needs = or ==.",
+                    left.position,
+                    "Solve equations, not inequalities: write lhs = rhs or lhs == rhs.",
+                )
+            return left.left, left.right
+        self._expect("=", suggestion)
+        return left, self._expression()
+
     def _solve_variable(self) -> SolveVariable:
         suggestion = "Write a variable such as x, or a declaration such as real(x)."
         token = self._peek()
@@ -345,11 +358,11 @@ class _Parser(PrattParser):
         keyword = self._take()
         equations: list[tuple[Expr, Expr]] = []
         while True:
-            left = self._expression()
-            self._expect(
-                "=", "Write DSolve y' = k*y, y(0) = 1 for y(t) with = in each equation."
+            equations.append(
+                self._equation_sides(
+                    "Write DSolve y' = k*y, y(0) = 1 for y(t) with = in each equation."
+                )
             )
-            equations.append((left, self._expression()))
             if not self._at(","):
                 break
             self._take()
