@@ -171,6 +171,16 @@ Spellings that used to be read silently as products or names are located errors 
 | `'{name}' is not a Lemma name.` | [Reading a reserved lookalike](../../kernel/lemma_math/pratt.py) | Did you mean the canonical spelling, such as pi or true? |
 | `This is an equation, not a definition.` | [Parsing or committing a definition](../../kernel/lemma_math/parser.py) | Use == to compare, or Solve lhs = rhs for x to solve. |
 | `An equation needs = or ==.` | [Reading a Solve or DSolve equation](../../kernel/lemma_math/parser.py) | Solve equations, not inequalities: write lhs = rhs or lhs == rhs. |
+| `Inside a call, an equation is written with ==.` | [Reading call arguments](../../kernel/lemma_math/pratt.py) | Write lhs == rhs, as in Solve(x^2 == 4, x); = only binds names in definitions and At. |
+| `An equation argument is written lhs == rhs.` | [Lowering Solve or DSolve calls](../../kernel/lemma_math/forms.py) | Use == for each equation, such as x^2 == 4. |
+| `Expected a variable, a declaration or a list.` | [Lowering Solve variables](../../kernel/lemma_math/forms.py) | Write x, real(x), or [x, real(y)]. |
+| `Several variables are written as a list.` | [Parsing the Solve for clause](../../kernel/lemma_math/parser.py) | Write for [x, y]. |
+| `DSolve needs the unknown as its last argument.` | [Lowering DSolve calls](../../kernel/lemma_math/forms.py) | Write DSolve(ode, y(0) == 1, y(t)). |
+| `A solution set is not a mathematical value.` | [Using a solution set as a value](../../kernel/lemma_math/evaluator.py) | Index it, as in points[1], and pass a solution to At(expr, points[1]). |
+| `A solution is a set of bindings, not a mathematical value.` | [Using a solution as a value](../../kernel/lemma_math/evaluator.py) | Substitute it with At(expr, solution), or index a coordinate. |
+| `At expects name=value bindings or one solution.` | [Substituting with At](../../kernel/lemma_math/evaluator.py) | Write bindings such as x=2, or pass one solution such as points[1]. |
+| `An equation carries a requirement on a solve variable.` | [Solving](../../kernel/lemma_math/systems.py) | Solve the unconditional equation; restrict with a declaration such as positive(x). |
+| `The solution needs functions Lemma cannot write ({names}).` | [Solving](../../kernel/lemma_math/systems.py) | Lemma writes solutions with its own functions only. |
 | `At binding {x} does not occur in the expression.` | [Substituting with At](../../kernel/lemma_math/evaluator.py) | Bind only variables of the expression; check the spelling. |
 
 ## Calculus results

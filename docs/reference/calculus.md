@@ -37,7 +37,8 @@ Calculus maps over supported scalar leaves of collections, preserving shape.
 Differentiate with local scalar variables, applied in order. A positive integer
 literal directly after a variable is that variable's order, so `Diff(f, x, 2)`
 is a second derivative and `Diff(f, x, y)` a mixed partial. At least two
-arguments; every variable is a locally bound bare name; total order is at most 64.
+arguments; every variable is a locally bound bare name, and a list `[x, y]` names several
+variables in order (`Diff(f, [x, y])` is `Diff(f, x, y)`); total order is at most 64.
 
 **Backing:** SymPy calculus and summation, with Lemma-owned parsing, variable scope and domain checks.
 
@@ -52,16 +53,18 @@ Diff(x^3*y^2, x, 2, y) # => 12*x*y
 
 <!-- catalog: DSolve -->
 
-**Signature:** `DSolve ode, y(a) = b, ... for y(t)`. **Category:** keyword.
+**Signature:** `DSolve(ode, y(a) == b, ..., y(t))`. **Category:** keyword.
 
-Solve one linear ordinary differential equation exactly. Inside the statement,
+Solve one linear ordinary differential equation exactly. Inside the call,
 `y`, `y'`, `y''` and `y(t)`, `y'(t)` denote the unknown and its derivatives;
-equations such as `y(0) = 0` or `y'(0) = 1` are initial conditions. The
+equations such as `y(0) == 0` or `y'(0) == 1` are initial conditions. The
+statement sugar `DSolve ode, y(0) = 0 for y(t)` evaluates the same call. The
 explicit solution must use elementary functions and is verified by
-substitution. A successful statement binds `y` as a function, so later lines
-can evaluate `y(1)` or `y'(t)`. Free constants are `C1`, `C2`, ...;
-parameter denominators in the solution become requirements. Numerical ODEs are
-out of scope.
+substitution. The result is a function value; `y = DSolve(...)` binds it
+(v0.12: nothing is bound implicitly), so later lines can evaluate `y(1)` or
+`y'(t)`. Integration constants are fresh names `C₁`, `C₂`, ... (also spelled
+`C1`, `C2`) that skip names already bound; parameter denominators in the
+solution become requirements. Numerical ODEs are out of scope.
 
 **Backing:** SymPy `dsolve` and `checkodesol`, with Lemma-owned syntax, linearity, elementary-form and verification checks.
 
@@ -69,8 +72,9 @@ out of scope.
 
 ```lemma
 DSolve y'' + 4*y = Sin(t), y(0) = 0, y'(0) = 1 for y(t) # => y(t) = Sin(t)/3 + Sin(2*t)/3
-DSolve y' = k*y for y(t) # => y(t) = C1*Exp(k*t)
-y(Ln(2)/k) # => 2*C1 where k != 0
+y = DSolve(y' == k*y, y(t)) # => y(t) = C₁*Exp(k*t)
+y(Ln(2)/k) # => 2*C₁ where k != 0
+At(y(t), C1=3) # => 3*Exp(k*t)
 ```
 
 ## `Gradient`

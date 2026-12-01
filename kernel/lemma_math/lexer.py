@@ -10,7 +10,9 @@ from .errors import fail
 _NUMBER = re.compile(
     r"(?:[0-9]+(?:\.(?![.+*/^-])[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 )
-_NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
+_NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9₀-₉]*")
+# Subscript digits are pasted spellings of ASCII digits: C₁ is the name C1.
+_SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 _OPERATORS = (
     "->",
     "==",
@@ -124,7 +126,7 @@ def _token(source: str, offset: int, line: int, spaced: bool) -> Token:
         if match is not None:
             return Token(
                 "number" if kind == "number" else "name",
-                match.group(),
+                match.group().translate(_SUBSCRIPTS),
                 position,
                 offset,
                 match.end(),

@@ -8,7 +8,9 @@ from .ast import (
     AssumptionProperty,
     Bounds,
     Call,
+    Comparison,
     Derivative,
+    DSolve,
     Expr,
     Integral,
     Limit,
@@ -20,6 +22,8 @@ from .ast import (
     OperationExpr,
     PiecewiseExpr,
     Position,
+    Solve,
+    SolveVariable,
     Span,
     Summation,
     Transform,
@@ -28,6 +32,7 @@ from .ast import (
     VectorDerivativeKind,
 )
 from .errors import fail
+from .vocabulary import DECLARATION_WORDS
 
 FORMS = frozenset(
     {
@@ -42,6 +47,8 @@ FORMS = frozenset(
         "Gradient",
         "Hessian",
         "Jacobian",
+        "Solve",
+        "DSolve",
     }
 )
 MAX_DERIVATIVE_ORDER = 64
@@ -107,6 +114,8 @@ def lower_call(call: Call) -> Expr:
         )
     if call.name not in FORMS:
         return call
+    if call.name in {"Solve", "DSolve"} and not call.primes:
+        return OperationExpr(_solve_call(call), call.position, call.span)
     if call.primes:
         fail(
             "A mathematical form cannot be differentiated with primes.",
@@ -202,7 +211,9 @@ def _derivatives(call: Call) -> Expr:
             count = len(variables) + order - 1
         else:
             order = 0
-            count = len(variables) + 1
+            count = len(variables) + (
+                len(argument.elements) if isinstance(argument, ListLiteral) else 1
+            )
             after_variable = True
         if count > MAX_DERIVATIVE_ORDER:
             fail(
@@ -213,6 +224,9 @@ def _derivatives(call: Call) -> Expr:
             )
         if order:
             variables.extend((variables[-1],) * (order - 1))
+        elif isinstance(argument, ListLiteral):
+            variables.extend(_variable_list(argument))
+            after_variable = False
         else:
             variables.append(_variable(argument))
     for variable in variables:
@@ -255,3 +269,93 @@ def _variable_list(expression: Expr) -> tuple[Name, ...]:
             span=expression.span,
         )
     return names
+
+
+def _solve_call(call: Call) -> Solve | DSolve:
+    """Lower Solve(eq, ..., variables) and DSolve(ode, ic, ..., y(t))."""
+    arguments = call.arguments
+    if not arguments:
+        fail(
+            f"Incorrect number of arguments for {call.name}.",
+            call.position,
+            "Use Solve(eq1, eq2, [x, y]) or DSolve(ode, y(0) == 1, y(t)).",
+        )
+    if call.name == "DSolve":
+        target = arguments[-1]
+        if (
+            len(arguments) < 2
+            or not isinstance(target, Call)
+            or target.primes
+            or len(target.arguments) != 1
+            or not isinstance(target.arguments[0], Name)
+            or target.name in DECLARATION_WORDS
+        ):
+            fail(
+                "DSolve needs the unknown as its last argument.",
+                (target if arguments else call).position,
+                "Write DSolve(ode, y(0) == 1, y(t)).",
+                span=target.span,
+            )
+        function = Name(target.name, target.position, target.span)
+        variable = target.arguments[0]
+        assert isinstance(variable, Name)
+        return DSolve(_relations(arguments[:-1]), function, variable, call.position)
+    last = arguments[-1]
+    if isinstance(last, Comparison):
+        return Solve(_relations(arguments), (), call.position)
+    if len(arguments) < 2:
+        fail(
+            "Solve needs at least one equation.",
+            call.position,
+            "Write Solve(x^2 == 4, x).",
+        )
+    return Solve(_relations(arguments[:-1]), _solve_variables(last), call.position)
+
+
+def _relations(arguments: tuple[Expr, ...]) -> tuple[tuple[Expr, Expr], ...]:
+    pairs = []
+    for argument in arguments:
+        if not isinstance(argument, Comparison) or argument.operator != "==":
+            fail(
+                "An equation argument is written lhs == rhs.",
+                argument.position,
+                "Use == for each equation, such as x^2 == 4.",
+                span=argument.span,
+            )
+        pairs.append((argument.left, argument.right))
+    return tuple(pairs)
+
+
+def _solve_variables(expression: Expr) -> tuple[SolveVariable, ...]:
+    items = (
+        expression.elements if isinstance(expression, ListLiteral) else (expression,)
+    )
+    if not items:
+        fail(
+            "Expected a variable, a declaration or a list.",
+            expression.position,
+            "Write x, real(x), or [x, real(y)].",
+            span=expression.span,
+        )
+    variables = []
+    for item in items:
+        if isinstance(item, Name):
+            variables.append(SolveVariable(item))
+        elif (
+            isinstance(item, Call)
+            and item.name in DECLARATION_WORDS
+            and not item.primes
+            and len(item.arguments) == 1
+            and isinstance(item.arguments[0], Name)
+        ):
+            variables.append(
+                SolveVariable(item.arguments[0], cast(AssumptionProperty, item.name))
+            )
+        else:
+            fail(
+                "Expected a variable, a declaration or a list.",
+                item.position,
+                "Write x, real(x), or [x, real(y)].",
+                span=item.span,
+            )
+    return tuple(variables)

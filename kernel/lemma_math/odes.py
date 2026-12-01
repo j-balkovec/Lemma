@@ -1,5 +1,6 @@
 """Explicit closed-form ODE solutions, verified by exact substitution (v0.11)."""
 
+import re
 from dataclasses import fields, is_dataclass, replace
 from typing import NoReturn, TypeVar
 
@@ -10,7 +11,7 @@ from .ast import Call, DSolve, Expr, FunctionReference, Name, Position
 from .errors import fail
 from .evaluator import Evaluator, validate_variable
 from .templates import free_names
-from .values import DomainAssumption, FunctionValue, ODESolutionValue, ScalarValue
+from .values import DomainAssumption, FunctionValue, ODEOrigin, ScalarValue
 
 MAX_CONDITIONS = 8
 MAX_ORDER = 8
@@ -29,7 +30,7 @@ _HYPERBOLIC = (sp.sinh, sp.cosh, sp.tanh, sp.coth, sp.sech, sp.csch)
 _Node = TypeVar("_Node")
 
 
-def solve_ode(statement: DSolve, evaluator: Evaluator) -> ODESolutionValue:
+def solve_ode(statement: DSolve, evaluator: Evaluator) -> FunctionValue:
     """Solve one ODE with initial conditions for an explicit verified solution."""
     name, variable, position = (
         statement.function,
@@ -140,13 +141,43 @@ def solve_ode(statement: DSolve, evaluator: Evaluator) -> ODESolutionValue:
             "Lemma represents elementary closed forms only.",
         )
     _verify(ode, unknown, solution, initial, t, position)
-    requirements = _parameter_requirements(solution, t)
-    function = FunctionValue((variable.name,), solution, requirements)
     problem = (
         sp.Eq(lhs, rhs, evaluate=False),
         *(sp.Eq(key, value, evaluate=False) for key, value in initial.items()),
     )
-    return ODESolutionValue(name.name, variable.name, problem, function)
+    solution = _fresh_constants(solution, problem, evaluator)
+    requirements = _parameter_requirements(solution, t)
+    return FunctionValue(
+        (variable.name,),
+        solution,
+        requirements,
+        origin=ODEOrigin(name.name, problem),
+    )
+
+
+def _fresh_constants(
+    solution: sp.Expr, problem: tuple[sp.Basic, ...], evaluator: Evaluator
+) -> sp.Expr:
+    """Rename generated C1, C2, ... so they never collide with user names (v0.12)."""
+    used = set().union(*(item.free_symbols for item in problem))
+    generated = sorted(
+        (
+            symbol
+            for symbol in solution.free_symbols - used
+            if re.fullmatch(r"C[0-9]+", symbol.name)
+        ),
+        key=lambda symbol: int(symbol.name[1:]),
+    )
+    taken = {symbol.name for symbol in used}
+    replacements: dict[sp.Symbol, sp.Symbol] = {}
+    index = 1
+    for symbol in generated:
+        while f"C{index}" in taken or evaluator.is_bound(f"C{index}"):
+            index += 1
+        replacements[symbol] = sp.Symbol(f"C{index}")
+        taken.add(f"C{index}")
+        index += 1
+    return solution.xreplace(replacements)
 
 
 def _is_condition(left: Expr, name: Name, variable: Name) -> bool:

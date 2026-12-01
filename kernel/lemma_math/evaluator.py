@@ -57,6 +57,7 @@ from .structured import (
     map_scalars,
     structured_call,
 )
+from .structured_indexing import exact_index, expression_span
 from .templates import calculus_parameters, protect_arguments
 from .values import (
     ArgumentValue,
@@ -71,6 +72,8 @@ from .values import (
     MathValue,
     OperandValue,
     ScalarValue,
+    SolutionPoint,
+    SolutionSetValue,
 )
 from .vocabulary import COMMAND_SPELLINGS, DECLARATION_WORDS
 
@@ -246,6 +249,9 @@ class Evaluator:
                     tuple(self.math_value(element) for element in elements)
                 )
             case Index(base, indices, _):
+                container = self.value(base)
+                if isinstance(container, (SolutionSetValue, SolutionPoint)):
+                    return self._solution_index(container, indices, node)
                 value, facts = self._math_operand(base)
                 evaluated_indices = tuple(
                     self._math_operand(index) for index in indices
@@ -272,7 +278,9 @@ class Evaluator:
                 result = self._substitute(node)
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
-        if isinstance(result, CaseSplitValue):
+        if isinstance(result, (SolutionSetValue, SolutionPoint)):
+            pass
+        elif isinstance(result, CaseSplitValue):
             for branch in result.branches:
                 _validate_math(branch.value, node.position, node.span)
         elif isinstance(result, ConditionalValue):
@@ -343,6 +351,16 @@ class Evaluator:
                 span=node.span,
             )
         return value, facts
+
+    def scalar_operand(
+        self, node: Expr
+    ) -> tuple[sp.Expr, tuple[DomainAssumption, ...]]:
+        """Require a scalar and expose its retained requirements separately."""
+        return self._scalar_operand(node)
+
+    def is_bound(self, name: str) -> bool:
+        """Whether a name has a binding in this lexical environment."""
+        return name in self._environment
 
     def _scalar_operand(
         self, node: Expr
@@ -707,14 +725,77 @@ class Evaluator:
 
         return map_scalars(value, apply)
 
+    def _solution_index(
+        self,
+        container: SolutionSetValue | SolutionPoint,
+        indices: tuple[Expr, ...],
+        node: Index,
+    ) -> BindingValue:
+        """Select a solution, or a single-variable value, by one-based position."""
+        size = (
+            len(container.points)
+            if isinstance(container, SolutionSetValue)
+            else len(container.values)
+        )
+        if len(indices) != 1:
+            fail(
+                "A solution set takes one index.",
+                node.position,
+                "Write points[1] for the first solution.",
+                span=node.span,
+            )
+        offset = exact_index(
+            self.math_value(indices[0]), size, 1, expression_span(indices[0])
+        )
+        if isinstance(container, SolutionPoint):
+            return guarded(container.values[offset], container.requirements, node)
+        point = container.points[offset]
+        if len(container.variables) == 1:
+            return guarded(point[0], container.requirements, node)
+        return SolutionPoint(container.variables, point, container.requirements)
+
     def _substitute(self, node: Substitute) -> OperandValue | CaseSplitValue:
-        local = self.with_variables(tuple(binding.target for binding in node.bindings))
+        supplied: dict[str, tuple[sp.Expr, Expr]] = {}
+        inherited: list[DomainAssumption] = []
+        explicit = {binding.target.name for binding in node.bindings}
+        for source in node.sources:
+            point = self.value(source)
+            if not isinstance(point, SolutionPoint):
+                fail(
+                    "At expects name=value bindings or one solution.",
+                    source.position,
+                    "Write bindings such as x=2, or pass one solution such as points[1].",
+                    span=source.span,
+                )
+            inherited.extend(point.requirements)
+            for variable, bound in zip(point.variables, point.values, strict=True):
+                if variable in supplied or variable in explicit:
+                    fail(
+                        "Repeated substitution target.",
+                        source.position,
+                        f"Bind {variable} once; solutions and bindings are simultaneous.",
+                        span=source.span,
+                    )
+                supplied[variable] = (bound._expression, source)
+        targets = (
+            *(binding.target for binding in node.bindings),
+            *(
+                Name(variable, origin.position)
+                for variable, (_, origin) in supplied.items()
+            ),
+        )
+        local = self.with_variables(targets)
         expression = local.value(node.expression)
         if isinstance(expression, FunctionValue):
             local.math_value(node.expression)
             raise AssertionError("math_value rejects functions")
-        replacements = {}
-        inherited: list[DomainAssumption] = []
+        if isinstance(expression, (SolutionSetValue, SolutionPoint)):
+            _without_cases(expression, node.expression)
+            raise AssertionError("solution values are rejected")
+        replacements = {
+            self.symbol_for(variable): bound
+            for variable, (bound, _) in supplied.items()
+        }
         present = cas_symbol_names(expression)
         for binding in node.bindings:
             if binding.target.name not in present:
@@ -793,6 +874,20 @@ class Evaluator:
 
 
 def _without_cases(value: BindingValue, node: Expr) -> OperandValue | FunctionValue:
+    if isinstance(value, SolutionSetValue):
+        fail(
+            "A solution set is not a mathematical value.",
+            node.position,
+            "Index it, as in points[1], and pass a solution to At(expr, points[1]).",
+            span=node.span,
+        )
+    if isinstance(value, SolutionPoint):
+        fail(
+            "A solution is a set of bindings, not a mathematical value.",
+            node.position,
+            "Substitute it with At(expr, solution), or index a coordinate such as solution[1].",
+            span=node.span,
+        )
     if isinstance(value, CaseSplitValue):
         fail(
             "This operation does not accept a case split.",

@@ -22,6 +22,8 @@ from .values import (
     MatrixValue,
     OperandValue,
     ScalarValue,
+    SolutionPoint,
+    SolutionSetValue,
     VectorValue,
 )
 
@@ -231,7 +233,9 @@ def scoped(
     value: BindingValue, symbols: Mapping[sp.Symbol, sp.Symbol], node: Expr
 ) -> BindingValue:
     """Refine copied values without rewriting functions or bound CAS variables."""
-    if not symbols or isinstance(value, (FunctionValue, CaseSplitValue)):
+    if not symbols or isinstance(
+        value, (FunctionValue, CaseSplitValue, SolutionSetValue, SolutionPoint)
+    ):
         # Case splits are rejected by every consumer except At, never refined.
         return value
     return map_operand(

@@ -12,6 +12,7 @@ from .ast import (
     Call,
     Comparison,
     Derivative,
+    DSolve,
     Expr,
     FunctionReference,
     Group,
@@ -25,6 +26,7 @@ from .ast import (
     Negative,
     OperationExpr,
     PiecewiseExpr,
+    Solve,
     Substitute,
     Summation,
     Transform,
@@ -86,7 +88,7 @@ def uses_structures(
         ):
             return True
         if isinstance(node, OperationExpr) and isinstance(
-            node.operation, VectorDerivative
+            node.operation, (VectorDerivative, Solve, DSolve)
         ):
             return True
         if isinstance(node, Call):
@@ -233,10 +235,12 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
             return _free_names(base, bound).union(
                 *(_free_names(index, bound) for index in indices)
             )
-        case Substitute(operand, bindings, _):
+        case Substitute(operand, bindings, _, _, sources):
+            # Solution sources bind names known only at run time; keep operand names.
             names = frozenset(binding.target.name for binding in bindings)
             return _free_names(operand, bound | names).union(
-                *(_free_names(binding.expression, bound) for binding in bindings)
+                *(_free_names(binding.expression, bound) for binding in bindings),
+                *(_free_names(source, bound) for source in sources),
             )
         case OperationExpr(operation, _):
             if isinstance(operation, Transform):
@@ -245,6 +249,15 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
                 return _free_names(
                     operation.expression,
                     bound | {variable.name for variable in operation.variables},
+                )
+            if isinstance(operation, (Solve, DSolve)):
+                local = _solve_locals(operation)
+                return frozenset().union(
+                    *(
+                        _free_names(side, bound | local)
+                        for pair in operation.equations
+                        for side in pair
+                    )
                 )
             names = _free_names(operation.expression, bound | {operation.variable.name})
             if isinstance(operation, Limit):
@@ -258,6 +271,12 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
                 )
             return names
     return frozenset()
+
+
+def _solve_locals(operation: Solve | DSolve) -> frozenset[str]:
+    if isinstance(operation, DSolve):
+        return frozenset({operation.function.name, operation.variable.name})
+    return frozenset(variable.name.name for variable in operation.variables)
 
 
 def free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
@@ -278,6 +297,8 @@ def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]
                 return _calculus_outputs(operation.expression, bound | local) | (
                     local - bound
                 )
+            if isinstance(operation, (Solve, DSolve)):
+                return frozenset()
             variable = operation.variable.name
             names = _calculus_outputs(operation.expression, bound | {variable})
             if (

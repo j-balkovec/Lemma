@@ -5,7 +5,7 @@ import pickle
 import pytest
 
 from lemma_math import ErrorResult, Session, ValueResult
-from lemma_math.values import FunctionValue, ODESolutionValue
+from lemma_math.values import FunctionValue
 from lemma_tooling.execution import execute
 
 
@@ -22,9 +22,9 @@ def text(session: Session, source: str) -> str:
 def test_forced_oscillator_with_initial_conditions() -> None:
     session = Session()
     result = evaluate(
-        session, "DSolve y'' + 4*y = Sin(t), y(0) = 0, y'(0) = 1 for y(t)"
+        session, "y = DSolve(y'' + 4*y == Sin(t), y(0) == 0, y'(0) == 1, y(t))"
     )
-    assert isinstance(result.value, ODESolutionValue)
+    assert isinstance(result.value, FunctionValue)
     assert result.presentation.text == "y(t) = Sin(t)/3 + Sin(2*t)/3"
     assert result.presentation.latex == (
         r"y^{\prime\prime}\left(t\right) + 4 y\left(t\right) = \sin{\left(t \right)},"
@@ -46,8 +46,8 @@ def test_explicit_prime_notation_matches_bare_notation() -> None:
 
 def test_symbolic_growth_rate_evaluated_at_half_life_needs_k_nonzero() -> None:
     session = Session()
-    assert text(session, "DSolve y' = k*y for y(t)") == "y(t) = C1*Exp(k*t)"
-    assert text(session, "y(Ln(2)/k)") == "2*C1 where k != 0"
+    assert text(session, "y = DSolve(y' == k*y, y(t))") == "y(t) = C₁*Exp(k*t)"
+    assert text(session, "y(Ln(2)/k)") == "2*C₁ where k != 0"
     assert text(session, "At(y(t), t=Ln(2)/k, C1=5)") == "10 where k != 0"
     error = session.evaluate("At(y(Ln(2)/k), k=0)")
     assert isinstance(error, ErrorResult)
@@ -57,7 +57,7 @@ def test_symbolic_growth_rate_evaluated_at_half_life_needs_k_nonzero() -> None:
 def test_parameter_denominators_become_retained_requirements() -> None:
     session = Session()
     result = evaluate(
-        session, "DSolve y'' + w^2*y = Sin(t), y(0) = 0, y'(0) = 0 for y(t)"
+        session, "y = DSolve(y'' + w^2*y == Sin(t), y(0) == 0, y'(0) == 0, y(t))"
     )
     assert result.presentation.text.endswith("where w != 1, w != 0, w != -1")
     assert text(session, "y(0)") == "0 where w != 1, w != 0, w != -1"
@@ -67,13 +67,15 @@ def test_parameter_denominators_become_retained_requirements() -> None:
     assert resonant.error.message == "Assumption violated: w != 1."
 
 
-def test_dsolve_binds_the_unknown_and_shadows_earlier_bindings() -> None:
+def test_dsolve_binds_only_through_definition() -> None:
     session = Session()
     evaluate(session, "y = 3")
     evaluate(session, "t = 4")
-    evaluate(session, "DSolve y' = 2, y(0) = 1 for y(t)")
-    assert text(session, "y(s)") == "2*s + 1"
-    assert text(session, "y(t)") == "9"
+    assert text(session, "DSolve y' = 2, y(0) = 1 for y(t)") == "y(t) = 2*t + 1"
+    assert text(session, "y") == "3"
+    evaluate(session, "g = DSolve(y' == 2, y(0) == 1, y(t))")
+    assert text(session, "g(s)") == "2*s + 1"
+    assert text(session, "g(t)") == "9"
     assert text(session, "t") == "4"
 
 
@@ -112,18 +114,18 @@ def test_erased_denominators_survive_at_and_calls() -> None:
 
 
 def test_infoview_binds_and_labels_dsolve() -> None:
-    lines = execute("DSolve y' = y, y(0) = 1 for y(t)\ny(1)")["lines"]
+    lines = execute("y = DSolve(y' == y, y(0) == 1, y(t))\ny(1)")["lines"]
     assert lines[0]["label"] == "DSOLVE → y"
     assert lines[0]["binding"]["name"] == "y"
     assert lines[0]["binding"]["kind"] == "function"
-    assert lines[0]["binding"]["text"] == "(t) -> Exp(t)"
+    assert lines[0]["binding"]["text"] == "y(t) = Exp(t)"
     assert r"y^{\prime}\left(t\right)" in lines[0]["latex"]
     assert lines[1]["text"] == "e"
 
 
 def test_solution_values_survive_snapshot_serialization() -> None:
     session = Session()
-    result = evaluate(session, "DSolve y' = k*y, y(0) = 1 for y(t)")
+    result = evaluate(session, "y = DSolve(y' == k*y, y(0) == 1, y(t))")
     restored = pickle.loads(pickle.dumps(result))
     assert restored == result
     function = session._environment["y"]

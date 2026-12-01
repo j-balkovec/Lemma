@@ -8,7 +8,7 @@ from lemma_math import (
     MathResult,
     ScalarValue,
     Session,
-    SolutionValue,
+    SolutionSetValue,
     TextResult,
     ValueResult,
 )
@@ -28,10 +28,10 @@ def test_evaluation_returns_a_typed_scalar_and_compatible_presentation() -> None
 def test_solution_values_are_structured_without_parsing_display_strings() -> None:
     result = Session().evaluate("Solve x^2 = 4 for x")
     assert isinstance(result, ValueResult)
-    assert isinstance(result.value, SolutionValue)
-    assert result.value.variable == "x"
-    assert len(result.value.solutions) == 2
-    assert all(solution.is_numeric for solution in result.value.solutions)
+    assert isinstance(result.value, SolutionSetValue)
+    assert result.value.variables == ("x",)
+    assert len(result.value.points) == 2
+    assert all(point[0].is_numeric for point in result.value.points)
     assert result.presentation.text == "x = -2, x = 2"
 
 

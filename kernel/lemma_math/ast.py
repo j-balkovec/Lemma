@@ -115,12 +115,13 @@ class Binding:
 
 @dataclass(frozen=True, slots=True)
 class Substitute:
-    """Simultaneous replacements with explicit local target names."""
+    """Simultaneous replacements from explicit bindings and solution values."""
 
     expression: Expr
     bindings: tuple[Binding, ...]
     position: Position
     span: Span | None = field(default=None, compare=False)
+    sources: tuple[Expr, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -318,16 +319,6 @@ class Summation:
 
 
 @dataclass(frozen=True, slots=True)
-class Solve:
-    """A single equation and optional target variable."""
-
-    left: Expr
-    right: Expr
-    variable: Name | None
-    position: Position
-
-
-@dataclass(frozen=True, slots=True)
 class SolveVariable:
     """A local solve variable, optionally restricted by a domain declaration."""
 
@@ -336,8 +327,8 @@ class SolveVariable:
 
 
 @dataclass(frozen=True, slots=True)
-class SolveSystem:
-    """Several equations, or declared variables, solved for exact points."""
+class Solve:
+    """Equations (each lhs == rhs) solved for listed or inferred variables."""
 
     equations: tuple[tuple[Expr, Expr], ...]
     variables: tuple[SolveVariable, ...]
@@ -346,7 +337,7 @@ class SolveSystem:
 
 @dataclass(frozen=True, slots=True)
 class DSolve:
-    """One ODE and initial conditions for an unknown function y(t)."""
+    """One ODE and initial conditions (each lhs == rhs) for an unknown y(t)."""
 
     equations: tuple[tuple[Expr, Expr], ...]
     function: Name
@@ -368,15 +359,15 @@ class VectorDerivative:
 
 TransformOperator: TypeAlias = Literal["simplify", "expand", "factor", "approx"]
 Operation: TypeAlias = (
-    Integral | Derivative | Limit | Transform | Summation | VectorDerivative
+    Integral
+    | Derivative
+    | Limit
+    | Transform
+    | Summation
+    | VectorDerivative
+    | Solve
+    | DSolve
 )
 Statement: TypeAlias = (
-    Empty
-    | Evaluate
-    | ValueDefinition
-    | FunctionDefinition
-    | Solve
-    | SolveSystem
-    | DSolve
-    | Operation
+    Empty | Evaluate | ValueDefinition | FunctionDefinition | Operation
 )

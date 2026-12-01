@@ -7,7 +7,7 @@ against an independent count of distinct complex solutions before display.
 
 from collections.abc import Iterator, Sequence
 from itertools import product
-from typing import NoReturn
+from typing import TYPE_CHECKING, NoReturn
 
 import sympy as sp
 from sympy.polys.polyerrors import (
@@ -17,10 +17,13 @@ from sympy.polys.polyerrors import (
     PolynomialError,
 )
 
-from .ast import AssumptionProperty, Position, SolveSystem
+from .assumptions import normalize
+from .ast import AssumptionProperty, Position, Solve
 from .errors import fail
-from .evaluator import Evaluator
-from .values import ScalarValue, SolutionValue, SystemSolutionValue
+from .values import DomainAssumption, ScalarValue, SolutionSetValue
+
+if TYPE_CHECKING:
+    from .evaluator import Evaluator
 
 MAX_EQUATIONS = 16
 MAX_VARIABLES = 8
@@ -28,13 +31,11 @@ MAX_SOLUTIONS = 256
 MAX_MONOMIALS = 4096
 
 
-def solve_system(
-    statement: SolveSystem, evaluator: Evaluator
-) -> SolutionValue | SystemSolutionValue:
-    """Solve a system for all exact points, or report why that is impossible."""
-    position = statement.position
-    names = tuple(variable.name for variable in statement.variables)
-    if len(statement.equations) > MAX_EQUATIONS or len(names) > MAX_VARIABLES:
+def solve_system(form: Solve, evaluator: "Evaluator") -> SolutionSetValue:
+    """Solve equations for all exact solutions, or report why that is impossible."""
+    position = form.position
+    names = tuple(variable.name for variable in form.variables)
+    if len(form.equations) > MAX_EQUATIONS or len(names) > MAX_VARIABLES:
         fail(
             f"A system is limited to {MAX_EQUATIONS} equations and {MAX_VARIABLES} variables.",
             position,
@@ -44,15 +45,35 @@ def solve_system(
         fail(
             "Repeated solve variable.",
             position,
-            "List each variable once: Solve eq1, eq2 for x, y.",
+            "List each variable once: Solve eq1, eq2 for [x, y].",
         )
-    local = evaluator.with_variables(names)
-    symbols = tuple(local.symbol_for(name.name) for name in names)
-    equations = [
-        local.expression(left) - local.expression(right)
-        for left, right in statement.equations
-    ]
-    properties = tuple(variable.property for variable in statement.variables)
+    local = evaluator.with_variables(names) if names else evaluator
+    facts: list[DomainAssumption] = []
+    equations: list[sp.Expr] = []
+    for left, right in form.equations:
+        lhs, left_facts = local.scalar_operand(left)
+        rhs, right_facts = local.scalar_operand(right)
+        facts.extend((*left_facts, *right_facts))
+        equations.append(lhs - rhs)
+    if names:
+        symbols = tuple(local.symbol_for(name.name) for name in names)
+        spellings = tuple(name.name for name in names)
+        properties = tuple(variable.property for variable in form.variables)
+    else:
+        if len(equations) != 1:
+            fail(
+                "A system needs its variables.",
+                position,
+                "Name the variables: Solve eq1, eq2 for [x, y].",
+            )
+        free = sorted(equations[0].free_symbols, key=sp.default_sort_key)
+        if len(free) != 1:
+            fail(
+                "The solve variable is ambiguous.",
+                position,
+                "Add the variable: Solve lhs = rhs for x, or Solve(lhs == rhs, x).",
+            )
+        symbols, spellings, properties = (free[0],), (str(free[0]),), (None,)
     equations = [equation for equation in equations if equation != 0]
     if not equations:
         fail(
@@ -61,32 +82,76 @@ def solve_system(
             "An identity holds for every value; write an equation that constrains the variable.",
         )
     if len(equations) == 1 and len(symbols) == 1:
-        found = sorted(sp.solve(equations[0], symbols[0]), key=sp.default_sort_key)
-        kept = [value for value in found if _satisfies(value, properties[0], position)]
-        return SolutionValue(names[0].name, tuple(ScalarValue(value) for value in kept))
-    points = _certified_points(equations, symbols, position)
-    kept_points = [
-        point
-        for point in points
-        if all(
-            _satisfies(value, prop, position)
-            for value, prop in zip(point, properties, strict=True)
+        try:
+            found = sorted(sp.solve(equations[0], symbols[0]), key=sp.default_sort_key)
+        except NotImplementedError:
+            _incomplete(position)
+        points = [
+            (value,)
+            for value in found
+            if _writable(value, position) and _satisfies(value, properties[0], position)
+        ]
+    else:
+        points = [
+            point
+            for point in _certified_points(equations, symbols, position)
+            if all(
+                _satisfies(value, prop, position)
+                for value, prop in zip(point, properties, strict=True)
+            )
+        ]
+        points.sort(
+            key=lambda point: (
+                not all(value.is_real is True for value in point),
+                sp.default_sort_key(sp.Tuple(*point)),
+            )
         )
-    ]
-    kept_points.sort(
-        key=lambda point: (
-            not all(value.is_real is True for value in point),
-            sp.default_sort_key(sp.Tuple(*point)),
+    requirements = normalize(tuple(facts), form.equations[0][0])
+    solved = {symbol.name for symbol in symbols}
+    if any(
+        {symbol.name for symbol in fact._expression.free_symbols} & solved
+        for fact in requirements
+    ):
+        fail(
+            "An equation carries a requirement on a solve variable.",
+            position,
+            "Solve the unconditional equation, then check each solution; use a declaration such as for positive(x) to restrict solutions.",
         )
+    return SolutionSetValue(
+        spellings,
+        tuple(tuple(ScalarValue(value) for value in point) for point in points),
+        requirements,
     )
-    if len(symbols) == 1:
-        return SolutionValue(
-            names[0].name, tuple(ScalarValue(point[0]) for point in kept_points)
-        )
-    return SystemSolutionValue(
-        tuple(name.name for name in names),
-        tuple(tuple(ScalarValue(value) for value in point) for point in kept_points),
+
+
+_LEMMA_FUNCTIONS = (
+    sp.exp,
+    sp.log,
+    sp.sin,
+    sp.cos,
+    sp.tan,
+    sp.asin,
+    sp.acos,
+    sp.atan,
+    sp.Abs,
+)
+
+
+def _writable(value: sp.Expr, position: Position) -> bool:
+    special = sorted(
+        {
+            type(function).__name__
+            for function in value.atoms(sp.Function)
+            if not isinstance(function, _LEMMA_FUNCTIONS)
+        }
     )
+    if special:
+        fail(
+            f"The solution needs functions Lemma cannot write ({', '.join(special)}).",
+            position,
+            "Lemma writes solutions with its own functions only.",
+        )
+    return True
 
 
 def _certified_points(

@@ -18,9 +18,9 @@ from .ast import (
     Limit,
     Name,
     Negative,
+    OperationExpr,
     Position,
     Solve,
-    SolveSystem,
     SolveVariable,
     Statement,
     Summation,
@@ -67,9 +67,9 @@ class _Parser(PrattParser):
             return Evaluate(expression)
         if self._at("Integrate"):
             return self._integral()
-        if self._at("Solve"):
+        if self._at("Solve") and not self._call_ahead(self._index + 1):
             return self._solve()
-        if self._at("DSolve"):
+        if self._at("DSolve") and not self._call_ahead(self._index + 1):
             return self._dsolve()
         if self._starts_derivative(self._index):
             return self._derivative()
@@ -298,7 +298,8 @@ class _Parser(PrattParser):
             )
         return None
 
-    def _solve(self) -> Solve | SolveSystem:
+    def _solve(self) -> Evaluate:
+        """Desugar Solve eq, ... for v into exactly one Solve(...) operation."""
         keyword = self._take()
         equations: list[tuple[Expr, Expr]] = []
         while True:
@@ -309,23 +310,29 @@ class _Parser(PrattParser):
         variables: list[SolveVariable] = []
         if self._at("for"):
             self._take()
-            variables.append(self._solve_variable())
-            while self._at(","):
-                self._take()
+            if self._at("["):
+                opening = self._take()
                 variables.append(self._solve_variable())
+                while self._at(","):
+                    self._take()
+                    variables.append(self._solve_variable())
+                self._expect(
+                    "]",
+                    f"Close the variable list opened at column {opening.position.column}.",
+                )
+            else:
+                variables.append(self._solve_variable())
+                if self._at(","):
+                    fail(
+                        "Several variables are written as a list.",
+                        self._peek().position,
+                        "Write for [x, y].",
+                    )
         self._finish()
-        if len(equations) == 1 and len(variables) <= 1:
-            if not variables or variables[0].property is None:
-                left, right = equations[0]
-                variable = variables[0].name if variables else None
-                return Solve(left, right, variable, keyword.position)
-        if not variables:
-            fail(
-                "A system needs its variables.",
-                keyword.position,
-                "Add the variables after for: Solve eq1, eq2 for x, y.",
-            )
-        return SolveSystem(tuple(equations), tuple(variables), keyword.position)
+        operation = Solve(tuple(equations), tuple(variables), keyword.position)
+        return Evaluate(
+            OperationExpr(operation, keyword.position, self._span(keyword.position))
+        )
 
     def _equation_sides(self, suggestion: str) -> tuple[Expr, Expr]:
         """Read one sugar equation written with = or, equivalently, ==."""
@@ -354,7 +361,7 @@ class _Parser(PrattParser):
             return SolveVariable(name, cast(AssumptionProperty, token.text))
         return SolveVariable(self._name(suggestion))
 
-    def _dsolve(self) -> DSolve:
+    def _dsolve(self) -> Evaluate:
         keyword = self._take()
         equations: list[tuple[Expr, Expr]] = []
         while True:
@@ -372,7 +379,10 @@ class _Parser(PrattParser):
         variable = self._name("Write the unknown with its variable: for y(t).")
         self._expect(")", "Close the variable: for y(t).")
         self._finish()
-        return DSolve(tuple(equations), function, variable, keyword.position)
+        operation = DSolve(tuple(equations), function, variable, keyword.position)
+        return Evaluate(
+            OperationExpr(operation, keyword.position, self._span(keyword.position))
+        )
 
 
 def _equation(left: Expr) -> NoReturn:

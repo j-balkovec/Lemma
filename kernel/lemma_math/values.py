@@ -266,6 +266,7 @@ class FunctionValue:
     parameters: tuple[str, ...]
     _body: sp.Expr | FunctionTemplate
     requirements: tuple[DomainAssumption, ...] = ()
+    origin: ODEOrigin | None = field(default=None, compare=False)
     kind: Literal["function"] = field(default="function", init=False)
 
     @property
@@ -279,32 +280,47 @@ class FunctionValue:
 
 
 @dataclass(frozen=True, slots=True)
-class SolutionValue:
-    """Ordered scalar solutions for one explicitly identified variable."""
+class ODEOrigin:
+    """The ODE problem a function solves, kept only for display."""
 
-    variable: str
-    solutions: tuple[ScalarValue, ...]
-    kind: Literal["solutions"] = field(default="solutions", init=False)
+    function: str
+    _problem: tuple[sp.Basic, ...]
 
 
 @dataclass(frozen=True, slots=True)
-class SystemSolutionValue:
-    """A certified complete, ordered set of exact solution points."""
+class SolutionPoint:
+    """One solution: simultaneous bindings of the solved variables."""
+
+    variables: tuple[str, ...]
+    values: tuple[ScalarValue, ...]
+    requirements: tuple[DomainAssumption, ...] = ()
+    kind: Literal["solution"] = field(default="solution", init=False)
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Free names in the bound values and requirements."""
+        return frozenset().union(
+            *(value.free_symbols for value in self.values),
+            *(fact.free_symbols for fact in self.requirements),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SolutionSetValue:
+    """An ordered, certified solution set for listed variables (v0.12)."""
 
     variables: tuple[str, ...]
     points: tuple[tuple[ScalarValue, ...], ...]
-    kind: Literal["system solutions"] = field(default="system solutions", init=False)
+    requirements: tuple[DomainAssumption, ...] = ()
+    kind: Literal["solutions"] = field(default="solutions", init=False)
 
-
-@dataclass(frozen=True, slots=True)
-class ODESolutionValue:
-    """A verified explicit solution of one ODE, with its displayed problem."""
-
-    function: str
-    variable: str
-    _problem: tuple[sp.Basic, ...]
-    solution: FunctionValue
-    kind: Literal["ode solution"] = field(default="ode solution", init=False)
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Free names in the solution values and requirements."""
+        return frozenset().union(
+            *(value.free_symbols for point in self.points for value in point),
+            *(fact.free_symbols for fact in self.requirements),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -356,10 +372,15 @@ Value: TypeAlias = (
     | ConditionalValue
     | CaseSplitValue
     | FunctionValue
-    | SolutionValue
-    | SystemSolutionValue
-    | ODESolutionValue
+    | SolutionSetValue
+    | SolutionPoint
 )
 BindingValue: TypeAlias = (
-    MathValue | BooleanValue | ConditionalValue | CaseSplitValue | FunctionValue
+    MathValue
+    | BooleanValue
+    | ConditionalValue
+    | CaseSplitValue
+    | FunctionValue
+    | SolutionSetValue
+    | SolutionPoint
 )

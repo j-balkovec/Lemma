@@ -1,18 +1,13 @@
 """Session-owned mathematical bindings and transport-independent evaluation APIs."""
 
-import sympy as sp
-
 from .ast import (
     Derivative,
-    DSolve,
     Empty,
     Evaluate,
     FunctionDefinition,
     Integral,
     Limit,
     Position,
-    Solve,
-    SolveSystem,
     Statement,
     Summation,
     Transform,
@@ -21,7 +16,6 @@ from .ast import (
 from .errors import InputError, fail
 from .evaluator import Evaluator, builtin, validate_variable
 from .forms import FORMS
-from .odes import solve_ode
 from .operations import evaluate_operation
 from .parser import parse_line
 from .rendering import render_value
@@ -33,13 +27,10 @@ from .results import (
     TextResult,
     ValueResult,
 )
-from .systems import solve_system
 from .templates import make_template, uses_structures
 from .values import (
     BindingValue,
     FunctionValue,
-    ScalarValue,
-    SolutionValue,
     Value,
 )
 from .vocabulary import STRUCTURED_NAMES
@@ -112,15 +103,6 @@ class Session:
                     evaluate_operation(statement, evaluator),
                     statement.expression.position,
                 )
-            case Solve():
-                return self._solve(statement, evaluator)
-            case DSolve():
-                solved = solve_ode(statement, evaluator)
-                result = _result(solved, statement.position)
-                self._environment[statement.function.name] = solved.solution
-                return result
-            case SolveSystem():
-                return _result(solve_system(statement, evaluator), statement.position)
         raise AssertionError(f"Unhandled statement: {statement!r}")
 
     def _define_value(
@@ -183,35 +165,6 @@ class Session:
         result = _result(value, statement.body.position, statement.target.name)
         self._environment[statement.target.name] = value
         return result
-
-    def _solve(self, statement: Solve, evaluator: Evaluator) -> ValueResult:
-        if statement.variable is not None:
-            evaluator = evaluator.with_variables((statement.variable,))
-        equation = evaluator.expression(statement.left) - evaluator.expression(
-            statement.right
-        )
-        if equation == 0:
-            fail(
-                "The equation is an identity.",
-                statement.position,
-                "An identity holds for every value; write an equation that constrains the variable.",
-            )
-        if statement.variable is None:
-            symbols = sorted(equation.free_symbols, key=sp.default_sort_key)
-            if len(symbols) != 1:
-                fail(
-                    "The solve variable is ambiguous.",
-                    statement.position,
-                    "Add for x to choose a variable: solve lhs = rhs for x.",
-                )
-            symbol = symbols[0]
-        else:
-            symbol = sp.Symbol(statement.variable.name)
-        solutions = tuple(
-            ScalarValue(solution)
-            for solution in sorted(sp.solve(equation, symbol), key=sp.default_sort_key)
-        )
-        return _result(SolutionValue(str(symbol), solutions), statement.position)
 
 
 def _result(value: Value, position: Position, name: str | None = None) -> ValueResult:

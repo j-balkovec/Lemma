@@ -3,7 +3,7 @@
 import pytest
 
 from lemma_math import ErrorResult, Session, ValueResult
-from lemma_math.values import SystemSolutionValue
+from lemma_math.values import SolutionSetValue
 
 
 def solve(source: str) -> ValueResult | ErrorResult:
@@ -20,46 +20,46 @@ CRITICAL = "f(x, y) = x^3 - 3*x*y + y^3\nfx = Diff(f(x, y), x)\nfy = Diff(f(x, y
 
 
 def test_motivating_system_returns_every_exact_critical_point() -> None:
-    result = solve(CRITICAL + "Solve fx = 0, fy = 0 for x, y")
+    result = solve(CRITICAL + "Solve fx = 0, fy = 0 for [x, y]")
     assert isinstance(result, ValueResult)
-    assert isinstance(result.value, SystemSolutionValue)
+    assert isinstance(result.value, SolutionSetValue)
     assert result.presentation.text == (
-        "(x, y) = (0, 0), (1, 1), "
-        "(-1/2 - Sqrt(3)*i/2, -1/2 + Sqrt(3)*i/2), "
-        "(-1/2 + Sqrt(3)*i/2, -1/2 - Sqrt(3)*i/2)"
+        "{x = 0, y = 0}, {x = 1, y = 1}, "
+        "{x = -1/2 - Sqrt(3)*i/2, y = -1/2 + Sqrt(3)*i/2}, "
+        "{x = -1/2 + Sqrt(3)*i/2, y = -1/2 - Sqrt(3)*i/2}"
     )
     assert result.presentation.latex.startswith(
-        r"\left(x, y\right) = \left(0, 0\right),\quad \left(1, 1\right)"
+        r"\left\{x = 0, y = 0\right\},\quad \left\{x = 1, y = 1\right\}"
     )
 
 
 def test_real_declarations_keep_only_real_points() -> None:
-    result = solve(CRITICAL + "Solve fx = 0, fy = 0 for real(x), real(y)")
+    result = solve(CRITICAL + "Solve fx = 0, fy = 0 for [real(x), real(y)]")
     assert isinstance(result, ValueResult)
-    assert result.presentation.text == "(x, y) = (0, 0), (1, 1)"
+    assert result.presentation.text == "{x = 0, y = 0}, {x = 1, y = 1}"
 
 
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Solve x + y = 1, x - y = 0 for x, y", "(x, y) = (1/2, 1/2)"),
-        ("Solve x + y = 1, x + y = 2 for x, y", "no solution"),
-        ("Solve 1/x = 1, y = 2 for x, y", "(x, y) = (1, 2)"),
-        ("Solve (x^2 - 1)/(x - 1) = 0, y = x for x, y", "(x, y) = (-1, -1)"),
+        ("Solve x + y = 1, x - y = 0 for [x, y]", "{x = 1/2, y = 1/2}"),
+        ("Solve x + y = 1, x + y = 2 for [x, y]", "no solution"),
+        ("Solve 1/x = 1, y = 2 for [x, y]", "{x = 1, y = 2}"),
+        ("Solve (x^2 - 1)/(x - 1) = 0, y = x for [x, y]", "{x = -1, y = -1}"),
         ("Solve x^2 = 4, x^2 = 4 for x", "x = -2, x = 2"),
         (
-            "Solve x^2 = 2, y^2 = x for real(x), real(y)",
-            "(x, y) = (Sqrt(2), -2^(1/4)), (Sqrt(2), 2^(1/4))",
+            "Solve x^2 = 2, y^2 = x for [real(x), real(y)]",
+            "{x = Sqrt(2), y = -2^(1/4)}, {x = Sqrt(2), y = 2^(1/4)}",
         ),
         (
-            "Solve x^2 + y^2 = 1, x = y for real(x), positive(y)",
-            "(x, y) = (Sqrt(2)/2, Sqrt(2)/2)",
+            "Solve x^2 + y^2 = 1, x = y for [real(x), positive(y)]",
+            "{x = Sqrt(2)/2, y = Sqrt(2)/2}",
         ),
         (
-            "Solve x^2 = 1, y = 2*x, z = x + y for x, y, z",
-            "(x, y, z) = (-1, -2, -3), (1, 2, 3)",
+            "Solve x^2 = 1, y = 2*x, z = x + y for [x, y, z]",
+            "{x = -1, y = -2, z = -3}, {x = 1, y = 2, z = 3}",
         ),
-        ("x = 7\nSolve x + y = 3, x - y = 1 for x, y", "(x, y) = (2, 1)"),
+        ("x = 7\nSolve x + y = 3, x - y = 1 for [x, y]", "{x = 2, y = 1}"),
     ],
 )
 def test_linear_rational_and_inconsistent_systems(source: str, expected: str) -> None:
@@ -71,17 +71,17 @@ def test_linear_rational_and_inconsistent_systems(source: str, expected: str) ->
 @pytest.mark.parametrize(
     ("source", "message"),
     [
-        ("Solve x^5 - x - 1 = 0, y = x for x, y", "every solution exactly"),
-        ("Solve x + y = 1 for x, y", "infinitely many"),
-        ("Solve 1/x = y, x*y = 1 for x, y", "infinitely many"),
-        ("Solve x + y = a, x - y = 0 for x, y", "parameters"),
-        ("Solve Sin(x) = 0, y = x for x, y", "polynomial or rational"),
-        ("Solve Sqrt(2)*x = 1, y = x for x, y", "polynomial or rational"),
-        ("Solve x = Approx(1/2), y = x for x, y", "exact coefficients"),
+        ("Solve x^5 - x - 1 = 0, y = x for [x, y]", "every solution exactly"),
+        ("Solve x + y = 1 for [x, y]", "infinitely many"),
+        ("Solve 1/x = y, x*y = 1 for [x, y]", "infinitely many"),
+        ("Solve x + y = a, x - y = 0 for [x, y]", "parameters"),
+        ("Solve Sin(x) = 0, y = x for [x, y]", "polynomial or rational"),
+        ("Solve Sqrt(2)*x = 1, y = x for [x, y]", "polynomial or rational"),
+        ("Solve x = Approx(1/2), y = x for [x, y]", "exact coefficients"),
         ("Solve x = 1, y = 2", "needs its variables"),
-        ("Solve x = 1, y = 2 for x, x", "Repeated"),
-        ("Solve x = x, y = y for x, y", "identity"),
-        ("Solve x = 1, y = 2 for x, 2", "variable"),
+        ("Solve x = 1, y = 2 for [x, x]", "Repeated"),
+        ("Solve x = x, y = y for [x, y]", "identity"),
+        ("Solve x = 1, y = 2 for x, y", "written as a list"),
     ],
 )
 def test_unsolvable_systems_are_located_errors(source: str, message: str) -> None:

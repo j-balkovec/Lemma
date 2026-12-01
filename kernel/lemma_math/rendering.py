@@ -1,5 +1,7 @@
 """Derive presentation snapshots from mathematical values."""
 
+import re
+
 import sympy as sp
 from sympy.printing.str import StrPrinter
 
@@ -42,10 +44,9 @@ from .values import (
     FunctionValue,
     ListValue,
     MatrixValue,
-    ODESolutionValue,
     ScalarValue,
-    SolutionValue,
-    SystemSolutionValue,
+    SolutionPoint,
+    SolutionSetValue,
     Value,
     VectorValue,
 )
@@ -79,6 +80,13 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
             + str(self.stringify(expr.args, ", "))
             + ")"
         )
+
+    def _print_Symbol(self, expr: sp.Expr) -> str:
+        name = str(super()._print_Symbol(expr))
+        if re.fullmatch(r"C[0-9]+", name):
+            # Integration constants display as C₁; C₁ lexes back to C1.
+            return "C" + name[1:].translate(_SUBSCRIPTS)
+        return name
 
     def _print_Exp1(self, expr: sp.Expr) -> str:
         return "e"
@@ -313,11 +321,19 @@ def render_value(
             if name is not None:
                 return MathResult(f"{name} = {text}", f"{_name(name)} = {latex}")
             return MathResult(text, latex)
-        case ODESolutionValue(function, variable, problem, solution):
-            answer = render_value(solution, position, function)
+        case FunctionValue(parameters, body, requirements, origin) if (
+            origin is not None
+        ):
+            answer = render_value(
+                FunctionValue(parameters, body, requirements),
+                position,
+                name or origin.function,
+            )
             return MathResult(
                 answer.text,
-                r",\quad ".join(_ode_latex(item, function) for item in problem)
+                r",\quad ".join(
+                    _ode_latex(item, origin.function) for item in origin._problem
+                )
                 + r" \;\Longrightarrow\; "
                 + answer.latex,
             )
@@ -358,38 +374,68 @@ def render_value(
                 f"({arguments}) -> {_text(body)}",
                 rf"\left({latex_arguments}\right) \mapsto {sp.latex(body)}",
             )
-        case SystemSolutionValue(variables, points):
+        case SolutionPoint(variables, values, requirements):
+            rendered_values = tuple(render_value(item, position) for item in values)
+            text = (
+                "{"
+                + ", ".join(
+                    f"{variable} = {item.text}"
+                    for variable, item in zip(variables, rendered_values, strict=True)
+                )
+                + "}"
+            )
+            latex = (
+                r"\left\{"
+                + ", ".join(
+                    f"{_name(variable)} = {item.latex}"
+                    for variable, item in zip(variables, rendered_values, strict=True)
+                )
+                + r"\right\}"
+            )
+            return _labeled(text, latex, requirements, name)
+        case SolutionSetValue(variables, points, requirements):
             if not points:
-                return MathResult("no solution", r"\text{no solution}")
-            rendered_points = tuple(
-                tuple(render_value(coordinate, position) for coordinate in point)
+                return _labeled(
+                    "no solution", r"\text{no solution}", requirements, name
+                )
+            if len(variables) == 1:
+                rendered = tuple(render_value(point[0], position) for point in points)
+                return _labeled(
+                    ", ".join(f"{variables[0]} = {item.text}" for item in rendered),
+                    r", \quad ".join(
+                        f"{_name(variables[0])} = {item.latex}" for item in rendered
+                    ),
+                    requirements,
+                    name,
+                )
+            parts = tuple(
+                render_value(SolutionPoint(variables, point), position)
                 for point in points
             )
-            return MathResult(
-                f"({', '.join(variables)}) = "
-                + ", ".join(
-                    "(" + ", ".join(item.text for item in point) + ")"
-                    for point in rendered_points
-                ),
-                r"\left("
-                + ", ".join(_name(variable) for variable in variables)
-                + r"\right) = "
-                + r",\quad ".join(
-                    r"\left(" + ", ".join(item.latex for item in point) + r"\right)"
-                    for point in rendered_points
-                ),
-            )
-        case SolutionValue(variable, solutions):
-            if not solutions:
-                return MathResult("no solution", r"\text{no solution}")
-            rendered = tuple(render_value(solution, position) for solution in solutions)
-            return MathResult(
-                ", ".join(f"{variable} = {result.text}" for result in rendered),
-                r", \quad ".join(
-                    f"{_name(variable)} = {result.latex}" for result in rendered
-                ),
+            return _labeled(
+                ", ".join(part.text for part in parts),
+                r",\quad ".join(part.latex for part in parts),
+                requirements,
+                name,
             )
     raise AssertionError(f"Unhandled value: {value!r}")
+
+
+def _labeled(
+    text: str,
+    latex: str,
+    requirements: tuple[DomainAssumption, ...],
+    name: str | None,
+) -> MathResult:
+    """Label a display that already contains = with name: instead of name =."""
+    if requirements:
+        text += " where " + ", ".join(fact.text for fact in requirements)
+        latex += r"\quad\text{where } " + ", ".join(
+            _fact_latex(fact) for fact in requirements
+        )
+    if name is None:
+        return MathResult(text, latex)
+    return MathResult(f"{name}: {text}", rf"{_name(name)}\colon\ {latex}")
 
 
 def _ode_latex(expression: sp.Basic, function: str) -> str:

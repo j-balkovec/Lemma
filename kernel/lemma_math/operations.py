@@ -9,9 +9,11 @@ import sympy as sp
 from .assumptions import guarded, split
 from .ast import (
     Derivative,
+    DSolve,
     Integral,
     Limit,
     Operation,
+    Solve,
     Summation,
     Transform,
     VectorDerivative,
@@ -24,10 +26,12 @@ from .values import (
     CaseSplitValue,
     ConditionalValue,
     DomainAssumption,
+    FunctionValue,
     ListValue,
     MatrixValue,
     OperandValue,
     ScalarValue,
+    SolutionSetValue,
     VectorValue,
 )
 
@@ -37,7 +41,7 @@ if TYPE_CHECKING:
 
 def evaluate_operation(
     statement: Operation, evaluator: Evaluator
-) -> OperandValue | CaseSplitValue:
+) -> OperandValue | CaseSplitValue | SolutionSetValue | FunctionValue:
     """Map a scalar mathematical operation over leaves, retaining kind and shape."""
     if isinstance(statement, Transform):
         expression, facts = evaluator._math_operand(statement.expression)
@@ -53,6 +57,14 @@ def evaluate_operation(
         )
     if isinstance(statement, VectorDerivative):
         return _vector_derivative(statement, evaluator)
+    if isinstance(statement, Solve):
+        from .systems import solve_system
+
+        return solve_system(statement, evaluator)
+    if isinstance(statement, DSolve):
+        from .odes import solve_ode
+
+        return solve_ode(statement, evaluator)
     local = evaluator.with_variables((statement.variable,))
     expression = local.math_value(statement.expression)
     variable = local.symbol_for(statement.variable.name)

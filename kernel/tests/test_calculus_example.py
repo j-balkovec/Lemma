@@ -12,10 +12,11 @@ EXPECTED = {
     5: "fx = 3*x^2 - 3*y",
     6: "fy = -3*x + 3*y^2",
     8: (
-        "(x, y) = (0, 0), (1, 1), (-1/2 - Sqrt(3)*i/2, -1/2 + Sqrt(3)*i/2), "
-        "(-1/2 + Sqrt(3)*i/2, -1/2 - Sqrt(3)*i/2)"
+        "{x = 0, y = 0}, {x = 1, y = 1}, "
+        "{x = -1/2 - Sqrt(3)*i/2, y = -1/2 + Sqrt(3)*i/2}, "
+        "{x = -1/2 + Sqrt(3)*i/2, y = -1/2 - Sqrt(3)*i/2}"
     ),
-    9: "(x, y) = (0, 0), (1, 1)",
+    9: "{x = 0, y = 0}, {x = 1, y = 1}",
     10: "H = Matrix([[6*x, -3], [-3, 6*y]])",
     11: "H00 = Matrix([[0, -3], [-3, 0]])",
     12: "H11 = Matrix([[6, -3], [-3, 6]])",
@@ -29,8 +30,8 @@ EXPECTED = {
     26: "y(t) = Sin(t)/3 + Sin(2*t)/3",
     27: "Sin(t)",
     28: "1",
-    31: "y(t) = C1*Exp(k*t)",
-    32: "2*C1 where k != 0",
+    31: "g(t) = C₁*Exp(k*t)",
+    32: "2*C₁ where k != 0",
     35: "I = 1/a where a > 0 (diverges for a <= 0)",
     36: "1/2",
     37: "1/a where positive(a)",
@@ -60,7 +61,7 @@ def test_calculus_program_renders_in_the_infoview() -> None:
     assert lines[26]["latex"].startswith(
         r"y^{\prime\prime}\left(t\right) + 4 y\left(t\right) = \sin{\left(t \right)}"
     )
-    assert lines[31]["binding"]["name"] == "y"
+    assert lines[31]["binding"]["name"] == "g"
     assert lines[10]["label"] == "HESSIAN → H"
     assert lines[8]["label"] == "SOLVE"
     assert lines[17]["label"] == "EIGENVALUES"

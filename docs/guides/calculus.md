@@ -16,7 +16,7 @@ first. Declaring the variables real keeps only the real points.
 f(x, y) = x^3 - 3*x*y + y^3 # => f(x, y) = x^3 - 3*x*y + y^3
 fx = Diff(f(x, y), x) # => fx = 3*x^2 - 3*y
 fy = Diff(f(x, y), y) # => fy = -3*x + 3*y^2
-Solve fx = 0, fy = 0 for real(x), real(y) # => (x, y) = (0, 0), (1, 1)
+Solve fx = 0, fy = 0 for [real(x), real(y)] # => {x = 0, y = 0}, {x = 1, y = 1}
 H = Hessian(f(x, y), [x, y]) # => H = Matrix([[6*x, -3], [-3, 6*y]])
 Det(At(H, x=0, y=0)) < 0 # => true
 Eigenvalues(At(H, x=1, y=1)) # => λ₁ = 3, λ₂ = 9
@@ -41,7 +41,7 @@ Initial conditions follow the equation; the Infoview shows the problem in
 prime notation next to the solution.
 
 ```lemma
-DSolve y'' + 4*y = Sin(t), y(0) = 0, y'(0) = 1 for y(t) # => y(t) = Sin(t)/3 + Sin(2*t)/3
+y = DSolve(y'' + 4*y == Sin(t), y(0) == 0, y'(0) == 1, y(t)) # => y(t) = Sin(t)/3 + Sin(2*t)/3
 y'(0) # => 1
 ```
 
@@ -49,8 +49,8 @@ Symbolic parameters stay symbolic. Evaluating at a point with a denominator
 records that the denominator must be nonzero, even when it cancels:
 
 ```lemma
-DSolve y' = k*y for y(t) # => y(t) = C1*Exp(k*t)
-y(Ln(2)/k) # => 2*C1 where k != 0
+g = DSolve(g' == k*g, g(t)) # => g(t) = C₁*Exp(k*t)
+g(Ln(2)/k) # => 2*C₁ where k != 0
 ```
 
 ## Improper integrals

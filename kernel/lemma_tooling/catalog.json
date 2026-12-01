@@ -117,7 +117,7 @@
       "x",
       "..."
     ],
-    "description": "Differentiate with local scalar variables, in order; a positive integer literal after a variable is its order, as in Diff(f, x, 2, y).",
+    "description": "Differentiate with local scalar variables, in order; a positive integer literal after a variable is its order, and [x, y] lists variables, as in Diff(f, x, 2, y).",
     "snippet": "Diff(${1:expr}, ${2:x})",
     "kind": "function"
   },
@@ -580,18 +580,18 @@
   },
   {
     "name": "Solve",
-    "signature": "Solve lhs = rhs, ... for x, ...",
+    "signature": "Solve(eq, ..., [x, y])",
     "parameters": [],
-    "description": "Solve one equation, or a polynomial system for all exact points; declarations such as real(x) keep matching solutions.",
-    "snippet": "Solve ${1:x^2} = ${2:4} for ${3:x}",
+    "description": "Solve == equations for a solution set; points[1] is a solution for At(expr, points[1]). Statement sugar: Solve eq1, eq2 for [x, y].",
+    "snippet": "Solve(${1:x^2 == 4}, ${2:x})",
     "kind": "keyword"
   },
   {
     "name": "DSolve",
-    "signature": "DSolve ode, y(a) = b, ... for y(t)",
+    "signature": "DSolve(ode, y(a) == b, ..., y(t))",
     "parameters": [],
-    "description": "Solve one linear ODE exactly with optional initial conditions, verified by substitution, and bind y as the solution function.",
-    "snippet": "DSolve ${1:y' = k*y}, ${2:y(0) = 1} for ${3:y}(${4:t})",
+    "description": "Solve one linear ODE exactly; returns a function, bind it with y = DSolve(...). Statement sugar: DSolve ode, y(0) = 1 for y(t).",
+    "snippet": "DSolve(${1:y' == k*y}, ${2:y(0) == 1}, ${3:y}(${4:t}))",
     "kind": "keyword"
   },
   {
@@ -620,10 +620,10 @@
   },
   {
     "name": "for",
-    "signature": "for x, y",
+    "signature": "for [x, y]",
     "parameters": [],
-    "description": "Choose the variables in a solve command; declarations such as real(x) restrict solutions.",
-    "snippet": "for ${1:x}",
+    "description": "Choose the variables in a Solve statement: x, real(x) or a list [x, real(y)].",
+    "snippet": "for [${1:x}, ${2:y}]",
     "kind": "keyword"
   },
   {

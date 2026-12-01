@@ -99,8 +99,13 @@ Approx(1/2) # => Approx(0.5)
 
 <!-- catalog: Solve -->
 
-**Signature:** `Solve lhs = rhs, ... for x, ...`. **Category:** keyword.
+**Signature:** `Solve(eq, ..., [x, y])`. **Category:** keyword.
 
+Call form `Solve(eq1, eq2, [x, y])` with `==` equations, or statement sugar
+`Solve eq1, eq2 for [x, y]` with `=` or `==`; both evaluate the same call and
+neither binds a name. The result is a solution set: `points = Solve(...)`,
+`points[1]` is a solution and `At(expr, points[1])` substitutes it; a
+single-variable set indexes to values. Several variables are always a list.
 Solve one equation over the default complex domain, or a system of polynomial
 or rational equations with rational coefficients for all exact solution points.
 System results are certified complete; infinitely many solutions, roots without
@@ -114,17 +119,21 @@ variable list keep only solutions with that property.
 
 ```lemma
 Solve x^2=4 for x # => x = -2, x = 2
-Solve x + y = 1, x - y = 0 for x, y # => (x, y) = (1/2, 1/2)
-Solve 3*x^2 = 3*y, 3*y^2 = 3*x for real(x), real(y) # => (x, y) = (0, 0), (1, 1)
+Solve x + y = 1, x - y = 0 for [x, y] # => {x = 1/2, y = 1/2}
+Solve 3*x^2 = 3*y, 3*y^2 = 3*x for [real(x), real(y)] # => {x = 0, y = 0}, {x = 1, y = 1}
+points = Solve(x^2 + y^2 == 2, x == y, [x, y]) # => points: {x = -1, y = -1}, {x = 1, y = 1}
+At(x*y + 1, points[2]) # => 2
+roots = Solve(x^2 == 4, x) # => roots: x = -2, x = 2
+roots[1] # => -2
 ```
 
 ## `for`
 
 <!-- catalog: for -->
 
-**Signature:** `for x, y`. **Category:** keyword.
+**Signature:** `for [x, y]`. **Category:** keyword.
 
-Choose the variables in a solve command. Only in a solve statement; each target is a bare name or a declaration such as `real(x)`.
+Choose the variables in a solve statement: one bare name, one declaration such as `real(x)`, or a bracketed list `[x, real(y)]`.
 
 **Backing:** SymPy symbolic transforms and solve, with Lemma-owned form and scope checks.
 

@@ -293,10 +293,10 @@ class PrattParser:
                 return self._substitution(token, opening)
             arguments: list[Expr] = []
             if not self._at(")"):
-                arguments.append(self._expression())
+                arguments.append(self._call_argument())
                 while self._at(","):
                     self._take()
-                    arguments.append(self._expression())
+                    arguments.append(self._call_argument())
             closing = self._expect(
                 ")", f"Close the call opened at column {opening.position.column}."
             )
@@ -315,6 +315,16 @@ class PrattParser:
                 token.text, primes, token.position, self._span(token.position)
             )
         return Name(token.text, token.position, self._span(token.position))
+
+    def _call_argument(self) -> Expr:
+        argument = self._expression()
+        if self._at("="):
+            fail(
+                "Inside a call, an equation is written with ==.",
+                self._peek().position,
+                "Write lhs == rhs, as in Solve(x^2 == 4, x); = only binds names in definitions and At.",
+            )
+        return argument
 
     def _list_literal(self, opening: Token) -> ListLiteral:
         elements: list[Expr] = []
@@ -376,8 +386,23 @@ class PrattParser:
         expression = self._expression()
         self._expect(",", "Add at least one binding: At(expr,x=value).")
         bindings: list[Binding] = []
+        sources: list[Expr] = []
         targets: set[str] = set()
         while True:
+            following = self._tokens[min(self._index + 1, self._stop)]
+            if not (self._peek().kind == "name" and following.text == "="):
+                source = self._expression()
+                if self._at("="):
+                    fail(
+                        "Expected a variable name.",
+                        source.position,
+                        "Write a target name in each binding: At(expr,x=value).",
+                    )
+                sources.append(source)
+                if not self._at(","):
+                    break
+                self._take()
+                continue
             target = self._name(
                 "Write a target name in each binding: At(expr,x=value)."
             )
@@ -397,7 +422,11 @@ class PrattParser:
             ")", f"Close the substitution opened at column {opening.position.column}."
         )
         return Substitute(
-            expression, tuple(bindings), token.position, self._span(token.position)
+            expression,
+            tuple(bindings),
+            token.position,
+            self._span(token.position),
+            tuple(sources),
         )
 
 

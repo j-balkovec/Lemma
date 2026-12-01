@@ -10,8 +10,8 @@ from lemma_math import ErrorResult, Session, ValueResult
     [
         ("Solve x^2 = 4 for x", "Solve x^2 == 4 for x"),
         (
-            "Solve x + y = 1, x - y = 0 for x, y",
-            "Solve x + y == 1, x - y == 0 for x, y",
+            "Solve x + y = 1, x - y = 0 for [x, y]",
+            "Solve x + y == 1, x - y == 0 for [x, y]",
         ),
         ("DSolve y' = y, y(0) = 1 for y(t)", "DSolve y' == y, y(0) == 1 for y(t)"),
     ],
@@ -25,7 +25,7 @@ def test_statement_sugar_reads_equals_as_relation(sugar: str, relation: str) -> 
 def test_comparisons_are_relations_and_inequalities_are_not_equations() -> None:
     result = Session().evaluate("x^2 == 4")
     assert isinstance(result, ValueResult) and result.presentation.text == "x^2 == 4"
-    for source in ("Solve x > 1 for x", "Solve x != 1, y = 2 for x, y"):
+    for source in ("Solve x > 1 for x", "Solve x != 1, y = 2 for [x, y]"):
         error = Session().evaluate(source)
         assert isinstance(error, ErrorResult)
         assert error.error.message == "An equation needs = or ==."

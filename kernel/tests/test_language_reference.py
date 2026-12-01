@@ -89,7 +89,7 @@ def examples() -> list[tuple[str, str]]:
         ROOT / "README.md",
         *REFERENCE.glob("*.md"),
         *(ROOT / "docs/guides").glob("*.md"),
-        ROOT / "docs/specs/v0.11.md",
+        ROOT / "docs/specs/v0.12.md",
     ]
     return [
         (f"{path.relative_to(ROOT)}:{number}", block)
