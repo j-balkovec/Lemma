@@ -87,14 +87,14 @@ def test_column_space_rejects_bad_or_parameter_dependent_inputs(source: str) -> 
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Eigenvalues(Matrix([[2,0],[0,2]]))", "λ = 2 (multiplicity 2)"),
+        ("Eigenvalues(Matrix([[2,0],[0,2]]))", "λ₁ = 2 (multiplicity 2)"),
         (
             "Eigenvalues(Matrix([[1,0],[0,2]]))",
-            "λ = 1 (multiplicity 1), λ = 2 (multiplicity 1)",
+            "λ₁ = 1, λ₂ = 2",
         ),
         (
             "Eigenvalues(Matrix([[0,-1],[1,0]]))",
-            "λ = -i (multiplicity 1), λ = i (multiplicity 1)",
+            "λ₁ = -i, λ₂ = i",
         ),
     ],
 )
@@ -172,12 +172,11 @@ def test_eigenvalues_labels_preserve_indexing_and_latex() -> None:
     session = Session()
     result = session.evaluate("ev=Eigenvalues(Matrix([[2,1],[1,2]]))")
     assert isinstance(result, ValueResult), result
-    assert (
-        result.presentation.text
-        == "ev = λ = 1 (multiplicity 1), λ = 3 (multiplicity 1)"
-    )
-    assert r"\lambda = 1" in result.presentation.latex
-    assert r"\text{multiplicity }1" in result.presentation.latex
+    assert result.presentation.text == "ev = λ₁ = 1, λ₂ = 3"
+    assert result.presentation.latex == r"ev = \lambda_{1} = 1,\quad \lambda_{2} = 3"
+    repeated = session.evaluate("Eigenvalues(Matrix([[2,0],[0,2]]))")
+    assert isinstance(repeated, ValueResult)
+    assert repeated.presentation.latex == (r"\lambda_{1} = 2\ (\text{multiplicity } 2)")
     first = session.eval_line("ev[1][1]")
     assert isinstance(first, MathResult)
     assert first.text == "1"

@@ -19,7 +19,7 @@ fy = Diff(f(x, y), y) # => fy = -3*x + 3*y^2
 Solve fx = 0, fy = 0 for real(x), real(y) # => (x, y) = (0, 0), (1, 1)
 H = Hessian(f(x, y), [x, y]) # => H = Matrix([[6*x, -3], [-3, 6*y]])
 Det(At(H, x=0, y=0)) < 0 # => true
-Eigenvalues(At(H, x=1, y=1)) # => λ = 3 (multiplicity 1), λ = 9 (multiplicity 1)
+Eigenvalues(At(H, x=1, y=1)) # => λ₁ = 3, λ₂ = 9
 ```
 
 The negative determinant makes `(0, 0)` a saddle; positive eigenvalues make

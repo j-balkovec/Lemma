@@ -143,6 +143,9 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
         return "Piecewise(" + ", ".join(args) + ")"
 
 
+_SUBSCRIPTS = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+
+
 def _text(expression: sp.Basic) -> str:
     return str(_LemmaPrinter().doprint(_readable_binders(expression)))
 
@@ -252,14 +255,21 @@ def render_value(
                 eigenvalue = render_value(item.items[0], position)
                 multiplicity = render_value(item.items[1], position)
                 pairs.append((eigenvalue, multiplicity))
+            # Simple eigenvalues are the norm; only repeated ones show a count.
             return _container(
                 ", ".join(
-                    f"λ = {value.text} (multiplicity {count.text})"
-                    for value, count in pairs
+                    f"λ{str(index).translate(_SUBSCRIPTS)} = {value.text}"
+                    + ("" if count.text == "1" else f" (multiplicity {count.text})")
+                    for index, (value, count) in enumerate(pairs, 1)
                 ),
                 r",\quad ".join(
-                    rf"\lambda = {value.latex}\; (\text{{multiplicity }}{count.latex})"
-                    for value, count in pairs
+                    rf"\lambda_{{{index}}} = {value.latex}"
+                    + (
+                        ""
+                        if count.text == "1"
+                        else rf"\ (\text{{multiplicity }} {count.latex})"
+                    )
+                    for index, (value, count) in enumerate(pairs, 1)
                 ),
                 name,
             )

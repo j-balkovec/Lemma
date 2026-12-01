@@ -54,7 +54,11 @@ def operation_label(statement: Statement | None) -> str:
     if isinstance(node, (FunctionReference, Call)) and node.primes:
         label = "DERIVATIVE"
     elif isinstance(node, Call):
-        label = {"Linsolve": "LINEAR SOLVE"}.get(node.name)
+        label = {
+            "Linsolve": "LINEAR SOLVE",
+            "Eigenvalues": "EIGENVALUES",
+            "Eigenvectors": "EIGENVECTORS",
+        }.get(node.name)
     elif isinstance(node, VectorDerivative):
         label = node.kind.upper()
     elif isinstance(node, Transform):

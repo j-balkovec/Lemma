@@ -21,8 +21,8 @@ EXPECTED = {
     12: "H11 = Matrix([[6, -3], [-3, 6]])",
     14: "true",
     15: "true",
-    17: "λ = -3 (multiplicity 1), λ = 3 (multiplicity 1)",
-    18: "λ = 3 (multiplicity 1), λ = 9 (multiplicity 1)",
+    17: "λ₁ = -3, λ₂ = 3",
+    18: "λ₁ = 3, λ₂ = 9",
     21: "Vector([3*x^2 - 3*y, -3*x + 3*y^2])",
     22: "F(x, y) = Vector([x^2*y, Sin(x*y)])",
     23: "Matrix([[2*x*y, x^2], [y*Cos(x*y), x*Cos(x*y)]])",
@@ -63,4 +63,5 @@ def test_calculus_program_renders_in_the_infoview() -> None:
     assert lines[31]["binding"]["name"] == "y"
     assert lines[10]["label"] == "HESSIAN → H"
     assert lines[8]["label"] == "SOLVE"
+    assert lines[17]["label"] == "EIGENVALUES"
     assert r"\text{diverges for}" in lines[35]["latex"]
