@@ -123,6 +123,13 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
     def _print_Not(self, expr: sp.Basic) -> str:
         return f"not ({self._print(expr.args[0])})"
 
+    def _print_Derivative(self, expr: sp.Basic) -> str:
+        variables = ", ".join(
+            self._print(variable) + (f", {count}" if count != 1 else "")
+            for variable, count in expr.variable_count
+        )
+        return f"Diff({self._print(expr.expr)}, {variables})"
+
     def _print_Integral(self, expr: sp.Basic) -> str:
         return self._bound_form("Integrate", expr)
 
@@ -195,6 +202,10 @@ def condition_text(condition: sp.Basic) -> str:
 def _fact_latex(fact: DomainAssumption) -> str:
     if fact.property == "nonzero":
         return str(sp.latex(sp.Ne(*fact._nonzero_sides(), evaluate=False)))
+    if fact.property == "positive":
+        return rf"{sp.latex(fact._expression)} > 0"
+    if fact.property == "negative":
+        return rf"{sp.latex(fact._expression)} < 0"
     if fact.property != "predicate":
         return rf"\operatorname{{{fact.property}}}\left({sp.latex(fact._expression)}\right)"
     latex = str(sp.latex(fact._expression))
@@ -219,7 +230,7 @@ def render_value(
             latex = ", ".join(_fact_latex(fact) for fact in facts)
             condition_latex = (
                 rf"\begin{{gathered}}{payload_presentation.latex}\\"
-                rf"\text{{valid for }} {latex}\end{{gathered}}"
+                rf"\text{{where }} {latex}\end{{gathered}}"
                 if isinstance(payload, (VectorValue, MatrixValue))
                 else rf"{payload_presentation.latex}\quad\text{{where }} {latex}"
             )

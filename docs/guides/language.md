@@ -67,10 +67,10 @@ in its result:
 
 ```lemma
 Piecewise(2, x>0, 0) # => Piecewise(2, x > 0, 0)
-Assuming(Sqrt(x^2), positive(x)) # => x where positive(x)
+Assuming(Sqrt(x^2), positive(x)) # => x where x > 0
 ```
 
-The second expression returns `x where positive(x)`. Supported declarations
+The second expression returns `x where x > 0`. Supported declarations
 are `real`, `positive`, `negative`, and `integer`; they are contextual inside
 `Assuming`. Conditional collections, calculus, and solving are not supported
 yet. See [logic and domains](../reference/logic-domains.md) for exact rules.

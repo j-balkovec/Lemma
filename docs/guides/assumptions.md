@@ -15,8 +15,8 @@ The [v0.6 specification](../../kernel/specs/v0.6.md) owns exact rules.
 ```text
 sqrt(x^2)                          # sqrt(x**2): x is unrestricted
 assuming(sqrt(x^2),real(x))         # Abs(x) where real(x)
-assuming(sqrt(x^2),positive(x))     # x where positive(x)
-assuming(sqrt(x^2),negative(x))     # -x where negative(x)
+assuming(sqrt(x^2),positive(x))     # x where x > 0
+assuming(sqrt(x^2),negative(x))     # -x where x < 0
 assuming(sqrt(x^2),integer(x))      # Abs(x) where integer(x)
 ```
 
@@ -35,11 +35,11 @@ are allowed. Contradictory or known-false requirements return located errors.
 
 ```text
 a=assuming(x/x,positive(x))
-a                                 # 1 where positive(x)
-a-a                               # 0 where positive(x)
+a                                 # 1 where x > 0
+a-a                               # 0 where x > 0
 at(a,x=2)                         # 1
 at(a-a,x=0)                       # error: positive(0) is false
-at(a,x=y)                         # 1 where positive(y)
+at(a,x=y)                         # 1 where y > 0
 ```
 
 Arithmetic, comparisons, Boolean logic, scalar built-ins, transforms and ordinary
@@ -55,7 +55,7 @@ can themselves be conditional scalars; their requirements are preserved too.
 root(t)=assuming(sqrt(t^2),positive(t))
 root(3)                           # 3
 root(-3)                          # assumption violation
-root(y)                           # y where positive(y)
+root(y)                           # y where y > 0
 ```
 
 Functions and aliases capture immutable values and requirements. A later assignment
@@ -63,7 +63,7 @@ does not change a stored result. Temporary assumed symbols are restored to their
 original identities on scope exit. No process-global assumption context is used.
 
 Local calculus/sum/substitution binders keep their lexical shadowing rules:
-`assuming(integrate(sqrt(x^2),x,-1,1),positive(x))` is `1 where positive(x)`.
+`assuming(integrate(sqrt(x^2),x,-1,1),positive(x))` is `1 where x > 0`.
 The integral's local x ranges over its specified bounds; the outer positive fact
 does not rewrite that bound integrand. This is separate from future conditional
 calculus and integration over restricted domains.

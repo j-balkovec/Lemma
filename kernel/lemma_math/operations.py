@@ -129,7 +129,22 @@ def evaluate_operation(
             result,
             statement.expression,
             lambda replacements: compute(value.xreplace(replacements)),
+            unevaluated(value),
         )
+
+    def unevaluated(value: sp.Expr) -> sp.Expr:
+        match statement:
+            case Derivative():
+                return sp.Derivative(value, variable)
+            case Integral(_, _, None):
+                return sp.Integral(value, variable)
+            case Integral():
+                return sp.Integral(value, (variable, lower, upper))
+            case Summation():
+                return sp.Sum(value, (variable, lower, upper))
+            case Limit():
+                return sp.Limit(value, variable, point)
+        raise AssertionError(statement)
 
     if isinstance(expression, ScalarValue):
         return convert(expression)

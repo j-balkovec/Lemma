@@ -71,15 +71,12 @@ def test_calculus_substitution_binders_shadow_scope_symbols() -> None:
     session = Session()
     assert (
         answer(session, "Assuming(Integrate(Sqrt(x^2),x,-1,1),positive(x))")
-        == "1 where positive(x)"
+        == "1 where x > 0"
     )
     assert (
-        answer(session, "Assuming(At(Sqrt(x^2),x=-2),positive(x))")
-        == "2 where positive(x)"
+        answer(session, "Assuming(At(Sqrt(x^2),x=-2),positive(x))") == "2 where x > 0"
     )
-    assert (
-        answer(session, "Assuming(Sum(x,x,-1,1),positive(x))") == "0 where positive(x)"
-    )
+    assert answer(session, "Assuming(Sum(x,x,-1,1),positive(x))") == "0 where x > 0"
     assert answer(session, "Sqrt(x^2)") == "Sqrt(x^2)"
 
 
@@ -88,12 +85,12 @@ def test_conditional_replacements_and_simultaneous_swaps_keep_subjects_aligned()
 ):
     session = Session()
     answer(session, "a=Assuming(x-y,positive(x),negative(y))")
-    assert answer(session, "At(a,x=y,y=x)") == "-x + y where positive(y), negative(x)"
+    assert answer(session, "At(a,x=y,y=x)") == "-x + y where y > 0, x < 0"
     assert answer(session, "At(a,x=2,y=-3)") == "5"
     assert isinstance(session.evaluate("At(a,x=-2,y=3)"), ErrorResult)
     assert (
         answer(session, "At(a,x=Assuming(z,integer(z)),y=-1)")
-        == "z + 1 where positive(z), integer(z)"
+        == "z + 1 where z > 0, integer(z)"
     )
 
 
@@ -101,7 +98,7 @@ def test_captured_conditions_are_independent_of_same_named_parameters() -> None:
     session = Session()
     answer(session, "a=Assuming(x,positive(x))")
     answer(session, "f(x)=a")
-    assert answer(session, "f(-3)") == "x where positive(x)"
+    assert answer(session, "f(-3)") == "x where x > 0"
     assert answer(session, "At(f(-3),x=2)") == "2"
     assert isinstance(session.evaluate("At(f(-3),x=-2)"), ErrorResult)
 
@@ -110,7 +107,7 @@ def test_scoped_refinement_copies_captured_values_without_mutating_functions() -
     session = Session()
     answer(session, "f(t)=Sqrt(t^2)")
     answer(session, "a=Sqrt(x^2)")
-    assert answer(session, "Assuming(f(x),positive(x))") == "x where positive(x)"
+    assert answer(session, "Assuming(f(x),positive(x))") == "x where x > 0"
     assert answer(session, "Assuming(a,real(x))") == "Abs(x) where real(x)"
     assert answer(session, "f(x)") == "Sqrt(x^2)"
     assert answer(session, "a") == "Sqrt(x^2)"
@@ -119,8 +116,8 @@ def test_scoped_refinement_copies_captured_values_without_mutating_functions() -
 def test_conditional_truth_retains_requirements_through_short_circuiting() -> None:
     session = Session()
     answer(session, "p=Assuming(true,positive(x))")
-    assert answer(session, "p or 1/0==0") == "true where positive(x)"
-    assert answer(session, "not p") == "false where positive(x)"
+    assert answer(session, "p or 1/0==0") == "true where x > 0"
+    assert answer(session, "not p") == "false where x > 0"
     assert isinstance(session.evaluate("At(not p,x=-1)"), ErrorResult)
     assert answer(session, "false and Assuming(true,positive(x))") == "false"
 

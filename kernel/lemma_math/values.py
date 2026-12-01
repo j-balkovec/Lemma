@@ -195,7 +195,15 @@ class DomainAssumption:
                 )
                 text += f" ({self.otherwise.statement}{region})"
             return text
-        return f"{self.property}({sp.sstr(self._expression)})"
+        from .rendering import condition_text
+
+        subject = condition_text(self._expression)
+        if self.property == "positive":
+            return f"{subject} > 0"
+        if self.property == "negative":
+            return f"{subject} < 0"
+        # real and integer have no relational spelling; keep the declaration.
+        return f"{self.property}({subject})"
 
     def _nonzero_sides(self) -> tuple[sp.Expr, sp.Expr]:
         symbols = self._expression.free_symbols

@@ -16,19 +16,19 @@ def answer(session: Session, source: str) -> str:
     "source,expected",
     [
         ("Assuming(Sqrt(x^2),real(x))", "Abs(x) where real(x)"),
-        ("Assuming(Sqrt(x^2),positive(x))", "x where positive(x)"),
-        ("Assuming(Sqrt(x^2),negative(x))", "-x where negative(x)"),
+        ("Assuming(Sqrt(x^2),positive(x))", "x where x > 0"),
+        ("Assuming(Sqrt(x^2),negative(x))", "-x where x < 0"),
         ("Assuming(Sqrt(x^2),integer(x))", "Abs(x) where integer(x)"),
-        ("Assuming(x/x,positive(x))", "1 where positive(x)"),
-        ("Assuming(x>0,positive(x))", "true where positive(x)"),
-        ("Assuming(x<0,positive(x))", "false where positive(x)"),
-        ("Assuming(Piecewise(x,x>0,1/0),positive(x))", "x where positive(x)"),
+        ("Assuming(x/x,positive(x))", "1 where x > 0"),
+        ("Assuming(x>0,positive(x))", "true where x > 0"),
+        ("Assuming(x<0,positive(x))", "false where x > 0"),
+        ("Assuming(Piecewise(x,x>0,1/0),positive(x))", "x where x > 0"),
         ("At(Assuming(Sqrt(x^2),real(x)),x=-3)", "3"),
         ("At(Assuming(Sqrt(x^2),positive(x)),x=3)", "3"),
         ("At(Assuming(Sqrt(x^2),negative(x)),x=-3)", "3"),
         ("At(Assuming(Sqrt(x^2),integer(x)),x=-3)", "3"),
-        ("At(Assuming(x/x,positive(x)),x=y)", "1 where positive(y)"),
-        ("Assuming(At(Sqrt(x^2),x=-2),positive(x))", "2 where positive(x)"),
+        ("At(Assuming(x/x,positive(x)),x=y)", "1 where y > 0"),
+        ("Assuming(At(Sqrt(x^2),x=-2),positive(x))", "2 where x > 0"),
     ],
 )
 def test_assumption_acceptance(source: str, expected: str) -> None:
@@ -48,7 +48,7 @@ def test_public_conditional_value_keeps_guard_only_free_names() -> None:
     fact = result.value.assumptions[0]
     assert isinstance(fact, DomainAssumption)
     assert fact.property == "positive"
-    assert fact.text == "positive(x)"
+    assert fact.text == "x > 0"
     assert fact.free_symbols == frozenset({"x"})
 
 
@@ -76,7 +76,7 @@ def test_scalar_composition_cannot_drop_requirements(expression: str) -> None:
     result = session.evaluate(expression)
     assert isinstance(result, ValueResult), result
     assert result.value.kind == "conditional"
-    assert "positive(x)" in result.presentation.text
+    assert "x > 0" in result.presentation.text
     assert isinstance(session.evaluate(f"At({expression},x=-1)"), ErrorResult)
 
 
@@ -124,11 +124,11 @@ def test_functions_capture_guards_and_discharge_numeric_arguments() -> None:
     answer(session, "g=f")
     assert answer(session, "g(3)") == "3"
     assert isinstance(session.evaluate("g(-3)"), ErrorResult)
-    assert answer(session, "g(y)") == "y where positive(y)"
+    assert answer(session, "g(y)") == "y where y > 0"
     answer(session, "a=Assuming(x,positive(x))")
     answer(session, "h(t)=a+t")
     answer(session, "a=9")
-    assert answer(session, "h(2)") == "x + 2 where positive(x)"
+    assert answer(session, "h(2)") == "x + 2 where x > 0"
     assert isinstance(session.evaluate("At(h(2),x=-1)"), ErrorResult)
 
 
@@ -136,7 +136,7 @@ def test_scoped_property_names_preserve_existing_user_functions() -> None:
     session = Session()
     answer(session, "pos(x)=x>0")
     assert answer(session, "pos(3)") == "true"
-    assert answer(session, "Assuming(Sqrt(x^2),positive(x))") == "x where positive(x)"
+    assert answer(session, "Assuming(Sqrt(x^2),positive(x))") == "x where x > 0"
 
 
 def test_failed_conditional_definition_preserves_previous_binding() -> None:

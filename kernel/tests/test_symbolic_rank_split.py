@@ -149,7 +149,7 @@ def test_split_does_not_become_conditional_without_a_branch(session: Session) ->
 def test_scoped_parameter_may_decide_the_split() -> None:
     session = Session()
     assert text(session, "Assuming(Rank(Matrix([[a+1]])), positive(a))") == (
-        "1 where positive(a)"
+        "1 where a > 0"
     )
 
 

@@ -26,7 +26,7 @@ def test_inverse_and_solve_keep_guard_through_composition(session: Session) -> N
         assert isinstance(result, ValueResult), result
         assert isinstance(result.value, ConditionalValue)
         assert "a != 2/5" in result.presentation.text
-        assert "valid for" in result.presentation.latex
+        assert r"\text{where }" in result.presentation.latex
     for source in (
         "Simplify(A @ p)",
         "p+p",
@@ -92,7 +92,7 @@ def test_editor_execution_retains_condition_in_cached_results() -> None:
     cache = SnapshotCache()
     assert cache.run("example", source) == expected
     assert cache.run("example", source) == expected
-    assert "valid for" in expected["lines"][-1]["latex"]
+    assert r"\text{where }" in expected["lines"][-1]["latex"]
     assert "a != 0" in expected["lines"][-1]["text"]
 
 

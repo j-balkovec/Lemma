@@ -39,12 +39,46 @@ _UNREPRESENTABLE = (
 _ORDERED = (sp.StrictGreaterThan, sp.GreaterThan, sp.StrictLessThan, sp.LessThan)
 
 
+LEMMA_FUNCTIONS = (
+    sp.exp,
+    sp.log,
+    sp.sin,
+    sp.cos,
+    sp.tan,
+    sp.asin,
+    sp.acos,
+    sp.atan,
+    sp.Abs,
+    sp.Piecewise,
+)
+
+
+def writable(expression: sp.Basic) -> bool:
+    """Whether every function in an expression has a Lemma spelling."""
+    return all(
+        isinstance(function, LEMMA_FUNCTIONS)
+        for function in expression.atoms(sp.Function)
+    )
+
+
 def calculus_value(
     result: sp.Expr,
     node: Expr,
     recompute: Recompute | None = None,
+    unevaluated: sp.Expr | None = None,
 ) -> ScalarValue | ConditionalValue | CaseSplitValue:
-    """Convert one backend answer, or report why it cannot be stated in Lemma."""
+    """Convert one backend answer, or report why it cannot be stated in Lemma.
+
+    An answer needing functions Lemma cannot write (erf, zeta, ...) stays as the
+    unevaluated operation, so its text remains valid Lemma input (v0.12).
+    """
+    values = (
+        [value for value, _ in result.args]
+        if isinstance(result, sp.Piecewise)
+        else [result]
+    )
+    if unevaluated is not None and not all(writable(value) for value in values):
+        return ScalarValue(unevaluated)
     if result.has(sp.AccumBounds):
         fail(
             "The operation does not converge.",

@@ -46,7 +46,7 @@ def error(source: str, session: Session | None = None) -> str:
         ("Sum((1/2)^k, k, 0, infinity)", "2"),
         (
             "Assuming(Limit(Exp(-a*x), x, infinity), positive(a))",
-            "0 where positive(a)",
+            "0 where a > 0",
         ),
     ],
 )
@@ -84,7 +84,7 @@ def test_convergent_integral_carries_a_predicate_requirement() -> None:
     )
     assert (
         text("Assuming(Integrate(Exp(-a*x), x, 0, infinity), positive(a))")
-        == "1/a where positive(a)"
+        == "1/a where a > 0"
     )
 
 
@@ -93,8 +93,10 @@ def test_real_line_conditions_are_isolated_and_certified() -> None:
         text("Integrate(x^(-k), x, 1, infinity)")
         == "1/(k - 1) where k > 1 (diverges for k <= 1)"
     )
-    assert text("Sum(1/k^p, k, 1, infinity)") == (
-        "zeta(p) where p > 1 (no closed form is established otherwise)"
+    # zeta is not a Lemma function, so the sum stays unevaluated (v0.12).
+    assert text("Sum(1/k^p, k, 1, infinity)") == "Sum(k^(-p), k, 1, infinity)"
+    assert text("Integrate(1/(x^2+a), x, 0, infinity)") == (
+        "Integrate(1/(a + x^2), x, 0, infinity)"
     )
 
 
@@ -143,10 +145,6 @@ def test_case_split_inside_a_collection_is_rejected() -> None:
         (
             "Limit(Exp(-a*x), x, infinity)",
             "The result depends on the sign of a parameter.",
-        ),
-        (
-            "Integrate(1/(x^2+a), x, 0, infinity)",
-            "The result's conditions cannot be stated in Lemma.",
         ),
         ("Integrate(Sin(x), x, 0, infinity)", "The operation does not converge."),
         ("Limit(Sin(x), x, infinity)", "The limit does not converge."),

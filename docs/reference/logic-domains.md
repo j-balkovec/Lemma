@@ -44,7 +44,7 @@ Scope finite-real/sign/integer facts and retain unresolved requirements. One exp
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Assuming(Sqrt(x^2),positive(x)) # => x where positive(x)
+Assuming(Sqrt(x^2),positive(x)) # => x where x > 0
 ```
 
 ## `true`
@@ -156,7 +156,7 @@ Contextual positive declaration inside Assuming(...); this is not a global built
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Assuming(Sqrt(x^2),positive(x)) # => x where positive(x)
+Assuming(Sqrt(x^2),positive(x)) # => x where x > 0
 ```
 
 ## `negative`
@@ -172,7 +172,7 @@ Contextual negative declaration inside Assuming(...); this is not a global built
 **Related errors:** `Invalid assumption declaration.`, `Contradictory assumptions.`, or `Assumption violated: {fact}.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
-Assuming(Sqrt(x^2),negative(x)) # => -x where negative(x)
+Assuming(Sqrt(x^2),negative(x)) # => -x where x < 0
 ```
 
 ## `integer`

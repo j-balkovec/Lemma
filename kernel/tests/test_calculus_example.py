@@ -34,7 +34,7 @@ EXPECTED = {
     32: "2*C₁ where k != 0",
     35: "I = 1/a where a > 0 (diverges for a <= 0)",
     36: "1/2",
-    37: "1/a where positive(a)",
+    37: "1/a where a > 0",
 }
 
 
