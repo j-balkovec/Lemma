@@ -6,6 +6,7 @@ from typing import TypeAlias
 import sympy as sp
 
 from .assumptions import (
+    erased_denominators,
     guarded,
     map_operand,
     normalize,
@@ -157,6 +158,12 @@ class Evaluator:
                 }
             },
         )
+
+    def bind(self, name: str, value: BindingValue) -> "Evaluator":
+        """Add one local binding without mutating this evaluator."""
+        environment = dict(self._environment)
+        environment[name] = value
+        return Evaluator(environment, self._symbols, scope=self._scope)
 
     def value(self, node: Expr) -> BindingValue:
         """Evaluate a value and refine its free symbols only inside a local scope."""
@@ -548,8 +555,24 @@ class Evaluator:
             for name, argument in zip(function.parameters, arguments, strict=True)
             if isinstance(argument, ScalarValue)
         }
-        return ScalarValue(
+        result = ScalarValue(
             _rename_bound_variables(function._body).xreplace(substitutions)
+        )
+        requirements = tuple(
+            DomainAssumption(
+                fact.property,
+                fact._expression.xreplace(substitutions),
+                fact.otherwise,
+            )
+            for fact in function.requirements
+        )
+        return guarded(
+            result,
+            (
+                *requirements,
+                *erased_denominators(substitutions.values(), result),
+            ),
+            node,
         )
 
     def _apply_template(
@@ -616,8 +639,20 @@ class Evaluator:
                 value,
                 lambda scalar: ScalarValue(_rename_bound_variables(scalar._expression)),
             )
-            return substitute_assumptions(
+            substituted = substitute_assumptions(
                 guarded(renamed, facts, node), substitutions, node
+            )
+            return guarded(
+                substituted,
+                erased_denominators(
+                    (
+                        argument._expression
+                        for argument in arguments
+                        if isinstance(argument, ScalarValue)
+                    ),
+                    substituted,
+                ),
+                node,
             )
         except InputError as error:
             original = error.error
@@ -696,9 +731,12 @@ class Evaluator:
                 facts,
                 node,
             )
+        substituted = substitute_assumptions(
+            renamed, replacements, node, simultaneous=True
+        )
         return guarded(
-            substitute_assumptions(renamed, replacements, node, simultaneous=True),
-            tuple(inherited),
+            substituted,
+            (*inherited, *erased_denominators(replacements.values(), substituted)),
             node,
         )
 
@@ -722,12 +760,13 @@ class Evaluator:
                     *((function.parameters[0],) * primes),
                 ),
             )
-            return FunctionValue(function.parameters, template)
+            return FunctionValue(function.parameters, template, function.requirements)
         return FunctionValue(
             function.parameters,
             _differentiate_body(
                 function._body, function.parameters[0], primes, position
             ),
+            function.requirements,
         )
 
 

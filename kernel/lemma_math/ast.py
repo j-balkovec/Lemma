@@ -344,6 +344,16 @@ class SolveSystem:
     position: Position
 
 
+@dataclass(frozen=True, slots=True)
+class DSolve:
+    """One ODE and initial conditions for an unknown function y(t)."""
+
+    equations: tuple[tuple[Expr, Expr], ...]
+    function: Name
+    variable: Name
+    position: Position
+
+
 VectorDerivativeKind: TypeAlias = Literal["gradient", "hessian", "jacobian"]
 
 
@@ -367,5 +377,6 @@ Statement: TypeAlias = (
     | FunctionDefinition
     | Solve
     | SolveSystem
+    | DSolve
     | Operation
 )

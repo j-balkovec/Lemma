@@ -4,6 +4,7 @@ import sympy as sp
 
 from .ast import (
     Derivative,
+    DSolve,
     Empty,
     Evaluate,
     FunctionDefinition,
@@ -19,6 +20,7 @@ from .ast import (
 )
 from .errors import InputError, fail
 from .evaluator import Evaluator, validate_variable
+from .odes import solve_ode
 from .operations import evaluate_operation
 from .parser import parse_line
 from .rendering import render_value
@@ -110,6 +112,11 @@ class Session:
                 )
             case Solve():
                 return self._solve(statement, evaluator)
+            case DSolve():
+                solved = solve_ode(statement, evaluator)
+                result = _result(solved, statement.position)
+                self._environment[statement.function.name] = solved.solution
+                return result
             case SolveSystem():
                 return _result(solve_system(statement, evaluator), statement.position)
         raise AssertionError(f"Unhandled statement: {statement!r}")

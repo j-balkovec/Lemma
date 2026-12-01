@@ -47,6 +47,7 @@ KEYWORDS = frozenset(
         "to",
         "Integrate",
         "Solve",
+        "DSolve",
         "Sum",
         "Simplify",
         "Expand",

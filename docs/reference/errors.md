@@ -139,6 +139,24 @@ Systems are solved only when the full exact solution set is certified ([v0.11](.
 | `The system is too large to solve exactly.` | [Counting distinct solutions](../../kernel/lemma_math/systems.py) | Reduce the degree or the number of variables. |
 | `Whether a solution is {property} could not be decided.` | [Applying a solve declaration](../../kernel/lemma_math/systems.py) | Remove the declaration to see every solution. |
 
+## Differential equations
+
+`DSolve` returns verified explicit closed forms only ([v0.11](../specs/v0.11.md)).
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `DSolve needs exactly one differential equation.` | [Classifying DSolve equations](../../kernel/lemma_math/odes.py) | Write one ODE, then initial conditions such as y(0) = 1. |
+| `The equation has no derivative of the unknown function.` | [Classifying DSolve equations](../../kernel/lemma_math/odes.py) | Use y' or y'' in the differential equation. |
+| `In the differential equation, {y} applies only to {t}.` | [Reading the unknown function](../../kernel/lemma_math/odes.py) | Write y(t) or y; put conditions such as y(0) = 1 after a comma. |
+| `Only linear ODEs are supported.` | [Checking the equation](../../kernel/lemma_math/odes.py) | Write an equation linear in the unknown and its derivatives. |
+| `An initial value cannot mention the unknown function.` | [Reading initial conditions](../../kernel/lemma_math/odes.py) | Give a value such as y(0) = 1. |
+| `An initial condition needs a point free of {t}.` | [Reading initial conditions](../../kernel/lemma_math/odes.py) | Write a fixed point, such as y(0) = 1. |
+| `Repeated initial condition.` | [Reading initial conditions](../../kernel/lemma_math/odes.py) | Give each initial value once. |
+| `No closed-form solution was found.` | [Solving the ODE](../../kernel/lemma_math/odes.py) | Lemma solves ODEs exactly only; numerical ODE solving is out of scope. |
+| `The solution needs special functions ({names}).` | [Checking the solution](../../kernel/lemma_math/odes.py) | Lemma represents elementary closed forms only. |
+| `The solution could not be verified.` | [Verifying the solution](../../kernel/lemma_math/odes.py) | Lemma returns only solutions that provably satisfy the equation and its conditions. |
+| `The unknown function and its variable need different names.` | [Reading DSolve](../../kernel/lemma_math/odes.py) | Write the unknown as y(t). |
+
 ## Calculus results
 
 SymPy conditional answers become Lemma values ([v0.11](../specs/v0.11.md)); these errors replace raw backend text.

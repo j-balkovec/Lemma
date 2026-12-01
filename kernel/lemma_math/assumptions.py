@@ -1,6 +1,6 @@
 """Local intrinsic-symbol refinement and explicit immutable domain requirements."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 
 import sympy as sp
 
@@ -253,3 +253,46 @@ def select_case(
             (DomainAssumption("predicate", remaining[0].condition),),
         )
     return CaseSplitValue(tuple(remaining))
+
+
+def erased_denominators(
+    replacements: Iterable[sp.Expr], result: OperandValue
+) -> tuple[DomainAssumption, ...]:
+    """Keep nonzero requirements for substituted denominators the result lost (v0.11)."""
+    candidates: list[sp.Expr] = []
+    for value in replacements:
+        if not isinstance(value, sp.Expr) or not value.free_symbols:
+            continue
+        denominator = sp.fraction(sp.together(value) if value.is_Add else value)[1]
+        if denominator == 1:
+            continue
+        try:
+            factors = [factor for factor, _ in sp.factor_list(denominator)[1]]
+        except (sp.PolynomialError, NotImplementedError):
+            factors = [denominator]
+        candidates.extend(
+            factor
+            for factor in factors
+            if factor.free_symbols and factor.is_zero is not False
+        )
+    if not candidates:
+        return ()
+    payload, _ = split(result)
+    leaves: list[sp.Expr] = []
+
+    def collect(scalar: ScalarValue) -> ScalarValue:
+        leaves.append(scalar._expression)
+        return scalar
+
+    if not isinstance(payload, BooleanValue):
+        map_scalars(payload, collect)
+    shown = [sp.fraction(sp.together(leaf))[1] for leaf in leaves]
+    return tuple(
+        DomainAssumption("nonzero", factor)
+        for factor in dict.fromkeys(candidates)
+        if not any(_divides(factor, denominator) for denominator in shown)
+    )
+
+
+def _divides(factor: sp.Expr, denominator: sp.Expr) -> bool:
+    return bool(sp.fraction(sp.cancel(denominator / factor))[1] == 1)

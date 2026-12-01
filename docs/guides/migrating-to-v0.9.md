@@ -59,6 +59,7 @@ old alias for `Approx`, and statement `lim` was an old spelling of `Limit`.
 | — | `Gradient` |
 | — | `Hessian` |
 | — | `Jacobian` |
+| — | `DSolve` |
 | — | `Eigenvectors` |
 | — | `Eigenvalues` |
 | — | `ColumnSpace` |

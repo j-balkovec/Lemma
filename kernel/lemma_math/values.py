@@ -179,8 +179,10 @@ class DomainAssumption:
     def text(self) -> str:
         """Stable display spelling for the retained requirement."""
         if self.property == "nonzero":
+            from .rendering import condition_text
+
             left, right = self._nonzero_sides()
-            return f"{sp.sstr(left)} != {sp.sstr(right)}"
+            return f"{condition_text(left)} != {condition_text(right)}"
         if self.property == "predicate":
             from .rendering import condition_text
 
@@ -263,6 +265,7 @@ class FunctionValue:
 
     parameters: tuple[str, ...]
     _body: sp.Expr | FunctionTemplate
+    requirements: tuple[DomainAssumption, ...] = ()
     kind: Literal["function"] = field(default="function", init=False)
 
     @property
@@ -291,6 +294,17 @@ class SystemSolutionValue:
     variables: tuple[str, ...]
     points: tuple[tuple[ScalarValue, ...], ...]
     kind: Literal["system solutions"] = field(default="system solutions", init=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ODESolutionValue:
+    """A verified explicit solution of one ODE, with its displayed problem."""
+
+    function: str
+    variable: str
+    _problem: tuple[sp.Basic, ...]
+    solution: FunctionValue
+    kind: Literal["ode solution"] = field(default="ode solution", init=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -336,6 +350,7 @@ Value: TypeAlias = (
     | FunctionValue
     | SolutionValue
     | SystemSolutionValue
+    | ODESolutionValue
 )
 BindingValue: TypeAlias = (
     MathValue | BooleanValue | ConditionalValue | CaseSplitValue | FunctionValue

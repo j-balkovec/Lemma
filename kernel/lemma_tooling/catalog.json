@@ -587,6 +587,14 @@
     "kind": "keyword"
   },
   {
+    "name": "DSolve",
+    "signature": "DSolve ode, y(a) = b, ... for y(t)",
+    "parameters": [],
+    "description": "Solve one linear ODE exactly with optional initial conditions, verified by substitution, and bind y as the solution function.",
+    "snippet": "DSolve ${1:y' = k*y}, ${2:y(0) = 1} for ${3:y}(${4:t})",
+    "kind": "keyword"
+  },
+  {
     "name": "not",
     "signature": "not condition",
     "parameters": [],

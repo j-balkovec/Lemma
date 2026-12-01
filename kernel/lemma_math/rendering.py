@@ -42,6 +42,7 @@ from .values import (
     FunctionValue,
     ListValue,
     MatrixValue,
+    ODESolutionValue,
     ScalarValue,
     SolutionValue,
     SystemSolutionValue,
@@ -298,6 +299,22 @@ def render_value(
             if name is not None:
                 return MathResult(f"{name} = {text}", f"{_name(name)} = {latex}")
             return MathResult(text, latex)
+        case ODESolutionValue(function, variable, problem, solution):
+            answer = render_value(solution, position, function)
+            return MathResult(
+                answer.text,
+                r",\quad ".join(_ode_latex(item, function) for item in problem)
+                + r" \;\Longrightarrow\; "
+                + answer.latex,
+            )
+        case FunctionValue(parameters, body, requirements) if requirements:
+            plain = render_value(FunctionValue(parameters, body), position, name)
+            return MathResult(
+                plain.text + " where " + ", ".join(fact.text for fact in requirements),
+                plain.latex
+                + r"\quad\text{where } "
+                + ", ".join(_fact_latex(fact) for fact in requirements),
+            )
         case FunctionValue(parameters, body):
             arguments = ", ".join(parameters)
             latex_arguments = ", ".join(_name(parameter) for parameter in parameters)
@@ -359,6 +376,35 @@ def render_value(
                 ),
             )
     raise AssertionError(f"Unhandled value: {value!r}")
+
+
+def _ode_latex(expression: sp.Basic, function: str) -> str:
+    """Typeset an ODE or initial condition with prime notation for the unknown."""
+    names: dict[sp.Symbol, str] = {}
+    replacements: dict[sp.Basic, sp.Symbol] = {}
+
+    def placeholder(order: int, point: sp.Basic) -> sp.Symbol:
+        symbol = sp.Dummy(f"p{len(names)}")
+        primes = "^{" + r"\prime" * order + "}" if order else ""
+        names[symbol] = (
+            rf"{_function_name(function)}{primes}\left({sp.latex(point)}\right)"
+        )
+        return symbol
+
+    for item in expression.atoms(sp.Subs):
+        replacements[item] = placeholder(item.args[0].derivative_count, item.args[2][0])
+    for item in expression.atoms(sp.Derivative):
+        if item not in replacements:
+            replacements[item] = placeholder(item.derivative_count, item.variables[0])
+    for item in expression.atoms(sp.core.function.AppliedUndef):
+        replacements.setdefault(item, placeholder(0, item.args[0]))
+    ordered = sorted(
+        replacements.items(), key=lambda pair: -sp.count_ops(pair[0], visual=False)
+    )
+    shown = expression
+    for original, symbol in ordered:
+        shown = shown.xreplace({original: symbol})
+    return str(sp.latex(shown, symbol_names=names))
 
 
 def _container(text: str, latex: str, name: str | None) -> MathResult:

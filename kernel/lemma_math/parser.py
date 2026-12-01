@@ -7,6 +7,7 @@ from .ast import (
     Bounds,
     Call,
     Derivative,
+    DSolve,
     Empty,
     Evaluate,
     Expr,
@@ -60,6 +61,8 @@ class _Parser(PrattParser):
             return self._integral()
         if self._at("Solve"):
             return self._solve()
+        if self._at("DSolve"):
+            return self._dsolve()
         if self._starts_derivative(self._index):
             return self._derivative()
         if self._at("Limit"):
@@ -338,3 +341,23 @@ class _Parser(PrattParser):
             self._expect(")", "Close the declaration, as in real(x).")
             return SolveVariable(name, cast(AssumptionProperty, token.text))
         return SolveVariable(self._name(suggestion))
+
+    def _dsolve(self) -> DSolve:
+        keyword = self._take()
+        equations: list[tuple[Expr, Expr]] = []
+        while True:
+            left = self._expression()
+            self._expect(
+                "=", "Write DSolve y' = k*y, y(0) = 1 for y(t) with = in each equation."
+            )
+            equations.append((left, self._expression()))
+            if not self._at(","):
+                break
+            self._take()
+        self._expect("for", "Name the unknown function: ... for y(t).")
+        function = self._name("Name the unknown function: ... for y(t).")
+        self._expect("(", "Write the unknown with its variable: for y(t).")
+        variable = self._name("Write the unknown with its variable: for y(t).")
+        self._expect(")", "Close the variable: for y(t).")
+        self._finish()
+        return DSolve(tuple(equations), function, variable, keyword.position)

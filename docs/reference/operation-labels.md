@@ -14,6 +14,7 @@ are `EVALUATE`.
 | `Limit`, `Limit` | `LIMIT` |
 | `Sum` | `SUM` |
 | `Solve` | `SOLVE` |
+| `DSolve` | `DSOLVE → y`, naming the bound unknown |
 | `Linsolve` | `LINEAR SOLVE` |
 | `Simplify`, `Expand`, `Factor` | `SIMPLIFY`, `EXPAND`, `FACTOR` |
 | `Approx`, `Approx` | `APPROXIMATE` |

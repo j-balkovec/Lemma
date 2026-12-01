@@ -48,6 +48,31 @@ Diff(x^3,x) # => 3*x^2
 Diff(x^3*y^2, x, 2, y) # => 12*x*y
 ```
 
+## `DSolve`
+
+<!-- catalog: DSolve -->
+
+**Signature:** `DSolve ode, y(a) = b, ... for y(t)`. **Category:** keyword.
+
+Solve one linear ordinary differential equation exactly. Inside the statement,
+`y`, `y'`, `y''` and `y(t)`, `y'(t)` denote the unknown and its derivatives;
+equations such as `y(0) = 0` or `y'(0) = 1` are initial conditions. The
+explicit solution must use elementary functions and is verified by
+substitution. A successful statement binds `y` as a function, so later lines
+can evaluate `y(1)` or `y'(t)`. Free constants are `C1`, `C2`, ...;
+parameter denominators in the solution become requirements. Numerical ODEs are
+out of scope.
+
+**Backing:** SymPy `dsolve` and `checkodesol`, with Lemma-owned syntax, linearity, elementary-form and verification checks.
+
+**Related errors:** `No closed-form solution was found.`, `Only linear ODEs are supported.` or `The solution needs special functions ({names}).`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+DSolve y'' + 4*y = Sin(t), y(0) = 0, y'(0) = 1 for y(t) # => y(t) = Sin(t)/3 + Sin(2*t)/3
+DSolve y' = k*y for y(t) # => y(t) = C1*Exp(k*t)
+y(Ln(2)/k) # => 2*C1 where k != 0
+```
+
 ## `Gradient`
 
 <!-- catalog: Gradient -->

@@ -67,6 +67,7 @@ def test_migration_table_covers_capitalized_catalog_entries() -> None:
             "Gradient",
             "Hessian",
             "Jacobian",
+            "DSolve",
         }:
             assert f"| — | `{name}` |" in guide
         elif name[0].isupper():

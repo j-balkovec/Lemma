@@ -9,6 +9,7 @@ from lemma_math.ast import (
     AssumingExpr,
     Call,
     Derivative,
+    DSolve,
     Evaluate,
     FunctionDefinition,
     FunctionReference,
@@ -28,7 +29,7 @@ from lemma_math.ast import (
 from lemma_math.errors import InputError
 from lemma_math.parser import parse_line
 from lemma_math.rendering import render_value
-from lemma_math.values import FunctionValue
+from lemma_math.values import FunctionValue, ODESolutionValue
 
 from .analysis import MAX_LINES, MAX_SOURCE_BYTES
 
@@ -41,6 +42,8 @@ def operation_label(statement: Statement | None) -> str:
         target, node = statement.target.name, statement.body
     elif isinstance(statement, ValueDefinition):
         target, node = statement.target.name, statement.expression
+    elif isinstance(statement, DSolve):
+        return f"DSOLVE → {statement.function.name}"
     elif isinstance(statement, Evaluate):
         node = statement.expression
     else:
@@ -125,6 +128,8 @@ def execute_line(session: Session, line: int, raw_source: str) -> dict[str, Any]
         statement = None
     if isinstance(statement, (FunctionDefinition, ValueDefinition)):
         name = statement.target.name
+    elif isinstance(statement, DSolve):
+        name = statement.function.name
     label = operation_label(statement)
     result = session.evaluate(text, line)
     if isinstance(result, ErrorResult):
@@ -138,7 +143,18 @@ def execute_line(session: Session, line: int, raw_source: str) -> dict[str, Any]
         }
     if isinstance(result, ValueResult):
         binding = None
-        if name is not None and isinstance(
+        if isinstance(statement, DSolve) and isinstance(result.value, ODESolutionValue):
+            presentation = render_value(
+                result.value.solution, statement.function.position
+            )
+            binding = {
+                "name": statement.function.name,
+                "kind": "function",
+                "text": presentation.text,
+                "latex": presentation.latex,
+                "line": line,
+            }
+        elif name is not None and isinstance(
             statement, (FunctionDefinition, ValueDefinition)
         ):
             presentation = render_value(result.value, statement.target.position)
