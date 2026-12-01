@@ -31,6 +31,7 @@ from .structured_linalg import (
     trace,
 )
 from .values import (
+    CaseSplitValue,
     ListValue,
     MathValue,
     MatrixValue,
@@ -58,7 +59,7 @@ def binary_value(
 
 def structured_call(
     name: str, arguments: tuple[MathValue, ...], node: Call
-) -> OperandValue:
+) -> OperandValue | CaseSplitValue:
     """Apply a named constructor, reduction, selection, or linear-algebra operation."""
     if name in {"vector", "matrix"}:
         return _construct(name, arguments, node)

@@ -8,6 +8,7 @@ import sympy as sp
 from .assumptions import (
     erased_denominators,
     guarded,
+    guarded_cases,
     map_operand,
     normalize,
     scope_symbols,
@@ -476,7 +477,7 @@ class Evaluator:
                 )
         return ScalarValue(sp.Symbol(node.name))
 
-    def _call(self, node: Call) -> OperandValue:
+    def _call(self, node: Call) -> OperandValue | CaseSplitValue:
         if node.name in STRUCTURED_NAMES and node.primes:
             fail(
                 "Primes on structured built-ins are not supported.",
@@ -491,9 +492,10 @@ class Evaluator:
             result = structured_call(
                 node.name.lower(), tuple(value for value, _ in arguments), node
             )
-            return guarded(
-                result, tuple(fact for _, facts in arguments for fact in facts), node
-            )
+            inherited = tuple(fact for _, facts in arguments for fact in facts)
+            if isinstance(result, CaseSplitValue):
+                return guarded_cases(result, inherited, node)
+            return guarded(result, inherited, node)
         operation = builtin(node.name) if node.name not in self._environment else None
         if operation is not None and not node.primes and len(node.arguments) == 1:
             argument, facts = self._math_operand(node.arguments[0])

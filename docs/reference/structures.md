@@ -163,16 +163,31 @@ Inverse(Matrix([[2,0],[0,1]])) # => Matrix([[1/2, 0], [0, 1]])
 **Signature:** `Rank(A)`. **Category:** function.
 
 Return the exact rank of a rectangular or square matrix with exact algebraic
-numeric entries. Free symbols, floating-point entries and undecidable zero
-tests are rejected rather than assigning a generic rank.
+numeric entries. Floating-point entries and undecidable zero tests are rejected
+rather than assigning a generic rank.
 
-**Backing:** SymPy row reduction with explicit zero checks.
+A square matrix whose entries are polynomials in exactly one parameter, with a
+determinant affine in that parameter, returns a case split
+([v0.10](../specs/v0.10.md)): full rank where the determinant is nonzero, and
+the exact rank at its single root. Select a branch with `At`; every other
+consumer rejects the split. Inherited requirements are shown with each branch.
+Any other symbolic matrix (rectangular, several parameters, nonpolynomial
+entries, or a determinant that is constant or of higher degree) is a located
+limitation error.
 
-**Related errors:** `Invalid arguments for Rank.` or an exactness limitation;
-see [diagnostics](errors.md).
+**Backing:** SymPy determinant and row reduction with explicit zero checks.
+
+**Related errors:** `Invalid arguments for Rank.`, an exactness limitation or
+a symbolic-matrix limitation; see [diagnostics](errors.md).
 
 ```lemma
 Rank(Matrix([[1,2],[2,4]])) # => 1
+```
+
+```lemma
+A = Matrix([[2,1,0],[1,3,1],[0,1,a]]) # => A = Matrix([[2, 1, 0], [1, 3, 1], [0, 1, a]])
+Rank(A) # => 3 where a != 2/5; 2 where a == 2/5
+At(Rank(A), a=2/5) # => 2
 ```
 
 ## `NullSpace`
@@ -181,14 +196,20 @@ Rank(Matrix([[1,2],[2,4]])) # => 1
 
 **Signature:** `NullSpace(A)`. **Category:** function.
 
-Return a list of basis vectors in free-column order. Requires exact algebraic numeric entries and decidable pivots; symbolic matrices are rejected.
+Return a list of basis vectors in free-column order. Requires exact algebraic numeric entries and decidable pivots. The single-parameter symbolic matrices described under `Rank` return a case split: `[]` where the determinant is nonzero, and an exact basis at its root. Other symbolic matrices are rejected.
 
 **Backing:** Lemma shape validation and SymPy exact algebra.
 
-**Related errors:** `Invalid arguments for NullSpace.` or an exactness limitation; see [diagnostics](errors.md).
+**Related errors:** `Invalid arguments for NullSpace.`, an exactness limitation or a symbolic-matrix limitation; see [diagnostics](errors.md).
 
 ```lemma
 NullSpace(Matrix([[1,2],[2,4]])) # => [Vector([-2, 1])]
+```
+
+```lemma
+A = Matrix([[2,1,0],[1,3,1],[0,1,a]]) # => A = Matrix([[2, 1, 0], [1, 3, 1], [0, 1, a]])
+NullSpace(A) # => [] where a != 2/5; [Vector([1/5, -2/5, 1])] where a == 2/5
+At(NullSpace(A), a=2) # => []
 ```
 
 ## `ColumnSpace`

@@ -217,19 +217,23 @@ def render_value(
                 condition_latex,
                 name,
             )
-        case CaseSplitValue(branches):
+        case CaseSplitValue(branches, shared):
             branch_results = tuple(
                 (render_value(branch.value, position), branch.condition)
                 for branch in branches
             )
+            # Shared requirements are shown with each branch's own condition.
+            shared_text = "".join(f"{fact.text}, " for fact in shared)
+            shared_latex = "".join(f"{_fact_latex(fact)}, " for fact in shared)
             return _container(
                 "; ".join(
-                    f"{answer.text} where {condition_text(condition)}"
+                    f"{answer.text} where {shared_text}{condition_text(condition)}"
                     for answer, condition in branch_results
                 ),
                 r"\begin{cases} "
                 + r" \\ ".join(
-                    rf"{answer.latex} & \text{{if }} {sp.latex(condition)}"
+                    rf"{answer.latex} & \text{{if }} {shared_latex}"
+                    rf"{sp.latex(condition)}"
                     for answer, condition in branch_results
                 )
                 + r" \end{cases}",

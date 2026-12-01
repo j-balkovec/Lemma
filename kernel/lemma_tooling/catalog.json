@@ -354,7 +354,7 @@
     "parameters": [
       "A"
     ],
-    "description": "Exact rank of a matrix with exact algebraic numeric entries.",
+    "description": "Exact rank of a matrix with exact algebraic numeric entries, or a case split for one affine parameter.",
     "snippet": "Rank(${1:A})",
     "kind": "function"
   },
@@ -404,7 +404,7 @@
     "parameters": [
       "A"
     ],
-    "description": "Exact null-space basis for a matrix with exact algebraic numeric entries.",
+    "description": "Exact null-space basis for a matrix with exact algebraic numeric entries, or a case split for one affine parameter.",
     "snippet": "NullSpace(${1:A})",
     "kind": "function"
   },

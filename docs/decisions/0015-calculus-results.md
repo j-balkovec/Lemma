@@ -33,5 +33,5 @@ lowercase; the owner asked for a capitalized `Infinity`.
 Results never show raw backend spellings, and requirements stay explicit and
 retained. Real-line restatement can reject a valid nonreal parameter value
 (conservative, never wrong). Divergence is claimed only when certified by
-evaluating the complement. Matrix `Rank`/`NullSpace` case splits remain future
-work.
+evaluating the complement. Matrix `Rank`/`NullSpace` case splits were later
+implemented under v0.10 with these types.

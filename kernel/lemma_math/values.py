@@ -309,17 +309,22 @@ class ODESolutionValue:
 
 @dataclass(frozen=True, slots=True)
 class CaseBranch:
-    """One scalar answer and the explicit predicate selecting it."""
+    """One scalar, rank or basis answer and the explicit predicate selecting it."""
 
-    value: ScalarValue
+    value: ScalarValue | ListValue
     condition: sp.Basic
 
 
 @dataclass(frozen=True, slots=True)
 class CaseSplitValue:
-    """Ordered, mutually exclusive and exhaustive scalar branches (v0.10/v0.11)."""
+    """Ordered, mutually exclusive and exhaustive branches (v0.10/v0.11).
+
+    ``assumptions`` are inherited requirements shared by every branch; the
+    branches are exhaustive wherever those requirements hold.
+    """
 
     branches: tuple[CaseBranch, ...]
+    assumptions: tuple[DomainAssumption, ...] = ()
     kind: Literal["cases"] = field(default="cases", init=False)
 
     def __post_init__(self) -> None:
@@ -327,18 +332,21 @@ class CaseSplitValue:
             not isinstance(self.branches, tuple)
             or len(self.branches) < 2
             or any(not isinstance(branch, CaseBranch) for branch in self.branches)
+            or not isinstance(self.assumptions, tuple)
+            or any(not isinstance(fact, DomainAssumption) for fact in self.assumptions)
         ):
             raise ValueError("A case split requires at least two immutable branches.")
 
     @property
     def free_symbols(self) -> frozenset[str]:
-        """Free names in every branch value and condition."""
+        """Free names in every branch value, condition and shared requirement."""
         return frozenset().union(
             *(
                 branch.value.free_symbols
                 | {str(symbol) for symbol in branch.condition.free_symbols}
                 for branch in self.branches
-            )
+            ),
+            *(fact.free_symbols for fact in self.assumptions),
         )
 
 

@@ -19,7 +19,7 @@ def test_rank_is_exact(source: str, expected: str) -> None:
     assert result.text == expected
 
 
-@pytest.mark.parametrize("source", ["Rank(1)", "Rank()", "Rank(Matrix([[a]]))"])
+@pytest.mark.parametrize("source", ["Rank(1)", "Rank()", "Rank(Matrix([[a,0],[0,a]]))"])
 def test_rank_rejects_bad_or_parameter_dependent_inputs(source: str) -> None:
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult), result
@@ -40,7 +40,7 @@ def test_null_space_is_an_exact_basis(source: str, expected: str) -> None:
     assert result.text == expected
 
 
-@pytest.mark.parametrize("source", ["NullSpace(1)", "NullSpace(Matrix([[a]]))"])
+@pytest.mark.parametrize("source", ["NullSpace(1)", "NullSpace(Matrix([[a,0],[0,a]]))"])
 def test_null_space_rejects_bad_or_parameter_dependent_inputs(source: str) -> None:
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult), result

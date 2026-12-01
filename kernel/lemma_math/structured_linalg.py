@@ -1,5 +1,8 @@
 """Explicit contraction, orientation, and conservative exact linear solves."""
 
+from collections.abc import Callable
+from typing import NoReturn, TypeVar
+
 import sympy as sp
 from sympy.matrices.exceptions import MatrixError, NonInvertibleMatrixError
 
@@ -8,6 +11,8 @@ from .ast import Binary, Call
 from .errors import fail
 from .structured_arithmetic import check_size, checked_scalar
 from .values import (
+    CaseBranch,
+    CaseSplitValue,
     DomainAssumption,
     EigenvaluesValue,
     ListValue,
@@ -19,6 +24,7 @@ from .values import (
 )
 
 ArrayValue = VectorValue | MatrixValue
+BranchValue = TypeVar("BranchValue", ScalarValue, ListValue)
 
 
 def contraction(
@@ -136,17 +142,94 @@ def trace(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
     )
 
 
-def rank(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
-    """Compute an exact, certified rank without generic symbolic pivots."""
-    matrix = _exact_matrix(arguments, node)
-    _, pivots = _certified_rref(matrix, node)
-    return ScalarValue(sp.Integer(len(pivots)))
+def rank(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue | CaseSplitValue:
+    """Compute an exact, certified rank, splitting on one affine parameter."""
+
+    def exact(matrix: sp.ImmutableMatrix) -> ScalarValue:
+        _, pivots = _certified_rref(matrix, node)
+        return ScalarValue(sp.Integer(len(pivots)))
+
+    return _parameter_split(
+        arguments, node, lambda order: ScalarValue(sp.Integer(order)), exact
+    )
 
 
-def null_space(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
-    """Return a deterministic exact basis for the null space."""
-    matrix = _exact_matrix(arguments, node)
-    return _null_basis(matrix, node)
+def null_space(
+    arguments: tuple[MathValue, ...], node: Call
+) -> ListValue | CaseSplitValue:
+    """Return a deterministic exact basis, splitting on one affine parameter."""
+    return _parameter_split(
+        arguments,
+        node,
+        lambda _: ListValue(()),
+        lambda matrix: _null_basis(matrix, node),
+    )
+
+
+def _parameter_split(
+    arguments: tuple[MathValue, ...],
+    node: Call,
+    generic: Callable[[int], BranchValue],
+    exact: Callable[[sp.ImmutableMatrix], BranchValue],
+) -> BranchValue | CaseSplitValue:
+    """Split the certified single-parameter subset of v0.10 at its one root."""
+    if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):
+        diagnostics.invalid_arguments(node.name, f"{node.name}(A) with a matrix", node)
+    backend = _backend(arguments[0])
+    if not backend.free_symbols:
+        return exact(_exact_matrix(arguments, node))
+    check_size(backend.rows * backend.cols, node)
+    symbols = backend.free_symbols
+    if backend.rows != backend.cols or len(symbols) != 1:
+        _symbolic_limitation(node)
+    parameter = next(iter(symbols))
+    assert isinstance(parameter, sp.Symbol)
+    if not all(_exact_polynomial(entry, parameter) for entry in backend):
+        _symbolic_limitation(node)
+    try:
+        determinant = sp.Poly(sp.expand(sp.cancel(backend.det())), parameter)
+    except (sp.PolynomialError, NotImplementedError, ValueError):
+        _symbolic_limitation(node)
+    leading = sp.simplify(determinant.LC())
+    if determinant.degree() != 1 or leading.is_zero is not False:
+        _symbolic_limitation(node)
+    root = sp.simplify(-determinant.TC() / leading)
+    # Scoped parameters may already decide the split; never keep a dead branch.
+    condition = sp.Ne(parameter, root)
+    if condition is sp.true:
+        return generic(backend.rows)
+    special = exact(sp.ImmutableMatrix(backend.xreplace({parameter: root})))
+    if condition is sp.false:
+        return special
+    return CaseSplitValue(
+        (
+            CaseBranch(generic(backend.rows), condition),
+            CaseBranch(special, sp.Eq(parameter, root)),
+        )
+    )
+
+
+def _exact_polynomial(entry: sp.Expr, parameter: sp.Symbol) -> bool:
+    if not entry.is_polynomial(parameter) or entry.has(sp.Float):
+        return False
+    try:
+        coefficients = sp.Poly(entry, parameter).all_coeffs()
+    except sp.PolynomialError:
+        return False
+    return all(
+        not coefficient.free_symbols and coefficient.is_algebraic is True
+        for coefficient in coefficients
+    )
+
+
+def _symbolic_limitation(node: Call) -> NoReturn:
+    fail(
+        f"{node.name} supports a symbolic matrix only when it is square, polynomial "
+        "in exactly one parameter, and has a determinant affine in that parameter.",
+        node.position,
+        "Substitute exact values for the parameters with At(...) first.",
+        span=diagnostics.call_span(node),
+    )
 
 
 def _null_basis(matrix: sp.ImmutableMatrix, node: Call) -> ListValue:

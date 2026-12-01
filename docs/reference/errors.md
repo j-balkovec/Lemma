@@ -167,8 +167,9 @@ SymPy conditional answers become Lemma values ([v0.11](../specs/v0.11.md)); thes
 | `The result has several convergence cases.` | [Translating a conditional answer](../../kernel/lemma_math/calculus.py#L79) | Declare parameter signs with Assuming(...) so a single case applies. |
 | `The result's conditions cannot be stated in Lemma.` | [Translating a backend condition](../../kernel/lemma_math/calculus.py#L213) | Declare parameter properties with Assuming(..., positive(a)) or substitute values first. |
 | `This operation does not accept a case split.` | [Using a case split outside At](../../kernel/lemma_math/evaluator.py#L737) | Select a branch first with At(value, name=number); a case split is never resolved implicitly. |
-| `No case applies after substitution.` | [Selecting a case-split branch](../../kernel/lemma_math/assumptions.py#L245) | Substitute values that satisfy one of the case conditions. |
+| `No case applies after substitution.` | [Selecting a case-split branch](../../kernel/lemma_math/assumptions.py#L272) | Substitute values that satisfy one of the case conditions. |
 | `A conditional substitution cannot refine a case split.` | [Selecting a case-split branch](../../kernel/lemma_math/evaluator.py#L678) | Substitute values without their own requirements, or select a branch first. |
+| `{node.name} supports a symbolic matrix only when it is square, polynomial in exactly one parameter, and has a determinant affine in that parameter.` | [Splitting a symbolic `Rank` or `NullSpace`](../../kernel/lemma_math/structured_linalg.py#L225) | Substitute exact values for the parameters with At(...) first. |
 
 ## Parser
 

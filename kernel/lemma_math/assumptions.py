@@ -18,6 +18,7 @@ from .values import (
     DomainAssumption,
     FunctionValue,
     ListValue,
+    MathValue,
     MatrixValue,
     OperandValue,
     ScalarValue,
@@ -136,6 +137,24 @@ def substitute(
 ) -> OperandValue:
     """Substitute scalar subjects and payload simultaneously or hygienically."""
     payload, facts = split(value)
+    changed = substitute_facts(facts, replacements, node, simultaneous=simultaneous)
+    if isinstance(payload, BooleanValue):
+        result: ArgumentValue = replace_predicate(
+            payload, replacements, node, simultaneous=simultaneous
+        )
+    else:
+        result = _replace_payload(payload, replacements, node, simultaneous)
+    return guarded(result, changed, node)
+
+
+def substitute_facts(
+    facts: tuple[DomainAssumption, ...],
+    replacements: Mapping[sp.Symbol, sp.Expr],
+    node: Expr,
+    *,
+    simultaneous: bool = False,
+) -> tuple[DomainAssumption, ...]:
+    """Substitute requirements, reporting a violated one before any payload."""
     changed = tuple(
         DomainAssumption(
             fact.property,
@@ -164,21 +183,23 @@ def substitute(
                 "Use values satisfying every retained assumption.",
                 span=node.span,
             )
-    changed = normalize(changed, node)
-    if isinstance(payload, BooleanValue):
-        result: ArgumentValue = replace_predicate(
-            payload, replacements, node, simultaneous=simultaneous
-        )
-    else:
-        result = map_scalars(
-            payload,
-            lambda scalar: ScalarValue(
-                replace_scalar(
-                    scalar._expression, replacements, node, simultaneous=simultaneous
-                )
-            ),
-        )
-    return guarded(result, changed, node)
+    return normalize(changed, node)
+
+
+def _replace_payload(
+    payload: MathValue,
+    replacements: Mapping[sp.Symbol, sp.Expr],
+    node: Expr,
+    simultaneous: bool,
+) -> MathValue:
+    return map_scalars(
+        payload,
+        lambda scalar: ScalarValue(
+            replace_scalar(
+                scalar._expression, replacements, node, simultaneous=simultaneous
+            )
+        ),
+    )
 
 
 def scope_symbols(
@@ -218,12 +239,21 @@ def scoped(
     )
 
 
+def guarded_cases(
+    value: CaseSplitValue, facts: tuple[DomainAssumption, ...], node: Expr
+) -> CaseSplitValue:
+    """Attach inherited requirements to every branch of a case split."""
+    return CaseSplitValue(value.branches, normalize((*value.assumptions, *facts), node))
+
+
 def select_case(
     value: CaseSplitValue,
     replacements: Mapping[sp.Symbol, sp.Expr],
     node: Expr,
-) -> ScalarValue | ConditionalValue | CaseSplitValue:
+) -> OperandValue | CaseSplitValue:
     """Substitute into every branch, keeping only branches that may still apply."""
+    # Shared requirements are checked before any branch is considered.
+    facts = substitute_facts(value.assumptions, replacements, node, simultaneous=True)
     remaining: list[CaseBranch] = []
     for branch in value.branches:
         condition = replace_predicate(
@@ -232,14 +262,11 @@ def select_case(
         if condition.truth is False:
             continue
         # Substitute the payload only once its own branch is possible.
-        scalar = ScalarValue(
-            replace_scalar(
-                branch.value._expression, replacements, node, simultaneous=True
-            )
-        )
+        payload = _replace_payload(branch.value, replacements, node, True)
+        assert isinstance(payload, (ScalarValue, ListValue))
         if condition.truth is True:
-            return scalar
-        remaining.append(CaseBranch(scalar, condition._expression))
+            return guarded(payload, facts, node)
+        remaining.append(CaseBranch(payload, condition._expression))
     if not remaining:
         fail(
             "No case applies after substitution.",
@@ -248,11 +275,12 @@ def select_case(
             span=node.span,
         )
     if len(remaining) == 1:
-        return ConditionalValue(
+        return guarded(
             remaining[0].value,
-            (DomainAssumption("predicate", remaining[0].condition),),
+            (*facts, DomainAssumption("predicate", remaining[0].condition)),
+            node,
         )
-    return CaseSplitValue(tuple(remaining))
+    return CaseSplitValue(tuple(remaining), facts)
 
 
 def erased_denominators(
