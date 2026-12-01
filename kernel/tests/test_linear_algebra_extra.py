@@ -106,3 +106,32 @@ def test_eigenvalues_reject_invalid_or_symbolic_inputs(source: str) -> None:
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult), result
     assert result.error.suggestion
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            "Eigenvectors(Matrix([[1,0],[0,2]]))",
+            "[[1, 1, [vector([1, 0])]], [2, 1, [vector([0, 1])]]]",
+        ),
+        ("Eigenvectors(Matrix([[2,1],[0,2]]))", "[[2, 2, [vector([1, 0])]]]"),
+        ("Eigenvectors(Matrix([[3]]))", "[[3, 1, [vector([1])]]]"),
+    ],
+)
+def test_eigenvectors_include_multiplicity_and_basis(
+    source: str, expected: str
+) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult), result
+    assert result.text == expected
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["Eigenvectors(1)", "Eigenvectors(Matrix([[a]]))", "Eigenvectors(Matrix([[1,2]]))"],
+)
+def test_eigenvectors_reject_invalid_or_symbolic_inputs(source: str) -> None:
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult), result
+    assert result.error.suggestion

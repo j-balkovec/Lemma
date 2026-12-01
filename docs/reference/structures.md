@@ -223,6 +223,22 @@ Return [eigenvalue, multiplicity] pairs with exact algebraic multiplicities. Sym
 Eigenvalues(Matrix([[2,0],[0,2]])) # => [[2, 2]]
 ```
 
+## `Eigenvectors`
+
+<!-- catalog: Eigenvectors -->
+
+**Signature:** `Eigenvectors(A)`. **Category:** function.
+
+Return [eigenvalue, algebraic multiplicity, basis] entries. Requires exact algebraic numeric entries and certified eigenspaces; symbolic or incomplete cases are rejected.
+
+**Backing:** Lemma shape validation and SymPy exact algebra.
+
+**Related errors:** `Invalid arguments for Eigenvectors.` or an exactness limitation; see [diagnostics](errors.md).
+
+```lemma
+Eigenvectors(Matrix([[2,1],[0,2]])) # => [[2, 2, [vector([1, 0])]]]
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->

@@ -145,6 +145,10 @@ def rank(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
 def null_space(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
     """Return a deterministic exact basis for the null space."""
     matrix = _exact_matrix(arguments, node)
+    return _null_basis(matrix, node)
+
+
+def _null_basis(matrix: sp.ImmutableMatrix, node: Call) -> ListValue:
     reduced, pivots = _certified_rref(matrix, node)
     free = [column for column in range(matrix.cols) if column not in pivots]
     check_size(matrix.cols * len(free), node)
@@ -224,9 +228,51 @@ def _exact_matrix(arguments: tuple[MathValue, ...], node: Call) -> sp.ImmutableM
 def eigenvalues(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
     """Return complete exact eigenvalues with algebraic multiplicities."""
     matrix = _exact_matrix(arguments, node)
+    roots = _exact_eigenvalues(matrix, node)
+    check_size(2 * len(roots), node)
+    return ListValue(
+        tuple(
+            ListValue(
+                (checked_scalar(value, node), ScalarValue(sp.Integer(multiplicity)))
+            )
+            for value, multiplicity in roots
+        )
+    )
+
+
+def eigenvectors(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
+    """Return complete eigenvalues and certified exact eigenspace bases."""
+    matrix = _exact_matrix(arguments, node)
+    roots = _exact_eigenvalues(matrix, node)
+    check_size(matrix.rows * matrix.rows + 3 * len(roots), node)
+    result = []
+    for value, multiplicity in roots:
+        basis = _null_basis(matrix - value * sp.eye(matrix.rows), node)
+        if not basis.items:
+            fail(
+                "Exact eigenspace could not be established.",
+                node.position,
+                "Use a matrix with computable exact eigenvectors.",
+                span=diagnostics.call_span(node),
+            )
+        result.append(
+            ListValue(
+                (
+                    checked_scalar(value, node),
+                    ScalarValue(sp.Integer(multiplicity)),
+                    basis,
+                )
+            )
+        )
+    return ListValue(tuple(result))
+
+
+def _exact_eigenvalues(
+    matrix: sp.ImmutableMatrix, node: Call
+) -> list[tuple[sp.Expr, int]]:
     if matrix.rows != matrix.cols:
         diagnostics.invalid_arguments(
-            node.name, "Eigenvalues(A) with a square matrix", node
+            node.name, f"{node.name}(A) with a square matrix", node
         )
     try:
         roots = matrix.eigenvals(error_when_incomplete=True)
@@ -244,17 +290,7 @@ def eigenvalues(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
             "Use a matrix with computable exact eigenvalues.",
             span=diagnostics.call_span(node),
         )
-    check_size(2 * len(roots), node)
-    return ListValue(
-        tuple(
-            ListValue(
-                (checked_scalar(value, node), ScalarValue(sp.Integer(multiplicity)))
-            )
-            for value, multiplicity in sorted(
-                roots.items(), key=lambda item: sp.default_sort_key(item[0])
-            )
-        )
-    )
+    return sorted(roots.items(), key=lambda item: sp.default_sort_key(item[0]))
 
 
 def inverse(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:

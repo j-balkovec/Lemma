@@ -45,6 +45,7 @@ export async function run(): Promise<void> {
   assert.ok(completions?.items.some((item) => item.label === 'Trace'));
   assert.ok(completions?.items.some((item) => item.label === 'Inverse'));
   assert.ok(completions?.items.some((item) => item.label === 'Rank'));
+  assert.ok(completions?.items.some((item) => item.label === 'Eigenvectors'));
   assert.ok(completions?.items.some((item) => item.label === 'Eigenvalues'));
   assert.ok(completions?.items.some((item) => item.label === 'ColumnSpace'));
   assert.ok(completions?.items.some((item) => item.label === 'NullSpace'));
@@ -175,6 +176,27 @@ export async function run(): Promise<void> {
       item.contents.some((content) =>
         (typeof content === 'string' ? content : content.value).includes(
           'Eigenvalues',
+        ),
+      ),
+    ),
+  );
+  const eigenvectorsDocument = await vscode.workspace.openTextDocument({
+    language: 'lemma',
+    content: 'Eigenvectors(Matrix([[1]]))',
+  });
+  await vscode.window.showTextDocument(eigenvectorsDocument);
+  const eigenvectorsHover = await vscode.commands.executeCommand<
+    vscode.Hover[]
+  >(
+    'vscode.executeHoverProvider',
+    eigenvectorsDocument.uri,
+    new vscode.Position(0, 1),
+  );
+  assert.ok(
+    eigenvectorsHover?.some((item) =>
+      item.contents.some((content) =>
+        (typeof content === 'string' ? content : content.value).includes(
+          'Eigenvectors',
         ),
       ),
     ),

@@ -228,6 +228,7 @@ def test_structured_names_are_pure_reserved_vocabulary() -> None:
         "NullSpace",
         "ColumnSpace",
         "Eigenvalues",
+        "Eigenvectors",
         "Conjugate",
         "Asrow",
         "Ascolumn",

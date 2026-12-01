@@ -325,6 +325,16 @@
     "kind": "function"
   },
   {
+    "name": "Eigenvectors",
+    "signature": "Eigenvectors(A)",
+    "parameters": [
+      "A"
+    ],
+    "description": "Complete exact eigenvalues, multiplicities and eigenspace bases for an exact algebraic numeric square matrix.",
+    "snippet": "Eigenvectors(${1:A})",
+    "kind": "function"
+  },
+  {
     "name": "Eigenvalues",
     "signature": "Eigenvalues(A)",
     "parameters": [

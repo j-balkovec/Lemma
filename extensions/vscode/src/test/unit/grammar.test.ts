@@ -49,6 +49,7 @@ test('the actual TextMate/Oniguruma grammar recognizes Lemma notation', async ()
     ['NullSpace(A)', 'NullSpace', 'support.function'],
     ['ColumnSpace(A)', 'ColumnSpace', 'support.function'],
     ['Eigenvalues(A)', 'Eigenvalues', 'support.function'],
+    ['Eigenvectors(A)', 'Eigenvectors', 'support.function'],
     ['# f(x)=3', '# f(x)=3', 'comment.line'],
     ['π+θ', 'π', 'constant.language.math'],
   ];

@@ -61,6 +61,7 @@ def test_migration_table_covers_capitalized_catalog_entries() -> None:
             "NullSpace",
             "ColumnSpace",
             "Eigenvalues",
+            "Eigenvectors",
         }:
             assert f"| — | `{name}` |" in guide
         elif name[0].isupper():
