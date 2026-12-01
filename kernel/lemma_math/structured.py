@@ -20,6 +20,7 @@ from .structured_linalg import (
     column_space,
     contraction,
     determinant,
+    eigenvalues,
     inverse,
     linear_solve,
     null_space,
@@ -81,6 +82,8 @@ def structured_call(
         return null_space(arguments, node)
     if name == "columnspace":
         return column_space(arguments, node)
+    if name == "eigenvalues":
+        return eigenvalues(arguments, node)
     if name in {"row", "column"}:
         return select_axis(name, arguments, node)
     if name == "linsolve":

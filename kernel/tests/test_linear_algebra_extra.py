@@ -82,3 +82,27 @@ def test_column_space_rejects_bad_or_parameter_dependent_inputs(source: str) -> 
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult), result
     assert result.error.suggestion
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("Eigenvalues(Matrix([[2,0],[0,2]]))", "[[2, 2]]"),
+        ("Eigenvalues(Matrix([[1,0],[0,2]]))", "[[1, 1], [2, 1]]"),
+        ("Eigenvalues(Matrix([[0,-1],[1,0]]))", "[[-I, 1], [I, 1]]"),
+    ],
+)
+def test_eigenvalues_include_exact_multiplicities(source: str, expected: str) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult), result
+    assert result.text == expected
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["Eigenvalues(1)", "Eigenvalues(Matrix([[a]]))", "Eigenvalues(Matrix([[1,2]]))"],
+)
+def test_eigenvalues_reject_invalid_or_symbolic_inputs(source: str) -> None:
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult), result
+    assert result.error.suggestion

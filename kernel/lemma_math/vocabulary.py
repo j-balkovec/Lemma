@@ -13,6 +13,7 @@ STRUCTURED_NAMES = frozenset(
         "Rank",
         "NullSpace",
         "ColumnSpace",
+        "Eigenvalues",
         "Conjugate",
         "Asrow",
         "Ascolumn",

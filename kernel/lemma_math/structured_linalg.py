@@ -1,7 +1,7 @@
 """Explicit contraction, orientation, and conservative exact linear solves."""
 
 import sympy as sp
-from sympy.matrices.exceptions import NonInvertibleMatrixError
+from sympy.matrices.exceptions import MatrixError, NonInvertibleMatrixError
 
 from . import diagnostics
 from .ast import Binary, Call
@@ -219,6 +219,42 @@ def _exact_matrix(arguments: tuple[MathValue, ...], node: Call) -> sp.ImmutableM
             span=diagnostics.call_span(node),
         )
     return _backend(matrix)
+
+
+def eigenvalues(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
+    """Return complete exact eigenvalues with algebraic multiplicities."""
+    matrix = _exact_matrix(arguments, node)
+    if matrix.rows != matrix.cols:
+        diagnostics.invalid_arguments(
+            node.name, "Eigenvalues(A) with a square matrix", node
+        )
+    try:
+        roots = matrix.eigenvals(error_when_incomplete=True)
+    except (MatrixError, NotImplementedError, ValueError, sp.PolynomialError):
+        fail(
+            "Exact eigenvalues could not be established completely.",
+            node.position,
+            "Use a matrix with computable exact eigenvalues.",
+            span=diagnostics.call_span(node),
+        )
+    if sum(roots.values()) != matrix.rows:
+        fail(
+            "Exact eigenvalues could not be established completely.",
+            node.position,
+            "Use a matrix with computable exact eigenvalues.",
+            span=diagnostics.call_span(node),
+        )
+    check_size(2 * len(roots), node)
+    return ListValue(
+        tuple(
+            ListValue(
+                (checked_scalar(value, node), ScalarValue(sp.Integer(multiplicity)))
+            )
+            for value, multiplicity in sorted(
+                roots.items(), key=lambda item: sp.default_sort_key(item[0])
+            )
+        )
+    )
 
 
 def inverse(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:

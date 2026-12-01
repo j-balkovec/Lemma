@@ -54,6 +54,7 @@ old alias for `Approx`, and statement `lim` was an old spelling of `Limit`.
 | — | `Trace` |
 | — | `Inverse` |
 | — | `Rank` |
+| — | `Eigenvalues` |
 | — | `ColumnSpace` |
 | — | `NullSpace` |
 | `N` | `Approx` |

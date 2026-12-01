@@ -207,6 +207,22 @@ Return a list of independent original columns in pivot order. Requires exact alg
 ColumnSpace(Matrix([[1,2],[2,4]])) # => [vector([1, 2])]
 ```
 
+## `Eigenvalues`
+
+<!-- catalog: Eigenvalues -->
+
+**Signature:** `Eigenvalues(A)`. **Category:** function.
+
+Return [eigenvalue, multiplicity] pairs with exact algebraic multiplicities. Symbolic and approximate entries, non-square matrices, and incomplete exact solutions are rejected.
+
+**Backing:** Lemma shape validation and SymPy exact algebra.
+
+**Related errors:** `Invalid arguments for Eigenvalues.` or an exactness limitation; see [diagnostics](errors.md).
+
+```lemma
+Eigenvalues(Matrix([[2,0],[0,2]])) # => [[2, 2]]
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->
