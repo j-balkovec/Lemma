@@ -17,6 +17,7 @@ from lemma_math.ast import (
     Limit,
     OperationExpr,
     Solve,
+    SolveSystem,
     Statement,
     Substitute,
     Summation,
@@ -70,6 +71,7 @@ def operation_label(statement: Statement | None) -> str:
                     (Limit, "LIMIT"),
                     (Summation, "SUM"),
                     (Solve, "SOLVE"),
+                    (SolveSystem, "SOLVE"),
                     (Substitute, "SUBSTITUTE"),
                     (AssumingExpr, "ASSUMING"),
                 )

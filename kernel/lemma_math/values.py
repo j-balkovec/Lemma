@@ -285,6 +285,15 @@ class SolutionValue:
 
 
 @dataclass(frozen=True, slots=True)
+class SystemSolutionValue:
+    """A certified complete, ordered set of exact solution points."""
+
+    variables: tuple[str, ...]
+    points: tuple[tuple[ScalarValue, ...], ...]
+    kind: Literal["system solutions"] = field(default="system solutions", init=False)
+
+
+@dataclass(frozen=True, slots=True)
 class CaseBranch:
     """One scalar answer and the explicit predicate selecting it."""
 
@@ -326,6 +335,7 @@ Value: TypeAlias = (
     | CaseSplitValue
     | FunctionValue
     | SolutionValue
+    | SystemSolutionValue
 )
 BindingValue: TypeAlias = (
     MathValue | BooleanValue | ConditionalValue | CaseSplitValue | FunctionValue

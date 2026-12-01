@@ -11,6 +11,7 @@ from .ast import (
     Limit,
     Position,
     Solve,
+    SolveSystem,
     Statement,
     Summation,
     Transform,
@@ -29,6 +30,7 @@ from .results import (
     TextResult,
     ValueResult,
 )
+from .systems import solve_system
 from .templates import make_template, uses_structures
 from .values import (
     BindingValue,
@@ -108,6 +110,8 @@ class Session:
                 )
             case Solve():
                 return self._solve(statement, evaluator)
+            case SolveSystem():
+                return _result(solve_system(statement, evaluator), statement.position)
         raise AssertionError(f"Unhandled statement: {statement!r}")
 
     def _define_value(

@@ -44,6 +44,7 @@ from .values import (
     MatrixValue,
     ScalarValue,
     SolutionValue,
+    SystemSolutionValue,
     Value,
     VectorValue,
 )
@@ -325,6 +326,27 @@ def render_value(
             return MathResult(
                 f"({arguments}) -> {_text(body)}",
                 rf"\left({latex_arguments}\right) \mapsto {sp.latex(body)}",
+            )
+        case SystemSolutionValue(variables, points):
+            if not points:
+                return MathResult("no solution", r"\text{no solution}")
+            rendered_points = tuple(
+                tuple(render_value(coordinate, position) for coordinate in point)
+                for point in points
+            )
+            return MathResult(
+                f"({', '.join(variables)}) = "
+                + ", ".join(
+                    "(" + ", ".join(item.text for item in point) + ")"
+                    for point in rendered_points
+                ),
+                r"\left("
+                + ", ".join(_name(variable) for variable in variables)
+                + r"\right) = "
+                + r",\quad ".join(
+                    r"\left(" + ", ".join(item.latex for item in point) + r"\right)"
+                    for point in rendered_points
+                ),
             )
         case SolutionValue(variable, solutions):
             if not solutions:

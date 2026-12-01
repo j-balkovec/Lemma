@@ -580,9 +580,9 @@
   },
   {
     "name": "Solve",
-    "signature": "Solve lhs = rhs for x",
+    "signature": "Solve lhs = rhs, ... for x, ...",
     "parameters": [],
-    "description": "Legacy scalar equation solving over the default complex domain.",
+    "description": "Solve one equation, or a polynomial system for all exact points; declarations such as real(x) keep matching solutions.",
     "snippet": "Solve ${1:x^2} = ${2:4} for ${3:x}",
     "kind": "keyword"
   },
@@ -612,9 +612,9 @@
   },
   {
     "name": "for",
-    "signature": "for x",
+    "signature": "for x, y",
     "parameters": [],
-    "description": "Choose the variable in a solve command.",
+    "description": "Choose the variables in a solve command; declarations such as real(x) restrict solutions.",
     "snippet": "for ${1:x}",
     "kind": "keyword"
   },

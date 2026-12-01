@@ -327,6 +327,23 @@ class Solve:
     position: Position
 
 
+@dataclass(frozen=True, slots=True)
+class SolveVariable:
+    """A local solve variable, optionally restricted by a domain declaration."""
+
+    name: Name
+    property: AssumptionProperty | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SolveSystem:
+    """Several equations, or declared variables, solved for exact points."""
+
+    equations: tuple[tuple[Expr, Expr], ...]
+    variables: tuple[SolveVariable, ...]
+    position: Position
+
+
 VectorDerivativeKind: TypeAlias = Literal["gradient", "hessian", "jacobian"]
 
 
@@ -344,5 +361,11 @@ Operation: TypeAlias = (
     Integral | Derivative | Limit | Transform | Summation | VectorDerivative
 )
 Statement: TypeAlias = (
-    Empty | Evaluate | ValueDefinition | FunctionDefinition | Solve | Operation
+    Empty
+    | Evaluate
+    | ValueDefinition
+    | FunctionDefinition
+    | Solve
+    | SolveSystem
+    | Operation
 )

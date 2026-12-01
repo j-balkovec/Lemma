@@ -122,6 +122,23 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `Gradient requires a scalar expression.` | [Evaluating Gradient or Hessian](../../kernel/lemma_math/operations.py) | Use Jacobian for vector-valued expressions, or pass one scalar expression. |
 | `Jacobian requires a flat list or vector of scalar components.` | [Evaluating Jacobian](../../kernel/lemma_math/operations.py) | Write Jacobian([F1, F2], [x, y]) or pass a vector-valued expression. |
 
+## Systems
+
+Systems are solved only when the full exact solution set is certified ([v0.11](../specs/v0.11.md)).
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `A system needs its variables.` | [Parsing Solve](../../kernel/lemma_math/parser.py) | Add the variables after for: Solve eq1, eq2 for x, y. |
+| `Repeated solve variable.` | [Solving a system](../../kernel/lemma_math/systems.py) | List each variable once: Solve eq1, eq2 for x, y. |
+| `A system is limited to 16 equations and 8 variables.` | [Solving a system](../../kernel/lemma_math/systems.py) | Split the problem into smaller systems. |
+| `Systems need exact coefficients.` | [Solving a system](../../kernel/lemma_math/systems.py) | Replace decimal approximations with exact fractions. |
+| `Systems with parameters are not supported yet: {names}.` | [Solving a system](../../kernel/lemma_math/systems.py) | Substitute numbers for the parameters, or add them to the variable list. |
+| `Only polynomial or rational systems with rational coefficients are supported.` | [Solving a system](../../kernel/lemma_math/systems.py) | Rewrite the equations as polynomials in the variables; transcendental systems need a separate specification. |
+| `The system has infinitely many solutions.` | [Solving a system](../../kernel/lemma_math/systems.py) | Add independent equations, or solve for fewer variables. |
+| `Could not find every solution exactly.` | [Certifying a solution set](../../kernel/lemma_math/systems.py) | Lemma returns complete exact solution sets only; roots without a closed form in radicals are not supported. |
+| `The system is too large to solve exactly.` | [Counting distinct solutions](../../kernel/lemma_math/systems.py) | Reduce the degree or the number of variables. |
+| `Whether a solution is {property} could not be decided.` | [Applying a solve declaration](../../kernel/lemma_math/systems.py) | Remove the declaration to see every solution. |
+
 ## Calculus results
 
 SymPy conditional answers become Lemma values ([v0.11](../specs/v0.11.md)); these errors replace raw backend text.

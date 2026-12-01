@@ -3,6 +3,7 @@
 from typing import cast
 
 from .ast import (
+    AssumptionProperty,
     Bounds,
     Call,
     Derivative,
@@ -17,6 +18,8 @@ from .ast import (
     Negative,
     Position,
     Solve,
+    SolveSystem,
+    SolveVariable,
     Statement,
     Summation,
     Transform,
@@ -292,14 +295,46 @@ class _Parser(PrattParser):
             )
         return None
 
-    def _solve(self) -> Solve:
+    def _solve(self) -> Solve | SolveSystem:
         keyword = self._take()
-        left = self._expression()
-        self._expect("=", "Write Solve lhs = rhs for x.")
-        right = self._expression()
-        variable = None
+        equations: list[tuple[Expr, Expr]] = []
+        while True:
+            left = self._expression()
+            self._expect("=", "Write Solve lhs = rhs for x.")
+            equations.append((left, self._expression()))
+            if not self._at(","):
+                break
+            self._take()
+        variables: list[SolveVariable] = []
         if self._at("for"):
             self._take()
-            variable = self._name("Write a variable name after for, such as for x.")
+            variables.append(self._solve_variable())
+            while self._at(","):
+                self._take()
+                variables.append(self._solve_variable())
         self._finish()
-        return Solve(left, right, variable, keyword.position)
+        if len(equations) == 1 and len(variables) <= 1:
+            if not variables or variables[0].property is None:
+                left, right = equations[0]
+                variable = variables[0].name if variables else None
+                return Solve(left, right, variable, keyword.position)
+        if not variables:
+            fail(
+                "A system needs its variables.",
+                keyword.position,
+                "Add the variables after for: Solve eq1, eq2 for x, y.",
+            )
+        return SolveSystem(tuple(equations), tuple(variables), keyword.position)
+
+    def _solve_variable(self) -> SolveVariable:
+        suggestion = "Write a variable such as x, or a declaration such as real(x)."
+        token = self._peek()
+        if token.text in {"real", "positive", "negative", "integer"} and (
+            self._call_ahead(self._index + 1)
+        ):
+            self._take()
+            self._take()
+            name = self._name(suggestion)
+            self._expect(")", "Close the declaration, as in real(x).")
+            return SolveVariable(name, cast(AssumptionProperty, token.text))
+        return SolveVariable(self._name(suggestion))
