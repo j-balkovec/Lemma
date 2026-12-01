@@ -135,6 +135,25 @@ Symbolic entries are supported; conditional and non-square inputs are rejected.
 Trace(Matrix([[1,2],[3,4]])) # => 5
 ```
 
+## `Inverse`
+
+<!-- catalog: Inverse -->
+
+**Signature:** `Inverse(A)`. **Category:** function.
+
+Return the exact inverse of a nonempty square matrix. Its determinant must be
+provably nonzero. Singular matrices and matrices whose invertibility is
+undecidable produce distinct errors. Conditional inputs are not supported.
+
+**Backing:** SymPy exact linear solve and verification.
+
+**Related errors:** `Invalid arguments for Inverse.`, singular or undecidable
+invertibility; see [diagnostics](errors.md).
+
+```lemma
+Inverse(Matrix([[2,0],[0,1]])) # => matrix([[1/2, 0], [0, 1]])
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->

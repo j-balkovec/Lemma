@@ -99,3 +99,37 @@ def test_trace_is_exact(source: str, expected: str) -> None:
 )
 def test_trace_rejects_invalid_input(source: str) -> None:
     assert isinstance(Session().evaluate(source), ErrorResult)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("Inverse(Matrix([[2,0],[0,1]]))", "matrix([[1/2, 0], [0, 1]])"),
+        ("Inverse(Matrix([[1,x],[0,1]]))", "matrix([[1, -x], [0, 1]])"),
+        ("Inverse(Matrix([[0,1],[1,0]]))", "matrix([[0, 1], [1, 0]])"),
+    ],
+)
+def test_inverse_is_exact(source: str, expected: str) -> None:
+    result = Session().eval_line(source)
+    assert isinstance(result, MathResult)
+    assert result.text == expected
+
+
+@pytest.mark.parametrize(
+    ("source", "message"),
+    [
+        ("Inverse(Matrix([[1,2],[2,4]]))", "Matrix is singular"),
+        (
+            "Inverse(Matrix([[x,0],[0,1]]))",
+            "invertibility: determinant depends on symbols",
+        ),
+        ("Inverse(Matrix([[1,2]]))", "Invalid arguments for Inverse"),
+        ("Inverse(1)", "Invalid arguments for Inverse"),
+        ("Inverse()", "Invalid arguments for Inverse"),
+        ("Inverse(Assuming(x,positive(x)))", "conditional values"),
+    ],
+)
+def test_inverse_reports_invalid_or_unproven_cases(source: str, message: str) -> None:
+    result = Session().evaluate(source)
+    assert isinstance(result, ErrorResult)
+    assert message in result.error.message

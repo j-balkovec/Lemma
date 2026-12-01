@@ -16,7 +16,14 @@ from .structured_arithmetic import (
     mapped_scalars,
 )
 from .structured_indexing import expression_span, select_axis, select_index
-from .structured_linalg import contraction, determinant, linear_solve, orient, trace
+from .structured_linalg import (
+    contraction,
+    determinant,
+    inverse,
+    linear_solve,
+    orient,
+    trace,
+)
 from .values import ListValue, MathValue, MatrixValue, ScalarValue, VectorValue
 from .vocabulary import STRUCTURED_NAMES as STRUCTURED_NAMES
 
@@ -56,6 +63,8 @@ def structured_call(
         return determinant(arguments, node)
     if name == "trace":
         return trace(arguments, node)
+    if name == "inverse":
+        return inverse(arguments, node)
     if name in {"row", "column"}:
         return select_axis(name, arguments, node)
     if name == "linsolve":

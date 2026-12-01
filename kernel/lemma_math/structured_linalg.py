@@ -5,6 +5,7 @@ from sympy.matrices.exceptions import NonInvertibleMatrixError
 
 from . import diagnostics
 from .ast import Binary, Call
+from .errors import fail
 from .structured_arithmetic import check_size, checked_scalar
 from .values import MathValue, MatrixValue, ScalarValue, VectorValue
 
@@ -124,6 +125,58 @@ def trace(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
     return checked_scalar(
         sp.Add(*(matrix.rows[i][i]._expression for i in range(rows))), node
     )
+
+
+def inverse(arguments: tuple[MathValue, ...], node: Call) -> MatrixValue:
+    """Invert a square matrix only when invertibility is provable."""
+    if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):
+        diagnostics.invalid_arguments(
+            "Inverse", "Inverse(A) with a nonempty square matrix", node
+        )
+    matrix = arguments[0]
+    rows, columns = matrix.shape
+    if rows != columns:
+        diagnostics.invalid_arguments(
+            "Inverse", "Inverse(A) with a nonempty square matrix", node
+        )
+    check_size(rows * columns, node)
+    backend = _backend(matrix)
+    det = checked_scalar(sp.simplify(backend.det()), node)._expression
+    if det.is_zero is not False:
+        message = (
+            "Cannot establish matrix invertibility: determinant depends on symbols."
+            if det.is_zero is None
+            else "Matrix is singular and cannot be inverted."
+        )
+        fail(
+            message,
+            node.position,
+            "Use a matrix with a provably nonzero determinant.",
+            span=diagnostics.call_span(node),
+        )
+    try:
+        result = backend.LUsolve(sp.eye(rows))
+    except (
+        NonInvertibleMatrixError,
+        ValueError,
+        ZeroDivisionError,
+        NotImplementedError,
+    ):
+        fail(
+            "Matrix inversion failed.",
+            node.position,
+            "Use a matrix with a provably nonzero determinant.",
+            span=diagnostics.call_span(node),
+        )
+    residual = backend * result - sp.eye(rows)
+    if any(sp.simplify(value) != 0 for value in residual):
+        fail(
+            "Matrix inverse could not be verified.",
+            node.position,
+            "Use a matrix whose inverse can be established exactly.",
+            span=diagnostics.call_span(node),
+        )
+    return _matrix_result(result, rows, columns, node)
 
 
 def linear_solve(arguments: tuple[MathValue, ...], node: Call) -> MathValue:

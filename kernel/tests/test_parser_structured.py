@@ -223,6 +223,7 @@ def test_structured_names_are_pure_reserved_vocabulary() -> None:
         "Transpose",
         "Det",
         "Trace",
+        "Inverse",
         "Conjugate",
         "Asrow",
         "Ascolumn",
