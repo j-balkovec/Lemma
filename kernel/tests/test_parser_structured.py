@@ -225,6 +225,7 @@ def test_structured_names_are_pure_reserved_vocabulary() -> None:
         "Trace",
         "Inverse",
         "Rank",
+        "NullSpace",
         "Conjugate",
         "Asrow",
         "Ascolumn",

@@ -9,6 +9,7 @@ from .errors import fail
 from .structured_arithmetic import check_size, checked_scalar
 from .values import (
     DomainAssumption,
+    ListValue,
     MathValue,
     MatrixValue,
     OperandValue,
@@ -137,6 +138,31 @@ def trace(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
 def rank(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
     """Compute an exact, certified rank without generic symbolic pivots."""
     matrix = _exact_matrix(arguments, node)
+    _, pivots = _certified_rref(matrix, node)
+    return ScalarValue(sp.Integer(len(pivots)))
+
+
+def null_space(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
+    """Return a deterministic exact basis for the null space."""
+    matrix = _exact_matrix(arguments, node)
+    reduced, pivots = _certified_rref(matrix, node)
+    free = [column for column in range(matrix.cols) if column not in pivots]
+    check_size(matrix.cols * len(free), node)
+    result = []
+    for column in free:
+        entries = [sp.Integer(0)] * matrix.cols
+        entries[column] = sp.Integer(1)
+        for row, pivot in enumerate(pivots):
+            entries[pivot] = -reduced[row, column]
+        result.append(
+            VectorValue(tuple(checked_scalar(entry, node) for entry in entries))
+        )
+    return ListValue(tuple(result))
+
+
+def _certified_rref(
+    matrix: sp.ImmutableMatrix, node: Call
+) -> tuple[sp.ImmutableMatrix, tuple[int, ...]]:
     undecidable = False
 
     def is_zero(expression: sp.Expr) -> bool | None:
@@ -145,15 +171,15 @@ def rank(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
         undecidable |= result is None
         return True if result is True else False if result is False else None
 
-    _, pivots = matrix.rref(iszerofunc=is_zero)
+    reduced, pivots = matrix.rref(iszerofunc=is_zero)
     if undecidable:
         fail(
-            "Matrix rank could not be established exactly.",
+            f"{node.name} could not establish the matrix pivots exactly.",
             node.position,
             "Use exact entries with decidable zero tests.",
             span=diagnostics.call_span(node),
         )
-    return ScalarValue(sp.Integer(len(pivots)))
+    return reduced, pivots
 
 
 def _exact_matrix(arguments: tuple[MathValue, ...], node: Call) -> sp.ImmutableMatrix:

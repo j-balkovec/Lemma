@@ -325,6 +325,16 @@
     "kind": "function"
   },
   {
+    "name": "NullSpace",
+    "signature": "NullSpace(A)",
+    "parameters": [
+      "A"
+    ],
+    "description": "Exact null-space basis for a matrix with exact algebraic numeric entries.",
+    "snippet": "NullSpace(${1:A})",
+    "kind": "function"
+  },
+  {
     "name": "Conjugate",
     "signature": "Conjugate(value)",
     "parameters": [

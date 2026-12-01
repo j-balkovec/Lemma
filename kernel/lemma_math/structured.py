@@ -21,6 +21,7 @@ from .structured_linalg import (
     determinant,
     inverse,
     linear_solve,
+    null_space,
     orient,
     rank,
     trace,
@@ -75,6 +76,8 @@ def structured_call(
         return inverse(arguments, node)
     if name == "rank":
         return rank(arguments, node)
+    if name == "nullspace":
+        return null_space(arguments, node)
     if name in {"row", "column"}:
         return select_axis(name, arguments, node)
     if name == "linsolve":

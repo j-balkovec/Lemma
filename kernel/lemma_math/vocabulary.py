@@ -11,6 +11,7 @@ STRUCTURED_NAMES = frozenset(
         "Trace",
         "Inverse",
         "Rank",
+        "NullSpace",
         "Conjugate",
         "Asrow",
         "Ascolumn",

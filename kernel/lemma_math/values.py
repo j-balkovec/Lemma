@@ -183,14 +183,15 @@ class DomainAssumption:
 class ConditionalValue:
     """A scalar or predicate whose explicit requirements remain unresolved."""
 
-    value: ScalarValue | BooleanValue | VectorValue | MatrixValue
+    value: ScalarValue | BooleanValue | ListValue | VectorValue | MatrixValue
     assumptions: tuple[DomainAssumption, ...]
     kind: Literal["conditional"] = field(default="conditional", init=False)
 
     def __post_init__(self) -> None:
         if (
             not isinstance(
-                self.value, (ScalarValue, BooleanValue, VectorValue, MatrixValue)
+                self.value,
+                (ScalarValue, BooleanValue, ListValue, VectorValue, MatrixValue),
             )
             or not isinstance(self.assumptions, tuple)
             or not self.assumptions

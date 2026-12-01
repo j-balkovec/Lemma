@@ -15,6 +15,7 @@ from .values import (
     ConditionalValue,
     DomainAssumption,
     FunctionValue,
+    ListValue,
     MatrixValue,
     OperandValue,
     ScalarValue,
@@ -88,7 +89,9 @@ def guarded(
     remaining = normalize((*inherited, *facts), node)
     if not remaining:
         return payload
-    if not isinstance(payload, (ScalarValue, BooleanValue, VectorValue, MatrixValue)):
+    if not isinstance(
+        payload, (ScalarValue, BooleanValue, ListValue, VectorValue, MatrixValue)
+    ):
         fail(
             "Conditional collections are not supported yet.",
             node.position,

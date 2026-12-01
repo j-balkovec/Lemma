@@ -175,6 +175,22 @@ see [diagnostics](errors.md).
 Rank(Matrix([[1,2],[2,4]])) # => 1
 ```
 
+## `NullSpace`
+
+<!-- catalog: NullSpace -->
+
+**Signature:** `NullSpace(A)`. **Category:** function.
+
+Return a list of basis vectors in free-column order. Requires exact algebraic numeric entries and decidable pivots; symbolic matrices are rejected.
+
+**Backing:** Lemma shape validation and SymPy exact algebra.
+
+**Related errors:** `Invalid arguments for NullSpace.` or an exactness limitation; see [diagnostics](errors.md).
+
+```lemma
+NullSpace(Matrix([[1,2],[2,4]])) # => [vector([-2, 1])]
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->
