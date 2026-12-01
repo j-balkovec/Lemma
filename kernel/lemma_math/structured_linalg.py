@@ -9,6 +9,7 @@ from .errors import fail
 from .structured_arithmetic import check_size, checked_scalar
 from .values import (
     DomainAssumption,
+    EigenvaluesValue,
     ListValue,
     MathValue,
     MatrixValue,
@@ -230,7 +231,7 @@ def eigenvalues(arguments: tuple[MathValue, ...], node: Call) -> ListValue:
     matrix = _exact_matrix(arguments, node)
     roots = _exact_eigenvalues(matrix, node)
     check_size(2 * len(roots), node)
-    return ListValue(
+    return EigenvaluesValue(
         tuple(
             ListValue(
                 (checked_scalar(value, node), ScalarValue(sp.Integer(multiplicity)))

@@ -213,14 +213,14 @@ ColumnSpace(Matrix([[1,2],[2,4]])) # => [Vector([1, 2])]
 
 **Signature:** `Eigenvalues(A)`. **Category:** function.
 
-Return [eigenvalue, multiplicity] pairs with exact algebraic multiplicities. Symbolic and approximate entries, non-square matrices, and incomplete exact solutions are rejected.
+Return eigenvalues and exact algebraic multiplicities. The result remains a list of `[eigenvalue, multiplicity]` pairs; indexing uses one-based positions. Symbolic and approximate entries, non-square matrices, and incomplete exact solutions are rejected.
 
 **Backing:** Lemma shape validation and SymPy exact algebra.
 
 **Related errors:** `Invalid arguments for Eigenvalues.` or an exactness limitation; see [diagnostics](errors.md).
 
 ```lemma
-Eigenvalues(Matrix([[2,0],[0,2]])) # => [[2, 2]]
+Eigenvalues(Matrix([[2,0],[0,2]])) # => λ = 2 (multiplicity 2)
 ```
 
 ## `Eigenvectors`

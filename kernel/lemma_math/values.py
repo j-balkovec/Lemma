@@ -52,6 +52,11 @@ class ListValue:
 
 
 @dataclass(frozen=True, slots=True)
+class EigenvaluesValue(ListValue):
+    """An indexable list of eigenvalue and multiplicity pairs."""
+
+
+@dataclass(frozen=True, slots=True)
 class VectorValue:
     """An orientation-free rank-one sequence of scalar entries."""
 

@@ -34,6 +34,7 @@ from .results import MathResult
 from .values import (
     BooleanValue,
     ConditionalValue,
+    EigenvaluesValue,
     FunctionTemplate,
     FunctionValue,
     ListValue,
@@ -153,6 +154,24 @@ def render_value(
                 text = "true" if truth else "false"
                 return _container(text, rf"\mathrm{{{text}}}", name)
             return _container(_text(expression), str(sp.latex(expression)), name)
+        case EigenvaluesValue(items):
+            pairs = []
+            for item in items:
+                assert isinstance(item, ListValue) and len(item.items) == 2
+                eigenvalue = render_value(item.items[0], position)
+                multiplicity = render_value(item.items[1], position)
+                pairs.append((eigenvalue, multiplicity))
+            return _container(
+                ", ".join(
+                    f"λ = {value.text} (multiplicity {count.text})"
+                    for value, count in pairs
+                ),
+                r",\quad ".join(
+                    rf"\lambda = {value.latex}\; (\text{{multiplicity }}{count.latex})"
+                    for value, count in pairs
+                ),
+                name,
+            )
         case ListValue(items):
             rendered = tuple(render_value(item, position) for item in items)
             return _container(

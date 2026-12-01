@@ -87,9 +87,15 @@ def test_column_space_rejects_bad_or_parameter_dependent_inputs(source: str) -> 
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Eigenvalues(Matrix([[2,0],[0,2]]))", "[[2, 2]]"),
-        ("Eigenvalues(Matrix([[1,0],[0,2]]))", "[[1, 1], [2, 1]]"),
-        ("Eigenvalues(Matrix([[0,-1],[1,0]]))", "[[-i, 1], [i, 1]]"),
+        ("Eigenvalues(Matrix([[2,0],[0,2]]))", "λ = 2 (multiplicity 2)"),
+        (
+            "Eigenvalues(Matrix([[1,0],[0,2]]))",
+            "λ = 1 (multiplicity 1), λ = 2 (multiplicity 1)",
+        ),
+        (
+            "Eigenvalues(Matrix([[0,-1],[1,0]]))",
+            "λ = -i (multiplicity 1), λ = i (multiplicity 1)",
+        ),
     ],
 )
 def test_eigenvalues_include_exact_multiplicities(source: str, expected: str) -> None:
@@ -160,3 +166,24 @@ def test_adjugate_rejects_non_square_or_invalid_inputs(source: str) -> None:
     result = Session().evaluate(source)
     assert isinstance(result, ErrorResult), result
     assert result.error.suggestion
+
+
+def test_eigenvalues_labels_preserve_indexing_and_latex() -> None:
+    session = Session()
+    result = session.evaluate("ev=Eigenvalues(Matrix([[2,1],[1,2]]))")
+    assert isinstance(result, ValueResult), result
+    assert (
+        result.presentation.text
+        == "ev = λ = 1 (multiplicity 1), λ = 3 (multiplicity 1)"
+    )
+    assert r"\lambda = 1" in result.presentation.latex
+    assert r"\text{multiplicity }1" in result.presentation.latex
+    first = session.eval_line("ev[1][1]")
+    assert isinstance(first, MathResult)
+    assert first.text == "1"
+    count = session.eval_line("ev[2][2]")
+    assert isinstance(count, MathResult)
+    assert count.text == "1"
+    ordinary = session.eval_line("[[1,1],[3,1]]")
+    assert isinstance(ordinary, MathResult)
+    assert ordinary.text == "[[1, 1], [3, 1]]"
