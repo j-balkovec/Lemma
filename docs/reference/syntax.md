@@ -6,7 +6,8 @@ points; tabs count as one position. A syntax or evaluation error is reported for
 that line; later lines are still evaluated. A definition commits only after its
 right side has evaluated and rendered successfully.
 
-Names follow `[A-Za-z_][A-Za-z_0-9]*` and are case-sensitive. The lexer accepts
+Names follow `[A-Za-z_][A-Za-z_0-9]*` and are case-sensitive; subscript digits
+are pasted spellings of ASCII digits, so `C₁` is the name `C1`. The lexer accepts
 pasted `π`, `θ`, `∞`, and `√` as aliases for `pi`, `theta`, `infinity`, and `Sqrt`;
 this is not general Unicode identifier or LaTeX input support. Decimal and
 scientific numbers, such as `1.25`, `.5`, and `1e-3`, are parsed as exact
@@ -18,6 +19,12 @@ rationals. Use `Approx` for numeric output.
 
 `a = expression` defines a value; `f(x,y) = expression` defines a function with
 one or more distinct bare-name parameters. An expression alone is evaluated.
+Under the [v0.12 rules](../decisions/0016-v012-syntax-rules.md), `=` only
+introduces names (definitions and `At` bindings) while `==` states every
+relation, including equations passed to `Solve(...)` and `DSolve(...)`; the
+`Solve` and `DSolve` statements accept `=` as whiteboard sugar. Everything that
+produces a value is a call, nothing binds implicitly, and several variables are
+always written as a list `[x, y]`.
 Reassigning a name shadows its previous binding; definitions evaluate eagerly,
 and a function captures free bindings when defined. Function parameters and
 calculus/substitution variables have local scope. Calls require the opening
@@ -69,10 +76,13 @@ unless stated otherwise.
 ## Reserved spellings
 
 Constants `pi`, `e`, `i`, `infinity`, the words `for`, `from`, `to`, `true`,
-`false`, `not`, `and`, and `or`, and the capitalized built-ins listed in the
-reference are reserved. Lowercase names such as `sin`, `exp`, `integrate`, and
-`vector` are ordinary user names. `real`, `positive`, `negative`, and `integer`
-are contextual declarations inside `Assuming`, not globally reserved.
+`false`, `not`, `and`, `or` and `where`, the declaration words `real`,
+`positive`, `negative` and `integer`, and the capitalized built-ins listed in the
+reference are reserved. The lookalikes `Pi`, `PI`, `True`, `False`, `oo`,
+`Infinity` and `inf` are "did you mean" errors; `E` and `I` are ordinary names.
+Lowercase names such as `sin`, `exp` and `vector` are ordinary user names, but a
+lowercase command word such as `integrate` followed by an operand is an error
+rather than a product. `**` is an error; use `^`.
 
 ```lemma
 exp(x)=x+1 # => exp(x) = x + 1

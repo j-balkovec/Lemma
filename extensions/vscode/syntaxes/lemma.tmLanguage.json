@@ -16,6 +16,10 @@
       "match": "\\b(?:true|false)\\b"
     },
     {
+      "name": "storage.modifier.declaration.lemma",
+      "match": "\\b(?:real|positive|negative|integer)(?=\\()"
+    },
+    {
       "name": "keyword.operator.logical.lemma",
       "match": "\\b(?:not|and|or)\\b"
     },

@@ -1,0 +1,40 @@
+# The owner's calculus problems in v0.12, with no retyped values.
+#
+# 1. Find and classify the critical points of
+#    f(x, y) = x^3 - 3*x*y + y^3 using the Hessian.
+# 2. Compute the gradient of f and the Jacobian of
+#    F(x, y) = (x^2*y, Sin(x*y)).
+# 3. Solve y'' + 4*y = Sin(t) with y(0) = 0 and y'(0) = 1.
+# 4. Solve y' = k*y for a symbolic k, then evaluate at t = Ln(2)/k.
+# 5. Evaluate the integral of Exp(-a*x) from 0 to infinity (only for a > 0).
+
+# 1. Critical points, classified by the Hessian at each solved point.
+f(x, y) = x^3 - 3*x*y + y^3
+fx = Diff(f(x, y), x)
+fy = Diff(f(x, y), y)
+points = Solve(fx == 0, fy == 0, [x, y])
+real_points = Solve(fx == 0, fy == 0, [real(x), real(y)])
+H = Hessian(f(x, y), [x, y])
+saddle = At(H, real_points[1])
+minimum = At(H, real_points[2])
+Det(saddle) < 0
+Det(minimum) > 0 and minimum[1, 1] > 0
+Eigenvalues(saddle)
+Eigenvalues(minimum)
+
+# 2. Gradient and Jacobian.
+Gradient(f(x, y), [x, y])
+F(x, y) = Vector([x^2*y, Sin(x*y)])
+Jacobian(F(x, y), [x, y])
+
+# 3. A forced oscillator; binding y makes the solution callable.
+y = DSolve(y'' + 4*y == Sin(t), y(0) == 0, y'(0) == 1, y(t))
+y'(0)
+
+# 4. Exponential growth evaluated at its doubling time.
+g = DSolve(g' == k*g, g(t))
+g(Ln(2)/k)
+
+# 5. An improper integral that converges only for a > 0.
+I = Integrate(Exp(-a*x), x, 0, infinity)
+At(I, a=2)

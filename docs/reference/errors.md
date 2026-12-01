@@ -128,8 +128,8 @@ Systems are solved only when the full exact solution set is certified ([v0.11](.
 
 | Message | Cause/context | Repair |
 | --- | --- | --- |
-| `A system needs its variables.` | [Parsing Solve](../../kernel/lemma_math/parser.py) | Add the variables after for: Solve eq1, eq2 for x, y. |
-| `Repeated solve variable.` | [Solving a system](../../kernel/lemma_math/systems.py) | List each variable once: Solve eq1, eq2 for x, y. |
+| `A system needs its variables.` | [Parsing Solve](../../kernel/lemma_math/parser.py) | Name the variables: Solve eq1, eq2 for [x, y]. |
+| `Repeated solve variable.` | [Solving a system](../../kernel/lemma_math/systems.py) | List each variable once: Solve eq1, eq2 for [x, y]. |
 | `A system is limited to 16 equations and 8 variables.` | [Solving a system](../../kernel/lemma_math/systems.py) | Split the problem into smaller systems. |
 | `Systems need exact coefficients.` | [Solving a system](../../kernel/lemma_math/systems.py) | Replace decimal approximations with exact fractions. |
 | `Systems with parameters are not supported yet: {names}.` | [Solving a system](../../kernel/lemma_math/systems.py) | Substitute numbers for the parameters, or add them to the variable list. |
@@ -176,6 +176,8 @@ Spellings that used to be read silently as products or names are located errors 
 | `Expected a variable, a declaration or a list.` | [Lowering Solve variables](../../kernel/lemma_math/forms.py) | Write x, real(x), or [x, real(y)]. |
 | `Several variables are written as a list.` | [Parsing the Solve for clause](../../kernel/lemma_math/parser.py) | Write for [x, y]. |
 | `DSolve needs the unknown as its last argument.` | [Lowering DSolve calls](../../kernel/lemma_math/forms.py) | Write DSolve(ode, y(0) == 1, y(t)). |
+| `Solve needs at least one equation.` | [Lowering Solve calls](../../kernel/lemma_math/forms.py) | Write Solve(x^2 == 4, x). |
+| `A solution set takes one index.` | [Indexing a solution set](../../kernel/lemma_math/evaluator.py) | Write points[1] for the first solution. |
 | `A solution set is not a mathematical value.` | [Using a solution set as a value](../../kernel/lemma_math/evaluator.py) | Index it, as in points[1], and pass a solution to At(expr, points[1]). |
 | `A solution is a set of bindings, not a mathematical value.` | [Using a solution as a value](../../kernel/lemma_math/evaluator.py) | Substitute it with At(expr, solution), or index a coordinate. |
 | `At expects name=value bindings or one solution.` | [Substituting with At](../../kernel/lemma_math/evaluator.py) | Write bindings such as x=2, or pass one solution such as points[1]. |

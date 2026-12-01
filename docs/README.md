@@ -15,6 +15,7 @@ future work.
 | Edit Lemma programs in VS Code         | [VS Code guide](guides/vscode.md)                                               |
 | Use conditions and explicit domains    | [Logic and domains reference](reference/logic-domains.md)                       |
 | Do calculus, systems and ODEs         | [Calculus guide](guides/calculus.md)                                            |
+| Update programs to v0.12 syntax       | [v0.12 migration guide](guides/migrating-to-v0.12.md)                           |
 | Try a complete program                 | [Example program](../kernel/examples/main.lemma)                               |
 | Find exact language rules              | [Versioned specifications](../kernel/specs/README.md)                           |
 | Look up implemented language behavior  | [Language reference](reference/index.md)                                        |

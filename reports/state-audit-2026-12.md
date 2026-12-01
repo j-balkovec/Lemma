@@ -1032,3 +1032,141 @@ critical-point system 25 ms and the forced-oscillator `DSolve` 13 ms.
   before this packet. The new rows link to modules without line anchors.
 - `docs/README.md` was already not Prettier-clean before this packet; that
   is outside `format:check`'s scope.
+
+## v0.12 syntax coherence packet — 2026-12-01
+
+Scope: the owner's decisions on
+[docs/plans/syntax-coherence.md](../docs/plans/syntax-coherence.md#owner-decisions-2026-12-01),
+specified in [docs/specs/v0.12.md](../docs/specs/v0.12.md) and recorded as
+[ADR 0016](../docs/decisions/0016-v012-syntax-rules.md), which supersedes the
+conflicting parts of ADRs 0014 and 0015. No file under `kernel/examples/` was
+modified; the owner's programs are rewritten as new files under
+`docs/examples/`.
+
+### Commits
+
+| Commit        | Item                                                                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `1f590be`     | Step 0: owner decisions, ADR 0016, v0.12 spec.                                                                                                           |
+| `181e0ab`     | Phase 1: silent traps become located errors; strict `At`.                                                                                                |
+| `2a8f151`     | Phase 2: `==` accepted in `Solve`/`DSolve` sugar equations.                                                                                              |
+| `c607569`     | Phase 3: composable `Solve(...)`/`DSolve(...)`, solution sets, `At(expr, solution)`, no implicit binding, fresh `C₁` constants, `[x, y]` variable lists. |
+| `2ea7789`     | Phase 4: `infinity`, `LinSolve`/`AsRow`/`AsColumn`, `Matmul` removed, `@` only, `M^n`, `Log(x, b)`, `M[i]` rows.                                         |
+| `b578ece`     | Phase 5: requirements print as relations, one LaTeX wording, plain results round-trip.                                                                   |
+| (this commit) | Phase 6: migration guide, documentation, grammar, v0.12 example programs and tests, this summary.                                                        |
+
+### Verification
+
+At every phase commit these all passed: `uv run ruff format --check .`,
+`uv run ruff check .`, `uv run mypy --strict .` and `uv run pytest` from
+`kernel/`, plus `npm run format:check`, `npm run build`, `npm run check`,
+`npm test` (17/17) and `npm run test:vscode` from `extensions/vscode/`.
+
+One process slip occurred: the Phase 4 commit was first made while one test
+was failing. The failure was a migration-table check broken by Prettier
+column padding. It was fixed and the commit was amended before anything else
+built on it.
+
+The final tree has 1,577 Python tests, including:
+
+- a 52-case round-trip corpus that re-evaluates every plain result's text;
+- a test tying every error message in the migration guide to a real
+  triggering input;
+- end-to-end tests of both v0.12 example programs through `Session` and the
+  Infoview path.
+
+### Every user-visible behavior change
+
+Names and constants:
+
+1. `Infinity` and `inf` are errors suggesting `infinity`. Results print
+   `infinity`, and `∞` lexes as `infinity`.
+2. `Pi`, `PI`, `True`, `False` and `oo` are "did you mean" errors instead of
+   silent symbols. `E` and `I` remain ordinary names.
+3. `real`, `positive`, `negative`, `integer` and `where` are reserved.
+   Declarations still work inside `Assuming` and variable lists.
+4. `Linsolve`, `Asrow` and `Ascolumn` are renamed to `LinSolve`, `AsRow` and
+   `AsColumn`. `Matmul` is removed. The old spellings are errors naming the
+   replacement.
+5. `Log(x)` is an error. `Log(x, b)` is the base-`b` logarithm and `Ln` is
+   the only natural logarithm. `Log` is reserved.
+
+Syntax traps:
+
+6. A lowercase command word followed by an operand (`integrate x^2 dx`,
+   `lim x->0 ...`) is an error instead of a product. An undefined lowercase
+   command call suggests the capitalized call.
+7. `**` is an error suggesting `^`.
+8. The hybrids `Integrate(f) dx` and `Sum(f), k = 1..3` are removed.
+9. `Det(A) = 0`, `f(2) = 3` and `x + 1 = 3` report "This is an equation, not
+   a definition." Previously they reported a reserved name, invalid
+   parameters or an invalid left side.
+10. `At` rejects bindings that name no free variable. This includes values
+    whose variable was erased by simplification, such as
+    `At(x<0 or x>=0, x=i)`.
+
+Relations, solving and substitution:
+
+11. `Solve`/`DSolve` statement equations accept `==` as well as `=`.
+    Inequalities are rejected as equations, and inside calls equations must
+    use `==`.
+12. `Solve(eq, ..., vars)` and `DSolve(ode, ics, ..., y(t))` are calls that
+    can be bound. The statement sugar desugars to them.
+13. A system's solutions print as `{x = 0, y = 0}, {x = 1, y = 1}` instead of
+    `(x, y) = (0, 0), (1, 1)`. Named solution sets print `points: ...`.
+14. `points[k]` is a solution and `At(expr, points[k])` substitutes it.
+    Single-variable sets index to values.
+15. Several variables must be written `for [x, y]`; `for x, y` is an error.
+    `Diff(f, [x, y])` is accepted.
+16. Requirements on parameters carry through solution sets. A requirement on
+    a solve variable is an error. Solutions needing non-Lemma functions
+    (`LambertW`) are errors.
+17. `DSolve` no longer binds its unknown; `y = DSolve(...)` binds it.
+    Integration constants skip bound names and display as `C₁`, `C₂`. `C₁`
+    and `C1` are the same name.
+
+Operators and indexing:
+
+18. `*` between two vectors or matrices is an error suggesting `@`, `Dot` or
+    `.*`.
+19. `M^n` works for square matrices and exact integers. Negative powers
+    carry the inverse's condition.
+20. `M[i]` returns row `i`, so `M[i][j]` equals `M[i, j]`.
+
+Display:
+
+21. `positive(a)` and `negative(a)` requirements print `a > 0` and `a < 0`.
+    Violation messages use the same spelling, for example
+    `Assumption violated: -1 > 0.`
+22. Conditional vectors and matrices use `where` in LaTeX instead of
+    `valid for`.
+23. Calculus answers that need functions outside Lemma (`erf`, `zeta`, `Si`,
+    `polar_lift`) stay unevaluated and print in Lemma syntax.
+    `Integrate(1/(x^2+a), x, 0, infinity)` is now an unevaluated value
+    rather than an error. `Diff` prints as `Diff(...)`.
+
+Python API:
+
+24. `SolutionValue` and `SystemSolutionValue` are replaced by
+    `SolutionSetValue` and `SolutionPoint`. `ODESolutionValue` is replaced by
+    `FunctionValue` with a display-only `origin`. `FunctionValue` gains
+    `requirements`.
+
+Editor:
+
+25. Completions, hover and highlighting use the new catalog names, and
+    declaration words are highlighted. Labels include `SOLVE → points` and
+    `DSOLVE → y` for bound calls.
+
+### Known limits and follow-ups
+
+- `kernel/examples/{calc,lin_alg,main,math}.lemma` are owner files and still
+  use v0.11 spellings (`Infinity`, `inf`, `Linsolve`, `for x, y`, `DSolve`
+  binding). They now show located v0.12 errors; the v0.12 versions are in
+  `docs/examples/`.
+- Historical guides (`assumptions.md`, `conditions.md`) keep their v0.5/v0.6
+  examples, as their banners state.
+- Requirement violation messages show the substituted relation (`-1 > 0`)
+  rather than the original one.
+- Case-split equation operands are rejected rather than solved per branch.
+- Named eigenvalue results still read `ev = λ₁ = ...`.
