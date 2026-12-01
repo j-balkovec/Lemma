@@ -19,26 +19,84 @@ Integrate(Exp(-a*x), x, 0, Infinity) # => 1/a where a > 0 (diverges for a <= 0)
 
 `f'(x)` and repeated primes differentiate a defined one-parameter function;
 primes on a multivariable function are ambiguous. Use `Diff(expr,x)` for a
-partial derivative and nest calls for higher orders. Whiteboard statements
+partial derivative, `Diff(expr,x,2)` or `Diff(expr,x,y)` for higher and mixed
+orders, and `Gradient`, `Hessian` or `Jacobian` for derivative vectors and
+matrices. Whiteboard statements
 include `d/dx expr`, `Integrate expr dx`, `Limit x->point expr`, and
 `Sum expr, k=lower..upper`; composable forms require touching parentheses.
-One-sided limit syntax and higher-order `d^2/dx^2` syntax are not supported.
+One-sided limit syntax and higher-order `d^2/dx^2` statement syntax are not
+supported; use `Diff(expr, x, 2)`.
 Calculus maps over supported scalar leaves of collections, preserving shape.
 
 ## `Diff`
 
 <!-- catalog: Diff -->
 
-**Signature:** `Diff(expr, x)`. **Category:** function.
+**Signature:** `Diff(expr, x, ...)`. **Category:** function.
 
-Differentiate with a local scalar variable. Nest diff calls for higher derivatives. Exactly two arguments; the variable is a locally bound bare name; nest calls for higher derivatives.
+Differentiate with local scalar variables, applied in order. A positive integer
+literal directly after a variable is that variable's order, so `Diff(f, x, 2)`
+is a second derivative and `Diff(f, x, y)` a mixed partial. At least two
+arguments; every variable is a locally bound bare name; total order is at most 64.
 
 **Backing:** SymPy calculus and summation, with Lemma-owned parsing, variable scope and domain checks.
 
-**Related errors:** `Incorrect number of arguments for {name}.` or `A calculus variable must be a bare name.`; see [diagnostics](errors.md) for causes and repairs.
+**Related errors:** `Incorrect number of arguments for {name}.`, `A calculus variable must be a bare name.` or `A derivative order must be a positive integer literal after a variable.`; see [diagnostics](errors.md) for causes and repairs.
 
 ```lemma
 Diff(x^3,x) # => 3*x^2
+Diff(x^3*y^2, x, 2, y) # => 12*x*y
+```
+
+## `Gradient`
+
+<!-- catalog: Gradient -->
+
+**Signature:** `Gradient(f, [x, y])`. **Category:** function.
+
+Vector of first partial derivatives of a scalar expression, in variable-list
+order. The list holds 1 to 16 distinct bare names, bound locally.
+
+**Backing:** SymPy differentiation, with Lemma-owned variable scope and shape checks.
+
+**Related errors:** `Gradient requires a scalar expression.` or `Expected a list of variable names.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+Gradient(x^3 - 3*x*y + y^3, [x, y]) # => Vector([3*x^2 - 3*y, -3*x + 3*y^2])
+```
+
+## `Hessian`
+
+<!-- catalog: Hessian -->
+
+**Signature:** `Hessian(f, [x, y])`. **Category:** function.
+
+Square matrix whose entry `(i, j)` is `Diff(f, xi, xj)` for a scalar expression.
+
+**Backing:** SymPy differentiation, with Lemma-owned variable scope and shape checks.
+
+**Related errors:** `Hessian requires a scalar expression.` or `Repeated variable in the list.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+Hessian(x^3 - 3*x*y + y^3, [x, y]) # => Matrix([[6*x, -3], [-3, 6*y]])
+```
+
+## `Jacobian`
+
+<!-- catalog: Jacobian -->
+
+**Signature:** `Jacobian(F, [x, y])`. **Category:** function.
+
+Matrix whose entry `(i, j)` is `Diff(Fi, xj)`. `F` is a list literal or a
+vector or flat list value of scalar components, such as a vector-valued
+function call `F(x, y)`.
+
+**Backing:** SymPy differentiation, with Lemma-owned variable scope and shape checks.
+
+**Related errors:** `Jacobian requires a flat list or vector of scalar components.`; see [diagnostics](errors.md) for causes and repairs.
+
+```lemma
+Jacobian([x^2*y, Sin(x*y)], [x, y]) # => Matrix([[2*x*y, x^2], [y*Cos(x*y), x*Cos(x*y)]])
 ```
 
 ## `Integrate`

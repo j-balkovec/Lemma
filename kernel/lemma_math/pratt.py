@@ -243,7 +243,7 @@ class PrattParser:
                     fail(
                         "Nested derivative syntax is not specified.",
                         token.position,
-                        "Use one d/dx command; higher-order and mixed derivatives need a spec decision.",
+                        "Use one d/dx command, or Diff(expr, x, 2) and Diff(expr, x, y) for higher-order and mixed derivatives.",
                     )
                 return self._name_or_call(token)
         fail(

@@ -28,6 +28,7 @@ from .ast import (
     Substitute,
     Summation,
     Transform,
+    VectorDerivative,
 )
 from .errors import fail
 from .structured import map_scalars
@@ -82,6 +83,10 @@ def uses_structures(
             return True
         if isinstance(node, Binary) and (
             node.operator.startswith(".") or node.operator == "@"
+        ):
+            return True
+        if isinstance(node, OperationExpr) and isinstance(
+            node.operation, VectorDerivative
         ):
             return True
         if isinstance(node, Call):
@@ -153,7 +158,9 @@ def calculus_parameters(
     for node in syntax_nodes(template.expression):
         if isinstance(node, OperationExpr):
             operation = node.operation
-            if (
+            if isinstance(operation, VectorDerivative):
+                names.update(variable.name for variable in operation.variables)
+            elif (
                 isinstance(operation, Derivative)
                 or isinstance(operation, Integral)
                 and operation.bounds is None
@@ -234,6 +241,11 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
         case OperationExpr(operation, _):
             if isinstance(operation, Transform):
                 return _free_names(operation.expression, bound)
+            if isinstance(operation, VectorDerivative):
+                return _free_names(
+                    operation.expression,
+                    bound | {variable.name for variable in operation.variables},
+                )
             names = _free_names(operation.expression, bound | {operation.variable.name})
             if isinstance(operation, Limit):
                 names |= _free_names(operation.point, bound)
@@ -261,6 +273,11 @@ def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]
         case OperationExpr(operation, _):
             if isinstance(operation, Transform):
                 return _calculus_outputs(operation.expression, bound)
+            if isinstance(operation, VectorDerivative):
+                local = {variable.name for variable in operation.variables}
+                return _calculus_outputs(operation.expression, bound | local) | (
+                    local - bound
+                )
             variable = operation.variable.name
             names = _calculus_outputs(operation.expression, bound | {variable})
             if (

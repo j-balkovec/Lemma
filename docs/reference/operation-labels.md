@@ -9,6 +9,7 @@ are `EVALUATE`.
 | Form | Label |
 | --- | --- |
 | Prime, `Diff`, `d/dx` | `DERIVATIVE` |
+| `Gradient`, `Hessian`, `Jacobian` | `GRADIENT`, `HESSIAN`, `JACOBIAN` |
 | `Integrate` | `INTEGRAL` |
 | `Limit`, `Limit` | `LIMIT` |
 | `Sum` | `SUM` |

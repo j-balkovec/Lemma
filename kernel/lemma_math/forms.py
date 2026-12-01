@@ -12,7 +12,10 @@ from .ast import (
     Expr,
     Integral,
     Limit,
+    ListLiteral,
     Name,
+    Negative,
+    Number,
     Operation,
     OperationExpr,
     PiecewiseExpr,
@@ -21,12 +24,28 @@ from .ast import (
     Summation,
     Transform,
     TransformOperator,
+    VectorDerivative,
+    VectorDerivativeKind,
 )
 from .errors import fail
 
 FORMS = frozenset(
-    {"Diff", "Integrate", "Limit", "Sum", "Simplify", "Expand", "Factor", "Approx"}
+    {
+        "Diff",
+        "Integrate",
+        "Limit",
+        "Sum",
+        "Simplify",
+        "Expand",
+        "Factor",
+        "Approx",
+        "Gradient",
+        "Hessian",
+        "Jacobian",
+    }
 )
+MAX_DERIVATIVE_ORDER = 64
+MAX_DERIVATIVE_VARIABLES = 16
 
 
 def lower_call(call: Call) -> Expr:
@@ -99,7 +118,13 @@ def lower_call(call: Call) -> Expr:
     operation: Operation
     match call.name:
         case "Diff":
-            operation = Derivative(arguments[0], _variable(arguments[1]))
+            return _derivatives(call)
+        case "Gradient" | "Hessian" | "Jacobian":
+            operation = VectorDerivative(
+                cast(VectorDerivativeKind, call.name.lower()),
+                arguments[0],
+                _variable_list(arguments[1]),
+            )
         case "Integrate":
             bounds = Bounds(arguments[2], arguments[3]) if len(arguments) == 4 else None
             operation = Integral(arguments[0], _variable(arguments[1]), bounds)
@@ -122,6 +147,10 @@ def _check_arity(call: Call) -> None:
     expected: tuple[int, ...]
     match call.name:
         case "Diff":
+            if len(call.arguments) >= 2:
+                return
+            expected = (2,)
+        case "Gradient" | "Hessian" | "Jacobian":
             expected = (2,)
         case "Integrate":
             expected = (2, 4)
@@ -132,9 +161,13 @@ def _check_arity(call: Call) -> None:
         case _:
             expected = (1,)
     if len(call.arguments) not in expected:
-        counts = " or ".join(str(count) for count in expected)
+        counts = (
+            "2 or more"
+            if call.name == "Diff"
+            else " or ".join(str(count) for count in expected)
+        )
         hint = (
-            " For higher or mixed derivatives use nested Diff calls."
+            " Add more variables or orders for higher derivatives: Diff(f, x, 2, y)."
             if call.name == "Diff"
             else ""
         )
@@ -153,3 +186,72 @@ def _variable(expression: Expr) -> Name:
         expression.position,
         "Use a variable name such as x, rather than a value or expression.",
     )
+
+
+def _derivatives(call: Call) -> Expr:
+    """Lower Diff(f, x, 2, y) to nested first derivatives, applied left to right."""
+    expression = call.arguments[0]
+    variables: list[Name] = []
+    after_variable = False
+    for argument in call.arguments[1:]:
+        if isinstance(argument, Number) or (
+            isinstance(argument, Negative) and isinstance(argument.operand, Number)
+        ):
+            order = _order(argument, after_variable)
+            after_variable = False
+            count = len(variables) + order - 1
+        else:
+            order = 0
+            count = len(variables) + 1
+            after_variable = True
+        if count > MAX_DERIVATIVE_ORDER:
+            fail(
+                f"Derivative order is limited to {MAX_DERIVATIVE_ORDER}.",
+                argument.position,
+                "Use a smaller total order.",
+                span=argument.span,
+            )
+        if order:
+            variables.extend((variables[-1],) * (order - 1))
+        else:
+            variables.append(_variable(argument))
+    for variable in variables:
+        expression = OperationExpr(
+            Derivative(expression, variable), call.position, call.span
+        )
+    return expression
+
+
+def _order(argument: Expr, after_variable: bool) -> int:
+    text = argument.text if isinstance(argument, Number) else ""
+    if not after_variable or not text.isdigit() or int(text) < 1:
+        fail(
+            "A derivative order must be a positive integer literal after a variable.",
+            argument.position,
+            "Write the order right after its variable, such as Diff(f, x, 2).",
+            span=argument.span,
+        )
+    return int(text)
+
+
+def _variable_list(expression: Expr) -> tuple[Name, ...]:
+    if (
+        not isinstance(expression, ListLiteral)
+        or not 1 <= len(expression.elements) <= MAX_DERIVATIVE_VARIABLES
+        or any(not isinstance(item, Name) for item in expression.elements)
+    ):
+        fail(
+            "Expected a list of variable names.",
+            expression.position,
+            f"Use a bracketed list of 1 to {MAX_DERIVATIVE_VARIABLES} names, such as [x, y].",
+            span=expression.span,
+        )
+    names = tuple(cast(Name, item) for item in expression.elements)
+    if len({name.name for name in names}) != len(names):
+        fail(
+            "Repeated variable in the list.",
+            expression.position,
+            "List each variable once, such as [x, y].",
+            span=expression.span,
+        )
+    return names

@@ -39,7 +39,7 @@ def test_result_union_can_be_narrowed_by_kind() -> None:
         ("d/dx Simplify x", 6, "command"),
         ("Approx", 7, "operand"),
         ("Tan(pi/2)", 1, "undefined"),
-        ("Diff(x,2)", 8, "variable name"),
+        ("Diff(x,2)", 8, "right after its variable"),
         ("At(x,x=1,x=2)", 10, "distinct"),
     ],
 )

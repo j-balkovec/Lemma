@@ -7,7 +7,15 @@ from typing import TYPE_CHECKING, NoReturn
 import sympy as sp
 
 from .assumptions import guarded, split
-from .ast import Derivative, Integral, Limit, Operation, Summation, Transform
+from .ast import (
+    Derivative,
+    Integral,
+    Limit,
+    Operation,
+    Summation,
+    Transform,
+    VectorDerivative,
+)
 from .calculus import calculus_value
 from .conditions import require_unconditional
 from .errors import fail
@@ -16,8 +24,11 @@ from .values import (
     CaseSplitValue,
     ConditionalValue,
     DomainAssumption,
+    ListValue,
+    MatrixValue,
     OperandValue,
     ScalarValue,
+    VectorValue,
 )
 
 if TYPE_CHECKING:
@@ -40,6 +51,8 @@ def evaluate_operation(
             facts,
             statement.expression,
         )
+    if isinstance(statement, VectorDerivative):
+        return _vector_derivative(statement, evaluator)
     local = evaluator.with_variables((statement.variable,))
     expression = local.math_value(statement.expression)
     variable = local.symbol_for(statement.variable.name)
@@ -180,3 +193,60 @@ def _limit(
             "The left and right limits disagree or cannot be matched; one-sided syntax needs a spec decision.",
         )
     return right
+
+
+def _vector_derivative(
+    statement: VectorDerivative, evaluator: Evaluator
+) -> VectorValue | MatrixValue:
+    """Differentiate scalar components over an ordered local variable list."""
+    local = evaluator.with_variables(statement.variables)
+    symbols = tuple(local.symbol_for(name.name) for name in statement.variables)
+    value = local.math_value(statement.expression)
+    node = statement.expression
+    if statement.kind == "jacobian":
+        items = (
+            value.entries
+            if isinstance(value, VectorValue)
+            else value.items
+            if isinstance(value, ListValue)
+            else ()
+        )
+        if not items or any(not isinstance(item, ScalarValue) for item in items):
+            fail(
+                "Jacobian requires a flat list or vector of scalar components.",
+                node.position,
+                "Write Jacobian([F1, F2], [x, y]) or pass a vector-valued expression.",
+                span=node.span,
+            )
+        components = tuple(
+            _smooth(item._expression, statement)
+            for item in items
+            if isinstance(item, ScalarValue)
+        )
+        return MatrixValue(
+            tuple(
+                tuple(ScalarValue(sp.diff(component, x)) for x in symbols)
+                for component in components
+            )
+        )
+    if not isinstance(value, ScalarValue):
+        fail(
+            f"{statement.kind.capitalize()} requires a scalar expression.",
+            node.position,
+            "Use Jacobian for vector-valued expressions, or pass one scalar expression.",
+            span=node.span,
+        )
+    function = _smooth(value._expression, statement)
+    if statement.kind == "gradient":
+        return VectorValue(tuple(ScalarValue(sp.diff(function, x)) for x in symbols))
+    return MatrixValue(
+        tuple(
+            tuple(ScalarValue(sp.diff(function, x, y)) for y in symbols)
+            for x in symbols
+        )
+    )
+
+
+def _smooth(expression: sp.Expr, statement: VectorDerivative) -> sp.Expr:
+    require_unconditional(expression, statement.expression.position)
+    return expression

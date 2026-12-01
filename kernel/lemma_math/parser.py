@@ -215,7 +215,7 @@ class _Parser(PrattParser):
             fail(
                 "Derivative order syntax is not specified.",
                 self._peek().position,
-                "Use d/dx expr for now; higher-order and mixed derivative syntax needs a spec decision.",
+                "Use d/dx expr for a first derivative, or Diff(expr, x, 2) and Diff(expr, x, y) for higher-order and mixed derivatives.",
             )
 
     def _limit(self) -> Limit:

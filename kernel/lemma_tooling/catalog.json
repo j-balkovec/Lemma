@@ -111,13 +111,47 @@
   },
   {
     "name": "Diff",
-    "signature": "Diff(expr, x)",
+    "signature": "Diff(expr, x, ...)",
     "parameters": [
       "expr",
-      "x"
+      "x",
+      "..."
     ],
-    "description": "Differentiate with a local scalar variable. Nest diff calls for higher derivatives.",
+    "description": "Differentiate with local scalar variables, in order; a positive integer literal after a variable is its order, as in Diff(f, x, 2, y).",
     "snippet": "Diff(${1:expr}, ${2:x})",
+    "kind": "function"
+  },
+  {
+    "name": "Gradient",
+    "signature": "Gradient(f, [x, y])",
+    "parameters": [
+      "f",
+      "[x, y]"
+    ],
+    "description": "Vector of first partial derivatives of a scalar expression over local variables.",
+    "snippet": "Gradient(${1:f}, [${2:x}, ${3:y}])",
+    "kind": "function"
+  },
+  {
+    "name": "Hessian",
+    "signature": "Hessian(f, [x, y])",
+    "parameters": [
+      "f",
+      "[x, y]"
+    ],
+    "description": "Square matrix of second partial derivatives of a scalar expression.",
+    "snippet": "Hessian(${1:f}, [${2:x}, ${3:y}])",
+    "kind": "function"
+  },
+  {
+    "name": "Jacobian",
+    "signature": "Jacobian(F, [x, y])",
+    "parameters": [
+      "F",
+      "[x, y]"
+    ],
+    "description": "Matrix of first partial derivatives of scalar components, one row per component.",
+    "snippet": "Jacobian([${1:F1}, ${2:F2}], [${3:x}, ${4:y}])",
     "kind": "function"
   },
   {

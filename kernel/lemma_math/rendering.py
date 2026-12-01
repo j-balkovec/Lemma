@@ -28,6 +28,7 @@ from .ast import (
     Substitute,
     Summation,
     Transform,
+    VectorDerivative,
 )
 from .errors import fail
 from .results import MathResult
@@ -513,6 +514,16 @@ def _template_expression(node: Expr) -> str:
                 + r"\right)"
             )
         case OperationExpr(operation, _):
+            if isinstance(operation, VectorDerivative):
+                return (
+                    rf"\operatorname{{{operation.kind}}}\left("
+                    + _template_expression(operation.expression)
+                    + r", \left["
+                    + ", ".join(
+                        _name(variable.name) for variable in operation.variables
+                    )
+                    + r"\right]\right)"
+                )
             if isinstance(operation, Transform):
                 name, arguments = operation.operation, [operation.expression]
             elif isinstance(operation, Derivative):

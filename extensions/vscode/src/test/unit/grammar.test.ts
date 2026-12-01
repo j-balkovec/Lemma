@@ -52,6 +52,7 @@ test('the actual TextMate/Oniguruma grammar recognizes Lemma notation', async ()
     ['Eigenvectors(A)', 'Eigenvectors', 'support.function'],
     ['Adjugate(A)', 'Adjugate', 'support.function'],
     ['Infinity', 'Infinity', 'constant.language.math'],
+    ['Hessian(f, [x, y])', 'Hessian', 'keyword.control'],
     ['# f(x)=3', '# f(x)=3', 'comment.line'],
     ['π+θ', 'π', 'constant.language.math'],
   ];

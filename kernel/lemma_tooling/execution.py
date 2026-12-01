@@ -22,6 +22,7 @@ from lemma_math.ast import (
     Summation,
     Transform,
     ValueDefinition,
+    VectorDerivative,
 )
 from lemma_math.errors import InputError
 from lemma_math.parser import parse_line
@@ -50,6 +51,8 @@ def operation_label(statement: Statement | None) -> str:
         label = "DERIVATIVE"
     elif isinstance(node, Call):
         label = {"Linsolve": "LINEAR SOLVE"}.get(node.name)
+    elif isinstance(node, VectorDerivative):
+        label = node.kind.upper()
     elif isinstance(node, Transform):
         label = {
             "simplify": "SIMPLIFY",

@@ -56,6 +56,9 @@ old alias for `Approx`, and statement `lim` was an old spelling of `Limit`.
 | — | `Rank` |
 | — | `Adjugate` |
 | — | `Infinity` |
+| — | `Gradient` |
+| — | `Hessian` |
+| — | `Jacobian` |
 | — | `Eigenvectors` |
 | — | `Eigenvalues` |
 | — | `ColumnSpace` |

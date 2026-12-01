@@ -111,6 +111,17 @@ The cause/context identifies the failing stage; the linked source contains the p
 | `The result depends on the sign of a parameter.` | [Evaluating a limit or integral](../../kernel/lemma_math/operations.py#L137) | Declare the sign, for example Assuming(Limit(Exp(-a*x),x,Infinity), positive(a)). |
 | `This operation could not be evaluated exactly.` | [Evaluating a limit or integral](../../kernel/lemma_math/operations.py#L143) | Try a simpler expression, or substitute concrete parameter values first. |
 
+## Multivariable derivatives
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `A derivative order must be a positive integer literal after a variable.` | [Lowering Diff](../../kernel/lemma_math/forms.py) | Write the order right after its variable, such as Diff(f, x, 2). |
+| `Derivative order is limited to 64.` | [Lowering Diff](../../kernel/lemma_math/forms.py) | Use a smaller total order. |
+| `Expected a list of variable names.` | [Lowering Gradient, Hessian or Jacobian](../../kernel/lemma_math/forms.py) | Use a bracketed list of 1 to 16 names, such as [x, y]. |
+| `Repeated variable in the list.` | [Lowering Gradient, Hessian or Jacobian](../../kernel/lemma_math/forms.py) | List each variable once, such as [x, y]. |
+| `Gradient requires a scalar expression.` | [Evaluating Gradient or Hessian](../../kernel/lemma_math/operations.py) | Use Jacobian for vector-valued expressions, or pass one scalar expression. |
+| `Jacobian requires a flat list or vector of scalar components.` | [Evaluating Jacobian](../../kernel/lemma_math/operations.py) | Write Jacobian([F1, F2], [x, y]) or pass a vector-valued expression. |
+
 ## Calculus results
 
 SymPy conditional answers become Lemma values ([v0.11](../specs/v0.11.md)); these errors replace raw backend text.

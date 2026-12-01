@@ -61,9 +61,9 @@ def test_composable_math(source: str, text: str) -> None:
 @pytest.mark.parametrize(
     ("source", "suggestion"),
     [
-        ("Diff(x)", "2 arguments"),
-        ("Diff(x,x,2)", "nested Diff"),
-        ("Diff(x,2)", "variable name"),
+        ("Diff(x)", "2 or more arguments"),
+        ("Diff(x,2)", "right after its variable"),
+        ("Diff(x,x,0)", "right after its variable"),
         ("Diff(x,x+1)", "variable name"),
         ("Diff(x,e)", "different name"),
         ("Integrate(x,x,0)", "2 or 4"),

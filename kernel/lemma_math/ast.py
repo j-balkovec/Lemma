@@ -327,8 +327,22 @@ class Solve:
     position: Position
 
 
+VectorDerivativeKind: TypeAlias = Literal["gradient", "hessian", "jacobian"]
+
+
+@dataclass(frozen=True, slots=True)
+class VectorDerivative:
+    """A gradient, Hessian or Jacobian over an explicit list of local variables."""
+
+    kind: VectorDerivativeKind
+    expression: Expr
+    variables: tuple[Name, ...]
+
+
 TransformOperator: TypeAlias = Literal["simplify", "expand", "factor", "approx"]
-Operation: TypeAlias = Integral | Derivative | Limit | Transform | Summation
+Operation: TypeAlias = (
+    Integral | Derivative | Limit | Transform | Summation | VectorDerivative
+)
 Statement: TypeAlias = (
     Empty | Evaluate | ValueDefinition | FunctionDefinition | Solve | Operation
 )
