@@ -919,3 +919,115 @@ At each commit Ruff format/lint, strict mypy, Prettier, TypeScript, all 17 exten
 The executable [symbolic linear algebra example](../docs/examples/linear-algebra-symbolic.lemma) uses built-ins throughout; a regression test runs the entire file and checks the determinant, trace, singular value, inverse identity, numeric and symbolic solutions, singular inconsistency witness, and transpose identity. The owner's `kernel/examples/lin_alg.lemma` was updated to match but remains untracked.
 
 Limits: `Rank`, `NullSpace`, `ColumnSpace`, `Eigenvalues`, and `Eigenvectors` conservatively reject matrices with free symbols, floating-point entries, and unsupported exact forms rather than giving generic or partial answers. Visible matrix-entry denominators are retained as conditions; domains erased by simplification before the operation cannot be reconstructed. General symbolic eigenspaces, arbitrary relational assumptions, calculus changes, and canonical built-in overrides remain outside this packet. Large symbolic matrices were not performance-benchmarked. The extension build was tested but the already-installed VSIX was not reinstalled in this packet.
+
+## Calculus packet run (v0.11) — 2026-12-01
+
+Scope: the owner's pre-flight items and the v0.11 calculus packet, specified
+phase by phase in [docs/specs/v0.11.md](../docs/specs/v0.11.md) before coding,
+with [ADR 0015](../docs/decisions/0015-calculus-results.md) for the new types
+and modules.
+
+### Pre-flight
+
+- The "uncommitted canonical-name rendering changes" were not in the working
+  tree: they were already committed as `bf3167b Render canonical structured
+  value text` (including `test_display_roundtrip.py`). The tree was clean, so
+  there was nothing to commit. All checks were green on that HEAD (1,232
+  Python tests, ruff, strict mypy, Prettier, TypeScript, 17 extension tests).
+- `fb95e76` adds the rule protecting untracked user files under
+  `kernel/examples/` to `docs/AGENTS.md`. New examples go under
+  `docs/examples/`. No file under `kernel/examples/` was modified.
+
+### Commits
+
+| Commit | Item |
+| --- | --- |
+| `2165df8` | Phase 0: `Infinity` constant; SymPy `Piecewise` answers become predicate-conditional values, scalar case splits or located errors; unevaluated integrals print in Lemma syntax; raw-spelling corpus test. |
+| `7eaee5c` | Phase 1: `Diff(f, x, 2, y)`; `Gradient`, `Hessian`, `Jacobian`. |
+| `a62acf4` | Phase 2: `Solve eq1, eq2 for x, y` with certified complete exact solution sets and `real(x)`-style declarations. |
+| `aff68d4` | Phase 3: `DSolve` for linear ODEs with initial conditions, function binding and prime-notation LaTeX; the erased-denominator substitution rule. |
+| (this commit) | `docs/examples/calculus.lemma`, its end-to-end test, the calculus guide and this summary. |
+
+Each phase landed as one commit rather than one per bullet. The bullets
+within a phase share the same files (for example `Infinity` output and the
+`Piecewise` conversion), so splitting them would have needed partial-hunk
+staging without adding any independent verification.
+
+### Results for the five problems
+
+All five are solved by built-ins in
+[docs/examples/calculus.lemma](../docs/examples/calculus.lemma), pinned by
+`kernel/tests/test_calculus_example.py`, which runs every line through both
+`Session` and the Infoview execution path.
+
+1. The critical points are `(0, 0)`, `(1, 1)` and two nonreal conjugate
+   points. `for real(x), real(y)` gives `(0, 0), (1, 1)`. The Hessian at
+   `(0, 0)` has negative determinant (saddle), and at `(1, 1)` it has
+   eigenvalues 3 and 9 (minimum).
+2. `Gradient` gives `Vector([3*x^2 - 3*y, -3*x + 3*y^2])`. The Jacobian of
+   `F(x, y) = Vector([x^2*y, Sin(x*y)])` is
+   `Matrix([[2*x*y, x^2], [y*Cos(x*y), x*Cos(x*y)]])`.
+3. `y(t) = Sin(t)/3 + Sin(2*t)/3`, verified by substitution. The Infoview
+   LaTeX shows `y''(t) + 4 y(t) = sin t, y(0) = 0, y'(0) = 1 ⟹ y(t) = ...`.
+4. `y(t) = C1*Exp(k*t)`, and `y(Ln(2)/k)` is `2*C1 where k != 0`.
+5. `1/a where a > 0 (diverges for a <= 0)`; `At(I, a=2)` is `1/2` and
+   `a=-1` reports the violated requirement with the divergence statement.
+
+### Decisions made without owner input (documented in the spec)
+
+- `inf` stays a compatibility input spelling and `∞` maps to `Infinity`;
+  `oo` is an ordinary name. Output changed from `inf` to `Infinity`, which
+  is a deliberate v0.11 output change.
+- Convergence conditions are restated on the real line, using only listed
+  rewrites that are each sufficient. For example `|arg(a)| < pi/2` becomes
+  `a > 0`. A nonreal parameter is therefore rejected conservatively.
+  Divergence is claimed only when it is certified by evaluating the
+  complement.
+- Unevaluated integrals and sums remain exact values, as before. They now
+  print as `Integrate(...)`/`Sum(...)` with readable hygienic variables
+  rather than raw `Integral(...)`, instead of becoming errors, because
+  existing hygiene tests rely on them.
+- `Assuming(..., positive(a))` keeps the v0.6 retained-declaration display
+  (`1/a where positive(a)`).
+- A system's real solutions are requested with `Solve ... for real(x),
+  real(y)`, reusing the `Assuming` declaration spelling. Points are complex
+  by default and real ones are listed first.
+- SymPy's `solve`/`solve_poly_system` silently return no solutions for a
+  quintic system. Lemma therefore certifies completeness by comparing against
+  a standard-monomial count of the radical ideal (Seidenberg's lemma).
+  Parametric systems are rejected rather than given generic answers.
+- `DSolve` is a statement that binds `y` as a function, so problem 4 can be
+  evaluated. It is restricted to linear ODEs because nonlinear general
+  solutions can omit singular solutions. Special-function solutions such as
+  Airy functions are located errors.
+- New general rule: `At` and function calls keep a `nonzero` requirement for
+  a substituted denominator that disappears from the result. No existing
+  test changed. Results whose denominator stays visible get no extra
+  requirement.
+
+### Verification (final tree)
+
+From `kernel/`: `uv run ruff format --check .`, `uv run ruff check .`,
+`uv run mypy --strict .` (71 source files, no issues) and `uv run pytest -q`
+(1,390 passed). The tests also run every `lemma` block in the reference
+pages, the guides and `docs/specs/v0.11.md`. From `extensions/vscode/`:
+`npm run format:check`, `npm run build`, `npm run check` and `npm test`
+(17/17 passed, including the new grammar cases). The real VS Code
+extension-host suite (`npm run test:vscode`) was not run in this packet.
+Warm single-evaluation timings were measured with SymPy's cache warm, so
+they understate cold runs: the parametric improper integral took 15 ms, the
+critical-point system 25 ms and the forced-oscillator `DSolve` 13 ms.
+
+### Findings and follow-ups
+
+- The v0.10 spec's "Symbolic rank and null-space case splits" section was
+  marked implemented, but no `CaseSplitValue` existed. v0.11 implements the
+  scalar subset for calculus. Matrix `Rank`/`NullSpace` case splits are
+  still unimplemented, and v0.10's status line overstates them.
+- Results can still contain SymPy special-function names (`zeta`, `erf`),
+  for example `Sum(1/k^p, k, 1, Infinity)` gives `zeta(p) where p > 1`.
+  These are not raw-syntax leaks, but they are not Lemma input names either.
+- The `docs/reference/errors.md` source-line anchors were already stale
+  before this packet. The new rows link to modules without line anchors.
+- `docs/README.md` was already not Prettier-clean before this packet; that
+  is outside `format:check`'s scope.

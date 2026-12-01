@@ -1,0 +1,37 @@
+# Lemma v0.11 calculus: five problems using only built-ins.
+
+# 1. Critical points of f(x, y) = x^3 - 3xy + y^3, classified via the Hessian.
+f(x, y) = x^3 - 3*x*y + y^3
+fx = Diff(f(x, y), x)
+fy = Diff(f(x, y), y)
+# Every exact critical point, then only the real ones.
+Solve fx = 0, fy = 0 for x, y
+Solve fx = 0, fy = 0 for real(x), real(y)
+H = Hessian(f(x, y), [x, y])
+H00 = At(H, x=0, y=0)
+H11 = At(H, x=1, y=1)
+# Det < 0 means a saddle; Det > 0 with a positive corner means a minimum.
+Det(H00) < 0
+Det(H11) > 0 and H11[1, 1] > 0
+# The eigenvalues agree: mixed signs at (0, 0), both positive at (1, 1).
+Eigenvalues(H00)
+Eigenvalues(H11)
+
+# 2. The gradient of f and the Jacobian of F(x, y) = (x^2 y, Sin(xy)).
+Gradient(f(x, y), [x, y])
+F(x, y) = Vector([x^2*y, Sin(x*y)])
+Jacobian(F(x, y), [x, y])
+
+# 3. y'' + 4y = Sin(t) with y(0) = 0 and y'(0) = 1.
+DSolve y'' + 4*y = Sin(t), y(0) = 0, y'(0) = 1 for y(t)
+y''(t) + 4*y(t)
+y'(0)
+
+# 4. y' = k*y for a symbolic k, evaluated at t = Ln(2)/k (needs k != 0).
+DSolve y' = k*y for y(t)
+y(Ln(2)/k)
+
+# 5. The integral of Exp(-a x) from 0 to Infinity, valid only for a > 0.
+I = Integrate(Exp(-a*x), x, 0, Infinity)
+At(I, a=2)
+Assuming(I, positive(a))
