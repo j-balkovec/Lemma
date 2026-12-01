@@ -22,6 +22,7 @@ from .structured_linalg import (
     inverse,
     linear_solve,
     orient,
+    rank,
     trace,
 )
 from .values import (
@@ -72,6 +73,8 @@ def structured_call(
         return trace(arguments, node)
     if name == "inverse":
         return inverse(arguments, node)
+    if name == "rank":
+        return rank(arguments, node)
     if name in {"row", "column"}:
         return select_axis(name, arguments, node)
     if name == "linsolve":

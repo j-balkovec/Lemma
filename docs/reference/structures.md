@@ -156,6 +156,25 @@ condition; see [diagnostics](errors.md).
 Inverse(Matrix([[2,0],[0,1]])) # => matrix([[1/2, 0], [0, 1]])
 ```
 
+## `Rank`
+
+<!-- catalog: Rank -->
+
+**Signature:** `Rank(A)`. **Category:** function.
+
+Return the exact rank of a rectangular or square matrix with exact algebraic
+numeric entries. Free symbols, floating-point entries and undecidable zero
+tests are rejected rather than assigning a generic rank.
+
+**Backing:** SymPy row reduction with explicit zero checks.
+
+**Related errors:** `Invalid arguments for Rank.` or an exactness limitation;
+see [diagnostics](errors.md).
+
+```lemma
+Rank(Matrix([[1,2],[2,4]])) # => 1
+```
+
 ## `Conjugate`
 
 <!-- catalog: Conjugate -->

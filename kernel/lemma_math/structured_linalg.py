@@ -134,6 +134,49 @@ def trace(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
     )
 
 
+def rank(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
+    """Compute an exact, certified rank without generic symbolic pivots."""
+    matrix = _exact_matrix(arguments, node)
+    undecidable = False
+
+    def is_zero(expression: sp.Expr) -> bool | None:
+        nonlocal undecidable
+        result = sp.simplify(expression).is_zero
+        undecidable |= result is None
+        return True if result is True else False if result is False else None
+
+    _, pivots = matrix.rref(iszerofunc=is_zero)
+    if undecidable:
+        fail(
+            "Matrix rank could not be established exactly.",
+            node.position,
+            "Use exact entries with decidable zero tests.",
+            span=diagnostics.call_span(node),
+        )
+    return ScalarValue(sp.Integer(len(pivots)))
+
+
+def _exact_matrix(arguments: tuple[MathValue, ...], node: Call) -> sp.ImmutableMatrix:
+    if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):
+        diagnostics.invalid_arguments(node.name, f"{node.name}(A) with a matrix", node)
+    matrix = arguments[0]
+    check_size(matrix.shape[0] * matrix.shape[1], node)
+    if any(
+        entry._expression.free_symbols
+        or entry._expression.is_algebraic is not True
+        or entry._expression.has(sp.Float)
+        for row in matrix.rows
+        for entry in row
+    ):
+        fail(
+            f"{node.name} requires exact algebraic entries without free symbols.",
+            node.position,
+            "Substitute exact numeric values for all matrix entries.",
+            span=diagnostics.call_span(node),
+        )
+    return _backend(matrix)
+
+
 def inverse(arguments: tuple[MathValue, ...], node: Call) -> OperandValue:
     """Invert a square matrix only when invertibility is provable."""
     if len(arguments) != 1 or not isinstance(arguments[0], MatrixValue):

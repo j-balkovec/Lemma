@@ -315,6 +315,16 @@
     "kind": "function"
   },
   {
+    "name": "Rank",
+    "signature": "Rank(A)",
+    "parameters": [
+      "A"
+    ],
+    "description": "Exact rank of a matrix with exact algebraic numeric entries.",
+    "snippet": "Rank(${1:A})",
+    "kind": "function"
+  },
+  {
     "name": "Conjugate",
     "signature": "Conjugate(value)",
     "parameters": [

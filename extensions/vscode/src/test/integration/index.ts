@@ -44,6 +44,7 @@ export async function run(): Promise<void> {
   assert.ok(completions?.items.some((item) => item.label === 'Det'));
   assert.ok(completions?.items.some((item) => item.label === 'Trace'));
   assert.ok(completions?.items.some((item) => item.label === 'Inverse'));
+  assert.ok(completions?.items.some((item) => item.label === 'Rank'));
   assert.ok(completions?.items.some((item) => item.label === 'f'));
   const help = await vscode.commands.executeCommand<vscode.SignatureHelp>(
     'vscode.executeSignatureHelpProvider',
@@ -60,7 +61,8 @@ export async function run(): Promise<void> {
   assert.ok(hover?.length);
   const detDocument = await vscode.workspace.openTextDocument({
     language: 'lemma',
-    content: 'Det(Matrix([[1]]))\nTrace(Matrix([[1]]))\nInverse(Matrix([[1]]))',
+    content:
+      'Det(Matrix([[1]]))\nTrace(Matrix([[1]]))\nInverse(Matrix([[1]]))\nRank(Matrix([[1]]))',
   });
   await vscode.window.showTextDocument(detDocument);
   const detHover = await vscode.commands.executeCommand<vscode.Hover[]>(
@@ -99,6 +101,20 @@ export async function run(): Promise<void> {
       item.contents.some((content) =>
         (typeof content === 'string' ? content : content.value).includes(
           'Inverse',
+        ),
+      ),
+    ),
+  );
+  const rankHover = await vscode.commands.executeCommand<vscode.Hover[]>(
+    'vscode.executeHoverProvider',
+    detDocument.uri,
+    new vscode.Position(3, 1),
+  );
+  assert.ok(
+    rankHover?.some((item) =>
+      item.contents.some((content) =>
+        (typeof content === 'string' ? content : content.value).includes(
+          'Rank',
         ),
       ),
     ),

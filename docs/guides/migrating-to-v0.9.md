@@ -53,6 +53,7 @@ old alias for `Approx`, and statement `lim` was an old spelling of `Limit`.
 | — | `Det` |
 | — | `Trace` |
 | — | `Inverse` |
+| — | `Rank` |
 | `N` | `Approx` |
 | `lim` | `Limit` |
 
