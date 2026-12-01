@@ -246,7 +246,7 @@ def test_help_catalog_matches_implemented_vocabulary() -> None:
         STRUCTURED_NAMES
         | FORMS
         | KEYWORDS
-        | {"pi", "e", "i", "inf", "Piecewise", "Assuming"}
+        | {"pi", "e", "i", "inf", "Infinity", "Piecewise", "Assuming"}
         <= names
     )
     assert {entry.name for entry in entries if entry.kind == "declaration"} == {

@@ -149,7 +149,7 @@ def _pasted_alias(character: str) -> str | None:
         case "θ":
             return "theta"
         case "∞":
-            return "inf"
+            return "Infinity"
         case "√":
             return "Sqrt"
     return None

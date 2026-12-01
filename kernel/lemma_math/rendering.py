@@ -33,7 +33,9 @@ from .errors import fail
 from .results import MathResult
 from .values import (
     BooleanValue,
+    CaseSplitValue,
     ConditionalValue,
+    DomainAssumption,
     EigenvaluesValue,
     FunctionTemplate,
     FunctionValue,
@@ -82,10 +84,10 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
         return "i"
 
     def _print_Infinity(self, expr: sp.Expr) -> str:
-        return "inf"
+        return "Infinity"
 
     def _print_NegativeInfinity(self, expr: sp.Expr) -> str:
-        return "-inf"
+        return "-Infinity"
 
     def _print_Float(self, expr: sp.Expr) -> str:
         try:
@@ -110,6 +112,25 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
     def _print_Not(self, expr: sp.Basic) -> str:
         return f"not ({self._print(expr.args[0])})"
 
+    def _print_Integral(self, expr: sp.Basic) -> str:
+        return self._bound_form("Integrate", expr)
+
+    def _print_Sum(self, expr: sp.Basic) -> str:
+        return self._bound_form("Sum", expr)
+
+    def _print_Limit(self, expr: sp.Basic) -> str:
+        expression, variable, point = expr.args[:3]
+        return f"Limit({self._print(expression)}, {self._print(variable)}, {self._print(point)})"
+
+    def _bound_form(self, name: str, expr: sp.Basic) -> str:
+        """Print an unevaluated binder in Lemma call syntax, innermost first."""
+        text = str(self._print(expr.function))
+        for limit in expr.limits:
+            arguments = [text, self._print(limit[0])]
+            arguments.extend(self._print(bound) for bound in limit[1:])
+            text = f"{name}(" + ", ".join(arguments) + ")"
+        return text
+
     def _print_Piecewise(self, expr: sp.Basic) -> str:
         args = []
         for value, condition in expr.args:
@@ -120,7 +141,57 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
 
 
 def _text(expression: sp.Basic) -> str:
-    return str(_LemmaPrinter().doprint(expression))
+    return str(_LemmaPrinter().doprint(_readable_binders(expression)))
+
+
+def _readable_binders(expression: sp.Basic) -> sp.Basic:
+    """Give hygienic integration and summation variables fresh readable names."""
+    if not expression.has(sp.Integral, sp.Sum):
+        return expression
+
+    def rename(node: sp.Basic) -> sp.Basic:
+        taken = {str(symbol) for symbol in node.free_symbols}
+        replacements = {}
+        for limit in node.limits:
+            variable = limit[0]
+            if len(limit) == 1:
+                continue  # an indefinite integral's variable is free
+            spelling = (
+                variable.name
+                if variable.name.isidentifier() and not variable.name.startswith("_")
+                else "t"
+            )
+            candidate, suffix = spelling, 1
+            while candidate in taken:
+                candidate, suffix = f"{spelling}{suffix}", suffix + 1
+            taken.add(candidate)
+            replacements[variable] = sp.Symbol(candidate)
+        return node.xreplace(replacements)
+
+    return expression.replace(
+        lambda node: isinstance(node, (sp.Integral, sp.Sum)), rename
+    )
+
+
+def condition_text(condition: sp.Basic) -> str:
+    """Spell an explicit predicate in Lemma input syntax."""
+    return _text(condition)
+
+
+def _fact_latex(fact: DomainAssumption) -> str:
+    if fact.property == "nonzero":
+        return str(sp.latex(sp.Ne(*fact._nonzero_sides(), evaluate=False)))
+    if fact.property != "predicate":
+        return rf"\operatorname{{{fact.property}}}\left({sp.latex(fact._expression)}\right)"
+    latex = str(sp.latex(fact._expression))
+    if fact.otherwise is not None:
+        region = (
+            ""
+            if fact.otherwise.region is None
+            else r"\ " + str(sp.latex(fact.otherwise.region))
+        )
+        latex += rf"\ \left(\text{{{fact.otherwise.statement}}}{region}\right)"
+    return latex
 
 
 def render_value(
@@ -131,12 +202,7 @@ def render_value(
         case ConditionalValue(payload, facts):
             payload_presentation = render_value(payload, position)
             text = ", ".join(fact.text for fact in facts)
-            latex = ", ".join(
-                str(sp.latex(sp.Ne(*fact._nonzero_sides(), evaluate=False)))
-                if fact.property == "nonzero"
-                else rf"\operatorname{{{fact.property}}}\left({sp.latex(fact._expression)}\right)"
-                for fact in facts
-            )
+            latex = ", ".join(_fact_latex(fact) for fact in facts)
             condition_latex = (
                 rf"\begin{{gathered}}{payload_presentation.latex}\\"
                 rf"\text{{valid for }} {latex}\end{{gathered}}"
@@ -146,6 +212,24 @@ def render_value(
             return _container(
                 f"{payload_presentation.text} where {text}",
                 condition_latex,
+                name,
+            )
+        case CaseSplitValue(branches):
+            branch_results = tuple(
+                (render_value(branch.value, position), branch.condition)
+                for branch in branches
+            )
+            return _container(
+                "; ".join(
+                    f"{answer.text} where {condition_text(condition)}"
+                    for answer, condition in branch_results
+                ),
+                r"\begin{cases} "
+                + r" \\ ".join(
+                    rf"{answer.latex} & \text{{if }} {sp.latex(condition)}"
+                    for answer, condition in branch_results
+                )
+                + r" \end{cases}",
                 name,
             )
         case BooleanValue(expression):
@@ -208,7 +292,7 @@ def render_value(
             return _container(text, latex, name)
         case ScalarValue(expression):
             _validate(expression, position)
-            text, latex = _text(expression), sp.latex(expression)
+            text, latex = _text(expression), sp.latex(_readable_binders(expression))
             if name is not None:
                 return MathResult(f"{name} = {text}", f"{_name(name)} = {latex}")
             return MathResult(text, latex)

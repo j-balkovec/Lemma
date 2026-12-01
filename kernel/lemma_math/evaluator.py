@@ -5,7 +5,15 @@ from typing import TypeAlias
 
 import sympy as sp
 
-from .assumptions import guarded, map_operand, normalize, scope_symbols, scoped, split
+from .assumptions import (
+    guarded,
+    map_operand,
+    normalize,
+    scope_symbols,
+    scoped,
+    select_case,
+    split,
+)
 from .assumptions import substitute as substitute_assumptions
 from .ast import (
     AssumingExpr,
@@ -51,6 +59,7 @@ from .values import (
     ArgumentValue,
     BindingValue,
     BooleanValue,
+    CaseSplitValue,
     ConditionalValue,
     DomainAssumption,
     FunctionTemplate,
@@ -87,7 +96,7 @@ def constant(name: str) -> sp.Expr | None:
             return sp.E
         case "i":
             return sp.I
-        case "inf":
+        case "Infinity" | "inf":
             return sp.oo
     return None
 
@@ -253,7 +262,10 @@ class Evaluator:
                 result = self._substitute(node)
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
-        if isinstance(result, ConditionalValue):
+        if isinstance(result, CaseSplitValue):
+            for branch in result.branches:
+                _validate_math(branch.value, node.position, node.span)
+        elif isinstance(result, ConditionalValue):
             if not isinstance(result.value, BooleanValue):
                 _validate_math(result.value, node.position, node.span)
         elif not isinstance(result, (FunctionValue, BooleanValue)):
@@ -266,7 +278,7 @@ class Evaluator:
 
     def math_value(self, node: Expr) -> MathValue:
         """Require a mathematical value, excluding a function object."""
-        value = self.value(node)
+        value = _without_cases(self.value(node), node)
         if isinstance(value, ConditionalValue):
             fail(
                 "This operation does not support conditional values yet.",
@@ -304,7 +316,7 @@ class Evaluator:
 
     def argument(self, node: Expr) -> OperandValue:
         """Permit explicit predicates in template arguments while preserving math guards."""
-        value = self.value(node)
+        value = _without_cases(self.value(node), node)
         if isinstance(value, FunctionValue):
             return self.math_value(node)
         return value
@@ -646,15 +658,30 @@ class Evaluator:
 
         return map_scalars(value, apply)
 
-    def _substitute(self, node: Substitute) -> OperandValue:
+    def _substitute(self, node: Substitute) -> OperandValue | CaseSplitValue:
         local = self.with_variables(tuple(binding.target for binding in node.bindings))
-        expression = local.argument(node.expression)
+        expression = local.value(node.expression)
+        if isinstance(expression, FunctionValue):
+            local.math_value(node.expression)
+            raise AssertionError("math_value rejects functions")
         replacements = {}
         inherited: list[DomainAssumption] = []
         for binding in node.bindings:
             replacement, facts = self._scalar_operand(binding.expression)
             replacements[self.symbol_for(binding.target.name)] = replacement
             inherited.extend(facts)
+        if isinstance(expression, CaseSplitValue):
+            chosen = select_case(expression, replacements, node)
+            if isinstance(chosen, CaseSplitValue):
+                if inherited:
+                    fail(
+                        "A conditional substitution cannot refine a case split.",
+                        node.position,
+                        "Substitute values without their own requirements, or select a branch first.",
+                        span=node.span,
+                    )
+                return chosen
+            return guarded(chosen, tuple(inherited), node)
         payload, facts = split(expression)
         if isinstance(payload, BooleanValue):
             renamed: OperandValue = expression
@@ -702,6 +729,17 @@ class Evaluator:
                 function._body, function.parameters[0], primes, position
             ),
         )
+
+
+def _without_cases(value: BindingValue, node: Expr) -> OperandValue | FunctionValue:
+    if isinstance(value, CaseSplitValue):
+        fail(
+            "This operation does not accept a case split.",
+            node.position,
+            "Select a branch first with At(value, name=number); a case split is never resolved implicitly.",
+            span=node.span,
+        )
+    return value
 
 
 def _differentiate_body(

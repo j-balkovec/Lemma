@@ -12,6 +12,8 @@ from .values import (
     ArgumentValue,
     BindingValue,
     BooleanValue,
+    CaseBranch,
+    CaseSplitValue,
     ConditionalValue,
     DomainAssumption,
     FunctionValue,
@@ -28,6 +30,10 @@ def fact_truth(fact: DomainAssumption) -> bool | None:
     if fact.property == "nonzero":
         zero = fact._expression.is_zero
         return False if zero is True else True if zero is False else None
+    if fact.property == "predicate":
+        if fact._expression is sp.true:
+            return True
+        return False if fact._expression is sp.false else None
     result = getattr(fact._expression, f"is_{fact.property}")
     return True if result is True else False if result is False else None
 
@@ -107,7 +113,8 @@ def map_operand(
     """Transform payloads and fact subjects together, retaining a flat wrapper."""
     payload, facts = split(value)
     changed = tuple(
-        DomainAssumption(fact.property, transform(fact._expression)) for fact in facts
+        DomainAssumption(fact.property, transform(fact._expression), fact.otherwise)
+        for fact in facts
     )
     # Check requirements before transforming a potentially undefined payload.
     changed = normalize(changed, node)
@@ -132,14 +139,25 @@ def substitute(
     changed = tuple(
         DomainAssumption(
             fact.property,
-            replace_scalar(
+            replace_predicate(
+                BooleanValue(fact._expression),
+                replacements,
+                node,
+                simultaneous=simultaneous,
+            )._expression
+            if fact.property == "predicate"
+            else replace_scalar(
                 fact._expression, replacements, node, simultaneous=simultaneous
             ),
+            fact.otherwise,
         )
         for fact in facts
     )
     for original, updated in zip(facts, changed, strict=True):
-        if original.property == "nonzero" and fact_truth(updated) is False:
+        if (
+            original.property in {"nonzero", "predicate"}
+            and fact_truth(updated) is False
+        ):
             fail(
                 f"Assumption violated: {original.text}.",
                 node.position,
@@ -169,7 +187,7 @@ def scope_symbols(
     """Create private temporary symbols for compatible simple-symbol requirements."""
     flags: dict[sp.Symbol, dict[str, bool]] = {}
     for fact in normalize(facts, node):
-        if fact.property == "nonzero":
+        if fact.property in {"nonzero", "predicate"}:
             continue
         subject = fact._expression
         if isinstance(subject, sp.Symbol):
@@ -192,8 +210,46 @@ def scoped(
     value: BindingValue, symbols: Mapping[sp.Symbol, sp.Symbol], node: Expr
 ) -> BindingValue:
     """Refine copied values without rewriting functions or bound CAS variables."""
-    if not symbols or isinstance(value, FunctionValue):
+    if not symbols or isinstance(value, (FunctionValue, CaseSplitValue)):
+        # Case splits are rejected by every consumer except At, never refined.
         return value
     return map_operand(
         value, lambda expression: expression.subs(symbols, simultaneous=True), node
     )
+
+
+def select_case(
+    value: CaseSplitValue,
+    replacements: Mapping[sp.Symbol, sp.Expr],
+    node: Expr,
+) -> ScalarValue | ConditionalValue | CaseSplitValue:
+    """Substitute into every branch, keeping only branches that may still apply."""
+    remaining: list[CaseBranch] = []
+    for branch in value.branches:
+        condition = replace_predicate(
+            BooleanValue(branch.condition), replacements, node, simultaneous=True
+        )
+        if condition.truth is False:
+            continue
+        # Substitute the payload only once its own branch is possible.
+        scalar = ScalarValue(
+            replace_scalar(
+                branch.value._expression, replacements, node, simultaneous=True
+            )
+        )
+        if condition.truth is True:
+            return scalar
+        remaining.append(CaseBranch(scalar, condition._expression))
+    if not remaining:
+        fail(
+            "No case applies after substitution.",
+            node.position,
+            "Substitute values that satisfy one of the case conditions.",
+            span=node.span,
+        )
+    if len(remaining) == 1:
+        return ConditionalValue(
+            remaining[0].value,
+            (DomainAssumption("predicate", remaining[0].condition),),
+        )
+    return CaseSplitValue(tuple(remaining))

@@ -513,10 +513,18 @@
     "kind": "constant"
   },
   {
+    "name": "Infinity",
+    "signature": "Infinity",
+    "parameters": [],
+    "description": "Positive real infinity; -Infinity is negative infinity. Use as an integral bound, sum bound or limit point.",
+    "snippet": "Infinity",
+    "kind": "constant"
+  },
+  {
     "name": "inf",
     "signature": "inf",
     "parameters": [],
-    "description": "Positive infinity.",
+    "description": "Compatibility input spelling of Infinity; results print Infinity.",
     "snippet": "inf",
     "kind": "constant"
   },

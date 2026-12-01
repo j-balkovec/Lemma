@@ -29,7 +29,7 @@
     },
     {
       "name": "constant.language.math.lemma",
-      "match": "\\b(?:pi|e|i|inf)\\b|[π∞]"
+      "match": "\\b(?:pi|e|i|inf|Infinity)\\b|[π∞]"
     },
     { "name": "support.function.pasted.lemma", "match": "√" },
     {

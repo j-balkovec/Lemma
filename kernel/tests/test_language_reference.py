@@ -63,6 +63,7 @@ def test_migration_table_covers_capitalized_catalog_entries() -> None:
             "Eigenvalues",
             "Eigenvectors",
             "Adjugate",
+            "Infinity",
         }:
             assert f"| — | `{name}` |" in guide
         elif name[0].isupper():
@@ -84,6 +85,7 @@ def examples() -> list[tuple[str, str]]:
         ROOT / "README.md",
         *REFERENCE.glob("*.md"),
         *(ROOT / "docs/guides").glob("*.md"),
+        ROOT / "docs/specs/v0.11.md",
     ]
     return [
         (f"{path.relative_to(ROOT)}:{number}", block)

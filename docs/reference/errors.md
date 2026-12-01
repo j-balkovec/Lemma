@@ -102,11 +102,27 @@ The cause/context identifies the failing stage; the linked source contains the p
 
 | Message | Cause/context | Repair |
 | --- | --- | --- |
-| `Invalid summation bound.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L49) | Use an integer, a symbolic integer bound, or inf. |
+| `Invalid summation bound.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L49) | Use an integer, a symbolic integer bound, or Infinity. |
 | `Reversed summation bounds are not specified.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L55) | Use increasing bounds; reversed-sum conventions need a spec decision. |
 | `The limit point depends on the approach variable.` | [Evaluating calculus or a transform](../../kernel/lemma_math/operations.py#L66) | Use a bound independent of the approach variable, such as 0 or a. |
 | `The limit does not converge.` | [Parsing or evaluating a limit](../../kernel/lemma_math/operations.py#L111) | This expression does not converge; check the function or choose another approach point. |
 | `A two-sided limit could not be established.` | [Parsing or evaluating a limit](../../kernel/lemma_math/operations.py#L120) | The left and right limits disagree or cannot be matched; one-sided syntax needs a spec decision. |
+| `A case split cannot be an entry of a collection.` | [Mapping calculus over a collection](../../kernel/lemma_math/operations.py#L117) | Apply the operation to a single scalar, or substitute parameter values first. |
+| `The result depends on the sign of a parameter.` | [Evaluating a limit or integral](../../kernel/lemma_math/operations.py#L137) | Declare the sign, for example Assuming(Limit(Exp(-a*x),x,Infinity), positive(a)). |
+| `This operation could not be evaluated exactly.` | [Evaluating a limit or integral](../../kernel/lemma_math/operations.py#L143) | Try a simpler expression, or substitute concrete parameter values first. |
+
+## Calculus results
+
+SymPy conditional answers become Lemma values ([v0.11](../specs/v0.11.md)); these errors replace raw backend text.
+
+| Message | Cause/context | Repair |
+| --- | --- | --- |
+| `The operation does not converge.` | [An oscillating integral or sum](../../kernel/lemma_math/calculus.py#L50) | The value oscillates; check the bounds or the expression. |
+| `The result has several convergence cases.` | [Translating a conditional answer](../../kernel/lemma_math/calculus.py#L79) | Declare parameter signs with Assuming(...) so a single case applies. |
+| `The result's conditions cannot be stated in Lemma.` | [Translating a backend condition](../../kernel/lemma_math/calculus.py#L213) | Declare parameter properties with Assuming(..., positive(a)) or substitute values first. |
+| `This operation does not accept a case split.` | [Using a case split outside At](../../kernel/lemma_math/evaluator.py#L737) | Select a branch first with At(value, name=number); a case split is never resolved implicitly. |
+| `No case applies after substitution.` | [Selecting a case-split branch](../../kernel/lemma_math/assumptions.py#L245) | Substitute values that satisfy one of the case conditions. |
+| `A conditional substitution cannot refine a case split.` | [Selecting a case-split branch](../../kernel/lemma_math/evaluator.py#L678) | Substitute values without their own requirements, or select a branch first. |
 
 ## Parser
 

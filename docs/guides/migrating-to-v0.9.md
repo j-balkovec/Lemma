@@ -55,6 +55,7 @@ old alias for `Approx`, and statement `lim` was an old spelling of `Limit`.
 | — | `Inverse` |
 | — | `Rank` |
 | — | `Adjugate` |
+| — | `Infinity` |
 | — | `Eigenvectors` |
 | — | `Eigenvalues` |
 | — | `ColumnSpace` |

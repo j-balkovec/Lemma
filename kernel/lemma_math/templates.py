@@ -128,7 +128,13 @@ def make_template(
         value = environment.get(name)
         if value is not None:
             free.update(value.free_symbols)
-        elif name not in scalar_functions | STRUCTURED_NAMES | {"pi", "e", "i", "inf"}:
+        elif name not in scalar_functions | STRUCTURED_NAMES | {
+            "pi",
+            "e",
+            "i",
+            "inf",
+            "Infinity",
+        }:
             free.add(name)
     free.update(_calculus_outputs(expression, frozenset(parameters)))
     return FunctionTemplate(

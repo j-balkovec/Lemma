@@ -156,11 +156,24 @@ ArgumentValue: TypeAlias = MathValue | BooleanValue
 
 
 @dataclass(frozen=True, slots=True)
-class DomainAssumption:
-    """An explicit immutable domain requirement with a private scalar subject."""
+class Otherwise:
+    """What an operation yields outside a requirement, e.g. divergence for a <= 0."""
 
-    property: AssumptionProperty | Literal["nonzero"]
-    _expression: sp.Expr
+    statement: str
+    region: sp.Basic | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DomainAssumption:
+    """An explicit immutable domain requirement with a private scalar subject.
+
+    A ``predicate`` requirement stores a comparison, or and/or of comparisons,
+    instead of a scalar subject.
+    """
+
+    property: AssumptionProperty | Literal["nonzero", "predicate"]
+    _expression: sp.Basic
+    otherwise: Otherwise | None = field(default=None, compare=False)
 
     @builtins.property
     def text(self) -> str:
@@ -168,6 +181,18 @@ class DomainAssumption:
         if self.property == "nonzero":
             left, right = self._nonzero_sides()
             return f"{sp.sstr(left)} != {sp.sstr(right)}"
+        if self.property == "predicate":
+            from .rendering import condition_text
+
+            text = condition_text(self._expression)
+            if self.otherwise is not None:
+                region = (
+                    ""
+                    if self.otherwise.region is None
+                    else " " + condition_text(self.otherwise.region)
+                )
+                text += f" ({self.otherwise.statement}{region})"
+            return text
         return f"{self.property}({sp.sstr(self._expression)})"
 
     def _nonzero_sides(self) -> tuple[sp.Expr, sp.Expr]:
@@ -259,7 +284,49 @@ class SolutionValue:
     kind: Literal["solutions"] = field(default="solutions", init=False)
 
 
+@dataclass(frozen=True, slots=True)
+class CaseBranch:
+    """One scalar answer and the explicit predicate selecting it."""
+
+    value: ScalarValue
+    condition: sp.Basic
+
+
+@dataclass(frozen=True, slots=True)
+class CaseSplitValue:
+    """Ordered, mutually exclusive and exhaustive scalar branches (v0.10/v0.11)."""
+
+    branches: tuple[CaseBranch, ...]
+    kind: Literal["cases"] = field(default="cases", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.branches, tuple)
+            or len(self.branches) < 2
+            or any(not isinstance(branch, CaseBranch) for branch in self.branches)
+        ):
+            raise ValueError("A case split requires at least two immutable branches.")
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Free names in every branch value and condition."""
+        return frozenset().union(
+            *(
+                branch.value.free_symbols
+                | {str(symbol) for symbol in branch.condition.free_symbols}
+                for branch in self.branches
+            )
+        )
+
+
 Value: TypeAlias = (
-    MathValue | BooleanValue | ConditionalValue | FunctionValue | SolutionValue
+    MathValue
+    | BooleanValue
+    | ConditionalValue
+    | CaseSplitValue
+    | FunctionValue
+    | SolutionValue
 )
-BindingValue: TypeAlias = MathValue | BooleanValue | ConditionalValue | FunctionValue
+BindingValue: TypeAlias = (
+    MathValue | BooleanValue | ConditionalValue | CaseSplitValue | FunctionValue
+)

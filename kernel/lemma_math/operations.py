@@ -2,22 +2,31 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NoReturn
 
 import sympy as sp
 
-from .assumptions import guarded
+from .assumptions import guarded, split
 from .ast import Derivative, Integral, Limit, Operation, Summation, Transform
+from .calculus import calculus_value
 from .conditions import require_unconditional
 from .errors import fail
 from .structured import map_scalars
-from .values import OperandValue, ScalarValue
+from .values import (
+    CaseSplitValue,
+    ConditionalValue,
+    DomainAssumption,
+    OperandValue,
+    ScalarValue,
+)
 
 if TYPE_CHECKING:
     from .evaluator import Evaluator
 
 
-def evaluate_operation(statement: Operation, evaluator: Evaluator) -> OperandValue:
+def evaluate_operation(
+    statement: Operation, evaluator: Evaluator
+) -> OperandValue | CaseSplitValue:
     """Map a scalar mathematical operation over leaves, retaining kind and shape."""
     if isinstance(statement, Transform):
         expression, facts = evaluator._math_operand(statement.expression)
@@ -49,7 +58,7 @@ def evaluate_operation(statement: Operation, evaluator: Evaluator) -> OperandVal
                     fail(
                         "Invalid summation bound.",
                         node.position,
-                        "Use an integer, a symbolic integer bound, or inf.",
+                        "Use an integer, a symbolic integer bound, or Infinity.",
                     )
             if sp.simplify(lower - upper).is_positive is True:
                 fail(
@@ -69,25 +78,73 @@ def evaluate_operation(statement: Operation, evaluator: Evaluator) -> OperandVal
                 "Use a bound independent of the approach variable, such as 0 or a.",
             )
 
-    def apply(scalar: ScalarValue) -> ScalarValue:
-        value = scalar._expression
-        require_unconditional(value, statement.expression.position)
+    def compute(value: sp.Expr) -> sp.Expr:
         match statement:
             case Derivative():
-                result = sp.diff(value, variable)
+                return sp.diff(value, variable)
             case Integral(_, _, None):
-                result = sp.integrate(value, variable)
+                return sp.integrate(value, variable)
             case Integral():
-                result = sp.integrate(value, (variable, lower, upper))
+                return sp.integrate(value, (variable, lower, upper))
             case Summation():
-                result = sp.summation(value, (variable, lower, upper))
+                return sp.summation(value, (variable, lower, upper))
             case Limit():
-                result = _limit(value, variable, point, statement)
-            case _:
-                raise AssertionError(statement)
-        return ScalarValue(result)
+                assert point is not None
+                return _limit(value, variable, point, statement)
+        raise AssertionError(statement)
 
-    return map_scalars(expression, apply)
+    def convert(scalar: ScalarValue) -> ScalarValue | ConditionalValue | CaseSplitValue:
+        value = scalar._expression
+        require_unconditional(value, statement.expression.position)
+        try:
+            result = compute(value)
+        except (NotImplementedError, ValueError, TypeError) as error:
+            _backend_error(error, statement)
+        return calculus_value(
+            result,
+            statement.expression,
+            lambda replacements: compute(value.xreplace(replacements)),
+        )
+
+    if isinstance(expression, ScalarValue):
+        return convert(expression)
+    collected: list[DomainAssumption] = []
+
+    def apply(scalar: ScalarValue) -> ScalarValue:
+        converted = convert(scalar)
+        if isinstance(converted, CaseSplitValue):
+            fail(
+                "A case split cannot be an entry of a collection.",
+                statement.expression.position,
+                "Apply the operation to a single scalar, or substitute parameter values first.",
+                span=statement.expression.span,
+            )
+        payload, requirements = split(converted)
+        collected.extend(requirements)
+        assert isinstance(payload, ScalarValue)
+        return payload
+
+    return guarded(
+        map_scalars(expression, apply), tuple(collected), statement.expression
+    )
+
+
+def _backend_error(
+    error: Exception, statement: Integral | Derivative | Limit | Summation
+) -> NoReturn:
+    if "sign" in str(error):
+        fail(
+            "The result depends on the sign of a parameter.",
+            statement.expression.position,
+            "Declare the sign, for example Assuming(Limit(Exp(-a*x),x,Infinity), positive(a)).",
+            span=statement.expression.span,
+        )
+    fail(
+        "This operation could not be evaluated exactly.",
+        statement.expression.position,
+        "Try a simpler expression, or substitute concrete parameter values first.",
+        span=statement.expression.span,
+    )
 
 
 def _transform(operation: str, expression: sp.Expr) -> sp.Expr:

@@ -31,9 +31,11 @@ future work.
 - [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
 - [v0.9 specification](specs/v0.9.md): implemented built-in capitalization.
 - [v0.10 specification](specs/v0.10.md): conditional structured results and exact linear algebra.
+- [v0.11 specification](specs/v0.11.md): Infinity, calculus results as Lemma values, multivariable calculus, systems and ODEs.
 - [v0.8 specification](specs/v0.8.md): broader proposed changes, apart from naming adopted in v0.9.
 - [Migration guide](guides/migrating-to-v0.9.md): direct migration from v0.7 to v0.9.
 - [v0.8 syntax decision](decisions/0014-v08-syntax.md): naming, options and piecewise forms.
+- [Calculus results decision](decisions/0015-calculus-results.md): Infinity, predicate requirements and case splits.
 - [Language direction](../kernel/LANGUAGE_DESIGN.md): long-term language design.
 - [System requirements](system_requirements.md): host and editor requirements;
   consult the roadmap and guide for delivered scope.

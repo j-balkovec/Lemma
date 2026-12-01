@@ -31,7 +31,7 @@ from lemma_math import ErrorResult, MathResult, Session
         ("Limit x->(a+1) x^2", "(a + 1)^2"),
         ("Limit x->inf x/(x+1)", "1"),
         ("Limit x->-inf Exp(x)", "0"),
-        ("Limit x->0 1/x^2", "inf"),
+        ("Limit x->0 1/x^2", "Infinity"),
         ("x = 7\nLimit x->0 Sin(x)/x", "1"),
         ("f(t) = Sin(t)/t\nLimit x->0 f(x)", "1"),
         ("Simplify Sin(x)^2 + Cos(x)^2", "1"),
