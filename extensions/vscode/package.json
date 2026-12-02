@@ -151,7 +151,7 @@
     "build": "npm run prepare:payload && tsc -p tsconfig.json && node scripts/build-webview.cjs",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/unit/*.test.js",
-    "test:vscode": "npm run build && node scripts/test-vscode.cjs",
+    "test:vscode": "npm run build && node scripts/test-vscode.cjs && node scripts/test-portable.cjs",
     "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.9.0.vsix",
     "vscode:prepublish": "npm run build"
   },
