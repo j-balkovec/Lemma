@@ -13,7 +13,12 @@ LAUNCHER = Path(__file__).resolve().parents[1] / "lemma_tooling" / "launch.py"
 
 @pytest.mark.parametrize(
     ("environment_version", "expected"),
-    [(None, "bundled"), ("1.13.3", "bundled"), ("1.14.0", "environment")],
+    [
+        (None, "bundled"),
+        ("1.13.3", "bundled"),
+        ("broken", "bundled"),
+        ("1.14.0", "environment"),
+    ],
 )
 def test_launcher_selects_one_complete_backend(
     tmp_path: Path, environment_version: str | None, expected: str
@@ -47,7 +52,9 @@ def test_launcher_selects_one_complete_backend(
             package = directory / name
             package.mkdir(parents=True)
             (package / "__init__.py").write_text(
-                f"__version__ = '{version}'\nmarker = '{label}'\n"
+                "raise RuntimeError('broken installation')\n"
+                if version == "broken" and name == "sympy"
+                else f"__version__ = '{version}'\nmarker = '{label}'\n"
             )
     output = subprocess.check_output(
         [str(python), "-I", str(root / "lemma_tooling" / "launch.py")], text=True
@@ -55,3 +62,22 @@ def test_launcher_selects_one_complete_backend(
     backend, sympy_marker, mpmath_marker = json.loads(output)
     assert backend == {"source": expected, "version": "1.14.0"}
     assert sympy_marker == mpmath_marker == expected
+
+
+def test_missing_bundled_backend_reports_startup_error(tmp_path: Path) -> None:
+    root = tmp_path / "payload"
+    (root / "lemma_tooling").mkdir(parents=True)
+    shutil.copy(LAUNCHER, root / "lemma_tooling" / "launch.py")
+    env = tmp_path / "env"
+    subprocess.run(
+        [sys.executable, "-m", "venv", "--without-pip", str(env)], check=True
+    )
+    python = env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    process = subprocess.run(
+        [str(python), "-I", str(root / "lemma_tooling" / "launch.py")],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert process.returncode == 1
+    assert "LEMMA_STARTUP_ERROR: Bundled SymPy failed to import" in process.stderr

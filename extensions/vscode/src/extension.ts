@@ -59,6 +59,7 @@ class LanguageHost implements vscode.Disposable {
   private lastLemmaEditor: vscode.TextEditor | undefined;
   private lastActiveLemmaDocument: vscode.TextDocument | undefined;
   private activeRun: ActiveRun | undefined;
+  private runGeneration = 0;
   private executionWorker:
     { key: string; client: LanguageWorkerClient } | undefined;
   private pendingRun: { uri: string; timer: NodeJS.Timeout } | undefined;
@@ -334,6 +335,7 @@ class LanguageHost implements vscode.Disposable {
   }
 
   private cancelRun(): void {
+    this.runGeneration += 1;
     const run = this.activeRun;
     this.activeRun = undefined;
     if (run?.refresh) clearTimeout(run.refresh);
@@ -406,6 +408,7 @@ class LanguageHost implements vscode.Disposable {
     }
     this.clearPendingRun();
     this.cancelRun();
+    const generation = this.runGeneration;
 
     const uri = document.uri.toString();
     this.runDiagnostics.delete(document.uri);
@@ -422,10 +425,18 @@ class LanguageHost implements vscode.Disposable {
       if (
         !vscode.workspace.isTrusted ||
         document.isClosed ||
-        document.version !== version
+        document.version !== version ||
+        generation !== this.runGeneration
       )
         return undefined;
     } catch (error) {
+      if (
+        generation !== this.runGeneration ||
+        document.isClosed ||
+        document.version !== version ||
+        !vscode.workspace.isTrusted
+      )
+        return undefined;
       const message =
         error instanceof Error ? error.message : 'Python discovery failed.';
       this.lastRun = {

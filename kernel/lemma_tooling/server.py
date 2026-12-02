@@ -107,6 +107,7 @@ def dispatch(
 def main(backend: dict[str, str] | None = None) -> None:
     """Read bounded requests and flush one bounded response for each request."""
     cache: SnapshotCache | None = None
+    response: dict[str, Any]
     while True:
         raw = sys.stdin.buffer.readline(MAX_REQUEST_BYTES + 1)
         if not raw:

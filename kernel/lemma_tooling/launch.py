@@ -12,13 +12,13 @@ sys.path.insert(0, str(root))
 def load_backend() -> dict[str, str]:
     """Select one complete SymPy and mpmath pair before starting the worker."""
     try:
-        import mpmath  # noqa: F401
+        import mpmath  # type: ignore[import-untyped]  # noqa: F401
         import sympy
 
         match = re.fullmatch(r"(\d+)\.(\d+)(?:\.\d+)?", sympy.__version__)
         if match and (1, 14) <= tuple(map(int, match.groups())) < (2, 0):
             return {"source": "environment", "version": sympy.__version__}
-    except (ImportError, AttributeError, ValueError):
+    except Exception:
         pass
 
     for name in list(sys.modules):
@@ -43,7 +43,7 @@ def load_backend() -> dict[str, str]:
             if not Path(module.__file__).resolve().is_relative_to(vendor.resolve()):
                 raise ImportError("bundled dependency is missing")
         return {"source": "bundled", "version": sympy.__version__}
-    except (ImportError, AttributeError, ValueError, TypeError) as error:
+    except Exception as error:
         raise RuntimeError(
             "Bundled SymPy failed to import; reinstall the Lemma extension."
         ) from error
