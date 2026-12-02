@@ -135,7 +135,7 @@ This covers the old L3 symbolic-programming milestone. Specify in small slices:
   status, warnings and provenance. Additive value variants require an ADR and
   an audit of exhaustive consumers.
 
-Keep `N(expr)` and 15-digit `approx` behavior. A future precision form must
+Preserve the current `Approx(expr)` behavior at 15 significant digits. A future precision form must
 distinguish input precision from working precision; printing more digits cannot
 recover lost information. Do not replace today's scalar solve display with
 general solution-set formatting without a versioned compatibility decision.
