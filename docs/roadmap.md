@@ -1,25 +1,37 @@
 # Roadmap
 
-Lemma focuses on exact calculation in a plain-text language with a VS Code host.
-Python and SymPy remain the core ([ADR 0003](decisions/0003-python-sympy-core.md)).
-[v0.7](../kernel/specs/v0.7.md) removes the former S1 visualization feature;
-S1 is a historical milestone, not a supported workflow. The S0 correctness
-fixes, v0.5 conditions and v0.6 scoped assumptions remain supported.
-[v0.9](specs/v0.9.md) ships capitalized built-ins and reserves lowercase names
-for users without legacy aliases.
+Lemma focuses on exact calculation in a plain-text language with a VS Code
+host. Python and SymPy remain the core ([ADR 0003](decisions/0003-python-sympy-core.md)).
+The current language is [v0.12](specs/v0.12.md). Plotting was removed in v0.7;
+S1 is historical. S0 correctness fixes and the v0.5/v0.6 conditions and scoped
+assumptions remain supported.
+
+## Delivered language packets
+
+- [v0.10](specs/v0.10.md) adds conditional structured linear algebra, exact
+  eigenvalues and eigenspaces, and certified `Rank` and `NullSpace` results,
+  including a bounded symbolic case split.
+- [v0.11](specs/v0.11.md) adds multivariable derivatives, certified finite
+  polynomial systems and supported closed-form linear ODEs. Its conflicting
+  syntax is superseded by v0.12.
+- [v0.12](specs/v0.12.md) makes `Solve` and `DSolve` composable, with solution
+  sets and callable ODE solutions. It uses `LinSolve`, `AsRow`, `AsColumn`,
+  `@` for matrix products, lowercase constants including `infinity`, relation
+  printing for requirements, and located errors for specified syntax traps.
+  These capabilities have the explicit limits in their specifications.
 
 ## Current editor priority
 
-The extension supports editing, parse-only diagnostics, automatic and manual execution and a
-[cursor-following info panel](plans/info-panel.md).
-The [UX review](plans/extension-ux-review.md) guides the next work:
+The extension provides parse-only and `lemma-run` diagnostics, a cursor-following
+Infoview, on-type automatic runs by default, streaming and per-line snapshot
+caching. Cancellation discards the worker and its cache. The portable 0.9.1
+VSIX bundles the locked SymPy and mpmath dependencies; Python 3.11+ remains
+required ([ADR 0017](decisions/0017-portable-python-runtime.md)).
+Per-line deadlines, pin/pause controls and inline result hints remain open;
+see the [info panel plan](plans/info-panel.md) and [backlog](plans/todo.md).
 
-1. Return ordered per-line results and binding deltas (delivered).
-2. Follow the cursor and fold deltas into scope through that line (delivered).
-3. Render results with locally bundled KaTeX and a plain-text fallback (delivered).
-4. Add per-line snapshots and cancellation for new revisions (delivered; per-line deadlines remain planned).
-
-[ADR 0013](decisions/0013-automatic-editor-runs.md) defaults to rerunning after a typing pause. Inline result hints remain open.
+Next, dogfood Lemma on real problems and use the gaps found to select the next
+math packet. S3–S6 remain proposals, not delivery commitments.
 
 ## Calculation milestones
 
@@ -28,7 +40,7 @@ The [UX review](plans/extension-ux-review.md) guides the next work:
 | L0–L2 | Scalar algebra and calculus; functions; lists, vectors, matrices and restricted exact linear solves are implemented. |
 | S0 | Six structured-math regressions fixed. |
 | S1 | Historical visualization milestone; removed in v0.7 under [ADR 0012](decisions/0012-exact-calculation-only.md). |
-| S2 | Conditions, piecewise functions and scoped assumptions are implemented; conditional solution sets, precision, options and modules remain planned. |
+| S2 | Conditions, scoped assumptions, bounded conditional structured results, solution sets and calculus packets are implemented; precision, options, modules and unsupported conditional consumers remain future work. |
 | S3 | Numerical root finding, integration, ODEs, decompositions and fitting; requires explicit accuracy and residual contracts. |
 | S4 | Quantities, constants, dimensional checks and bounded physics calculations. |
 | S5 | Statistical summaries, distributions, reproducible random generation and inference with explicit conventions. |

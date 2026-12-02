@@ -7,11 +7,27 @@ Git history has the full detail; this file is the readable summary.
 
 - Bundle locked SymPy and mpmath so a trusted workspace needs only Python 3.11+; discover Python outside the workspace and report the active SymPy source ([ADR 0017](docs/decisions/0017-portable-python-runtime.md)).
 
-- 0.7.1: Fix LaTeX rendering of piecewise function definitions in the Infoview.
+## 2026-12-01: v0.12 syntax coherence
+
+- Make `Solve` and `DSolve` composable with solution sets and callable ODE solutions; use lowercase `infinity`, `LinSolve`, `AsRow`, `AsColumn`, and `@` for matrix products.
+- Print requirements as relations and report located errors for specified syntax traps ([v0.12](docs/specs/v0.12.md), [ADR 0016](docs/decisions/0016-v012-syntax-rules.md)).
+
+## 2026-12-01: v0.11 calculus and v0.10 structured algebra
+
+- Deliver mixed and multivariable derivatives, certified finite polynomial systems and supported closed-form linear ODEs ([v0.11](docs/specs/v0.11.md); conflicting syntax is superseded by v0.12).
+- Add conditional structured linear algebra, exact eigenvalues and eigenspaces, and certified `Rank`/`NullSpace`, including a bounded symbolic case split ([v0.10](docs/specs/v0.10.md)).
+
+## 2026-11-30: Extension 0.7.1
+
+- Fix LaTeX rendering of piecewise function definitions in the Infoview.
+
+## 2026-11-30: Extension 0.7.0
+
+- Enable on-type runs using per-line snapshot caching.
 
 ## 2026-11-30: v0.9 capitalization
 
-- Built-ins use capitalized names, lowercase names belong to users, and the VS Code extension ships as 0.9.0.
+- Built-ins use capitalized names, unreserved lowercase names belong to users, and the VS Code extension ships as 0.9.0.
 - Automatic execution now defaults to on-type after the snapshot cache replaced the earlier on-save default.
 
 ## 2026-11-30: v0.8 specified
