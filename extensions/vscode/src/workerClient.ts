@@ -1,8 +1,4 @@
-import {
-  execFile,
-  spawn,
-  type ChildProcessWithoutNullStreams,
-} from 'node:child_process';
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
@@ -21,62 +17,7 @@ const MAX_PENDING_REQUESTS = 64;
 const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 
-/** Check the same isolated Python environment used by the language worker. */
-export function probePython(
-  python: string,
-): Promise<{ python: string; sympy: string }> {
-  const probe = [
-    'import json, re, sys',
-    'if sys.version_info < (3, 11): sys.exit(10)',
-    'try:',
-    ' import sympy',
-    'except ImportError:',
-    ' sys.exit(11)',
-    "version = re.fullmatch(r'(\\d+)\\.(\\d+)(?:\\.\\d+)?', sympy.__version__)",
-    'if not version or not ((1, 14) <= tuple(map(int, version.groups())) < (2, 0)): sys.exit(12)',
-    "print(json.dumps({'python': sys.version.split()[0], 'sympy': sympy.__version__}))",
-  ].join('\n');
-  return new Promise((resolve, reject) => {
-    execFile(
-      python,
-      ['-I', '-c', probe],
-      { timeout: 10000, maxBuffer: 65536, windowsHide: true },
-      (error, stdout) => {
-        if (error) {
-          const message =
-            error.code === 10
-              ? 'Python 3.11 or newer is required.'
-              : error.code === 11
-                ? 'SymPy is not installed in this Python environment.'
-                : error.code === 12
-                  ? 'SymPy 1.14 or newer, below version 2, is required.'
-                  : error.killed
-                    ? 'The Python check timed out.'
-                    : 'Could not run the selected file as Python.';
-          reject(new Error(message));
-          return;
-        }
-        try {
-          const result: unknown = JSON.parse(stdout);
-          if (
-            typeof result !== 'object' ||
-            result === null ||
-            !('python' in result) ||
-            typeof result.python !== 'string' ||
-            !('sympy' in result) ||
-            typeof result.sympy !== 'string'
-          )
-            throw new Error('Invalid response');
-          resolve({ python: result.python, sympy: result.sympy });
-        } catch {
-          reject(
-            new Error('The selected Python returned an invalid response.'),
-          );
-        }
-      },
-    );
-  });
-}
+export { probePython } from './pythonDiscovery';
 
 interface Pending {
   resolve: (value: unknown) => void;
@@ -161,7 +102,12 @@ export class LanguageWorkerClient {
         )
           throw new Error('Invalid streaming completion.');
         return decodeExecution(
-          { protocol: 1, id: identifier, lines },
+          {
+            protocol: 1,
+            id: identifier,
+            lines,
+            backend: (value as { backend?: unknown }).backend,
+          },
           identifier,
         );
       },
@@ -303,8 +249,10 @@ export class LanguageWorkerClient {
       }
     });
     let stderrBytes = 0;
+    let stderr = '';
     child.stderr.on('data', (chunk: Buffer) => {
       stderrBytes += chunk.length;
+      stderr += chunk.toString('utf8');
       if (stderrBytes > 65536 && this.child === child)
         this.fail(new Error('Python worker error output exceeded its limit.'));
     });
@@ -312,15 +260,16 @@ export class LanguageWorkerClient {
       if (this.child === child)
         this.fail(
           new Error(
-            'Cannot start Python. Configure lemma.pythonPath with an environment containing SymPy.',
+            'Cannot start the selected Python. Check lemma.pythonPath or install Python 3.11+.',
           ),
         );
     });
-    child.on('exit', () => {
+    child.on('close', () => {
       if (this.child === child)
         this.fail(
           new Error(
-            'Python worker exited. Check the selected Python environment and SymPy installation.',
+            stderr.match(/LEMMA_STARTUP_ERROR: ([^\r\n]+)/)?.[1] ??
+              'Python worker exited unexpectedly. Check the Lemma Math output.',
           ),
         );
     });

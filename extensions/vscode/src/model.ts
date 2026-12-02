@@ -75,6 +75,7 @@ export type ExecutionLine = {
     }
 );
 export interface ExecutionSnapshot {
+  backend?: { source: 'bundled' | 'environment'; version: string };
   lines: ExecutionLine[];
 }
 
@@ -425,5 +426,18 @@ export function decodeExecution(
     if (typeof item['label'] === 'string') result.label = item['label'];
     if (binding != null) result.binding = binding as unknown as BindingDelta;
   }
-  return { lines };
+  const backend = value['backend'];
+  if (
+    backend !== undefined &&
+    (!record(backend) ||
+      !['bundled', 'environment'].includes(String(backend['source'])) ||
+      typeof backend['version'] !== 'string')
+  )
+    throw new Error('Invalid SymPy backend metadata.');
+  return {
+    lines,
+    ...(backend === undefined
+      ? {}
+      : { backend: backend as ExecutionSnapshot['backend'] & {} }),
+  };
 }

@@ -14,7 +14,6 @@ const python =
 test('interpreter check accepts a supported environment and rejects invalid selections', async () => {
   const result = await probePython(python);
   assert.match(result.python, /^3\./);
-  assert.match(result.sympy, /^1\./);
   const temporary = mkdtempSync(join(tmpdir(), 'lemma-python-'));
   try {
     const config = join(temporary, 'pyvenv.cfg');
@@ -30,7 +29,7 @@ test('interpreter check accepts a supported environment and rejects invalid sele
       environment,
       process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python',
     );
-    await assert.rejects(probePython(emptyPython), /SymPy is not installed/);
+    assert.match((await probePython(emptyPython)).python, /^3\./);
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

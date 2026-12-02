@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { Infoview, type InspectorState } from './infoview';
 import { LanguageWorkerClient, probePython } from './workerClient';
+import { discoverPython, workspaceTrustError } from './pythonDiscovery';
 import {
   callContexts,
   helpEntries,
@@ -50,6 +50,7 @@ class LanguageHost implements vscode.Disposable {
   );
   private readonly clients = new Map<string, LanguageWorkerClient>();
   private readonly cache = new Map<string, Promise<Analysis>>();
+  private readonly interpreters = new Map<string, Promise<string>>();
   private readonly timers = new Map<string, NodeJS.Timeout>();
   private readonly reported = new Set<string>();
   private readonly subscriptions: vscode.Disposable[] = [];
@@ -385,8 +386,9 @@ class LanguageHost implements vscode.Disposable {
     document: vscode.TextDocument,
     manual: boolean,
   ): Promise<ExecutionSnapshot | undefined> {
-    if (!vscode.workspace.isTrusted) {
-      const message = 'Trust this workspace before running Lemma programs.';
+    const trustError = workspaceTrustError(vscode.workspace.isTrusted);
+    if (trustError) {
+      const message = trustError;
       this.updateViews({
         document: basename(document.uri.fsPath) || 'Untitled Lemma',
         status: 'error',
@@ -414,7 +416,34 @@ class LanguageHost implements vscode.Disposable {
     const timeout = vscode.workspace
       .getConfiguration('lemma', document.uri)
       .get<number>('executionTimeout', 15000);
-    const python = this.python(document.uri);
+    let python: string;
+    try {
+      python = await this.python(document.uri);
+      if (
+        !vscode.workspace.isTrusted ||
+        document.isClosed ||
+        document.version !== version
+      )
+        return undefined;
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Python discovery failed.';
+      this.lastRun = {
+        uri,
+        revision,
+        status: 'error',
+        message: `Run failed: ${message}`,
+        lines: [],
+      };
+      this.output.appendLine(`Run failed for ${label}: ${message}`);
+      this.updateInspector();
+      if (manual)
+        void vscode.window.showErrorMessage(
+          `Lemma run failed: ${message}`,
+          'Configure Python',
+        );
+      return undefined;
+    }
     const key = JSON.stringify([python, timeout]);
     if (this.executionWorker?.key !== key) {
       this.executionWorker?.client.dispose();
@@ -514,7 +543,7 @@ class LanguageHost implements vscode.Disposable {
         uri,
         revision,
         status: 'ready',
-        message: `Run complete: ${result.lines.length} result(s), ${errors} error(s).`,
+        message: `Run complete: ${result.lines.length} result(s), ${errors} error(s).${result.backend ? ` SymPy ${result.backend.version} (${result.backend.source}).` : ''}`,
         lines: result.lines,
       };
       return result;
@@ -577,31 +606,22 @@ class LanguageHost implements vscode.Disposable {
     };
   }
 
-  private python(resource?: vscode.Uri): string {
+  private python(resource?: vscode.Uri): Promise<string> {
     const configured = vscode.workspace
       .getConfiguration('lemma', resource)
       .get<string>('pythonPath', '')
       .trim();
-    if (configured) return configured;
-    const preferred = resource
-      ? vscode.workspace.getWorkspaceFolder(resource)
-      : undefined;
-    const folders = [
-      ...(preferred ? [preferred] : []),
-      ...(vscode.workspace.workspaceFolders ?? []).filter(
-        (item) => item !== preferred,
-      ),
-    ];
-    for (const folder of folders)
-      for (const environment of ['kernel/.venv', '.venv']) {
-        const candidate = join(
-          folder.uri.fsPath,
-          environment,
-          process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python',
-        );
-        if (existsSync(candidate)) return candidate;
-      }
-    return process.platform === 'win32' ? 'python' : 'python3';
+    const workspaces = (vscode.workspace.workspaceFolders ?? []).map(
+      (folder) => folder.uri.fsPath,
+    );
+    const key = JSON.stringify([configured, workspaces]);
+    let result = this.interpreters.get(key);
+    if (!result) {
+      result = discoverPython(configured, workspaces);
+      this.interpreters.set(key, result);
+      void result.catch(() => this.interpreters.delete(key));
+    }
+    return result;
   }
 
   private async analyze(
@@ -611,21 +631,23 @@ class LanguageHost implements vscode.Disposable {
     if (!vscode.workspace.isTrusted) return { symbols: [], diagnostics: [] };
     let result = this.cache.get(snapshot.key);
     if (!result) {
-      const python = this.python(document.uri);
       const timeout = vscode.workspace
         .getConfiguration('lemma', document.uri)
         .get<number>('analysisTimeout', 5000);
-      const client = this.worker(python, timeout);
-      result = client.analyze(snapshot.documents).catch((error: unknown) => {
-        const message =
-          error instanceof Error ? error.message : 'Source analysis failed.';
-        if (!this.reported.has(message)) {
-          this.output.appendLine(message);
-          this.reported.add(message);
-        }
-        this.status.tooltip = `${message}\nUse Lemma: Configure Python Interpreter. Builtin help remains available.`;
-        return { symbols: [], diagnostics: [] };
-      });
+      result = this.python(document.uri)
+        .then((python) =>
+          this.worker(python, timeout).analyze(snapshot.documents),
+        )
+        .catch((error: unknown) => {
+          const message =
+            error instanceof Error ? error.message : 'Source analysis failed.';
+          if (!this.reported.has(message)) {
+            this.output.appendLine(message);
+            this.reported.add(message);
+          }
+          this.status.tooltip = `${message}\nUse Lemma: Configure Python Interpreter. Builtin help remains available.`;
+          return { symbols: [], diagnostics: [] };
+        });
       if (this.cache.size >= 64) {
         const oldest = this.cache.keys().next().value;
         if (oldest) this.cache.delete(oldest);
@@ -910,6 +932,7 @@ class LanguageHost implements vscode.Disposable {
     for (const client of this.clients.values()) client.dispose();
     this.clients.clear();
     this.cache.clear();
+    this.interpreters.clear();
     this.reported.clear();
     this.lastRun = undefined;
     this.scheduleAll();
@@ -924,7 +947,7 @@ class LanguageHost implements vscode.Disposable {
       return;
     }
     const selection = await vscode.window.showOpenDialog({
-      title: 'Select the Python interpreter containing SymPy',
+      title: 'Select a Python 3.11+ interpreter',
       canSelectMany: false,
       canSelectFiles: true,
       canSelectFolders: false,
@@ -950,13 +973,13 @@ class LanguageHost implements vscode.Disposable {
             : vscode.ConfigurationTarget.Global,
         );
       void vscode.window.showInformationMessage(
-        `Lemma Python configured: ${selected.fsPath} (Python ${versions.python}, SymPy ${versions.sympy}).`,
+        `Lemma Python configured: ${selected.fsPath} (Python ${versions.python}). The SymPy source appears after a run.`,
       );
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Python check failed.';
       void vscode.window.showErrorMessage(
-        `${message} Select the Python executable (for example .venv/bin/python or .venv\\Scripts\\python.exe), with Python 3.11+ and SymPy >=1.14,<2 installed. The previous setting was kept.`,
+        `${message} Select the Python executable (for example .venv/bin/python or .venv\\Scripts\\python.exe), with Python 3.11+ installed. The previous setting was kept.`,
       );
     }
   }
