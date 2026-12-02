@@ -134,7 +134,7 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `kernel/tests/test_v07_names.py:31` — **live code: removal regression, keep** — assert result.error.message == "'plot' is not a defined function."
 - `README.md:3` — **current non-plot image: branding** — <img src="branding/logo.png" alt="Lemma logo" width="148">
 - `kernel/specs/v0.4.md:1` — **historical record; obsolete as current guidance** — # Lemma Math v0.4: real function plots
-- `kernel/specs/v0.4.md:4` — **historical record; obsolete as current guidance** — The [plotting ADR](../../docs/decisions/0004-plot-values-and-host-rendering.md)
+- `kernel/specs/v0.4.md:4` — **historical record; obsolete as current guidance** — The [plotting ADR](../docs/decisions/0004-plot-values-and-host-rendering.md)
 - `kernel/specs/v0.4.md:6` — **historical record; obsolete as current guidance** — except that 'plot' is newly reserved; rename earlier bindings of that name.
 - `kernel/specs/v0.4.md:11` — **historical record; obsolete as current guidance** — plot(x^2)
 - `kernel/specs/v0.4.md:13` — **historical record; obsolete as current guidance** — plot(f(x))
@@ -183,9 +183,9 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `kernel/specs/v0.4.md:127` — **historical record; obsolete as current guidance** — 'plot(x^2)' --output square.svg'. Host help documents file programs, deadlines,
 - `kernel/specs/v0.4.md:128` — **historical record; obsolete as current guidance** — multiple plots, warnings and output errors. No browser, cloud or editor is required.
 - `kernel/specs/v0.4.md:129` — **historical record; obsolete as current guidance** — The current expression p95 budget remains; plot timings are measured separately.
-- `docs/specs/v0.8.md:9` — **current removal/non-goal reference** — implementation. Plotting remains removed. The [decision record](../decisions/0014-v08-syntax.md)
+- `docs/specs/v0.8.md:9` — **current removal/non-goal reference** — implementation. Plotting remains removed. The [decision record](../docs/decisions/0014-v08-syntax.md)
 - `CHANGELOG.md:25` — **historical changelog record** — - **Plotting removed; Lemma is for exact calculation only**
-- `CHANGELOG.md:27` — **historical changelog record** — [v0.7](kernel/specs/v0.7.md)). 'plot' is now an ordinary name. The sampler,
+- `CHANGELOG.md:27` — **historical changelog record** — [v0.7](../kernel/specs/v0.7.md)). 'plot' is now an ordinary name. The sampler,
 - `CHANGELOG.md:28` — **historical changelog record** — the 'lemma_host' package and the Matplotlib dependency were deleted
 - `CHANGELOG.md:37` — **historical changelog record** — - 0.4.0: plot support removed from the editor.
 - `kernel/specs/v0.5.md:50` — **historical record; obsolete as current guidance** — Numbers/structures/functions/plots never coerce to conditions.
@@ -194,8 +194,8 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `kernel/specs/v0.5.md:96` — **historical record; obsolete as current guidance** — Plot sampling separates discovered real polynomial switch points of degree at
 - `kernel/specs/v0.5.md:98` — **historical record; obsolete as current guidance** — Isolated values exactly at a switch need not appear as plotted points; consult
 - `kernel/specs/v0.5.md:124` — **historical record; obsolete as current guidance** — export an actual piecewise plot. Existing conformance and quality gates stay green.
-- `kernel/specs/README.md:11` — **current removal/non-goal reference** — | [v0.4](v0.4.md) | Plot capture, inference, bounded sampling, domains and source identity |
-- `kernel/specs/README.md:14` — **current removal/non-goal reference** — | [v0.7](v0.7.md) | Exact calculation; removes visualization and frees 'plot' as an ordinary name |
+- `kernel/specs/README.md:11` — **current removal/non-goal reference** — | [v0.4](../kernel/specs/v0.4.md) | Plot capture, inference, bounded sampling, domains and source identity |
+- `kernel/specs/README.md:14` — **current removal/non-goal reference** — | [v0.7](../kernel/specs/v0.7.md) | Exact calculation; removes visualization and frees 'plot' as an ordinary name |
 - `docs/plans/scientific-language.md:34` — **unrelated: statistical sampling** — | Data reductions       | Lists, map, mean/total, lengths and shapes                                        | Missing data, variance conventions, distributions, sampling and inference      |
 - `docs/plans/scientific-language.md:206` — **unrelated: statistical sampling** — Then add symbolic distributions/numerical probabilities, seeded sampling,
 - `docs/research/statistics-and-data.md:12` — **unrelated: statistical sampling** — models, reproducible sampling, then fitted models with diagnostics. A list of statistical functions alone will not make Lemma useful
@@ -221,7 +221,7 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `docs/plans/s0-s1-implementation.md:54` — **historical record; obsolete as current guidance** — - S1 added versioned plot capture/inference, pure bounded sampling, typed data,
 - `docs/plans/s0-s1-implementation.md:59` — **historical record; obsolete as current guidance** — actual evaluated values and plot inference use exact free symbols.
 - `docs/plans/s0-s1-implementation.md:60` — **historical record; obsolete as current guidance** — - Any proved-empty curve fails a multi-curve sampling request as a whole.
-- `docs/plans/s0-s1-implementation.md:64` — **historical record; obsolete as current guidance** — - [Raw sampling evidence](../benchmarks/data/s1-sampling.json),
+- `docs/plans/s0-s1-implementation.md:64` — **historical record; obsolete as current guidance** — - [Raw sampling evidence](../docs/benchmarks/data/s1-sampling.json),
 - `docs/plans/s0-s1-implementation.md:78` — **historical record; obsolete as current guidance** — | 'uv run --extra plotting pytest -q --tb=short' | 936 passed in 15.35 s; includes all original tests and plot/host regressions |
 - `docs/plans/s0-s1-implementation.md:79` — **historical record; obsolete as current guidance** — | 'uv run --extra plotting ruff format --check .' | 66 files already formatted |
 - `docs/plans/s0-s1-implementation.md:80` — **historical record; obsolete as current guidance** — | 'uv run --extra plotting ruff check .' | All checks passed |
@@ -237,7 +237,7 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `docs/plans/s0-s1-implementation.md:102` — **historical record; obsolete as current guidance** — sampling are slower and can retain unknown coverage; no blanket plot latency or
 - `docs/plans/s0-s1-implementation.md:110` — **historical record; obsolete as current guidance** — interactive plotting or S2 implementation was added.
 - `docs/plans/s0-s1-implementation.md:113` — **historical record; obsolete as current guidance** — slow; vertical autoscaling can be unhelpful near poles; finite sampling may miss
-- `branding/README.md:5` — **current non-plot image: branding** — | [logo.png](logo.png) | Logo used by the repository README |
+- `branding/README.md:5` — **current non-plot image: branding** — | [logo.png](../branding/logo.png) | Logo used by the repository README |
 - `docs/plans/s2-assumptions.md:12` — **historical record; obsolete as current guidance** — plots; unknown requirements remain visible and false requirements are errors.
 - `docs/plans/s2-assumptions.md:29` — **historical record; obsolete as current guidance** — - Plot capture/sampler: infer names from guards, enforce real domains at each
 - `docs/plans/s2-assumptions.md:30` — **historical record; obsolete as current guidance** — sample, reject discrete integer-domain line plots and conditional bounds.
@@ -531,7 +531,7 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `docs/decisions/0004-plot-values-and-host-rendering.md:9` — **historical superseded ADR** — Plotting is the first new feature priority. Users should write 'plot(x^2)' or
 - `docs/decisions/0004-plot-values-and-host-rendering.md:10` — **historical superseded ADR** — 'plot(f(x))' and see a graph. The current core returns immutable mathematical
 - `docs/decisions/0004-plot-values-and-host-rendering.md:11` — **historical superseded ADR** — values, text/LaTeX snapshots and errors. Before v0.4 it had no plot value.
-- `docs/decisions/0004-plot-values-and-host-rendering.md:17` — **historical superseded ADR** — sampling limits. This proposal keeps the [current architecture](../architecture.md)
+- `docs/decisions/0004-plot-values-and-host-rendering.md:17` — **historical superseded ADR** — sampling limits. This proposal keeps the [current architecture](../docs/architecture.md)
 - `docs/decisions/0004-plot-values-and-host-rendering.md:23` — **historical superseded ADR** — source -> parser binding form -> immutable captured PlotValue
 - `docs/decisions/0004-plot-values-and-host-rendering.md:24` — **historical superseded ADR** — -> pure bounded sample_plot(policy)
 - `docs/decisions/0004-plot-values-and-host-rendering.md:25` — **historical superseded ADR** — -> PlotData with segments, gaps and diagnostics
@@ -542,7 +542,7 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `docs/decisions/0004-plot-values-and-host-rendering.md:37` — **historical superseded ADR** — - 'PlotData' exposes only renderer-independent finite real segments, labels,
 - `docs/decisions/0004-plot-values-and-host-rendering.md:40` — **historical superseded ADR** — - A host adapter owns Matplotlib/Plotly figures, resources, image bytes, export
 - `docs/decisions/0004-plot-values-and-host-rendering.md:44` — **historical superseded ADR** — Use Matplotlib's explicit Figure/canvas API for headless PNG/SVG under
-- `docs/decisions/0004-plot-values-and-host-rendering.md:45` — **historical superseded ADR** — [ADR 0005](0005-matplotlib-plot-host.md). Plotly remains future work. See the
+- `docs/decisions/0004-plot-values-and-host-rendering.md:45` — **historical superseded ADR** — [ADR 0005](../docs/decisions/0005-matplotlib-plot-host.md). Plotly remains future work. See the
 - `docs/decisions/0004-plot-values-and-host-rendering.md:46` — **historical superseded ADR** — [Matplotlib API guide](https://matplotlib.org/stable/users/explain/figure/api_interfaces.html)
 - `docs/decisions/0004-plot-values-and-host-rendering.md:47` — **historical superseded ADR** — and [Plotly offline HTML export](https://plotly.com/python/interactive-html-export/).
 - `docs/decisions/0004-plot-values-and-host-rendering.md:52` — **historical superseded ADR** — 'PlotValue'; do not smuggle plots into 'ScalarValue' or 'MathValue'.
@@ -568,10 +568,10 @@ Every matching line follows (one line may match multiple terms). A historical re
 - `docs/decisions/0004-plot-values-and-host-rendering.md:120` — **historical superseded ADR** — Direct substitution may be too slow for dense/interactively resampled plots; the
 - `docs/decisions/0012-exact-calculation-only.md:7` — **current removal/non-goal reference** — Lemma is a language for exact calculation. Plotting, plot sampling and plot
 - `docs/decisions/0012-exact-calculation-only.md:8` — **current removal/non-goal reference** — rendering are out of scope. The language no longer reserves 'plot'; users may
-- `docs/decisions/0012-exact-calculation-only.md:13` — **current removal/non-goal reference** — This decision supersedes [ADR 0004](0004-plot-values-and-host-rendering.md) and
-- `docs/decisions/0012-exact-calculation-only.md:14` — **current removal/non-goal reference** — [ADR 0005](0005-matplotlib-plot-host.md). Those decisions and historical language
+- `docs/decisions/0012-exact-calculation-only.md:13` — **current removal/non-goal reference** — This decision supersedes [ADR 0004](../docs/decisions/0004-plot-values-and-host-rendering.md) and
+- `docs/decisions/0012-exact-calculation-only.md:14` — **current removal/non-goal reference** — [ADR 0005](../docs/decisions/0005-matplotlib-plot-host.md). Those decisions and historical language
 - `docs/decisions/0005-matplotlib-plot-host.md:1` — **historical superseded ADR** — # 0005: Optional Matplotlib host and isolated plot export
-- `docs/decisions/0005-matplotlib-plot-host.md:8` — **historical superseded ADR** — [ADR 0004](0004-plot-values-and-host-rendering.md) separates captured plot values,
+- `docs/decisions/0005-matplotlib-plot-host.md:8` — **historical superseded ADR** — [ADR 0004](../docs/decisions/0004-plot-values-and-host-rendering.md) separates captured plot values,
 - `docs/decisions/0005-matplotlib-plot-host.md:9` — **historical superseded ADR** — pure sampling and host-owned rendering. S1 needs an actual local export workflow
 - `docs/decisions/0005-matplotlib-plot-host.md:14` — **historical superseded ADR** — Add 'matplotlib>=3.10,<4' only to the optional 'plotting' extra. The lock file pins
 - `docs/decisions/0005-matplotlib-plot-host.md:15` — **historical superseded ADR** — the resolved dependency tree; the implementation environment uses Matplotlib
@@ -712,13 +712,13 @@ Additional exact locations outside the call-pattern search: `README.md:11,30,117
 - `kernel/specs/v0.5.md:56` — **historical specification, experiment or other-language/backend notation** — safe(x)=piecewise(1/x,x!=0,0)
 - `kernel/specs/v0.5.md:57` — **historical specification, experiment or other-language/backend notation** — clip(x)=piecewise(-1,x < -1,1,x > 1,x)
 - `kernel/specs/v0.5.md:88` — **historical specification, experiment or other-language/backend notation** — 'p=piecewise(1,x>0,2,y>0,3)', 'at(p,x=1,y=i)' errors on retained nonreal ordering,
-- `docs/reference/errors.md:46` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Operation {operation} does not accept a list.' | [Using a list in numeric arithmetic](../../kernel/lemma_math/diagnostics.py#L191) | Convert scalar lists with vector(...) or rectangula...
-- `docs/reference/errors.md:85` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'A mathematical form cannot be differentiated with primes.' | [Parsing a mathematical form](../../kernel/lemma_math/forms.py#L92) | Use diff(expr,x) around the completed expression. |
-- `docs/reference/errors.md:119` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Invalid left side of definition.' | [Parsing a definition](../../kernel/lemma_math/parser.py#L126) | Use a = expr or f(x) = expr; for equations use solve lhs = rhs for x. |
-- `docs/reference/errors.md:139` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'List literals are not implicit multiplication operands.' | [Parsing an expression](../../kernel/lemma_math/pratt.py#L176) | Use an explicit operator and convert scalar lists with vecto...
-- `docs/reference/errors.md:144` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Substitution cannot be differentiated with primes.' | [Parsing a name or call](../../kernel/lemma_math/pratt.py#L264) | Use diff(at(expr,x=value),x) around the completed expression. |
-- `docs/reference/errors.md:145` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Index ranges are not supported in v0.3.' | [Parsing an index range](../../kernel/lemma_math/pratt.py#L337) | Use individual 1-based indices, row(A,i), or column(A,j). |
-- `docs/reference/errors.md:163` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'The solve variable is ambiguous.' | [Solving an equation](../../kernel/lemma_math/session.py#L177) | Add for x to choose a variable: solve lhs = rhs for x. |
+- `docs/reference/errors.md:46` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Operation {operation} does not accept a list.' | [Using a list in numeric arithmetic](../kernel/lemma_math/diagnostics.py#L191) | Convert scalar lists with vector(...) or rectangula...
+- `docs/reference/errors.md:85` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'A mathematical form cannot be differentiated with primes.' | [Parsing a mathematical form](../kernel/lemma_math/forms.py#L92) | Use diff(expr,x) around the completed expression. |
+- `docs/reference/errors.md:119` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Invalid left side of definition.' | [Parsing a definition](../kernel/lemma_math/parser.py#L126) | Use a = expr or f(x) = expr; for equations use solve lhs = rhs for x. |
+- `docs/reference/errors.md:139` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'List literals are not implicit multiplication operands.' | [Parsing an expression](../kernel/lemma_math/pratt.py#L176) | Use an explicit operator and convert scalar lists with vecto...
+- `docs/reference/errors.md:144` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Substitution cannot be differentiated with primes.' | [Parsing a name or call](../kernel/lemma_math/pratt.py#L264) | Use diff(at(expr,x=value),x) around the completed expression. |
+- `docs/reference/errors.md:145` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'Index ranges are not supported in v0.3.' | [Parsing an index range](../kernel/lemma_math/pratt.py#L337) | Use individual 1-based indices, row(A,i), or column(A,j). |
+- `docs/reference/errors.md:163` — **STALE lowercase repair text (also reflects diagnostic strings)** — | 'The solve variable is ambiguous.' | [Solving an equation](../kernel/lemma_math/session.py#L177) | Add for x to choose a variable: solve lhs = rhs for x. |
 - `docs/reference/errors.md:199` — **STALE lowercase repair text (also reflects diagnostic strings)** — ## Shape and solve variants
 - `docs/reference/errors.md:201` — **STALE lowercase repair text (also reflects diagnostic strings)** — The following messages are selected by the shape and linear-solve diagnostic helpers. Shapes and dimensions in braces are substituted at runtime.
 - `docs/guides/assumptions.md:14` — **historical examples: warning at top of guide** — sqrt(x^2)                          # sqrt(x**2): x is unrestricted
@@ -827,7 +827,7 @@ Additional exact locations outside the call-pattern search: `README.md:11,30,117
 - `docs/specs/v0.8.md:275` — **proposal/old alias example or harmless prose; status stale** — | 'Inverse(A)' | Same input constraints; determinant must be provably nonzero. Return exact matrix inverse; distinguish provably singular from symbolically undecidable invertibility, and ...
 - `docs/specs/v0.8.md:353` — **proposal/old alias example or harmless prose; status stale** — exp(x) = x+1                    # user-defined, shadows deprecated alias
 - `docs/specs/v0.8.md:354` — **proposal/old alias example or harmless prose; status stale** — exp(2)
-- `docs/plans/s2-assumptions.md:9` — **historical specification, experiment or other-language/backend notation** — [ADR 0007](../decisions/0007-scoped-assumptions.md). Add 'assuming(expr, real(x),
+- `docs/plans/s2-assumptions.md:9` — **historical specification, experiment or other-language/backend notation** — [ADR 0007](../docs/decisions/0007-scoped-assumptions.md). Add 'assuming(expr, real(x),
 - `docs/plans/s2-assumptions.md:47` — **historical specification, experiment or other-language/backend notation** — - Conditional calculus/solve and integer plotting require separate semantics.
 - `docs/research/statistics-and-data.md:53` — **historical proposal/research or backend notation; review as current guidance** — | Existing matrix reductions | Preserve 'mean(A)' and 'total(A)' over all entries; never silently turn them into column reductions |
 - `docs/research/statistics-and-data.md:105` — **historical proposal/research or backend notation; review as current guidance** — variance(vector([1,2,3]), ddof=0)
