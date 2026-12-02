@@ -56,7 +56,7 @@ From `extensions/vscode/`:
 - Type check: `npm run build` (generates the payload/catalog), then `npm run check`
 - Unit, real parser-worker and TextMate tests: `npm test`
 - Real VS Code extension-host tests: `npm run test:vscode`
-- Local VSIX: `npm run package`; output is `dist/lemma-math-0.9.0.vsix`
+- Local VSIX: `npm run package`; output is `dist/lemma-math-0.9.1.vsix`
 - Dependency audit: `npm audit`
 
 Never publish the extension to Marketplace or push Git without an owner request.

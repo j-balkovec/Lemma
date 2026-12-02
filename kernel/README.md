@@ -17,7 +17,7 @@ uv run ruff check .
 uv run mypy --strict .
 ```
 
-SymPy is the only direct runtime dependency. The project uses `package = false`
+SymPy is the only direct runtime dependency; mpmath is its dependency. The VS Code VSIX bundles both, while the standalone kernel uses its own Python environment. The project uses `package = false`
 and pytest's `pythonpath` instead of an editable installation. The extension
 runs trusted buffers automatically or on demand and displays results in the
 [Infoview](../docs/guides/vscode.md).

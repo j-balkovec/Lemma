@@ -17,14 +17,16 @@ npm run package
 ```
 
 In VS Code, run **Extensions: Install from VSIX…** and select
-`dist/lemma-math-0.9.0.vsix`. This creates a local package; it does not publish to
+`dist/lemma-math-0.9.1.vsix`. This creates a local package; it does not publish to
 the Marketplace.
 
-Open `kernel/examples/main.lemma`. The extension discovers `kernel/.venv`
-or `.venv` beneath the workspace. Otherwise, use **Lemma: Configure Python
-Interpreter** and select Python with SymPy installed. The VSIX contains a
-generated copy of the maintained Python sources, so another workspace does not
-need a Lemma checkout.
+Open any `.lemma` file in a trusted folder. Install Python 3.11 or newer if it
+is not already available. The extension finds Python on PATH and common macOS
+install locations; **Lemma: Configure Python Interpreter** or `lemma.pythonPath`
+selects an executable explicitly. A compatible environment SymPy is used when
+available; otherwise the VSIX supplies SymPy and mpmath. The Infoview reports
+which source and version were used. A workspace virtual environment is not
+required and is used only when explicitly selected.
 
 Built-in names are capitalized (for example, `Sin`, `Diff`, and `Integrate`).
 Lowercase names belong to user definitions; old lowercase built-in spellings
@@ -84,8 +86,9 @@ particular executable; macOS detects the installed app, otherwise the test
 runner downloads a separate copy. `LEMMA_TEST_PYTHON` can select an interpreter
 for subprocess tests.
 
-The build copies the core and Python worker into ignored payload directories
-and bundles KaTeX and its fonts locally for offline rendering. Node and npm are
+The build copies the core and Python worker into ignored payload directories,
+uses `uv.lock` to bundle SymPy and mpmath with their license texts, and bundles
+KaTeX and its fonts locally for offline rendering. Node and npm are
 not needed to install or use the VSIX. Public licensing and Marketplace
 distribution remain separate owner decisions.
 
@@ -94,11 +97,10 @@ The [info panel plan](../../docs/plans/info-panel.md) describes the next host mi
 ## Quick run
 
 After upgrading, uninstall an older Lemma Math extension if necessary, install the
-0.9.0 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
+0.9.1 VSIX, and reload the VS Code window. Open a `.lemma` file in a trusted
 workspace and click the **play button** at the top right of the editor, or press
-**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Infoview shows the results beside the editor. If Python or SymPy is
-unavailable, use **Configure Python** in the error notification and select an
-interpreter with SymPy installed.
+**Cmd+Option+Shift+L** on macOS (**Ctrl+Alt+Shift+L** elsewhere). The Infoview shows the results beside the editor. If Python is unavailable, install Python 3.11+ or use **Configure Python**
+in the error notification and select an interpreter.
 
 ## Automatic runs
 

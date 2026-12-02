@@ -2,7 +2,7 @@
   "name": "lemma-math",
   "displayName": "Lemma Math",
   "description": "Language support, execution and an Infoview for Lemma programs.",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "publisher": "lemma-math",
   "private": true,
   "license": "UNLICENSED",
@@ -93,7 +93,7 @@
           "type": "string",
           "default": "",
           "scope": "resource",
-          "description": "Python interpreter containing SymPy. Empty discovers kernel/.venv or .venv in the workspace, then python3."
+          "description": "Python 3.11+ executable. Empty discovers Python on PATH and common macOS install locations; compatible environment SymPy is used when available, otherwise the bundled copy."
         },
         "lemma.analysisDelay": {
           "type": "number",
@@ -152,7 +152,7 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/unit/*.test.js",
     "test:vscode": "npm run build && node scripts/test-vscode.cjs && node scripts/test-portable.cjs",
-    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.9.0.vsix",
+    "package": "npm run build && vsce package --skip-license --out dist/lemma-math-0.9.1.vsix",
     "vscode:prepublish": "npm run build"
   },
   "overrides": {

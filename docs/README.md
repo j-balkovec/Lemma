@@ -30,6 +30,7 @@ future work.
   host direction.
 - [VS Code session inspector](decisions/0011-vscode-session-inspector.md):
   explicit execution, worker limits, panel behavior and offline math rendering.
+- [Portable Python runtime](decisions/0017-portable-python-runtime.md): interpreter discovery and bundled dependencies.
 - [Automatic editor runs](decisions/0013-automatic-editor-runs.md): trusted workspace scheduling and cancellation.
 - [v0.9 specification](specs/v0.9.md): implemented built-in capitalization.
 - [v0.10 specification](specs/v0.10.md): conditional structured results and exact linear algebra.
