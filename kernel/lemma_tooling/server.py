@@ -104,7 +104,7 @@ def dispatch(
         return {"protocol": 1, "id": identifier, "error": "Source analysis failed."}
 
 
-def main() -> None:
+def main(backend: dict[str, str] | None = None) -> None:
     """Read bounded requests and flush one bounded response for each request."""
     cache: SnapshotCache | None = None
     while True:
@@ -163,6 +163,12 @@ def main() -> None:
                     and request.get("stream") is True
                 )
                 response = dispatch(request, cache, emit if streaming else None)
+                if (
+                    backend is not None
+                    and isinstance(request, dict)
+                    and request.get("method") == "run"
+                ):
+                    response["backend"] = backend
             except (ValueError, UnicodeError):
                 response = {"protocol": 1, "id": None, "error": "Invalid JSON request."}
         output = json.dumps(response, ensure_ascii=True)
