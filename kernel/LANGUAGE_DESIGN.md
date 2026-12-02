@@ -1,6 +1,6 @@
 # Lemma Math as an independent language
 
-**Status:** S0 closes v0.3 regressions; S2 conditions/piecewise are v0.5 and scoped assumptions/conditional scalars are v0.6. Remaining S2/S3–S6 are proposed.
+**Status:** Language direction with historical milestones; v0.12 is implemented. S3–S6 remain proposals. See the [roadmap](../docs/roadmap.md) for current delivery.
 **Date:** Updated 2026-11-28
 **Decider:** Jakob
 
@@ -89,9 +89,7 @@ through scalar composition, calls and substitution. The
 [conditions](../docs/guides/conditions.md) and [assumptions](../docs/guides/assumptions.md)
 guides describe supported workflows. The owner has prioritized a VS Code
 execution and session-inspection workflow under
-[ADR 0010](../docs/decisions/0010-editor-first-host.md). Conditional
-solution/result contracts remain the next mathematical foundation;
-conditional calculus and structured algebra still need specifications.
+[ADR 0010](../docs/decisions/0010-editor-first-host.md). Conditional structured algebra, solution sets and calculus results were subsequently specified and implemented in [v0.10](../docs/specs/v0.10.md)–[v0.12](../docs/specs/v0.12.md), with the limits stated there.
 
 ## Related documents and references
 

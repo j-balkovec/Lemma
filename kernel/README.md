@@ -1,7 +1,7 @@
 # Lemma Math kernel
 
-The maintained kernel implements the [v0.9 language](../docs/specs/v0.9.md)
-with Python and SymPy. Built-ins are capitalized; lowercase names are available
+The maintained kernel implements the [v0.12 language](../docs/specs/v0.12.md)
+with Python and SymPy. Built-ins are capitalized; unreserved lowercase names are available
 for user definitions. See the [language reference](../docs/reference/index.md)
 for current syntax, behavior, and limits.
 

@@ -19,7 +19,7 @@ npm run package
 ```
 
 In VS Code, choose **Extensions: Install from VSIX…** and select
-`Lemma/extensions/vscode/dist/lemma-math-0.9.0.vsix` from the cloned repository.
+`Lemma/extensions/vscode/dist/lemma-math-0.9.1.vsix` from the cloned repository.
 Reload VS Code if prompted. Open the cloned `Lemma` folder, trust the workspace,
 and create a file named `hello.lemma` with these lines:
 
@@ -31,7 +31,7 @@ x^2 + 1 # => 10
 The Infoview opens beside the editor. Put the cursor on the second line to see
 `10`. By default, trusted workspaces run the file automatically after a short
 pause while typing. You can also use **Lemma: Run File** or the editor's play
-button. If Python cannot be found, choose **Lemma: Configure Python Interpreter**
+button. Python 3.11+ is required; the extension bundles SymPy and mpmath. If Python cannot be found, choose **Lemma: Configure Python Interpreter**
 and select `Lemma/kernel/.venv/bin/python` (on Windows,
 `Lemma/kernel/.venv/Scripts/python.exe`). See the [VS Code guide](docs/guides/vscode.md).
 
@@ -41,6 +41,6 @@ run from top to bottom in a fresh session; errors appear in the editor and
 Infoview, and later lines can still run.
 
 Learn more in the [language guide](docs/guides/language.md),
-[reference](docs/reference/index.md), [v0.9 specification](docs/specs/v0.9.md),
+[reference](docs/reference/index.md), [v0.12 specification](docs/specs/v0.12.md),
 and [roadmap](docs/roadmap.md). The [kernel README](kernel/README.md) describes
 the Python API and development commands.

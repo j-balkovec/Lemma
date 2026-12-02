@@ -1,11 +1,10 @@
 # Lemma language reference
 
-This reference describes the v0.9 capitalization contract and
-[v0.10 conditional linear algebra](../specs/v0.10.md).
+This reference describes the implemented [v0.12 language](../specs/v0.12.md), including the supported v0.10 structured algebra and v0.11 calculus packets.
 The plain-text program executes one line at a time, in order, in a session. Each
 `lemma` code block is an independent example: a `# =>` comment pins the exact
 plain-text result of the preceding expression. Error messages include a location
-and a suggested repair. The language version v0.9 is distinct from the VS Code
+and a suggested repair. The language version v0.12 is distinct from the VS Code
 extension version.
 
 - [Syntax and precedence](syntax.md)
