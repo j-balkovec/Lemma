@@ -1,6 +1,6 @@
 # Scientific-language delivery plan
 
-Status: **S0/S1 and S2 conditions/scoped-assumptions packets delivered 2026-11-28; remaining S2/S3–S6 proposed**. This plan originated
+Status: **Long-term proposal with historical milestone details.** S0 and the v0.5/v0.6 foundation packets were delivered; v0.7 removed S1 plotting. The v0.10–v0.12 packets subsequently implemented bounded structured algebra, calculus and solution sets. S3–S6 remain proposed; see the [roadmap](../roadmap.md) for current status. This plan originated
 2026-11-27. [v0.7](../../kernel/specs/v0.7.md) removes the former S1 visualization feature; research examples beyond the current contract remain candidates. See the
 [implementation record](s0-s1-implementation.md) for commands, evidence and limits.
 
@@ -119,8 +119,7 @@ order. [v0.6](../../kernel/specs/v0.6.md) now adds scoped finite-real/sign/integ
 facts and conditional scalar values under [ADR 0007](../decisions/0007-scoped-assumptions.md).
 Its [implementation record](s2-assumptions.md) covers validation and limits.
 Explicit facts survive simplification, scalar composition, calls, substitution and
-calculation. This does not infer every algebraic domain hole. Conditional
-solution/result sets are the next contract; the rest of S2 below remains proposed.
+calculation. This does not infer every algebraic domain hole. Bounded solution sets and conditional structured/calculus results were subsequently implemented in [v0.10](../specs/v0.10.md)–[v0.12](../specs/v0.12.md); broader coverage and the remaining work below are proposals.
 
 This covers the old L3 symbolic-programming milestone. Specify in small slices:
 
@@ -231,7 +230,7 @@ pointwise equality. Ship documented problem families, not merely backend calls.
 
 | Decision                  | Recommended direction                                                                        | Evidence required                                                             |
 | ------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Domains/general solutions | Scoped facts/conditional scalars accepted in ADR 0007; general solution sets remain proposed | v0.6 fixtures; conditional solver/domain/result contract still required       |
+| Domains/general solutions | Scoped facts and bounded solution sets implemented; general solution sets remain proposed | v0.6 fixtures; conditional solver/domain/result contract still required       |
 | Numerical backend         | Established SymPy/SciPy adapters where suitable                                              | Problem coverage, accuracy, interruption and pinned license audit             |
 | Quantities/constants      | Own semantic contract; evaluate SymPy units/Pint/data adapters                               | Dimension/affine/exactness/edition fixtures                                   |
 | Statistics/RNG            | Exact summaries first; explicit probability/RNG metadata                                     | Oracles, reproducibility and rollback                                         |
@@ -239,14 +238,13 @@ pointwise equality. Ship documented problem families, not merely backend calls.
 
 Scoped-domain decisions are implemented. Remaining entries
 are proposals. SymPy stays the core dependency;
-SciPy/NumPy, mpmath or a units library require evidence and a specific ADR
-before acquiring a new role. Do not maintain invisible competing semantic policies.
+SciPy/NumPy or a units library require evidence and a specific ADR
+before acquiring a new role. SymPy depends on mpmath; the extension bundles both under [ADR 0017](../decisions/0017-portable-python-runtime.md). Do not maintain invisible competing semantic policies.
 
 Future solver, approximate-result and quantity designs must retain domain facts
 alongside their own solution/precision/status/unit metadata. Do not discard a
 ConditionalValue wrapper to fit a backend API. Canonical symbol restoration and
-no global assumption context are established boundaries; extending conditional
-calculus or structured algebra needs a new explicit contract.
+no global assumption context are established boundaries; further extending conditional calculus or structured algebra requires an explicit contract beyond the implemented packets.
 
 ## Common gate and next work packet
 
@@ -262,7 +260,4 @@ S2's relations/Boolean/piecewise packet is delivered in v0.5 and explicit scoped
 assumptions/conditional scalars in v0.6. The owner then prioritized editing and
 an extension-first interaction. Explicit VS Code execution and session inspection
 are implemented under [ADR 0011](../decisions/0011-vscode-session-inspector.md);
-the [info panel](info-panel.md) is planned. The next mathematical packet remains conditional
-solution/result sets with finite/empty/infinite/unresolved outcomes and retained requirements.
-Precision, strings/options and modules remain separate contracts. Reassess
-priorities using real usage; dates follow evidence.
+the [info panel](info-panel.md) is partially delivered. Subsequent v0.10–v0.12 packets implemented bounded solution sets and conditional results. Precision, strings/options and modules remain separate contracts. Dogfood real problems to choose the next packet; dates follow evidence.

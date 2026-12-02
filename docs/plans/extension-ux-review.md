@@ -1,5 +1,7 @@
 # VS Code extension UX review
 
+> Historical review: individual findings describe the state at the time of review. Python selection and portable dependencies have since changed under [ADR 0017](../decisions/0017-portable-python-runtime.md); see the [current backlog](todo.md) for open work.
+
 Status: review and proposals, not implemented features. The extension-host exercise ran the editor tour, linear system and assumptions examples, plus an invalid expression, using the Run command in a real VS Code host. Results were checked through the extension API; the installed VSIX and rendered webview were not visually exercised in this environment. The findings below distinguish observed behavior from concrete scenarios inferred from the current UI.
 
 ## Top five, recommended order

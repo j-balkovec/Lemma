@@ -1,12 +1,14 @@
 # Migrating from v0.7 to v0.9
 
+> Historical migration record. For current names and syntax, continue with the [v0.12 migration guide](migrating-to-v0.12.md); its rules supersede conflicting spellings below.
+
 v0.9 changes built-in names to capitalized spellings. There are **no legacy
 aliases, deprecation warnings, or automatic migration fixes**. Update each
 built-in use manually. Lowercase names are ordinary user names; do not rename
 a user-defined function merely because its name matches an old built-in.
 Capitalized built-in names and constants are reserved.
 
-The table is generated from the current built-in catalog. `N` was also an
+The table preserves the migration mapping, including historical spellings and later-added operations. `N` was also an
 old alias for `Approx`, and statement `lim` was an old spelling of `Limit`.
 
 | v0.7 | v0.9 |
