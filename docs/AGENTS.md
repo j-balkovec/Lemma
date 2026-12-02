@@ -4,10 +4,13 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma is a mathematical language with whiteboard-style syntax. Its Python core in `kernel/lemma_math/` uses SymPy for algebra and returns typed values and located errors. Python/SymPy is the maintained architecture ([ADR 0003](decisions/0003-python-sympy-core.md)). S2 conditions are v0.5 and explicit scoped assumptions/conditional scalars are v0.6. The VS Code extension is the primary host for editing and automatic or manual
-execution with an Infoview. [ADR 0010](decisions/0010-editor-first-host.md)
-and [ADR 0011](decisions/0011-vscode-session-inspector.md) own the host
-direction.
+Lemma v0.12 is an exact-calculation language with whiteboard-style syntax. Its
+Python/SymPy core returns typed values and located errors; plotting was removed
+by [ADR 0012](decisions/0012-exact-calculation-only.md). VS Code is the primary
+host: its cursor-following Infoview displays results and bindings, trusted
+workspaces run automatically by default, and per-line snapshots reuse an unchanged
+prefix. The extension bundles its locked SymPy and mpmath dependencies under
+[ADR 0017](decisions/0017-portable-python-runtime.md); Python 3.11+ is required.
 
 ## Repo layout (update when it changes)
 
@@ -28,9 +31,12 @@ docs/                vision, roadmap, architecture, engineering standards, this 
   plans/             proposed scientific-language delivery plan and acceptance gates
   research/          sourced physics/numerics and statistics research
     structured-math/ historical v0.3 research and backend probes
-  guides/            user workflows
+  guides/            user workflows and migration guides
+  reference/         catalog-backed language reference
+  examples/          maintained documented example programs
   benchmarks/        readable performance/compatibility reports and methodology
     data/            preserved raw JSON evidence
+reports/             dated historical audit reports
 spikes/              isolated historical prototypes
 branding/            saved logo artwork and design notes
 ```
@@ -90,7 +96,7 @@ otherwise the test runner downloads a separate copy.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
 - Never modify, rewrite or delete untracked user files under `kernel/examples/`; they are the owner's scratch work. Write new examples under `docs/examples/`.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
-- S0 and S2's conditions/explicit-assumptions packets are delivered; S1 is historical. [v0.7](../kernel/specs/v0.7.md) removes visualization; [v0.5](../kernel/specs/v0.5.md)/ADR 0006 own conditions; [v0.6](../kernel/specs/v0.6.md)/[ADR 0007](decisions/0007-scoped-assumptions.md) own explicit scopes and ConditionalValue. Retain requirements through every supported operation; reject unsupported consumers. Remaining solution sets, precision/options/modules, conditional calculus/collections and later stages are proposals.
+- S0 correctness fixes and the v0.5/v0.6 conditions and explicit-assumptions packets are delivered. S1 visualization is historical and was removed in [v0.7](../kernel/specs/v0.7.md). [v0.10](specs/v0.10.md) adds conditional structured algebra and limited certified case splits; [v0.11](specs/v0.11.md) adds calculus and certified systems; [v0.12](specs/v0.12.md) supersedes their conflicting syntax. Preserve retained requirements in supported operations and reject unsupported consumers. Precision, options, modules and S3–S6 remain proposals.
 
 ## Lessons learned
 
@@ -105,3 +111,11 @@ Append a line here every time an agent makes a mistake worth preventing.
 - Editor ranges use original AST spans, including pasted aliases such as `θ`; canonical identifier length is not source width. Convert code-point positions to UTF-16 explicitly.
 - A blocked kernel cannot reliably flush a readiness message through its own event loop. Interruption tests synchronize through an explicit test-only readiness marker before signaling the owned process.
 - Preserve merge commits when updating a branch: use a plain merge or `git pull --rebase=merges`, and inspect conflict markers after resolving rebases.
+
+- Check current versioned specifications as well as earlier ones: a later spec can supersede an earlier example or spelling without replacing its historical record.
+
+## Syncing the Claude Project docs
+
+The Claude Project copy was stale as of 2026-12-02, describing v0.6 with
+plotting. The owner or Claude must resync it manually; agents in this workspace
+cannot update that copy.
