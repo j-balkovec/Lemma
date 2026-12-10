@@ -101,6 +101,11 @@ class _LemmaPrinter(StrPrinter):  # type: ignore[misc]
         return "-infinity"
 
     def _print_Float(self, expr: sp.Expr) -> str:
+        digits = sp.core.evalf.prec_to_dps(expr._prec)
+        if digits != 15:
+            value = sp.Rational(expr)
+            exact = f"{value.p}/{value.q}" if value.q != 1 else f"{value.p}"
+            return f"Approx({exact}, {digits})"
         try:
             decimal = repr(float(expr))
             if sp.Rational(decimal).evalf() == expr:
@@ -664,6 +669,10 @@ def _template_expression(node: Expr) -> str:
                 )
             if isinstance(operation, Transform):
                 name, arguments = operation.operation, [operation.expression]
+                if operation.precision is not None:
+                    arguments.append(
+                        Number(str(operation.precision), operation.expression.position)
+                    )
             elif isinstance(operation, Derivative):
                 name, arguments = "diff", [operation.expression, operation.variable]
             elif isinstance(operation, Integral):

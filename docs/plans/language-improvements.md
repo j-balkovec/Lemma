@@ -15,7 +15,7 @@ Published documentation is the baseline; the remainder is proposed work.
 3. **Per-line execution limits — implemented.** Design cancellation and deadlines across the
    worker and VS Code host; preserve completed results, fresh-session semantics,
    and safe cache invalidation. Exercise timeout and recovery in host tests.
-4. **Precision and accuracy.** Specify exact versus approximate inputs, working
+4. **Precision and accuracy — first slice implemented.** Specify exact versus approximate inputs, working
    precision and output metadata before adding user-selectable numerical
    precision; retain the existing `Approx` behavior and verify error claims.
 5. **Numerical roots and integration.** Build bounded, explicit numerical

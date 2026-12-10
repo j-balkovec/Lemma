@@ -4,7 +4,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma v0.13 is an exact-calculation language with whiteboard-style syntax. Its
+Lemma v0.14 is an exact-calculation language with whiteboard-style syntax. Its
 Python/SymPy core returns typed values and located errors; plotting was removed
 by [ADR 0012](decisions/0012-exact-calculation-only.md). VS Code is the primary
 host: its cursor-following Infoview displays results and bindings, trusted
@@ -26,7 +26,7 @@ kernel/              the maintained language and optional host
 extensions/vscode/   native language providers, TextMate grammar, tests and VSIX build
 docs/                vision, roadmap, architecture, engineering standards, this manual
   README.md          documentation navigation hub
-  specs/             language specs v0.8 through v0.13
+  specs/             language specs v0.8 through v0.14
   decisions/         repository-level decisions (ADRs)
   plans/             proposed scientific-language delivery plan and acceptance gates
   research/          sourced physics/numerics and statistics research
@@ -96,7 +96,7 @@ otherwise the test runner downloads a separate copy.
 - Changing behaviour described in a spec or ADR means updating that document in the same change.
 - Never modify, rewrite or delete untracked user files under `kernel/examples/`; they are the owner's scratch work. Write new examples under `docs/examples/`.
 - Consider a native extension, including Rust, only for a measured bottleneck. Require evidence of an end-to-end improvement and exact preservation of language results and diagnostics; see [ADR 0003](decisions/0003-python-sympy-core.md).
-- S0 correctness fixes and the v0.5/v0.6 conditions and explicit-assumptions packets are delivered. S1 visualization is historical and was removed in [v0.7](../kernel/specs/v0.7.md). [v0.10](specs/v0.10.md) adds conditional structured algebra and limited certified case splits; [v0.11](specs/v0.11.md) adds calculus and certified systems; [v0.12](specs/v0.12.md) supersedes their conflicting syntax. Preserve retained requirements in supported operations and reject unsupported consumers. Precision, options, modules and S3–S6 remain proposals.
+- S0 correctness fixes and the v0.5/v0.6 conditions and explicit-assumptions packets are delivered. S1 visualization is historical and was removed in [v0.7](../kernel/specs/v0.7.md). [v0.10](specs/v0.10.md) adds conditional structured algebra and limited certified case splits; [v0.11](specs/v0.11.md) adds calculus and certified systems; [v0.12](specs/v0.12.md) supersedes their conflicting syntax. [v0.13](specs/v0.13.md) adds bounded case arithmetic and [v0.14](specs/v0.14.md) adds bounded explicit precision. Preserve retained requirements and reject unsupported consumers. General precision provenance, options, modules and S3–S6 remain proposals.
 
 ## Lessons learned
 

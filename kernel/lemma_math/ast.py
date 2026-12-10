@@ -303,10 +303,11 @@ class Limit:
 
 @dataclass(frozen=True, slots=True)
 class Transform:
-    """A symbolic transformation or default-precision numeric approximation."""
+    """A symbolic transformation or bounded-precision numeric approximation."""
 
     operation: TransformOperator
     expression: Expr
+    precision: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

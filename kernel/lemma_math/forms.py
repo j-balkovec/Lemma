@@ -146,8 +146,25 @@ def lower_call(call: Call) -> Expr:
                 Bounds(arguments[2], arguments[3]),
             )
         case _:
+            precision = None
+            if call.name == "Approx" and len(arguments) == 2:
+                digits = arguments[1]
+                if (
+                    not isinstance(digits, Number)
+                    or not digits.text.isascii()
+                    or not digits.text.isdecimal()
+                    or len(digits.text) > 3
+                    or not 2 <= int(digits.text) <= 100
+                ):
+                    fail(
+                        "Invalid approximation precision.",
+                        digits.position,
+                        "Use a literal integer from 2 to 100 for the working precision.",
+                        span=digits.span,
+                    )
+                precision = int(digits.text)
             operation = Transform(
-                cast(TransformOperator, call.name.lower()), arguments[0]
+                cast(TransformOperator, call.name.lower()), arguments[0], precision
             )
     return OperationExpr(operation, call.position, call.span)
 
@@ -167,6 +184,8 @@ def _check_arity(call: Call) -> None:
             expected = (3,)
         case "Sum":
             expected = (4,)
+        case "Approx":
+            expected = (1, 2)
         case _:
             expected = (1,)
     if len(call.arguments) not in expected:

@@ -1,6 +1,6 @@
 # Documentation
 
-Lemma v0.13 is the current implemented language; the VS Code extension is the
+Lemma v0.14 is the current implemented language; the VS Code extension is the
 primary host. Start with the [language guide](guides/language.md),
 [language reference](reference/index.md), [VS Code guide](guides/vscode.md),
 [roadmap](roadmap.md), or [agent manual](AGENTS.md). Specifications and accepted
@@ -20,6 +20,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 - [v0.11](specs/v0.11.md) — implemented; conflicting syntax superseded by v0.12.
 - [v0.12](specs/v0.12.md) — implemented syntax rules.
 - [v0.13](specs/v0.13.md) — bounded scalar case-split arithmetic.
+- [v0.14](specs/v0.14.md) — bounded explicit numerical precision.
 - [v0.8](specs/v0.8.md) — partially superseded proposal.
 - [v0.9](specs/v0.9.md) — implemented; extended by later versions.
 

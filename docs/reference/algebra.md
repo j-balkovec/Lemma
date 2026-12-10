@@ -83,9 +83,14 @@ Factor(x^2-1) # => (x - 1)*(x + 1)
 
 <!-- catalog: Approx -->
 
-**Signature:** `Approx(expr)`. **Category:** function.
+**Signature:** `Approx(expr, digits?)`. **Category:** function.
 
-Approximate at 15 significant digits. 15 significant digits; conditional requirements are retained.
+`Approx(expr)` uses the existing 15-digit behavior and retains supported
+conditional requirements. `Approx(expr, digits)` requests 2–100 decimal digits
+of working precision for a direct exact finite real expression; bindings,
+nested special forms, approximate inputs and symbolic values are rejected.
+The requested precision is not a certified error bound. See
+[v0.14](../specs/v0.14.md) for the restrictions and round-trip display.
 
 **Backing:** SymPy symbolic transforms and solve, with Lemma-owned form and scope checks.
 
@@ -93,6 +98,7 @@ Approximate at 15 significant digits. 15 significant digits; conditional require
 
 ```lemma
 Approx(1/2) # => Approx(0.5)
+Approx(1/2, 30) # => Approx(1/2, 30)
 ```
 
 ## `Solve`

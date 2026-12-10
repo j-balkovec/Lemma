@@ -236,11 +236,12 @@
   },
   {
     "name": "Approx",
-    "signature": "Approx(expr)",
+    "signature": "Approx(expr, digits?)",
     "parameters": [
-      "expr"
+      "expr",
+      "digits?"
     ],
-    "description": "Approximate at 15 significant digits.",
+    "description": "Approximate at default precision, or request 2–100 digits for a direct exact real expression.",
     "snippet": "Approx(${1:expr})",
     "kind": "function"
   },

@@ -8,11 +8,14 @@ import sympy as sp
 
 from .assumptions import guarded, split
 from .ast import (
+    Call,
     Derivative,
     DSolve,
     Integral,
     Limit,
+    Name,
     Operation,
+    OperationExpr,
     Solve,
     Summation,
     Transform,
@@ -22,6 +25,7 @@ from .calculus import calculus_value
 from .conditions import require_unconditional
 from .errors import fail
 from .structured import map_scalars
+from .templates import syntax_nodes
 from .values import (
     CaseSplitValue,
     ConditionalValue,
@@ -44,7 +48,64 @@ def evaluate_operation(
 ) -> OperandValue | CaseSplitValue | SolutionSetValue | FunctionValue:
     """Map a scalar mathematical operation over leaves, retaining kind and shape."""
     if isinstance(statement, Transform):
+        if statement.precision is not None:
+            for syntax in syntax_nodes(statement.expression):
+                if (
+                    isinstance(syntax, OperationExpr)
+                    or isinstance(syntax, Name)
+                    and evaluator.is_bound(syntax.name)
+                    or isinstance(syntax, Call)
+                    and syntax.name
+                    not in {
+                        "Sin",
+                        "Cos",
+                        "Tan",
+                        "Asin",
+                        "Acos",
+                        "Atan",
+                        "Exp",
+                        "Ln",
+                        "Log",
+                        "Sqrt",
+                        "Abs",
+                    }
+                ):
+                    fail(
+                        "Explicit precision requires a direct exact expression.",
+                        statement.expression.position,
+                        "Use exact literals, constants and scalar built-ins without bindings or nested special forms.",
+                        span=statement.expression.span,
+                    )
         expression, facts = evaluator._math_operand(statement.expression)
+        if statement.precision is not None:
+            if (
+                not isinstance(expression, ScalarValue)
+                or facts
+                or expression._expression.has(sp.Float)
+                or expression._expression.is_number is not True
+                or expression._expression.is_real is not True
+                or expression._expression.is_finite is not True
+            ):
+                fail(
+                    "Explicit precision requires an exact finite real scalar.",
+                    statement.expression.position,
+                    "Use an exact real number without symbolic variables or retained requirements.",
+                    span=statement.expression.span,
+                )
+            try:
+                approximation = expression._expression.evalf(
+                    statement.precision, strict=True
+                )
+            except sp.core.evalf.PrecisionExhausted:
+                fail(
+                    "The requested numerical precision could not be reached.",
+                    statement.expression.position,
+                    "Try fewer digits or simplify the exact input.",
+                    span=statement.expression.span,
+                )
+            if approximation == 0:
+                approximation = sp.Float(0, statement.precision)
+            return ScalarValue(approximation)
         return guarded(
             map_scalars(
                 expression,
