@@ -20,8 +20,8 @@ f(x, y) = x^3 - 3*x*y + y^3
 fx = Diff(f(x, y), x)
 fy = Diff(f(x, y), y)
 
-Solve fx = 0, fy = 0 for x, y
-Solve fx = 0, fy = 0 for real(x), real(y)
+Solve fx = 0, fy = 0 for [x, y]
+Solve fx = 0, fy = 0 for [real(x), real(y)]
 
 H = Hessian(f(x, y), [x, y])
 
@@ -50,5 +50,5 @@ DSolve y' = k*y for y(t)
 y(Ln(2)/k)
 
 # -- [5]
-I = Integrate(Exp(-a*x), x, 0, Infinity)
+I = Integrate(Exp(-a*x), x, 0, infinity)
 At(I, a=2)
