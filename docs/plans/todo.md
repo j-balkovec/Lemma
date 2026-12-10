@@ -12,7 +12,7 @@ next mathematical packet. Items below are not delivery commitments.
 - Improve long values and copying; offer notation examples in completion and
   hover, and explain eager capture near results when definitions change.
 - Measure rendering on long files before deciding whether to optimize it.
-- Investigate per-line deadlines and inline result hints.
+- Investigate inline result hints.
 
 ## Verification
 

@@ -64,7 +64,11 @@ built-in help remain available without it. The bounded worker limits source to
 `lemma.executionTimeout` deadline (15 seconds by default).
 
 `lemma.pythonPath`, `lemma.analysisDelay`, `lemma.analysisTimeout` and
-`lemma.executionTimeout` are available in Settings. **Lemma: Restart Language
+`lemma.executionTimeout` are available in Settings. Set `lemma.lineTimeout`
+to a positive number of milliseconds to limit each physical line; its default
+of `0` disables the per-line deadline. The whole-run deadline still applies.
+On either timeout completed results remain visible, unfinished lines are marked
+not run, and the worker and its cache are discarded. **Lemma: Restart Language
 Service** restarts the Python worker after an environment change. Setup and
 worker failures appear in the **Lemma Math** Output channel.
 

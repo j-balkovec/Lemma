@@ -37,10 +37,17 @@ export class LanguageWorkerClient {
   private readonly python: string;
   private readonly launcher: string;
   private readonly timeout: number;
-  constructor(python: string, launcher: string, timeout: number) {
+  private readonly lineTimeout: number;
+  constructor(
+    python: string,
+    launcher: string,
+    timeout: number,
+    lineTimeout = 0,
+  ) {
     this.python = python;
     this.launcher = launcher;
     this.timeout = timeout;
+    this.lineTimeout = lineTimeout;
   }
 
   analyze(documents: SourceDocument[]): Promise<Analysis> {
@@ -79,6 +86,8 @@ export class LanguageWorkerClient {
       return Promise.reject(new Error('Program exceeds the execution limit.'));
     const lines: ExecutionLine[] = [];
     let last = 0;
+    let active = false;
+    let lineTimer: NodeJS.Timeout | undefined;
     const revision = createHash('sha256').update(source).digest('hex');
     return this.request(
       'run',
@@ -98,7 +107,8 @@ export class LanguageWorkerClient {
           value.complete !== true ||
           !('revision' in value) ||
           value.revision !== revision ||
-          last !== sources.length
+          last !== sources.length ||
+          active
         )
           throw new Error('Invalid streaming completion.');
         return decodeExecution(
@@ -115,9 +125,29 @@ export class LanguageWorkerClient {
         if (typeof value !== 'object' || value === null || !('event' in value))
           return false;
         if (
+          'protocol' in value &&
+          value.protocol === 1 &&
+          value.event === 'line-start' &&
+          'line' in value &&
+          typeof value.line === 'number' &&
+          value.line === last + 1 &&
+          value.line <= sources.length &&
+          !active
+        ) {
+          active = true;
+          if (this.lineTimeout > 0)
+            lineTimer = setTimeout(
+              () =>
+                this.fail(new Error('Python worker line deadline expired.')),
+              this.lineTimeout,
+            );
+          return true;
+        }
+        if (
           !('protocol' in value) ||
           value.protocol !== 1 ||
           value.event !== 'line' ||
+          !active ||
           !('line' in value) ||
           typeof value.line !== 'number' ||
           value.line !== last + 1 ||
@@ -125,6 +155,9 @@ export class LanguageWorkerClient {
           !('result' in value)
         )
           throw new Error('Invalid streaming line.');
+        if (lineTimer) clearTimeout(lineTimer);
+        lineTimer = undefined;
+        active = false;
         last = value.line as number;
         let result: ExecutionLine | undefined;
         if (value.result !== null) {
@@ -143,7 +176,9 @@ export class LanguageWorkerClient {
         progress(last, result);
         return true;
       },
-    );
+    ).finally(() => {
+      if (lineTimer) clearTimeout(lineTimer);
+    });
   }
 
   private request<T>(

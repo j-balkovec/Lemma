@@ -20,6 +20,7 @@ def dispatch(
     request: object,
     cache: SnapshotCache | None = None,
     progress: Callable[[int, dict[str, Any] | None], None] | None = None,
+    line_start: Callable[[int], None] | None = None,
 ) -> dict[str, Any]:
     """Validate a protocol request before parsing or evaluating source."""
     if not isinstance(request, dict) or request.get("protocol") != 1:
@@ -57,7 +58,7 @@ def dispatch(
                     "error": "Streaming requires a document identity.",
                 }
             if cache is not None and document is not None:
-                result = cache.run(document, source, progress)
+                result = cache.run(document, source, progress, line_start)
             else:
                 from .execution import execute
 
@@ -132,24 +133,9 @@ def main(backend: dict[str, str] | None = None) -> None:
 
                     cache = SnapshotCache()
 
-                def emit(
-                    line: int,
-                    result: dict[str, Any] | None,
-                    request_id: object = request.get("id")
-                    if isinstance(request, dict)
-                    else None,
-                ) -> None:
+                def send_event(event: dict[str, Any]) -> None:
                     nonlocal streamed
-                    output = json.dumps(
-                        {
-                            "protocol": 1,
-                            "id": request_id,
-                            "event": "line",
-                            "line": line,
-                            "result": result,
-                        },
-                        ensure_ascii=True,
-                    )
+                    output = json.dumps(event, ensure_ascii=True)
                     streamed += len(output.encode("utf-8")) + 1
                     if streamed > MAX_RESPONSE_BYTES:
                         raise ValueError(
@@ -158,12 +144,49 @@ def main(backend: dict[str, str] | None = None) -> None:
                     sys.stdout.write(output + "\n")
                     sys.stdout.flush()
 
+                def emit(
+                    line: int,
+                    result: dict[str, Any] | None,
+                    request_id: object = request.get("id")
+                    if isinstance(request, dict)
+                    else None,
+                ) -> None:
+                    send_event(
+                        {
+                            "protocol": 1,
+                            "id": request_id,
+                            "event": "line",
+                            "line": line,
+                            "result": result,
+                        }
+                    )
+
+                def start_line(
+                    line: int,
+                    request_id: object = request.get("id")
+                    if isinstance(request, dict)
+                    else None,
+                ) -> None:
+                    send_event(
+                        {
+                            "protocol": 1,
+                            "id": request_id,
+                            "event": "line-start",
+                            "line": line,
+                        }
+                    )
+
                 streaming = (
                     isinstance(request, dict)
                     and request.get("method") == "run"
                     and request.get("stream") is True
                 )
-                response = dispatch(request, cache, emit if streaming else None)
+                response = dispatch(
+                    request,
+                    cache,
+                    emit if streaming else None,
+                    start_line if streaming else None,
+                )
                 if (
                     backend is not None
                     and isinstance(request, dict)

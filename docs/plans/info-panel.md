@@ -13,15 +13,28 @@ The `.lemma` file is the only source of truth. Execution follows source order wi
 
 ## Proposed protocol and view
 
-- The worker streams ordered results with AST-derived operation labels and binding deltas under one whole-run deadline. Completion identifies the source revision; on timeout the host marks unfinished lines not run.
+- The worker streams ordered results with AST-derived operation labels and binding deltas under a whole-run deadline and optional per-line deadline. Completion identifies the source revision; on timeout the host marks unfinished lines not run.
 - Fold deltas from line 1 through cursor line N in the extension. Show the result at N and bindings in scope after N, with name, value, linked defining line and shadowing marked. Exclude later definitions. Empty lines have no result.
 - Render LaTeX with KaTeX bundled locally in the webview, with plain text available if rendering fails. The Infoview follows the cursor and retains the last view when a non-Lemma editor becomes active.
 - Show located errors and suggestions at their line. Show timeouts clearly and distinguish unavailable subsequent results from successful ones; never present stale results as current. Exact continuation behavior after an error requires design against the existing execution contract.
-- Reuse per-line snapshots and re-evaluate from the first edited line k. Streaming and cancellation are implemented; per-line deadlines remain planned.
+- Reuse per-line snapshots and re-evaluate from the first edited line k. Streaming, cancellation and optional per-line deadlines are implemented.
 
 Inline end-of-line result hints remain an open question.
 
 ## Per-line cache and streaming design
+
+### Per-line deadline contract
+
+The host retains the existing whole-run deadline and additionally enforces an
+optional per-line deadline. The worker emits a `line-start` event immediately
+before processing each physical line, including cached and blank lines, followed
+by exactly one `line` event. The host checks strict ordering and starts the
+per-line timer only after the start event, so interpreter startup is covered by
+the whole-run deadline instead. A line timeout kills the owned worker, discards
+its cache, retains completed streamed results, and marks the timed-out line and
+following lines not run. The next run uses a fresh worker. A value of zero
+disables the per-line deadline. Malformed or out-of-order events are protocol
+errors; neither cancellation nor timeout may affect a newer run.
 
 Status: the bounded worker cache, streamed line results and VS Code host reuse
 are implemented. Cancellation and timeouts terminate the worker and lose its

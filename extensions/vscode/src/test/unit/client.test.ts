@@ -150,7 +150,7 @@ test('streamed progress survives a whole-run timeout', async () => {
   const slow = join(temporary, 'slow.py');
   writeFileSync(
     slow,
-    "import json,sys,time\nrequest=json.loads(sys.stdin.readline())\nprint(json.dumps({'protocol':1,'id':request['id'],'event':'line','line':1,'result':None}),flush=True)\ntime.sleep(60)\n",
+    "import json,sys,time\nrequest=json.loads(sys.stdin.readline())\nprint(json.dumps({'protocol':1,'id':request['id'],'event':'line-start','line':1}),flush=True)\nprint(json.dumps({'protocol':1,'id':request['id'],'event':'line','line':1,'result':None}),flush=True)\ntime.sleep(60)\n",
   );
   const client = new LanguageWorkerClient(python, slow, 300);
   const progress: number[] = [];
@@ -160,6 +160,29 @@ test('streamed progress survives a whole-run timeout', async () => {
         progress.push(line),
       ),
       /deadline/,
+    );
+    assert.deepEqual(progress, [1]);
+  } finally {
+    client.dispose();
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
+test('per-line timeout retains completed progress and discards the worker', async () => {
+  const temporary = mkdtempSync(join(tmpdir(), 'lemma-line-timeout-'));
+  const slow = join(temporary, 'slow.py');
+  writeFileSync(
+    slow,
+    "import json,sys,time\nr=json.loads(sys.stdin.readline())\nfor event,line in [('line-start',1),('line',1),('line-start',2)]:\n print(json.dumps({'protocol':1,'id':r['id'],'event':event,'line':line,**({'result':None} if event=='line' else {})}),flush=True)\ntime.sleep(60)\n",
+  );
+  const client = new LanguageWorkerClient(python, slow, 5000, 100);
+  const progress: number[] = [];
+  try {
+    await assert.rejects(
+      client.runStreaming('# first\na=1', 'file:///timeout', (line) =>
+        progress.push(line),
+      ),
+      /line deadline expired/,
     );
     assert.deepEqual(progress, [1]);
   } finally {

@@ -29,7 +29,7 @@ Infoview, on-type automatic runs by default, streaming and per-line snapshot
 caching. Cancellation discards the worker and its cache. The portable 0.9.1
 VSIX bundles the locked SymPy and mpmath dependencies; Python 3.11+ remains
 required ([ADR 0017](decisions/0017-portable-python-runtime.md)).
-Per-line deadlines, pin/pause controls and inline result hints remain open;
+Optional per-line deadlines are available; pin/pause controls and inline result hints remain open;
 see the [info panel plan](plans/info-panel.md) and [backlog](plans/todo.md).
 
 Next, dogfood Lemma on real problems and use the gaps found to select the next

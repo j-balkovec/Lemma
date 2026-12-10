@@ -419,6 +419,9 @@ class LanguageHost implements vscode.Disposable {
     const timeout = vscode.workspace
       .getConfiguration('lemma', document.uri)
       .get<number>('executionTimeout', 15000);
+    const lineTimeout = vscode.workspace
+      .getConfiguration('lemma', document.uri)
+      .get<number>('lineTimeout', 0);
     let python: string;
     try {
       python = await this.python(document.uri);
@@ -455,7 +458,7 @@ class LanguageHost implements vscode.Disposable {
         );
       return undefined;
     }
-    const key = JSON.stringify([python, timeout]);
+    const key = JSON.stringify([python, timeout, lineTimeout]);
     if (this.executionWorker?.key !== key) {
       this.executionWorker?.client.dispose();
       this.executionWorker = {
@@ -464,6 +467,7 @@ class LanguageHost implements vscode.Disposable {
           python,
           join(this.root, 'python/lemma_tooling/launch.py'),
           timeout,
+          lineTimeout,
         ),
       };
     }

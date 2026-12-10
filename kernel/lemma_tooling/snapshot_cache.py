@@ -49,6 +49,7 @@ class SnapshotCache:
         document: str,
         source: str,
         progress: Callable[[int, dict[str, Any] | None], None] | None = None,
+        line_start: Callable[[int], None] | None = None,
     ) -> dict[str, Any]:
         """Return a fresh-equivalent execution, reusing the unchanged source prefix."""
         try:
@@ -71,6 +72,8 @@ class SnapshotCache:
         cacheable = True
         size = 512 + sys.getsizeof(document)
         for index, text in enumerate(lines):
+            if line_start is not None:
+                line_start(index + 1)
             key = sha256(key + text.encode("utf-8")).digest()
             if (
                 matched

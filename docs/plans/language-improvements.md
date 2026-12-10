@@ -12,7 +12,7 @@ Published documentation is the baseline; the remainder is proposed work.
    one ordinary scalar. Specify branch domains and failure behavior; preserve
    requirements, bound work and reject unsupported combinations. Expand only
    after this slice is proven safe.
-3. **Per-line execution limits.** Design cancellation and deadlines across the
+3. **Per-line execution limits — implemented.** Design cancellation and deadlines across the
    worker and VS Code host; preserve completed results, fresh-session semantics,
    and safe cache invalidation. Exercise timeout and recovery in host tests.
 4. **Precision and accuracy.** Specify exact versus approximate inputs, working

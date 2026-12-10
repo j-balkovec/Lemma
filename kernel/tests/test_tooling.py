@@ -327,6 +327,11 @@ def test_worker_streams_ordered_lines_for_multiple_cached_runs(tmp_path: Path) -
     messages = [json.loads(line) for line in process.stdout.splitlines()]
     for identifier in (1, 2):
         events = [item for item in messages if item["id"] == identifier]
-        assert [event["line"] for event in events[:-1]] == [1, 2]
+        assert [(event["event"], event["line"]) for event in events[:-1]] == [
+            ("line-start", 1),
+            ("line", 1),
+            ("line-start", 2),
+            ("line", 2),
+        ]
         assert events[-1]["complete"] is True
-        assert events[1]["result"]["text"] == str(identifier + 1)
+        assert events[3]["result"]["text"] == str(identifier + 1)

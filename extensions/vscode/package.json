@@ -116,6 +116,13 @@
           "maximum": 60000,
           "description": "Maximum milliseconds for an explicit Lemma run."
         },
+        "lemma.lineTimeout": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 60000,
+          "description": "Maximum milliseconds per line; 0 disables the per-line deadline. The whole-run deadline still applies."
+        },
         "lemma.autoRun": {
           "type": "string",
           "enum": [
