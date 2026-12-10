@@ -473,6 +473,14 @@
     "kind": "function"
   },
   {
+    "name": "Trapz",
+    "signature": "Trapz(x, y)",
+    "parameters": ["x", "y"],
+    "description": "Integrate the piecewise-linear interpolant through exact rational samples; no unknown-function error estimate is implied.",
+    "snippet": "Trapz(${1:x}, ${2:y})",
+    "kind": "function"
+  },
+  {
     "name": "Mean",
     "signature": "Mean(value)",
     "parameters": [

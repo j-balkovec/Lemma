@@ -2,12 +2,14 @@
 
 Lemma focuses on exact calculation in a plain-text language with a VS Code
 host. Python and SymPy remain the core ([ADR 0003](decisions/0003-python-sympy-core.md)).
-The current language is [v0.15](specs/v0.15.md). Plotting was removed in v0.7;
+The current language is [v0.16](specs/v0.16.md). Plotting was removed in v0.7;
 S1 is historical. S0 correctness fixes and the v0.5/v0.6 conditions and scoped
 assumptions remain supported.
 
 ## Delivered language packets
 
+- [v0.16](specs/v0.16.md) adds exact trapezoidal integration of a
+  piecewise-linear interpolant through rational samples.
 - [v0.15](specs/v0.15.md) adds certified bisection brackets for a restricted
   class of exact rational polynomials; general numerical solvers remain future work.
 - [v0.14](specs/v0.14.md) adds explicit working precision for direct exact

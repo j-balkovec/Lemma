@@ -381,6 +381,26 @@ Sum all scalar entries of a vector or matrix. Accepts vector or matrix scalar en
 Total(Vector([1,2])) # => 3
 ```
 
+## `Trapz`
+
+<!-- catalog: Trapz -->
+
+**Signature:** `Trapz(x, y)`. **Category:** function.
+
+Integrate the piecewise-linear interpolant through two equal-length vectors of
+exact rational samples. Coordinates must be strictly increasing. The returned
+area is exact for that interpolant; it does not estimate the error against an
+unknown underlying function. Requirements on supported inputs are retained.
+See [v0.16](../specs/v0.16.md) for resource and input limits.
+
+**Backing:** exact rational trapezoid sums and Lemma-owned shape and order checks.
+
+**Related errors:** invalid sampled integration shape, coordinates, entries or size; see [diagnostics](errors.md).
+
+```lemma
+Trapz(Vector([0,1,3]), Vector([0,2,2])) # => 5
+```
+
 ## `Mean`
 
 <!-- catalog: Mean -->

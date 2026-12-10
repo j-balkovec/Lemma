@@ -157,6 +157,18 @@ Systems are solved only when the full exact solution set is certified ([v0.11](.
 | `The solution could not be verified.` | [Verifying the solution](../../kernel/lemma_math/odes.py) | Lemma returns only solutions that provably satisfy the equation and its conditions. |
 | `The unknown function and its variable need different names.` | [Reading DSolve](../../kernel/lemma_math/odes.py) | Write the unknown as y(t). |
 
+## Sampled integration
+
+`Trapz` integrates a stated piecewise-linear interpolation model; it does not
+estimate error against an unknown underlying function. See [v0.16](../specs/v0.16.md).
+
+| Diagnostic | How to proceed |
+| --- | --- |
+| `Invalid sampled integration shape.` | Use equal-length vectors with at least two samples, within the allocation limit. |
+| `Sampled integration requires exact rational entries.` | Supply real rational coordinates and values without symbolic or approximate entries. |
+| `Sample coordinates must be strictly increasing.` | Sort paired samples by distinct, increasing coordinates. |
+| `Sampled integration input exceeds the rational size limit.` | Use fewer samples or smaller exact rational values. |
+
 ## Root bracketing
 
 `RootBracket` accepts only the bounded exact-polynomial and rational-interval

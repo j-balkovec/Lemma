@@ -234,6 +234,7 @@ def test_structured_names_are_pure_reserved_vocabulary() -> None:
         "Column",
         "LinSolve",
         "Total",
+        "Trapz",
         "Mean",
         "Length",
         "Shape",

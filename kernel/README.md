@@ -1,6 +1,6 @@
 # Lemma Math kernel
 
-The maintained kernel implements the language through [v0.15](../docs/specs/v0.15.md)
+The maintained kernel implements the language through [v0.16](../docs/specs/v0.16.md)
 with Python and SymPy. Built-ins are capitalized; unreserved lowercase names are available
 for user definitions. See the [language reference](../docs/reference/index.md)
 for current syntax, behavior, and limits.

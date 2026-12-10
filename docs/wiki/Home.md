@@ -29,7 +29,7 @@ Solve x^2 = 4 for x        # x = -2, x = 2
 | Conditions, piecewise expressions and assumptions | [Logic and domains](https://github.com/j-balkovec/Lemma/blob/main/docs/reference/logic-domains.md) |
 | Constants and error messages | [Constants](https://github.com/j-balkovec/Lemma/blob/main/docs/reference/constants.md) · [Diagnostics](https://github.com/j-balkovec/Lemma/blob/main/docs/reference/errors.md) |
 
-The reference describes language **v0.15**, which is distinct from the VS Code
+The reference describes language **v0.16**, which is distinct from the VS Code
 extension version. Each reference example shows its expected result. The
 [documentation index](https://github.com/j-balkovec/Lemma/blob/main/docs/README.md)
 links to specifications, migration guides and the roadmap.

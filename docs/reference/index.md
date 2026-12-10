@@ -1,10 +1,10 @@
 # Lemma language reference
 
-This reference describes the implemented language through [v0.15](../specs/v0.15.md), including the v0.10 structured algebra, v0.11 calculus, v0.12 syntax, v0.13 case-split and v0.14 precision packets.
+This reference describes the implemented language through [v0.16](../specs/v0.16.md), including the v0.15 root-bracketing and earlier structured, calculus, syntax, case-split and precision packets.
 The plain-text program executes one line at a time, in order, in a session. Each
 `lemma` code block is an independent example: a `# =>` comment pins the exact
 plain-text result of the preceding expression. Error messages include a location
-and a suggested repair. The language version v0.15 is distinct from the VS Code
+and a suggested repair. The language version v0.16 is distinct from the VS Code
 extension version.
 
 - [Syntax and precedence](syntax.md)

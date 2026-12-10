@@ -29,7 +29,7 @@
     },
     {
       "name": "support.function.lemma",
-      "match": "\\b(?:Sin|Cos|Tan|Asin|Acos|Atan|Exp|Ln|Log|Sqrt|Abs|Vector|Matrix|Dot|Transpose|Det|Trace|Inverse|Rank|Adjugate|Eigenvectors|Eigenvalues|ColumnSpace|NullSpace|Conjugate|AsRow|AsColumn|Row|Column|LinSolve|RootBracket|Total|Mean|Length|Shape|Map)(?=\\(|\\b)"
+      "match": "\\b(?:Sin|Cos|Tan|Asin|Acos|Atan|Exp|Ln|Log|Sqrt|Abs|Vector|Matrix|Dot|Transpose|Det|Trace|Inverse|Rank|Adjugate|Eigenvectors|Eigenvalues|ColumnSpace|NullSpace|Conjugate|AsRow|AsColumn|Row|Column|LinSolve|RootBracket|Total|Trapz|Mean|Length|Shape|Map)(?=\\(|\\b)"
     },
     {
       "name": "constant.language.math.lemma",

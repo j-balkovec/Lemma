@@ -56,6 +56,7 @@ test('the actual TextMate/Oniguruma grammar recognizes Lemma notation', async ()
     ['A @ B', '@', 'keyword.operator.math'],
     ['LinSolve(A, b)', 'LinSolve', 'support.function'],
     ['RootBracket(x^2-2,x,1,2,5)', 'RootBracket', 'support.function'],
+    ['Trapz(x,y)', 'Trapz', 'support.function'],
     ['Hessian(f, [x, y])', 'Hessian', 'keyword.control'],
     ["DSolve y' = y for y(t)", 'DSolve', 'keyword.control'],
     ['# f(x)=3', '# f(x)=3', 'comment.line'],

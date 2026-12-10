@@ -107,6 +107,8 @@ def structured_call(
         return select_axis(name, arguments, node)
     if name == "linsolve":
         return linear_solve(arguments, node)
+    if name == "trapz":
+        return _trapz(arguments, node)
     if name in {"total", "mean", "length", "shape"}:
         return _reduce(name, arguments, node)
     if name == "conjugate":
@@ -215,6 +217,59 @@ def _empty_matrix(node: Call) -> NoReturn:
         "Use a nonempty rectangular list of scalar rows.",
         span=diagnostics.call_span(node),
     )
+
+
+def _trapz(arguments: tuple[MathValue, ...], node: Call) -> ScalarValue:
+    if len(arguments) != 2 or any(
+        not isinstance(value, VectorValue) for value in arguments
+    ):
+        diagnostics.invalid_arguments(
+            "trapz", "Trapz(x, y) with two vectors of equal length", node
+        )
+    x, y = arguments
+    assert isinstance(x, VectorValue) and isinstance(y, VectorValue)
+    if len(x.entries) != len(y.entries) or not 2 <= len(x.entries) <= 10000:
+        fail(
+            "Invalid sampled integration shape.",
+            node.position,
+            "Use two equal-length vectors with 2 to 10000 samples.",
+            span=diagnostics.call_span(node),
+        )
+    points = tuple(entry._expression for entry in x.entries)
+    samples = tuple(entry._expression for entry in y.entries)
+    if any(not isinstance(value, sp.Rational) for value in (*points, *samples)):
+        fail(
+            "Sampled integration requires exact rational entries.",
+            node.position,
+            "Use finite real rational coordinates and values without approximate or symbolic entries.",
+            span=diagnostics.call_span(node),
+        )
+    assert all(isinstance(value, sp.Rational) for value in (*points, *samples))
+    size = sum(
+        int(value.p).bit_length() + int(value.q).bit_length()
+        for value in (*points, *samples)
+    )
+    if size > 4096:
+        fail(
+            "Sampled integration input exceeds the rational size limit.",
+            node.position,
+            "Use fewer samples or smaller exact rational values.",
+            span=diagnostics.call_span(node),
+        )
+    if any(left >= right for left, right in zip(points[:-1], points[1:], strict=True)):
+        fail(
+            "Sample coordinates must be strictly increasing.",
+            node.position,
+            "Order the paired samples by distinct, increasing coordinates.",
+            span=diagnostics.call_span(node),
+        )
+    area = sum(
+        (right - left) * (first + second) / 2
+        for left, right, first, second in zip(
+            points[:-1], points[1:], samples[:-1], samples[1:], strict=True
+        )
+    )
+    return checked_scalar(sp.sympify(area), node)
 
 
 def _reduce(name: str, arguments: tuple[MathValue, ...], node: Call) -> MathValue:

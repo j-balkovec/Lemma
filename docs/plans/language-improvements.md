@@ -18,9 +18,10 @@ Published documentation is the baseline; the remainder is proposed work.
 4. **Precision and accuracy — first slice implemented.** Specify exact versus approximate inputs, working
    precision and output metadata before adding user-selectable numerical
    precision; retain the existing `Approx` behavior and verify error claims.
-5. **Numerical roots and integration — first slice implemented.** Build bounded, explicit numerical
-   operations on phase 4; specify convergence, tolerances, residuals and failure
-   results and check against independently known cases.
+5. **Numerical roots and integration — initial slices implemented.** Certified
+   rational polynomial brackets and exact sampled trapezoids are available;
+   general function quadrature and numerical solvers still need convergence,
+   tolerance, residual and failure contracts checked against independent cases.
 6. **Units and dimensional analysis.** Specify quantities, dimensions,
    conversions and errors; add a small exact unit set and test dimensional
    consistency and conversion round trips before expanding it.
