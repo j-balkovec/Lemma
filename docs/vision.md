@@ -12,7 +12,7 @@ Today the extension offers editing, parse-only diagnostics and automatic or expl
 
 The Lean-inspired Infoview sits beside the source editor and follows its cursor. At line N, it shows that line's result as rendered LaTeX with a plain-text fallback, and bindings in scope after N, including each name, value and linked defining line. Shadowed bindings are dimmed; later definitions are absent. The extension folds the worker's binding deltas from line 1 through N and renders using locally bundled KaTeX.
 
-Per-line snapshot caching reuses the unchanged prefix after an edit. Trusted workspaces rerun after a typing pause by default; [ADR 0013](decisions/0013-automatic-editor-runs.md) also defines on-save and manual modes. Cancellation discards the worker and its cache. Per-line deadlines remain future work. See the [roadmap](roadmap.md) and [info panel plan](plans/info-panel.md).
+Per-line snapshot caching reuses the unchanged prefix after an edit. Trusted workspaces rerun after a typing pause by default; [ADR 0013](decisions/0013-automatic-editor-runs.md) also defines on-save and manual modes. Cancellation discards the worker and its cache. An optional per-line deadline can stop a run while preserving completed streamed results; the whole-run deadline remains in effect. See the [roadmap](roadmap.md) and [info panel plan](plans/info-panel.md).
 
 ## Principles
 
