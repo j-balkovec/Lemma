@@ -26,8 +26,8 @@ pi # => pi
 
 **Signature:** `e`. **Category:** constant.
 
-Euler's number, the exact base of the natural logarithm, is reserved; output
-uses `E`. This is not the Euler–Mascheroni constant.
+Euler's number, the exact base of the natural logarithm, is reserved and prints
+as `e`. This is not the Euler–Mascheroni constant.
 
 **Backing:** SymPy exact constants.
 
@@ -43,7 +43,7 @@ e # => e
 
 **Signature:** `i`. **Category:** constant.
 
-Imaginary unit. Exact imaginary unit, reserved; output uses I.
+Imaginary unit. Exact imaginary unit, reserved; output uses `i`.
 
 **Backing:** SymPy exact constants.
 

@@ -36,7 +36,8 @@ Jacobian(F(x, y), [x, y]) # => Matrix([[2*x*y, x^2], [y*Cos(x*y), x*Cos(x*y)]])
 
 ## Differential equations
 
-`DSolve` solves one linear ODE exactly and binds the unknown as a function.
+`DSolve` solves one linear ODE exactly and returns a function. Assign the result
+to a name to use it later; the statement form does not bind it implicitly.
 Initial conditions follow the equation; the Infoview shows the problem in
 prime notation next to the solution.
 

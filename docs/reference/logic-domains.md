@@ -12,8 +12,10 @@ Booleans. `Piecewise` selects in source order and evaluates only branches that
 may be active; its final fallback is mandatory. `Assuming` introduces local
 facts and preserves unresolved requirements in the result, including through
 supported arithmetic and transformations. It does not change global bindings
-or silently make all symbols real. Conditional collections, conditional
-calculus and conditional solving are not supported in this release.
+or silently make all symbols real. Conditional results may guard a scalar,
+Boolean, list, vector or matrix as a whole; collection literals cannot contain
+conditional elements. See [working with requirements](../guides/requirements.md)
+for supported consumers, calculus results, case splits and solving restrictions.
 
 ## `Piecewise`
 

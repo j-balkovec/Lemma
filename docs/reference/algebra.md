@@ -4,8 +4,8 @@ SymPy symbolic transforms and solve, with Lemma-owned form and scope checks. Inv
 
 Each `lemma` block is independent; the comment after `=>` is the exact text result.
 
-`Solve` is a statement, not a composable `Solve(...)` function. Its equations
-may be written with `=` or, equivalently, the relation `==` (v0.12). It solves one
+`Solve(...)` is a composable call; the statement form is equivalent sugar.
+Equations in a call use `==`; statements accept `=` or `==`. It solves one
 scalar equation over the default complex domain; an explicit `for x` selects
 the target. Several comma-separated equations form a polynomial system solved
 for every exact point, certified complete ([v0.11](../specs/v0.11.md)); real

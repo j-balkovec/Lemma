@@ -53,8 +53,10 @@ Dot(Vector([1,2]), Vector([3,4])) # => 11
 LinSolve(Matrix([[2,0],[0,1]]), Vector([4,3])) # => Vector([2, 3])
 ```
 
-`Solve` is a statement, not a function that can be nested in another
-expression. Vectors and matrices are distinct from lists, and indexing starts
+`Solve` has both a statement form and a composable call form. For example,
+`roots = Solve(x^2 == 4, x)` binds a solution set, and `roots[1]` accesses
+its first value. Neither form binds a name unless you assign its result.
+Vectors and matrices are distinct from lists, and indexing starts
 at 1. For signatures and limitations, see [algebra](../reference/algebra.md),
 [calculus](../reference/calculus.md), and [structures](../reference/structures.md).
 
@@ -72,8 +74,10 @@ Assuming(Sqrt(x^2), positive(x)) # => x where x > 0
 
 The second expression returns `x where x > 0`. Supported declarations
 are `real`, `positive`, `negative`, and `integer`; they are contextual inside
-`Assuming`. Conditional collections, calculus, and solving are not supported
-yet. See [logic and domains](../reference/logic-domains.md) for exact rules.
+`Assuming` and in solve-variable declarations. Some operations preserve
+requirements on structured values or solution sets, while other consumers
+reject them. See [logic and domains](../reference/logic-domains.md) for the
+boundaries.
 
 The [complete language reference](../reference/index.md) is the lookup for
 implemented syntax, functions, diagnostics, and examples. The versioned specs

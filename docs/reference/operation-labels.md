@@ -11,13 +11,13 @@ are `EVALUATE`.
 | Prime, `Diff`, `d/dx` | `DERIVATIVE` |
 | `Gradient`, `Hessian`, `Jacobian` | `GRADIENT`, `HESSIAN`, `JACOBIAN` |
 | `Integrate` | `INTEGRAL` |
-| `Limit`, `Limit` | `LIMIT` |
+| `Limit` | `LIMIT` |
 | `Sum` | `SUM` |
 | `Solve` | `SOLVE` |
-| `DSolve` | `DSOLVE → y`, naming the bound unknown |
+| `DSolve` | `DSOLVE`; an assignment appends its target, such as `DSOLVE → y` |
 | `LinSolve` | `LINEAR SOLVE` |
 | `Eigenvalues`, `Eigenvectors` | `EIGENVALUES`, `EIGENVECTORS` |
 | `Simplify`, `Expand`, `Factor` | `SIMPLIFY`, `EXPAND`, `FACTOR` |
-| `Approx`, `Approx` | `APPROXIMATE` |
+| `Approx` | `APPROXIMATE` |
 | `At` | `SUBSTITUTE` |
 | `Assuming` | `ASSUMING` |

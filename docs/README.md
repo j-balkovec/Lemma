@@ -46,6 +46,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 
 - [Scoped assumptions in v0.6](guides/assumptions.md) — historical syntax.
 - [Calculus workflows](guides/calculus.md) — current.
+- [Working with requirements and case splits](guides/requirements.md) — current.
 - [Conditions and piecewise functions in v0.5](guides/conditions.md) — historical syntax.
 - [Getting started with Lemma](guides/language.md) — current.
 - [Migrating to v0.12](guides/migrating-to-v0.12.md) — current.
@@ -85,6 +86,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 
 ## Other entry points
 
+- [Wiki landing page draft](wiki/Home.md) and [maintenance notes](wiki/README.md).
 - [Vision](vision.md), [architecture](architecture.md), [engineering standards](engineering.md), and [system requirements](system_requirements.md).
 - [Kernel and Python API](../kernel/README.md), [language direction](../kernel/LANGUAGE_DESIGN.md), and [changelog](../CHANGELOG.md).
 - [Historical spikes](../spikes/README.md), [branding](../branding/README.md), and [benchmark data](benchmarks/data/).
