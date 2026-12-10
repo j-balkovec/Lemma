@@ -4,7 +4,7 @@ Read this file fully before every task. Also read [vision.md](vision.md) once pe
 
 ## Project in one paragraph
 
-Lemma v0.12 is an exact-calculation language with whiteboard-style syntax. Its
+Lemma v0.13 is an exact-calculation language with whiteboard-style syntax. Its
 Python/SymPy core returns typed values and located errors; plotting was removed
 by [ADR 0012](decisions/0012-exact-calculation-only.md). VS Code is the primary
 host: its cursor-following Infoview displays results and bindings, trusted
@@ -26,7 +26,7 @@ kernel/              the maintained language and optional host
 extensions/vscode/   native language providers, TextMate grammar, tests and VSIX build
 docs/                vision, roadmap, architecture, engineering standards, this manual
   README.md          documentation navigation hub
-  specs/             language specs v0.8 through v0.12
+  specs/             language specs v0.8 through v0.13
   decisions/         repository-level decisions (ADRs)
   plans/             proposed scientific-language delivery plan and acceptance gates
   research/          sourced physics/numerics and statistics research

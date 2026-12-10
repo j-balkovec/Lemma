@@ -63,6 +63,7 @@ from .values import (
     ArgumentValue,
     BindingValue,
     BooleanValue,
+    CaseBranch,
     CaseSplitValue,
     ConditionalValue,
     DomainAssumption,
@@ -235,13 +236,27 @@ class Evaluator:
                     node,
                 )
             case Binary(operator, left, right, _):
-                first, first_facts = self._math_operand(left)
-                second, second_facts = self._math_operand(right)
-                result = guarded(
-                    binary_value(operator, first, second, node),
-                    (*first_facts, *second_facts),
-                    node,
-                )
+                first_value = self.value(left)
+                if isinstance(first_value, CaseSplitValue):
+                    result = _case_arithmetic(
+                        operator, first_value, self.value(right), node, True
+                    )
+                else:
+                    first, first_facts = self._evaluated_math_operand(first_value, left)
+                    second_value = self.value(right)
+                    if isinstance(second_value, CaseSplitValue):
+                        result = _case_arithmetic(
+                            operator, second_value, first_value, node, False
+                        )
+                    else:
+                        second, second_facts = self._evaluated_math_operand(
+                            second_value, right
+                        )
+                        result = guarded(
+                            binary_value(operator, first, second, node),
+                            (*first_facts, *second_facts),
+                            node,
+                        )
             case ListLiteral(elements, _):
                 if len(elements) > MAX_ENTRIES:
                     allocation_error(len(elements), node)
@@ -342,7 +357,15 @@ class Evaluator:
     def _math_operand(
         self, node: Expr
     ) -> tuple[MathValue, tuple[DomainAssumption, ...]]:
-        value, facts = split(self.argument(node))
+        return self._evaluated_math_operand(self.value(node), node)
+
+    def _evaluated_math_operand(
+        self, evaluated: BindingValue, node: Expr
+    ) -> tuple[MathValue, tuple[DomainAssumption, ...]]:
+        value = _without_cases(evaluated, node)
+        if isinstance(value, FunctionValue):
+            value = self.math_value(node)
+        value, facts = split(value)
         if isinstance(value, BooleanValue):
             fail(
                 "A Boolean value cannot be used as a mathematical operand.",
@@ -929,6 +952,33 @@ def _without_cases(value: BindingValue, node: Expr) -> OperandValue | FunctionVa
             span=node.span,
         )
     return value
+
+
+def _case_arithmetic(
+    operator: str,
+    cases: CaseSplitValue,
+    other: BindingValue,
+    node: Binary,
+    cases_first: bool,
+) -> CaseSplitValue:
+    if (
+        operator not in {"+", "-", "*"}
+        or not isinstance(other, ScalarValue)
+        or other._expression.is_number is not True
+        or other._expression.is_finite is not True
+        or other._expression.has(sp.Float)
+        or any(not isinstance(branch.value, ScalarValue) for branch in cases.branches)
+    ):
+        _without_cases(cases, node)
+        raise AssertionError("case split rejection must raise")
+    branches = []
+    for branch in cases.branches:
+        assert isinstance(branch.value, ScalarValue)
+        left, right = (branch.value, other) if cases_first else (other, branch.value)
+        value = binary_value(operator, left, right, node)
+        assert isinstance(value, ScalarValue)
+        branches.append(CaseBranch(value, branch.condition))
+    return CaseSplitValue(tuple(branches), cases.assumptions)
 
 
 def _differentiate_body(

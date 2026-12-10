@@ -12,6 +12,8 @@ condition carries that condition as a requirement and says what happens
 outside it; several closed forms on complementary conditions form a case split
 whose branch is selected with `At`. Unevaluated integrals and sums print in
 Lemma syntax, and a condition that cannot be stated in Lemma is a located error.
+Scalar case splits also support the bounded numeric arithmetic in
+[v0.13](../specs/v0.13.md).
 
 ```lemma
 Integrate(Exp(-a*x), x, 0, infinity) # => 1/a where a > 0 (diverges for a <= 0)

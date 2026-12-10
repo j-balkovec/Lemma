@@ -51,9 +51,12 @@ At(C, k=-1) # => Ln(x)
 ```
 
 The result has separate branches rather than one answer with a single guard.
-`At` can select a branch or retain unresolved branches. Arithmetic, calls,
-calculus, collection entries and other unsupported consumers reject a case
-split; select a branch first. `Rank` and `NullSpace` can also return certified
+`At` can select a branch or retain unresolved branches. Scalar case splits also
+support `+`, `-` and `*` with an ordinary exact, finite numeric scalar on either
+side; each branch retains its condition. Division, powers, symbolic or
+conditional operands, calls, calculus, collection entries and other unsupported
+consumers reject a case split; select a branch first. See [v0.13](../specs/v0.13.md)
+for the exact boundary. `Rank` and `NullSpace` can also return certified
 case splits for a bounded class of symbolic matrices, not arbitrary symbolic
 matrices. See [calculus results](../specs/v0.11.md) and
 [structured linear algebra](../specs/v0.10.md#symbolic-rank-and-null-space-case-splits).

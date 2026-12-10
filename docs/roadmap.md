@@ -2,12 +2,14 @@
 
 Lemma focuses on exact calculation in a plain-text language with a VS Code
 host. Python and SymPy remain the core ([ADR 0003](decisions/0003-python-sympy-core.md)).
-The current language is [v0.12](specs/v0.12.md). Plotting was removed in v0.7;
+The current language is [v0.13](specs/v0.13.md). Plotting was removed in v0.7;
 S1 is historical. S0 correctness fixes and the v0.5/v0.6 conditions and scoped
 assumptions remain supported.
 
 ## Delivered language packets
 
+- [v0.13](specs/v0.13.md) adds bounded arithmetic between scalar case splits
+  and ordinary exact finite numeric scalars, retaining all branch conditions.
 - [v0.10](specs/v0.10.md) adds conditional structured linear algebra, exact
   eigenvalues and eigenspaces, and certified `Rank` and `NullSpace` results,
   including a bounded symbolic case split.

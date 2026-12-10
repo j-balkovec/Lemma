@@ -158,8 +158,9 @@ rather than assigning a generic rank.
 A square matrix whose entries are polynomials in exactly one parameter, with a
 determinant affine in that parameter, returns a case split
 ([v0.10](../specs/v0.10.md)): full rank where the determinant is nonzero, and
-the exact rank at its single root. Select a branch with `At`; every other
-consumer rejects the split. Inherited requirements are shown with each branch.
+the exact rank at its single root. Select a branch with `At`, or use the bounded
+scalar arithmetic described in [v0.13](../specs/v0.13.md). Inherited
+requirements are shown with each branch.
 Any other symbolic matrix (rectangular, several parameters, nonpolynomial
 entries, or a determinant that is constant or of higher degree) is a located
 limitation error.

@@ -114,7 +114,7 @@ def test_indefinite_power_integral_is_a_case_split() -> None:
     assert text("At(C, k=-1)", session) == "Ln(x)"
     assert text("At(C, k=2)", session) == "x^3/3"
     assert text("At(C, x=1)", session) == "1/(k + 1) where k != -1; 0 where k == -1"
-    for consumer in ["C + 1", "Diff(C, x)", "Vector([C])", "Sin(C)"]:
+    for consumer in ["C / 1", "Diff(C, x)", "Vector([C])", "Sin(C)"]:
         assert (
             error(consumer, session) == "This operation does not accept a case split."
         )

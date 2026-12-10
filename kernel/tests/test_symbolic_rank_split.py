@@ -91,8 +91,6 @@ def test_exceptional_basis_is_a_null_vector(session: Session) -> None:
 @pytest.mark.parametrize(
     "consumer",
     [
-        "R+1",
-        "R*0",
         "-R",
         "N[1]",
         "Simplify(R)",
