@@ -23,6 +23,8 @@ STRUCTURED_NAMES = frozenset(
         "LinSolve",
         "Total",
         "Trapz",
+        "Quantity",
+        "InUnit",
         "Mean",
         "Length",
         "Shape",

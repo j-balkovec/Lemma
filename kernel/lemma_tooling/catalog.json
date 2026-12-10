@@ -473,6 +473,22 @@
     "kind": "function"
   },
   {
+    "name": "Quantity",
+    "signature": "Quantity(value, unit)",
+    "parameters": ["value", "unit"],
+    "description": "Construct an exact mechanical quantity from a rational magnitude and a contextual unit expression.",
+    "snippet": "Quantity(${1:3}, ${2:meter})",
+    "kind": "function"
+  },
+  {
+    "name": "InUnit",
+    "signature": "InUnit(quantity, unit)",
+    "parameters": ["quantity", "unit"],
+    "description": "Explicitly obtain a quantity's exact magnitude in a compatible contextual unit.",
+    "snippet": "InUnit(${1:q}, ${2:meter})",
+    "kind": "function"
+  },
+  {
     "name": "Trapz",
     "signature": "Trapz(x, y)",
     "parameters": ["x", "y"],

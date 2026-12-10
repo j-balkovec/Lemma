@@ -32,6 +32,34 @@ class ScalarValue:
 
 
 @dataclass(frozen=True, slots=True)
+class QuantityValue:
+    """An exact SI magnitude and nonzero length, mass and time dimensions."""
+
+    magnitude: sp.Rational
+    dimensions: tuple[int, int, int]
+    kind: Literal["quantity"] = field(default="quantity", init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.magnitude, sp.Rational)
+            or int(self.magnitude.p).bit_length() + int(self.magnitude.q).bit_length()
+            > 4096
+            or not isinstance(self.dimensions, tuple)
+            or len(self.dimensions) != 3
+            or any(
+                type(value) is not int or abs(value) > 16 for value in self.dimensions
+            )
+            or not any(self.dimensions)
+        ):
+            raise ValueError("Invalid exact mechanical quantity.")
+
+    @property
+    def free_symbols(self) -> frozenset[str]:
+        """Exact mechanical quantities contain no free symbols."""
+        return frozenset()
+
+
+@dataclass(frozen=True, slots=True)
 class ListValue:
     """An ordered generic collection of mathematical values, without numeric shape."""
 
@@ -376,6 +404,7 @@ class CaseSplitValue:
 
 Value: TypeAlias = (
     MathValue
+    | QuantityValue
     | BooleanValue
     | ConditionalValue
     | CaseSplitValue
@@ -385,6 +414,7 @@ Value: TypeAlias = (
 )
 BindingValue: TypeAlias = (
     MathValue
+    | QuantityValue
     | BooleanValue
     | ConditionalValue
     | CaseSplitValue

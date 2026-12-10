@@ -22,7 +22,7 @@ Published documentation is the baseline; the remainder is proposed work.
    rational polynomial brackets and exact sampled trapezoids are available;
    general function quadrature and numerical solvers still need convergence,
    tolerance, residual and failure contracts checked against independent cases.
-6. **Units and dimensional analysis.** Specify quantities, dimensions,
+6. **Units and dimensional analysis — first slice implemented.** Specify quantities, dimensions,
    conversions and errors; add a small exact unit set and test dimensional
    consistency and conversion round trips before expanding it.
 7. **Reusable code and modules.** Specify deterministic imports, resolution,

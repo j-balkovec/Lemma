@@ -157,6 +157,22 @@ Systems are solved only when the full exact solution set is certified ([v0.11](.
 | `The solution could not be verified.` | [Verifying the solution](../../kernel/lemma_math/odes.py) | Lemma returns only solutions that provably satisfy the equation and its conditions. |
 | `The unknown function and its variable need different names.` | [Reading DSolve](../../kernel/lemma_math/odes.py) | Write the unknown as y(t). |
 
+## Quantities
+
+The supported exact quantity and unit subset is described in
+[v0.17](../specs/v0.17.md); unsupported consumers reject units rather than
+discarding them.
+
+| Diagnostic | How to proceed |
+| --- | --- |
+| `Quantity dimensions do not match.` | Add like dimensions or convert to a unit with matching dimensions. |
+| `Unknown or invalid unit expression.` | Use the supported contextual unit words and multiplicative unit syntax. |
+| `Invalid unit exponent.` or `Invalid quantity exponent.` | Use a literal unit exponent or exact quantity exponent between -16 and 16. |
+| `A quantity requires an exact rational scalar.` | Use an unconditional exact rational scalar. |
+| `This operation does not support quantities.` | Use supported dimensional arithmetic or explicitly extract a magnitude with `InUnit`. |
+| `Quantity dimension exceeds the exponent limit.` | Keep each resulting dimension exponent between -16 and 16. |
+| `Quantity magnitude exceeds the size limit.` | Use smaller exact rational values. |
+
 ## Sampled integration
 
 `Trapz` integrates a stated piecewise-linear interpolation model; it does not

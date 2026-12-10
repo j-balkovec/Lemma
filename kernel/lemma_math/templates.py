@@ -209,6 +209,10 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
             return frozenset() if name in bound else frozenset({name})
         case FunctionReference(name, _, _):
             return frozenset({name})
+        case Call(name, arguments, _, _, _) if (
+            name in {"Quantity", "InUnit"} and len(arguments) == 2
+        ):
+            return frozenset({name}) | _free_names(arguments[0], bound)
         case Call(name, arguments, _, _, _):
             return frozenset({name}).union(
                 *(_free_names(arg, bound) for arg in arguments)
@@ -339,6 +343,10 @@ def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]
                     for value, condition in branches
                 )
             )
+        case Call(name, elements, _, _, _) if (
+            name in {"Quantity", "InUnit"} and len(elements) == 2
+        ):
+            return _calculus_outputs(elements[0], bound)
         case Call(_, elements, _, _, _) | ListLiteral(elements, _):
             return frozenset().union(
                 *(_calculus_outputs(element, bound) for element in elements)

@@ -21,6 +21,7 @@ from .values import (
     MathValue,
     MatrixValue,
     OperandValue,
+    QuantityValue,
     ScalarValue,
     SolutionPoint,
     SolutionSetValue,
@@ -234,7 +235,8 @@ def scoped(
 ) -> BindingValue:
     """Refine copied values without rewriting functions or bound CAS variables."""
     if not symbols or isinstance(
-        value, (FunctionValue, CaseSplitValue, SolutionSetValue, SolutionPoint)
+        value,
+        (FunctionValue, CaseSplitValue, SolutionSetValue, SolutionPoint, QuantityValue),
     ):
         # Case splits are rejected by every consumer except At, never refined.
         return value

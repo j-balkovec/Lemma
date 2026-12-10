@@ -1,6 +1,6 @@
 # Documentation
 
-Lemma v0.16 is the current implemented language; the VS Code extension is the
+Lemma v0.17 is the current implemented language; the VS Code extension is the
 primary host. Start with the [language guide](guides/language.md),
 [language reference](reference/index.md), [VS Code guide](guides/vscode.md),
 [roadmap](roadmap.md), or [agent manual](AGENTS.md). Specifications and accepted
@@ -23,6 +23,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 - [v0.14](specs/v0.14.md) — bounded explicit numerical precision.
 - [v0.15](specs/v0.15.md) — certified exact polynomial root brackets.
 - [v0.16](specs/v0.16.md) — sampled trapezoidal integration.
+- [v0.17](specs/v0.17.md) — bounded exact mechanical quantities.
 - [v0.8](specs/v0.8.md) — partially superseded proposal.
 - [v0.9](specs/v0.9.md) — implemented; extended by later versions.
 
@@ -47,6 +48,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 - [0017: Package portable Python dependencies](decisions/0017-portable-python-runtime.md) — accepted.
 - [0018: Begin numerical roots with exact rational brackets](decisions/0018-certified-root-brackets.md) — implemented bounded slice.
 - [0019: Integrate sampled data by exact trapezoids](decisions/0019-sampled-trapezoidal-integration.md) — implemented bounded slice.
+- [0020: Exact mechanical quantities as distinct values](decisions/0020-exact-mechanical-quantities.md) — implemented bounded slice.
 
 ## Guides
 

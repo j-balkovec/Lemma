@@ -57,7 +57,7 @@ def test_migration_table_covers_capitalized_catalog_entries() -> None:
     v012 = (ROOT / "docs/guides/migrating-to-v0.12.md").read_text()
     for entry in catalog:
         name = entry["name"]
-        if name in {"RootBracket", "Trapz"}:
+        if name in {"RootBracket", "Trapz", "Quantity", "InUnit"}:
             continue  # Introduced after the v0.9 and v0.12 migration guides.
         if name in RENAMED_IN_V012:
             row = rf"\|\s*`{RENAMED_IN_V012[name]}`\s*\|\s*`{name}`\s*\|"

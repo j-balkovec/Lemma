@@ -48,6 +48,10 @@ from .diagnostics import allocation_error, call_span, invalid_arguments
 from .errors import InputError, fail
 from .lexer import KEYWORDS
 from .operations import evaluate_operation
+from .quantities import arithmetic as quantity_arithmetic
+from .quantities import exact as quantity_exact
+from .quantities import make as make_quantity
+from .quantities import unit as quantity_unit
 from .results import RelatedSpan
 from .structured import (
     MAX_ENTRIES,
@@ -72,6 +76,7 @@ from .values import (
     ListValue,
     MathValue,
     OperandValue,
+    QuantityValue,
     ScalarValue,
     SolutionPoint,
     SolutionSetValue,
@@ -224,27 +229,41 @@ class Evaluator:
                 result = self.value(operand)
             case Negative(operand, position):
                 zero = Number("0", position)
-                value, facts = self._math_operand(operand)
-                result = guarded(
-                    binary_value(
-                        "-",
-                        ScalarValue(sp.Integer(0)),
-                        value,
-                        Binary("-", zero, operand, position),
-                    ),
-                    facts,
-                    node,
-                )
+                original = self.value(operand)
+                if isinstance(original, QuantityValue):
+                    result = quantity_arithmetic(
+                        "*", ScalarValue(sp.Integer(-1)), original, node
+                    )
+                else:
+                    value, facts = self._evaluated_math_operand(original, operand)
+                    result = guarded(
+                        binary_value(
+                            "-",
+                            ScalarValue(sp.Integer(0)),
+                            value,
+                            Binary("-", zero, operand, position),
+                        ),
+                        facts,
+                        node,
+                    )
             case Binary(operator, left, right, _):
                 first_value = self.value(left)
-                if isinstance(first_value, CaseSplitValue):
+                if isinstance(first_value, QuantityValue):
+                    result = self._quantity_binary(
+                        operator, first_value, self.value(right), node
+                    )
+                elif isinstance(first_value, CaseSplitValue):
                     result = _case_arithmetic(
                         operator, first_value, self.value(right), node, True
                     )
                 else:
                     first, first_facts = self._evaluated_math_operand(first_value, left)
                     second_value = self.value(right)
-                    if isinstance(second_value, CaseSplitValue):
+                    if isinstance(second_value, QuantityValue):
+                        result = self._quantity_binary(
+                            operator, first_value, second_value, node
+                        )
+                    elif isinstance(second_value, CaseSplitValue):
                         result = _case_arithmetic(
                             operator, second_value, first_value, node, False
                         )
@@ -293,7 +312,7 @@ class Evaluator:
                 result = self._substitute(node)
             case _:
                 raise AssertionError(f"Unhandled expression: {node!r}")
-        if isinstance(result, (SolutionSetValue, SolutionPoint)):
+        if isinstance(result, (SolutionSetValue, SolutionPoint, QuantityValue)):
             pass
         elif isinstance(result, CaseSplitValue):
             for branch in result.branches:
@@ -527,7 +546,9 @@ class Evaluator:
                 )
         return ScalarValue(sp.Symbol(node.name))
 
-    def _call(self, node: Call) -> OperandValue | CaseSplitValue:
+    def _call(self, node: Call) -> OperandValue | CaseSplitValue | QuantityValue:
+        if node.name in {"Quantity", "InUnit"}:
+            return self._quantity_call(node)
         if node.name in STRUCTURED_NAMES and node.primes:
             fail(
                 "Primes on structured built-ins are not supported.",
@@ -581,6 +602,58 @@ class Evaluator:
             function = self._differentiate(function, node.primes, node.position)
         return self.apply_function(
             function, tuple(self.argument(arg) for arg in node.arguments), node
+        )
+
+    def _quantity_binary(
+        self, operator: str, left: BindingValue, right: BindingValue, node: Binary
+    ) -> ScalarValue | QuantityValue:
+        if not isinstance(left, (ScalarValue, QuantityValue)) or not isinstance(
+            right, (ScalarValue, QuantityValue)
+        ):
+            fail(
+                "This operation does not support quantities.",
+                node.position,
+                "Use exact rational scalars or compatible quantities.",
+                span=node.span,
+            )
+        return quantity_arithmetic(operator, left, right, node)
+
+    def _quantity_call(self, node: Call) -> ScalarValue | QuantityValue:
+        if node.primes or len(node.arguments) != 2:
+            invalid_arguments(node.name, f"{node.name}(value, unit)", node)
+        value_node, unit_node = node.arguments
+        factor, dims = quantity_unit(unit_node)
+        if node.name == "Quantity":
+            magnitude, facts = self._math_operand(value_node)
+            if facts or not isinstance(magnitude, ScalarValue):
+                fail(
+                    "A quantity requires an unconditional exact scalar.",
+                    value_node.position,
+                    "Use an exact rational scalar without retained requirements.",
+                    span=value_node.span,
+                )
+            return make_quantity(
+                quantity_exact(magnitude, value_node) * factor, dims, node
+            )
+        value = self.value(value_node)
+        if isinstance(value, QuantityValue):
+            if value.dimensions != dims:
+                fail(
+                    "Quantity dimensions do not match.",
+                    unit_node.position,
+                    "Choose a compatible conversion unit.",
+                    span=unit_node.span,
+                )
+            return ScalarValue(
+                quantity_exact(ScalarValue(value.magnitude / factor), node)
+            )
+        if isinstance(value, ScalarValue) and not any(dims):
+            return ScalarValue(quantity_exact(value, value_node) / factor)
+        fail(
+            "Quantity dimensions do not match.",
+            value_node.position,
+            "Convert a quantity to a unit with matching dimensions.",
+            span=value_node.span,
         )
 
     def _logarithm(self, node: Call) -> OperandValue:
@@ -845,7 +918,7 @@ class Evaluator:
         if isinstance(expression, FunctionValue):
             local.math_value(node.expression)
             raise AssertionError("math_value rejects functions")
-        if isinstance(expression, (SolutionSetValue, SolutionPoint)):
+        if isinstance(expression, (SolutionSetValue, SolutionPoint, QuantityValue)):
             _without_cases(expression, node.expression)
             raise AssertionError("solution values are rejected")
         replacements = {
@@ -930,6 +1003,13 @@ class Evaluator:
 
 
 def _without_cases(value: BindingValue, node: Expr) -> OperandValue | FunctionValue:
+    if isinstance(value, QuantityValue):
+        fail(
+            "This operation does not support quantities.",
+            node.position,
+            "Use dimensional arithmetic or explicitly convert with InUnit.",
+            span=node.span,
+        )
     if isinstance(value, SolutionSetValue):
         fail(
             "A solution set is not a mathematical value.",

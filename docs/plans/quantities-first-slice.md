@@ -1,6 +1,6 @@
 # Quantities: first implementation slice
 
-Status: design in progress; no quantity syntax in this document is implemented.
+Status: the bounded first slice is implemented in [v0.17](../specs/v0.17.md).
 
 ## Goal
 
@@ -9,7 +9,7 @@ symbols or silently dropping dimensions. A quantity needs its magnitude and
 dimensions together throughout arithmetic and display. Multiplicative units
 come first; affine temperatures and measured physical constants are excluded.
 
-## Proposed contract to validate before implementation
+## Implemented scope
 
 - Use a distinct immutable quantity value, storing an exact canonical SI
   magnitude and integer exponents for length, mass and time. A fixed offline
@@ -30,14 +30,14 @@ come first; affine temperatures and measured physical constants are excluded.
 
 ## Integration and verification
 
-The specification and an ADR must settle unit spellings, dimensionless results,
-resource limits, conversion syntax and requirement retention before code. The
-implementation will affect the value union, evaluator, arithmetic dispatch,
-rendering, catalog and editor help; audit every exhaustive consumer and prohibit
-unsupported operations at explicit boundaries. Tests must cover compatible and
+The specification and ADR settle unit spellings, dimensionless results,
+resource limits, conversion syntax and initial requirement restrictions. The
+implementation affects the value union, evaluator, arithmetic dispatch,
+rendering, catalog and editor help; unsupported operations are rejected at
+explicit boundaries. Tests cover compatible and
 incompatible sums, products and powers, conversions, cancellation to
 dimensionless, zero and negative values, exact round trips, variable-name
 collisions, conditional values, shape consumers, session isolation and
-independent dimensional oracles. Existing programs and diagnostics must stay
+independent dimensional oracles. Existing programs and diagnostics remain
 unchanged. Benchmark representative scalar and quantity calculations against
-the vision's warm-process budget.
+the vision's warm-process budget as the implementation evolves.

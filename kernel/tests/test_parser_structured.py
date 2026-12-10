@@ -235,6 +235,8 @@ def test_structured_names_are_pure_reserved_vocabulary() -> None:
         "LinSolve",
         "Total",
         "Trapz",
+        "Quantity",
+        "InUnit",
         "Mean",
         "Length",
         "Shape",

@@ -34,6 +34,7 @@ from .ast import (
     VectorDerivative,
 )
 from .errors import fail
+from .quantities import unit_text
 from .results import MathResult
 from .values import (
     BooleanValue,
@@ -45,6 +46,7 @@ from .values import (
     FunctionValue,
     ListValue,
     MatrixValue,
+    QuantityValue,
     ScalarValue,
     SolutionPoint,
     SolutionSetValue,
@@ -332,6 +334,20 @@ def render_value(
                 )
             )
             return _container(text, latex, name)
+        case QuantityValue(magnitude, dimensions):
+            units = unit_text(dimensions)
+            latex_units = r"\,".join(
+                rf"\mathrm{{{unit}}}" + ("" if power == 1 else rf"^{{{power}}}")
+                for unit, power in zip(
+                    ("meter", "kilogram", "second"), dimensions, strict=True
+                )
+                if power
+            )
+            return _container(
+                f"Quantity({_text(magnitude)}, {units})",
+                rf"{sp.latex(magnitude)}\,{latex_units}",
+                name,
+            )
         case ScalarValue(expression):
             _validate(expression, position)
             text, latex = _text(expression), sp.latex(_readable_binders(expression))

@@ -1,6 +1,6 @@
 # Lemma Math kernel
 
-The maintained kernel implements the language through [v0.16](../docs/specs/v0.16.md)
+The maintained kernel implements the language through [v0.17](../docs/specs/v0.17.md)
 with Python and SymPy. Built-ins are capitalized; unreserved lowercase names are available
 for user definitions. See the [language reference](../docs/reference/index.md)
 for current syntax, behavior, and limits.
@@ -27,6 +27,8 @@ runs trusted buffers automatically or on demand and displays results in the
 `Session.evaluate` evaluates a single line and returns a typed result. A
 `ValueResult` contains the mathematical value and its text and LaTeX
 presentation; an `ErrorResult` contains a located diagnostic and suggestion.
+Exact mechanical results may carry a `QuantityValue` with a rational SI
+magnitude and explicit dimensions; they are not ordinary scalar values.
 Blank or comment lines produce `TextResult`. The library does not write output.
 
 ```python
