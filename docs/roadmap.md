@@ -2,12 +2,14 @@
 
 Lemma focuses on exact calculation in a plain-text language with a VS Code
 host. Python and SymPy remain the core ([ADR 0003](decisions/0003-python-sympy-core.md)).
-The current language is [v0.14](specs/v0.14.md). Plotting was removed in v0.7;
+The current language is [v0.15](specs/v0.15.md). Plotting was removed in v0.7;
 S1 is historical. S0 correctness fixes and the v0.5/v0.6 conditions and scoped
 assumptions remain supported.
 
 ## Delivered language packets
 
+- [v0.15](specs/v0.15.md) adds certified bisection brackets for a restricted
+  class of exact rational polynomials; general numerical solvers remain future work.
 - [v0.14](specs/v0.14.md) adds explicit working precision for direct exact
   finite real expressions, without claiming certified numerical accuracy.
 - [v0.13](specs/v0.13.md) adds bounded arithmetic between scalar case splits

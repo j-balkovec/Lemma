@@ -60,6 +60,7 @@ KEYWORDS = frozenset(
         "Hessian",
         "Jacobian",
         "Limit",
+        "RootBracket",
         "At",
         "true",
         "false",

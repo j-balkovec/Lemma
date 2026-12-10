@@ -22,6 +22,7 @@ from .ast import (
     OperationExpr,
     PiecewiseExpr,
     Position,
+    RootBracket,
     Solve,
     SolveVariable,
     Span,
@@ -49,6 +50,7 @@ FORMS = frozenset(
         "Jacobian",
         "Solve",
         "DSolve",
+        "RootBracket",
     }
 )
 MAX_DERIVATIVE_ORDER = 64
@@ -145,6 +147,27 @@ def lower_call(call: Call) -> Expr:
                 _variable(arguments[1]),
                 Bounds(arguments[2], arguments[3]),
             )
+        case "RootBracket":
+            steps = arguments[4]
+            if (
+                not isinstance(steps, Number)
+                or not steps.text.isascii()
+                or not steps.text.isdecimal()
+                or len(steps.text) > 3
+                or not 1 <= int(steps.text) <= 128
+            ):
+                fail(
+                    "Invalid root-bracketing step count.",
+                    steps.position,
+                    "Use a literal integer from 1 to 128.",
+                    span=steps.span,
+                )
+            operation = RootBracket(
+                arguments[0],
+                _variable(arguments[1]),
+                Bounds(arguments[2], arguments[3]),
+                int(steps.text),
+            )
         case _:
             precision = None
             if call.name == "Approx" and len(arguments) == 2:
@@ -184,6 +207,8 @@ def _check_arity(call: Call) -> None:
             expected = (3,)
         case "Sum":
             expected = (4,)
+        case "RootBracket":
+            expected = (5,)
         case "Approx":
             expected = (1, 2)
         case _:

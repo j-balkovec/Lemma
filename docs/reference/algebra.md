@@ -133,6 +133,27 @@ roots = Solve(x^2 == 4, x) # => roots: x = -2, x = 2
 roots[1] # => -2
 ```
 
+## `RootBracket`
+
+<!-- catalog: RootBracket -->
+
+**Signature:** `RootBracket(expr, x, lower, upper, steps)`. **Category:** function.
+
+Bisect a restricted rational-coefficient polynomial on an exact rational
+interval. Returns `[estimate, absolute_residual, lower, upper]` as exact
+rationals. A sign-changing bracket certifies at least one real root, not
+uniqueness; the residual is not a certified distance bound. The expression,
+bounds and step count are deliberately restricted; see [v0.15](../specs/v0.15.md).
+
+**Backing:** exact polynomial evaluation and rational bisection.
+
+**Related errors:** invalid polynomial, precision, bounds or sign bracket; see [diagnostics](errors.md).
+
+```lemma
+RootBracket(x^2-2, x, 1, 2, 2) # => [11/8, 7/64, 5/4, 3/2]
+RootBracket(x-1, x, 0, 2, 5) # => [1, 0, 1, 1]
+```
+
 ## `for`
 
 <!-- catalog: for -->

@@ -27,6 +27,7 @@ from .ast import (
     OperationExpr,
     PiecewiseExpr,
     Position,
+    RootBracket,
     Substitute,
     Summation,
     Transform,
@@ -695,6 +696,17 @@ def _template_expression(node: Expr) -> str:
                         operation.variable,
                         operation.bounds.lower,
                         operation.bounds.upper,
+                    ],
+                )
+            elif isinstance(operation, RootBracket):
+                name, arguments = (
+                    "RootBracket",
+                    [
+                        operation.expression,
+                        operation.variable,
+                        operation.bounds.lower,
+                        operation.bounds.upper,
+                        Number(str(operation.steps), operation.expression.position),
                     ],
                 )
             else:

@@ -26,6 +26,7 @@ from .ast import (
     Negative,
     OperationExpr,
     PiecewiseExpr,
+    RootBracket,
     Solve,
     Substitute,
     Summation,
@@ -88,7 +89,7 @@ def uses_structures(
         ):
             return True
         if isinstance(node, OperationExpr) and isinstance(
-            node.operation, (VectorDerivative, Solve, DSolve)
+            node.operation, (VectorDerivative, Solve, DSolve, RootBracket)
         ):
             return True
         if isinstance(node, Call):
@@ -263,7 +264,7 @@ def _free_names(expression: Expr, bound: frozenset[str]) -> frozenset[str]:
             if isinstance(operation, Limit):
                 names |= _free_names(operation.point, bound)
             elif (
-                isinstance(operation, (Integral, Summation))
+                isinstance(operation, (Integral, Summation, RootBracket))
                 and operation.bounds is not None
             ):
                 names |= _free_names(operation.bounds.lower, bound) | _free_names(
@@ -310,7 +311,7 @@ def _calculus_outputs(expression: Expr, bound: frozenset[str]) -> frozenset[str]
             if isinstance(operation, Limit):
                 names |= _calculus_outputs(operation.point, bound)
             elif (
-                isinstance(operation, (Integral, Summation))
+                isinstance(operation, (Integral, Summation, RootBracket))
                 and operation.bounds is not None
             ):
                 names |= _calculus_outputs(

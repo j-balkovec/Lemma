@@ -8,14 +8,20 @@ import sympy as sp
 
 from .assumptions import guarded, split
 from .ast import (
+    Binary,
     Call,
     Derivative,
     DSolve,
+    Expr,
+    Group,
     Integral,
     Limit,
     Name,
+    Negative,
+    Number,
     Operation,
     OperationExpr,
+    RootBracket,
     Solve,
     Summation,
     Transform,
@@ -41,6 +47,145 @@ from .values import (
 
 if TYPE_CHECKING:
     from .evaluator import Evaluator
+
+
+def _root_bracket(statement: RootBracket, evaluator: Evaluator) -> ListValue:
+    """Bisect only syntactically bounded polynomials using exact rationals."""
+    seen = 0
+
+    def reject(node: Expr) -> NoReturn:
+        fail(
+            "RootBracket requires a bounded rational polynomial.",
+            node.position,
+            "Use numeric literals and the local variable with +, -, *, literal division and nonnegative literal powers; degree is limited to 32.",
+            span=node.span,
+        )
+
+    def degree(node: Expr, budget: int = 1024) -> tuple[int, int]:
+        nonlocal seen
+        seen += 1
+        if seen > 128:
+            reject(node)
+        if isinstance(node, Number):
+            parts = node.text.lower().split("e")
+            if len(node.text) > 128 or (len(parts) == 2 and abs(int(parts[1])) > 128):
+                reject(node)
+            magnitude = abs(int(parts[1])) if len(parts) == 2 else 0
+            cost = 4 * (len(node.text) + magnitude + 1)
+            if cost > budget:
+                reject(node)
+            return 0, cost
+        if isinstance(node, Name):
+            if node.name != statement.variable.name:
+                reject(node)
+            return 1, 1
+        if isinstance(node, (Group, Negative)):
+            return degree(node.operand, budget)
+        if isinstance(node, Binary):
+            left, left_cost = degree(node.left, budget)
+            if node.operator == "^":
+                right = node.right
+                if (
+                    left == 0
+                    and not isinstance(node.left, Number)
+                    or not isinstance(right, Number)
+                    or not right.text.isascii()
+                    or not right.text.isdecimal()
+                    or len(right.text) > 2
+                    or int(right.text) > 32
+                ):
+                    reject(node)
+                degree(right, budget)
+                result = left * int(right.text)
+                cost = max(1, left_cost * int(right.text))
+            elif node.operator == "/":
+                if not isinstance(node.right, Number):
+                    reject(node)
+                _, right_cost = degree(node.right, budget)
+                if sp.Rational(node.right.text) == 0:
+                    reject(node)
+                result = left
+                cost = left_cost + right_cost
+            elif node.operator in {"+", "-", "*"}:
+                right_degree, right_cost = degree(node.right, budget)
+                result = (
+                    left + right_degree
+                    if node.operator == "*"
+                    else max(left, right_degree)
+                )
+                cost = left_cost + right_cost + 2
+            else:
+                reject(node)
+            if result > 32 or cost > budget:
+                reject(node)
+            return result, cost
+        reject(node)
+
+    degree(statement.expression)
+    local = evaluator.with_variables((statement.variable,))
+    expression = local.expression(statement.expression)
+    variable = local.symbol_for(statement.variable.name)
+    polynomial = sp.Poly(expression, variable, domain=sp.QQ)
+    bounds = []
+    for bound in (statement.bounds.lower, statement.bounds.upper):
+        if any(isinstance(item, Name) for item in syntax_nodes(bound)):
+            fail(
+                "RootBracket requires direct rational bounds.",
+                bound.position,
+                "Use rational expressions of numeric literals without names or calls.",
+                span=bound.span,
+            )
+        degree(bound, 200)
+        value, facts = evaluator._math_operand(bound)
+        if (
+            facts
+            or not isinstance(value, ScalarValue)
+            or not isinstance(value._expression, sp.Rational)
+        ):
+            fail(
+                "RootBracket requires exact rational bounds.",
+                bound.position,
+                "Use finite exact rational bounds without retained requirements.",
+                span=bound.span,
+            )
+        bounds.append(value._expression)
+    lower, upper = bounds
+    if lower >= upper:
+        fail(
+            "Invalid root bracket.",
+            statement.bounds.lower.position,
+            "Use a lower bound strictly below the upper bound.",
+            span=statement.bounds.lower.span,
+        )
+    low_value = polynomial.eval(lower)
+    high_value = polynomial.eval(upper)
+    if low_value == 0:
+        upper = lower
+    elif high_value == 0:
+        lower = upper
+    elif low_value * high_value > 0:
+        fail(
+            "Root bracket does not change sign.",
+            statement.expression.position,
+            "Choose rational endpoints with opposite signs, or an endpoint that is a root.",
+            span=statement.expression.span,
+        )
+    else:
+        for _ in range(statement.steps):
+            middle = (lower + upper) / 2
+            mid_value = polynomial.eval(middle)
+            if mid_value == 0:
+                lower = upper = middle
+                break
+            if low_value * mid_value < 0:
+                upper = middle
+            else:
+                lower, low_value = middle, mid_value
+    estimate = (lower + upper) / 2
+    residual = abs(polynomial.eval(estimate))
+    return ListValue(
+        tuple(ScalarValue(value) for value in (estimate, residual, lower, upper))
+    )
 
 
 def evaluate_operation(
@@ -118,6 +263,8 @@ def evaluate_operation(
         )
     if isinstance(statement, VectorDerivative):
         return _vector_derivative(statement, evaluator)
+    if isinstance(statement, RootBracket):
+        return _root_bracket(statement, evaluator)
     if isinstance(statement, Solve):
         from .systems import solve_system
 

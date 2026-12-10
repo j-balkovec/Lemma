@@ -18,7 +18,7 @@ Published documentation is the baseline; the remainder is proposed work.
 4. **Precision and accuracy — first slice implemented.** Specify exact versus approximate inputs, working
    precision and output metadata before adding user-selectable numerical
    precision; retain the existing `Approx` behavior and verify error claims.
-5. **Numerical roots and integration.** Build bounded, explicit numerical
+5. **Numerical roots and integration — first slice implemented.** Build bounded, explicit numerical
    operations on phase 4; specify convergence, tolerances, residuals and failure
    results and check against independently known cases.
 6. **Units and dimensional analysis.** Specify quantities, dimensions,

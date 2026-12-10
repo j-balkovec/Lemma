@@ -320,6 +320,16 @@ class Summation:
 
 
 @dataclass(frozen=True, slots=True)
+class RootBracket:
+    """Certified exact bisection of a bounded polynomial over rational bounds."""
+
+    expression: Expr
+    variable: Name
+    bounds: Bounds
+    steps: int
+
+
+@dataclass(frozen=True, slots=True)
 class SolveVariable:
     """A local solve variable, optionally restricted by a domain declaration."""
 
@@ -365,6 +375,7 @@ Operation: TypeAlias = (
     | Limit
     | Transform
     | Summation
+    | RootBracket
     | VectorDerivative
     | Solve
     | DSolve

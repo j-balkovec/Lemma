@@ -157,6 +157,21 @@ Systems are solved only when the full exact solution set is certified ([v0.11](.
 | `The solution could not be verified.` | [Verifying the solution](../../kernel/lemma_math/odes.py) | Lemma returns only solutions that provably satisfy the equation and its conditions. |
 | `The unknown function and its variable need different names.` | [Reading DSolve](../../kernel/lemma_math/odes.py) | Write the unknown as y(t). |
 
+## Root bracketing
+
+`RootBracket` accepts only the bounded exact-polynomial and rational-interval
+subset in [v0.15](../specs/v0.15.md). A sign-changing bracket certifies at least
+one root, not uniqueness.
+
+| Diagnostic | How to proceed |
+| --- | --- |
+| `RootBracket requires a bounded rational polynomial.` | Use only the local variable and supported rational-polynomial syntax within the degree and resource limits. |
+| `RootBracket requires direct rational bounds.` | Use direct expressions of numeric literals, not bindings or calls. |
+| `RootBracket requires exact rational bounds.` | Use finite, exact rational endpoints without retained requirements. |
+| `Invalid root bracket.` | Put the lower endpoint strictly below the upper endpoint. |
+| `Root bracket does not change sign.` | Select endpoints with opposite polynomial signs or an endpoint that is exactly a root. |
+| `Invalid root-bracketing step count.` | Supply a literal integer from 1 through 128. |
+
 ## v0.12 syntax traps
 
 Spellings that used to be read silently as products or names are located errors ([v0.12](../specs/v0.12.md)).

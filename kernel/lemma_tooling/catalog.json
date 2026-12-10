@@ -570,6 +570,14 @@
     "kind": "keyword"
   },
   {
+    "name": "RootBracket",
+    "signature": "RootBracket(expr, x, lower, upper, steps)",
+    "parameters": ["expr", "x", "lower", "upper", "steps"],
+    "description": "Bracket a root of a bounded exact rational polynomial by bisection; returns estimate, residual and endpoints.",
+    "snippet": "RootBracket(${1:x^2-2}, ${2:x}, ${3:1}, ${4:2}, ${5:10})",
+    "kind": "function"
+  },
+  {
     "name": "DSolve",
     "signature": "DSolve(ode, y(a) == b, ..., y(t))",
     "parameters": [],
