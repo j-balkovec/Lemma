@@ -1,4 +1,26 @@
+<div align="center">
+
+<img src="branding/logo.png" alt="Lemma logo" width="148">
+
 # Lemma
+
+**A small language for writing math**
+
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](docs/system_requirements.md)
+[![SymPy](https://img.shields.io/badge/backend-SymPy-3B5526?logo=sympy&logoColor=white)](docs/decisions/0003-python-sympy-core.md)
+[![Language v0.17](https://img.shields.io/badge/language-v0.17-C8B08A)](docs/specs/v0.17.md)
+[![VS Code extension 0.9.1](https://img.shields.io/badge/VS%20Code-0.9.1-007ACC)](docs/guides/vscode.md)
+[![uv](https://img.shields.io/badge/managed%20with-uv-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
+<br>
+[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-C8B08A)](docs/roadmap.md)
+[![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](kernel/pyproject.toml)
+[![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](kernel/pyproject.toml)
+
+[VS Code](docs/guides/vscode.md) · [Language reference](docs/reference/index.md) · [Specifications](docs/README.md#specifications) · [Examples](docs/examples/) · [Roadmap](docs/roadmap.md)
+
+</div>
+
+---
 
 Lemma is an experimental language for exact mathematical calculations. Write a
 plain-text `.lemma` file in VS Code and see results as mathematics in the
