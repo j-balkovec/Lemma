@@ -133,3 +133,27 @@ previous worker and the Infoview keeps its previous results while updating.
 
 The worker caches the unchanged prefix of a document between completed runs.
 Cancelling or timing out terminates the worker and discards its cache.
+
+## Results and fixes in the editor
+
+After a run, each value line shows its result faintly at the end of the line,
+such as `⇒ 5/6`; hover the hint for the full text. Because a program runs in
+source order, results before your first edit stay visible, and later lines show
+no hint until the next run. Function definitions and pinned lines show no hint.
+Set `lemma.inlineResults` to `false` to turn hints off, or use VS Code's
+`editor.inlayHints.enabled` setting.
+
+A comment of the form `code # => expected` after code pins that line's result,
+as in the language reference. After each run, a pin whose expected text differs
+from the result (ignoring extra spaces) is a warning; an error result is
+compared as `!! message`. The **Update pin to the current result** quick fix
+rewrites one pin, and an empty `# =>` is filled in the same way. **Lemma:
+Update Result Pins** rewrites every mismatched pin from the latest run, if the
+file has not changed since. Set `lemma.checkPins` to `false` to stop checking.
+
+Quick fixes (the light bulb, or **Cmd+.** / **Ctrl+.**) repair common
+diagnostics: `**` becomes `^`; `Pi`, `inf`, `True` and similar lookalikes take
+the suggested spelling; `Log(x)` becomes `Ln(x)` or `Log(x, 10)`; `*` between
+matrices or vectors becomes `@` or `.*`; a lowercase or misspelt built-in such
+as `ln(2)` or `SIN(x)` is capitalized; and the reserved `i` used as an index is
+renamed to a free name in that line.

@@ -80,7 +80,7 @@ see the [info panel plan](plans/info-panel.md). This protocol is not implemented
 
 ## Testing
 
-`kernel/tests/` is the conformance suite: parser and LaTeX goldens, operations, diagnostics, structured programs, and every example in `kernel/examples/` run end to end. Gradients in the neuron examples are checked against independent finite differences. Performance cases warm the process, clear SymPy's cache before each sample and require p95 under 200 ms.
+`kernel/tests/` is the conformance suite: parser and LaTeX goldens, operations, diagnostics, structured programs, and every example in `docs/examples/` run end to end. Gradients in the neuron examples are checked against independent finite differences. Performance cases warm the process, clear SymPy's cache before each sample and require p95 under 200 ms.
 
 ## Performance changes
 

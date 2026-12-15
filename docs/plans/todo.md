@@ -12,7 +12,8 @@ next mathematical packet. Items below are not delivery commitments.
 - Improve long values and copying; offer notation examples in completion and
   hover, and explain eager capture near results when definitions change.
 - Measure rendering on long files before deciding whether to optimize it.
-- Investigate inline result hints.
+- Inline result hints, `# =>` pin checks and diagnostic quick fixes are
+  delivered (2026-12-15); measure whether hints need rendering limits on long files.
 
 ## Verification
 
@@ -23,9 +24,6 @@ next mathematical packet. Items below are not delivery commitments.
 
 ## Housekeeping and dependencies
 
-- Decide whether the tracked `kernel/examples/main.lemma` is intended as a
-  maintained example or owner scratch work before changing tracking. Do not
-  modify it as routine cleanup.
 - The Claude Project copy was stale as of 2026-12-02 (v0.6 with plotting);
   the owner or Claude must resync it manually.
 - Review the high-severity npm audit advisory on development packaging

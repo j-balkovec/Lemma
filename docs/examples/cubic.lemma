@@ -20,7 +20,7 @@ Simplify(Diff(F(x), x) - f(x))
 # Definite integral and leading behaviour
 Integrate(f(x), x, 0, 1)
 F(1) - F(0)
-Limit(f(x)/x^3, x, inf)
+Limit(f(x)/x^3, x, infinity)
 
 # Substitute values into an expression
 At(f(x) + a, x=2, a=1)
@@ -28,9 +28,9 @@ At(f(x) + a, x=2, a=1)
 # Structured values and exact linear algebra
 A = Matrix([[2,1],[4,3]])
 b = Vector([5,13])
-Linsolve(A, b)
+LinSolve(A, b)
 Transpose(A)
-Matmul(A, A)
+A @ A
 Dot(b, b)
 
 # Piecewise definitions and scoped assumptions

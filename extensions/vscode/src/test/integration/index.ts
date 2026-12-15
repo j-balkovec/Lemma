@@ -326,9 +326,9 @@ export async function run(): Promise<void> {
   assert.equal(execution?.lines[2]?.text, '6');
   assert.equal(execution?.lines[0]?.label, 'DEFINITION');
   assert.equal(execution?.lines[0]?.binding?.name, 'a');
-  for (const example of ['main.lemma']) {
+  for (const example of ['editor-tour.lemma']) {
     const source = readFileSync(
-      resolve(extension.extensionPath, '../../kernel/examples', example),
+      resolve(extension.extensionPath, '../../docs/examples', example),
       'utf8',
     );
     const exampleDocument = await vscode.workspace.openTextDocument({
@@ -506,6 +506,56 @@ export async function run(): Promise<void> {
     );
     rmSync(directory, { recursive: true, force: true });
   }
+  const assisted = await vscode.workspace.openTextDocument({
+    language: 'lemma',
+    content:
+      'M = Matrix([[1,2],[3,4]])\nM * M\nx**2\n1/3 + 1/2 # => 1/2\nb = 2 # =>\nb^2',
+  });
+  await vscode.window.showTextDocument(assisted);
+  await vscode.commands.executeCommand('lemma.runFile');
+  const sources = (): (string | undefined)[] =>
+    vscode.languages.getDiagnostics(assisted.uri).map((item) => item.source);
+  await eventually(
+    () =>
+      sources().includes('lemma-run') &&
+      sources().includes('Lemma') &&
+      sources().filter((source) => source === 'lemma-pin').length === 2,
+  );
+  const titles = async (line: number): Promise<string[]> =>
+    (
+      (await vscode.commands.executeCommand<vscode.CodeAction[]>(
+        'vscode.executeCodeActionProvider',
+        assisted.uri,
+        assisted.lineAt(line).range,
+      )) ?? []
+    ).map((action) => action.title);
+  // Other installed extensions (such as built-in AI actions) may add entries.
+  assert.deepEqual(
+    (await titles(1)).filter((title) => title.startsWith('Use ')),
+    ['Use @ for the matrix product', 'Use .* for entrywise multiplication'],
+  );
+  assert.ok((await titles(2)).includes('Use ^ for powers'));
+  assert.ok((await titles(3)).includes('Update pin to the current result'));
+  const hints =
+    (await vscode.commands.executeCommand<vscode.InlayHint[]>(
+      'vscode.executeInlayHintProvider',
+      assisted.uri,
+      new vscode.Range(0, 0, assisted.lineCount, 0),
+    )) ?? [];
+  const hintText = (hint: vscode.InlayHint): string =>
+    typeof hint.label === 'string'
+      ? hint.label
+      : hint.label.map((part) => part.value).join('');
+  assert.deepEqual(
+    hints.map((hint) => [hint.position.line, hintText(hint)]),
+    [
+      [0, '⇒ Matrix([[1, 2], [3, 4]])'],
+      [5, '⇒ 4'],
+    ],
+  );
+  assert.equal(await vscode.commands.executeCommand('lemma.updatePins'), 2);
+  assert.equal(assisted.lineAt(3).text, '1/3 + 1/2 # => 5/6');
+  assert.equal(assisted.lineAt(4).text, 'b = 2 # => b = 2');
   console.log(
     'VS Code integration: language features, Unicode diagnostics, active-buffer execution and Infoview passed.',
   );

@@ -1,0 +1,46 @@
+# Machine-learning losses with Lemma v0.17, kept exact until Approx.
+#
+# 1. Binary cross-entropy (BCE) for one prediction, and its derivative.
+# 2. BCE from a logit, and a check that its derivative is sigma(z) - y.
+# 3. Mean BCE over a batch of labels and probabilities.
+# 4. The gradient of a logistic-regression loss on a small data set.
+# 5. Softmax cross-entropy, KL divergence, entropy and mean squared error.
+#
+# Losses use the natural logarithm Ln. Do not name an index i: i is the
+# imaginary unit. Vectors use dotted operators (.*, .-, .+) entrywise.
+
+# 1. One prediction: label y, probability p.
+bce(y, p) = -(y*Ln(p) + (1-y)*Ln(1-p))
+bce(1, 9/10)
+Approx(bce(1, 9/10))
+Simplify(Diff(bce(y, p), p))
+
+# 2. From a logit z; Ln(1 + Exp(z)) - y*z equals bce(y, sigma(z)).
+sigma(z) = 1/(1 + Exp(-z))
+bce_logit(y, z) = Ln(1 + Exp(z)) - y*z
+Simplify(Diff(bce_logit(y, z), z) - (sigma(z) - y))
+
+# 3. A batch: labels t and predicted probabilities q.
+t = Vector([1, 0, 1, 1])
+q = Vector([9/10, 1/5, 7/10, 3/5])
+losses = -(t .* Ln(q) + (1 .- t) .* Ln(1 .- q))
+batch_bce = Mean(losses)
+Approx(batch_bce)
+
+# 4. Logistic regression on inputs xs with labels ys.
+xs = Vector([0, 1, 2])
+ys = Vector([0, 1, 1])
+loss(w, b) = Mean(Ln(1 .+ Exp(w .* xs .+ b)) .- ys .* (w .* xs .+ b))
+loss(0, 0)
+grad = Gradient(loss(w, b), [w, b])
+At(grad, w=0, b=0)
+
+# 5. Other losses. Cross-entropy of class 3 uses log-sum-exp.
+logits = Vector([1, 2, 3])
+Simplify(Ln(Total(Exp(logits))) - logits[3])
+P = Vector([1/2, 1/2])
+Q = Vector([1/4, 3/4])
+Simplify(Total(P .* Ln(P ./ Q)))
+-Total(P .* Log(P, 2))
+yhat = Vector([1/2, 1/2, 1/2, 1/2])
+Mean((t .- yhat) .^ 2)

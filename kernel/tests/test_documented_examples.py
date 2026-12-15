@@ -1,6 +1,8 @@
-"""End-to-end checks of the owner's programs rewritten in v0.12."""
+"""End-to-end checks of the maintained example programs in docs/examples."""
 
 from pathlib import Path
+
+import pytest
 
 from lemma_math import ErrorResult, Session, ValueResult
 from lemma_tooling.execution import execute
@@ -25,7 +27,7 @@ def results(name: str) -> tuple[Session, dict[int, str]]:
 
 
 def test_linear_algebra_program_reuses_the_solved_singular_value() -> None:
-    session, values = results("lin_alg-v012.lemma")
+    session, values = results("linear-algebra-symbolic.lemma")
     assert values == {
         2: "A = Matrix([[2, 1, 0], [1, 3, 1], [0, 1, a]])",
         3: "b = Vector([1, 2, 3])",
@@ -48,7 +50,9 @@ def test_linear_algebra_program_reuses_the_solved_singular_value() -> None:
     }
     code = [
         line
-        for line in (EXAMPLES / "lin_alg-v012.lemma").read_text().splitlines()
+        for line in (EXAMPLES / "linear-algebra-symbolic.lemma")
+        .read_text()
+        .splitlines()
         if line and not line.startswith("#")
     ]
     assert not any("2/5" in line for line in code)
@@ -58,7 +62,7 @@ def test_linear_algebra_program_reuses_the_solved_singular_value() -> None:
 
 
 def test_calculus_program_classifies_solved_points_without_retyping() -> None:
-    session, values = results("calc-v012.lemma")
+    session, values = results("calculus.lemma")
     assert values == {
         12: "f(x, y) = x^3 - 3*x*y + y^3",
         13: "fx = 3*x^2 - 3*y",
@@ -88,7 +92,7 @@ def test_calculus_program_classifies_solved_points_without_retyping() -> None:
     }
     code = [
         line
-        for line in (EXAMPLES / "calc-v012.lemma").read_text().splitlines()
+        for line in (EXAMPLES / "calculus.lemma").read_text().splitlines()
         if line and not line.startswith("#")
     ]
     assert not any("x=0" in line or "x=1" in line for line in code)
@@ -96,15 +100,31 @@ def test_calculus_program_classifies_solved_points_without_retyping() -> None:
     assert isinstance(divergent, ErrorResult)
 
 
-def test_v012_programs_run_in_the_infoview() -> None:
-    for name in ("lin_alg-v012.lemma", "calc-v012.lemma"):
+def test_owner_programs_run_in_the_infoview() -> None:
+    for name in ("linear-algebra-symbolic.lemma", "calculus.lemma"):
         lines = execute((EXAMPLES / name).read_text())["lines"]
         assert all(line["kind"] != "error" for line in lines), name
     calc = {
         line["line"]: line
-        for line in execute((EXAMPLES / "calc-v012.lemma").read_text())["lines"]
+        for line in execute((EXAMPLES / "calculus.lemma").read_text())["lines"]
     }
     assert calc[15]["label"] == "SOLVE → points"
     assert calc[18]["label"] == "SUBSTITUTE → saddle"
     assert calc[31]["label"] == "DSOLVE → y"
     assert calc[31]["binding"]["kind"] == "function"
+    assert calc[17]["label"] == "HESSIAN → H"
+    assert calc[22]["label"] == "EIGENVALUES"
+    assert calc[31]["latex"].startswith(
+        r"y^{\prime\prime}\left(t\right) + 4 y\left(t\right) = \sin{\left(t \right)}"
+    )
+    assert r"\text{diverges for}" in calc[39]["latex"]
+
+
+@pytest.mark.parametrize(
+    "path", sorted(EXAMPLES.glob("*.lemma")), ids=lambda path: path.name
+)
+def test_every_documented_example_runs_without_errors(path: Path) -> None:
+    session = Session()
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        result = session.evaluate(line, number)
+        assert not isinstance(result, ErrorResult), (path.name, number, result)
