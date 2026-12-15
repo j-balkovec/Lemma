@@ -24,6 +24,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 - [v0.15](specs/v0.15.md) — certified exact polynomial root brackets.
 - [v0.16](specs/v0.16.md) — sampled trapezoidal integration.
 - [v0.17](specs/v0.17.md) — bounded exact mechanical quantities.
+- [v0.18](specs/v0.18.md) — draft: guarded function definitions and their derivatives.
 - [v0.8](specs/v0.8.md) — partially superseded proposal.
 - [v0.9](specs/v0.9.md) — implemented; extended by later versions.
 
@@ -65,6 +66,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 
 - [VS Code extension UX review](plans/extension-ux-review.md) — historical review; some items delivered.
 - [Cursor-following info panel](plans/info-panel.md) — partially delivered; remaining work proposed.
+- [Machine-learning losses](plans/ml-losses.md) — dogfood findings and proposed packets.
 - [Repository organization](plans/repository-organization.md) — historical record.
 - [S0 and S1 implementation record](plans/s0-s1-implementation.md) — historical record.
 - [S2 scoped assumptions and retained domains](plans/s2-assumptions.md) — historical record.
@@ -94,6 +96,7 @@ ADRs define behavior; historical records and proposals are not current APIs.
 
 ## Other entry points
 
+- [Lemma authoring skill](../.claude/skills/lemma/SKILL.md) for agents writing `.lemma` programs.
 - [Wiki landing page draft](wiki/Home.md) and [maintenance notes](wiki/README.md).
 - [Vision](vision.md), [architecture](architecture.md), [engineering standards](engineering.md), and [system requirements](system_requirements.md).
 - [Kernel and Python API](../kernel/README.md), [language direction](../kernel/LANGUAGE_DESIGN.md), and [changelog](../CHANGELOG.md).

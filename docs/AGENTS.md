@@ -16,6 +16,7 @@ prefix. The extension bundles its locked SymPy and mpmath dependencies under
 
 ```
 AGENTS.md            repository-wide entry point linking to this manual
+.claude/skills/lemma/ agent skill for writing and checking .lemma programs
 kernel/              the maintained language and optional host
   lemma_math/        lexer, Pratt parser, AST, evaluator, values, structured math, rendering, session
   lemma_tooling/     help catalog and bounded worker for parse-only analysis and explicit runs

@@ -3,6 +3,10 @@
 Notable changes to Lemma, newest first. Dates are local (Europe/Vienna).
 Git history has the full detail; this file is the readable summary.
 
+## 2026-12-15: Extension editor assistance (unreleased)
+
+- Show results inline after each run, check `# =>` result pins with an update quick fix and **Lemma: Update Result Pins**, and offer quick fixes for common diagnostics ([VS Code guide](docs/guides/vscode.md#results-and-fixes-in-the-editor)).
+
 ## 2026-12-02: Extension 0.9.1 portability
 
 - Bundle locked SymPy and mpmath so a trusted workspace needs only Python 3.11+; discover Python outside the workspace and report the active SymPy source ([ADR 0017](docs/decisions/0017-portable-python-runtime.md)).

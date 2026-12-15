@@ -12,7 +12,8 @@ next mathematical packet. Items below are not delivery commitments.
 - Improve long values and copying; offer notation examples in completion and
   hover, and explain eager capture near results when definitions change.
 - Measure rendering on long files before deciding whether to optimize it.
-- Investigate inline result hints.
+- Inline result hints, `# =>` pin checks and diagnostic quick fixes are
+  delivered (2026-12-15); measure whether hints need rendering limits on long files.
 
 ## Verification
 

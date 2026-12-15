@@ -5,6 +5,13 @@ import { Infoview, type InspectorState } from './infoview';
 import { LanguageWorkerClient, probePython } from './workerClient';
 import { discoverPython, workspaceTrustError } from './pythonDiscovery';
 import {
+  parsePin,
+  pinEdit,
+  pinMismatches,
+  quickFixes,
+  resultHints,
+} from './assist';
+import {
   callContexts,
   helpEntries,
   inComment,
@@ -43,6 +50,9 @@ class LanguageHost implements vscode.Disposable {
     vscode.languages.createDiagnosticCollection('lemma');
   private readonly runDiagnostics =
     vscode.languages.createDiagnosticCollection('lemma-run');
+  private readonly pinDiagnostics =
+    vscode.languages.createDiagnosticCollection('lemma-pins');
+  private readonly hintsChanged = new vscode.EventEmitter<void>();
   private readonly output = vscode.window.createOutputChannel('Lemma Math');
   private readonly status = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Right,
@@ -70,6 +80,7 @@ class LanguageHost implements vscode.Disposable {
         status: 'ready' | 'error';
         message: string;
         lines: ExecutionLine[];
+        sourceLines: string[];
       }
     | undefined;
 
@@ -91,6 +102,8 @@ class LanguageHost implements vscode.Disposable {
     this.subscriptions.push(
       this.diagnostics,
       this.runDiagnostics,
+      this.pinDiagnostics,
+      this.hintsChanged,
       this.output,
       this.status,
       this.infoview,
@@ -125,14 +138,30 @@ class LanguageHost implements vscode.Disposable {
       vscode.languages.registerDocumentSymbolProvider(selector, {
         provideDocumentSymbols: (document) => this.documentSymbols(document),
       }),
+      vscode.languages.registerCodeActionsProvider(
+        selector,
+        {
+          provideCodeActions: (document, _range, context) =>
+            this.codeActions(document, context),
+        },
+        { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] },
+      ),
+      vscode.languages.registerInlayHintsProvider(selector, {
+        onDidChangeInlayHints: this.hintsChanged.event,
+        provideInlayHints: (document, range) =>
+          this.inlayHints(document, range),
+      }),
       vscode.workspace.onDidOpenTextDocument((document) =>
         this.schedule(document),
       ),
       vscode.workspace.onDidChangeTextDocument((event) => {
         if (event.document.languageId === 'lemma') {
           this.cache.clear();
-          if (event.contentChanges.length)
+          if (event.contentChanges.length) {
             this.runDiagnostics.delete(event.document.uri);
+            this.pinDiagnostics.delete(event.document.uri);
+            this.hintsChanged.fire();
+          }
           if (
             event.contentChanges.length &&
             this.autoRunMode(event.document) === 'onType'
@@ -157,6 +186,7 @@ class LanguageHost implements vscode.Disposable {
         this.timers.delete(key);
         this.diagnostics.delete(document.uri);
         this.runDiagnostics.delete(document.uri);
+        this.pinDiagnostics.delete(document.uri);
         if (this.pendingRun?.uri === key) this.clearPendingRun();
         if (this.activeRun?.uri === key) this.cancelRun();
         this.cache.clear();
@@ -193,6 +223,9 @@ class LanguageHost implements vscode.Disposable {
       ),
       vscode.commands.registerCommand('lemma.restartLanguageService', () =>
         this.restart(),
+      ),
+      vscode.commands.registerCommand('lemma.updatePins', () =>
+        this.updatePins(),
       ),
     );
     this.scheduleAll();
@@ -448,6 +481,7 @@ class LanguageHost implements vscode.Disposable {
         status: 'error',
         message: `Run failed: ${message}`,
         lines: [],
+        sourceLines: source.split('\n'),
       };
       this.output.appendLine(`Run failed for ${label}: ${message}`);
       this.updateInspector();
@@ -551,6 +585,26 @@ class LanguageHost implements vscode.Disposable {
         return [diagnostic];
       });
       this.runDiagnostics.set(document.uri, diagnostics);
+      this.pinDiagnostics.set(
+        document.uri,
+        this.pinsEnabled(document)
+          ? pinMismatches(run.sourceLines, result.lines).map((pin) => {
+              const diagnostic = new vscode.Diagnostic(
+                new vscode.Range(
+                  pin.line - 1,
+                  pin.comment,
+                  pin.line - 1,
+                  Math.max(pin.end, pin.start),
+                ),
+                `Pinned result differs.\nExpected: ${pin.expected || '(empty)'}\nActual: ${pin.actual}`,
+                vscode.DiagnosticSeverity.Warning,
+              );
+              diagnostic.source = 'lemma-pin';
+              diagnostic.code = 'pin';
+              return diagnostic;
+            })
+          : [],
+      );
       const errors = result.lines.filter(
         (line) => line.kind === 'error',
       ).length;
@@ -560,7 +614,9 @@ class LanguageHost implements vscode.Disposable {
         status: 'ready',
         message: `Run complete: ${result.lines.length} result(s), ${errors} error(s).${result.backend ? ` SymPy ${result.backend.version} (${result.backend.source}).` : ''}`,
         lines: result.lines,
+        sourceLines: run.sourceLines,
       };
+      this.hintsChanged.fire();
       return result;
     } catch (error) {
       if (
@@ -582,7 +638,9 @@ class LanguageHost implements vscode.Disposable {
         lines: message.includes('deadline expired')
           ? timedOutLines(run.sourceLines, run.progress)
           : [],
+        sourceLines: run.sourceLines,
       };
+      this.hintsChanged.fire();
       this.output.appendLine(`Run failed for ${label}: ${message}`);
       if (manual)
         void vscode.window
@@ -939,6 +997,130 @@ class LanguageHost implements vscode.Disposable {
       );
   }
 
+  private pinsEnabled(document: vscode.TextDocument): boolean {
+    return vscode.workspace
+      .getConfiguration('lemma', document.uri)
+      .get<boolean>('checkPins', true);
+  }
+
+  private codeActions(
+    document: vscode.TextDocument,
+    context: vscode.CodeActionContext,
+  ): vscode.CodeAction[] {
+    return context.diagnostics.flatMap((diagnostic) => {
+      const row = diagnostic.range.start.line;
+      const line = document.lineAt(row).text;
+      if (diagnostic.source === 'lemma-pin') {
+        const pin = parsePin(line);
+        const actual = diagnostic.message
+          .split('\n')
+          .find((part) => part.startsWith('Actual: '))
+          ?.slice('Actual: '.length);
+        if (!pin || actual === undefined) return [];
+        const edit = pinEdit(line, pin, actual);
+        const action = new vscode.CodeAction(
+          'Update pin to the current result',
+          vscode.CodeActionKind.QuickFix,
+        );
+        action.diagnostics = [diagnostic];
+        action.isPreferred = true;
+        action.edit = new vscode.WorkspaceEdit();
+        action.edit.replace(
+          document.uri,
+          new vscode.Range(row, edit.start, row, edit.end),
+          edit.text,
+        );
+        return [action];
+      }
+      if (diagnostic.source !== 'Lemma' && diagnostic.source !== 'lemma-run')
+        return [];
+      if (diagnostic.range.end.line !== row) return [];
+      return quickFixes(
+        diagnostic.message,
+        line,
+        diagnostic.range.start.character,
+        diagnostic.range.end.character,
+      ).map((fix) => {
+        const action = new vscode.CodeAction(
+          fix.title,
+          vscode.CodeActionKind.QuickFix,
+        );
+        action.diagnostics = [diagnostic];
+        action.isPreferred = fix.preferred ?? false;
+        action.edit = new vscode.WorkspaceEdit();
+        for (const edit of fix.edits)
+          action.edit.replace(
+            document.uri,
+            new vscode.Range(row, edit.start, row, edit.end),
+            edit.text,
+          );
+        return action;
+      });
+    });
+  }
+
+  private inlayHints(
+    document: vscode.TextDocument,
+    range: vscode.Range,
+  ): vscode.InlayHint[] {
+    const run = this.lastRun;
+    if (
+      !run ||
+      run.uri !== document.uri.toString() ||
+      !vscode.workspace
+        .getConfiguration('lemma', document.uri)
+        .get<boolean>('inlineResults', true)
+    )
+      return [];
+    const current = document.getText().split('\n');
+    return resultHints(run.sourceLines, run.lines, current)
+      .filter(
+        (hint) =>
+          hint.line - 1 >= range.start.line && hint.line - 1 <= range.end.line,
+      )
+      .map((hint) => {
+        const text = document.lineAt(hint.line - 1).text;
+        const item = new vscode.InlayHint(
+          new vscode.Position(hint.line - 1, text.length),
+          hint.label,
+        );
+        item.paddingLeft = true;
+        item.tooltip = hint.tooltip;
+        return item;
+      });
+  }
+
+  private async updatePins(): Promise<number> {
+    const document = this.activeLemmaDocument();
+    const run = this.lastRun;
+    if (!document || run?.uri !== document.uri.toString()) {
+      void vscode.window.showWarningMessage(
+        'Run the Lemma file before updating its pins.',
+      );
+      return 0;
+    }
+    if (run.revision !== this.revision(document.getText())) {
+      void vscode.window.showWarningMessage(
+        'The file changed since the latest run. Run it again before updating pins.',
+      );
+      return 0;
+    }
+    const mismatches = pinMismatches(run.sourceLines, run.lines);
+    if (!mismatches.length) return 0;
+    const edit = new vscode.WorkspaceEdit();
+    for (const pin of mismatches) {
+      const line = document.lineAt(pin.line - 1).text;
+      const change = pinEdit(line, pin, pin.actual);
+      edit.replace(
+        document.uri,
+        new vscode.Range(pin.line - 1, change.start, pin.line - 1, change.end),
+        change.text,
+      );
+    }
+    await vscode.workspace.applyEdit(edit);
+    return mismatches.length;
+  }
+
   private restart(): void {
     this.clearPendingRun();
     this.cancelRun();
@@ -950,6 +1132,8 @@ class LanguageHost implements vscode.Disposable {
     this.interpreters.clear();
     this.reported.clear();
     this.lastRun = undefined;
+    this.pinDiagnostics.clear();
+    this.hintsChanged.fire();
     this.scheduleAll();
     this.updateInspector();
   }

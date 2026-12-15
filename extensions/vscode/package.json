@@ -23,7 +23,8 @@
     "onCommand:lemma.runFile",
     "onCommand:lemma.configurePython",
     "onCommand:lemma.restartLanguageService",
-    "onCommand:lemma.openInfoview"
+    "onCommand:lemma.openInfoview",
+    "onCommand:lemma.updatePins"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -75,6 +76,10 @@
       {
         "command": "lemma.openInfoview",
         "title": "Lemma: Open Infoview"
+      },
+      {
+        "command": "lemma.updatePins",
+        "title": "Lemma: Update Result Pins"
       }
     ],
     "menus": {
@@ -139,6 +144,16 @@
           "minimum": 50,
           "maximum": 5000,
           "description": "Delay in milliseconds before rerunning after typing."
+        },
+        "lemma.inlineResults": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show each line's result from the latest run at the end of the line. Lines after the first edit since that run are hidden until the next run."
+        },
+        "lemma.checkPins": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warn when a `# =>` comment after code differs from that line's result in the latest run."
         }
       }
     },
