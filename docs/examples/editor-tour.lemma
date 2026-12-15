@@ -1,3 +1,4 @@
+# Editor tour: eager definitions, exact algebra, guarded domains and calculus.
 # Definitions captured eagerly
 a=3
 f(x)=x^2+a*x
@@ -8,7 +9,7 @@ o(x) = f'(x)
 
 # Exact algebra and guarded domains
 A=Matrix([[3,1],[1,2]])
-Linsolve(A,Vector([9,8]))
+LinSolve(A,Vector([9,8]))
 Assuming(Sqrt(x^2),real(x))
 
 g(x, y)=x^3 + 2y^2 + 27pi

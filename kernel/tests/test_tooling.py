@@ -121,12 +121,12 @@ def test_run_binding_deltas_and_revision() -> None:
 
 
 def test_cached_runs_match_fresh_runs_across_seeded_edits() -> None:
-    examples = Path(__file__).parents[1] / "examples"
+    examples = Path(__file__).parents[2] / "docs/examples"
     fixtures = Path(__file__).parent / "fixtures/programs"
     rng = random.Random(381)
     cache = SnapshotCache()
     for path in (
-        examples / "main.lemma",
+        examples / "editor-tour.lemma",
         fixtures / "linear_system.txt",
         fixtures / "assumptions.txt",
     ):

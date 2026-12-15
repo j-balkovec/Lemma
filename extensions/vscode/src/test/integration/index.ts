@@ -326,9 +326,9 @@ export async function run(): Promise<void> {
   assert.equal(execution?.lines[2]?.text, '6');
   assert.equal(execution?.lines[0]?.label, 'DEFINITION');
   assert.equal(execution?.lines[0]?.binding?.name, 'a');
-  for (const example of ['main.lemma']) {
+  for (const example of ['editor-tour.lemma']) {
     const source = readFileSync(
-      resolve(extension.extensionPath, '../../kernel/examples', example),
+      resolve(extension.extensionPath, '../../docs/examples', example),
       'utf8',
     );
     const exampleDocument = await vscode.workspace.openTextDocument({

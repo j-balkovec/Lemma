@@ -22,7 +22,7 @@ kernel/              the maintained language and optional host
   lemma_tooling/     help catalog and bounded worker for parse-only analysis and explicit runs
   benchmarks/        reproducible calculation measurements
   specs/             language specs v0 through v0.7 and language-level decisions
-  examples/          executable example programs, run by the tests
+  examples/          owner scratch programs; untracked and not run by tests
   tests/             the conformance suite
 extensions/vscode/   native language providers, TextMate grammar, tests and VSIX build
 docs/                vision, roadmap, architecture, engineering standards, this manual
@@ -34,7 +34,7 @@ docs/                vision, roadmap, architecture, engineering standards, this 
     structured-math/ historical v0.3 research and backend probes
   guides/            user workflows and migration guides
   reference/         catalog-backed language reference
-  examples/          maintained documented example programs
+  examples/          maintained example programs, each run by the tests
   benchmarks/        readable performance/compatibility reports and methodology
     data/            preserved raw JSON evidence
 reports/             dated historical audit reports
